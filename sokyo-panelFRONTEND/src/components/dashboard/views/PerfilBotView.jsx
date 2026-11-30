@@ -15,7 +15,8 @@ const MAX_MB = 4;
 // móvil sin tipo) y los GIF grandes se encogen.
 async function leerImagen(file) {
   if (!file) throw new Error('vacio');
-  const r = await prepararImagen(file, { max: MAX_MB * 1048576, video: false });
+  // 2.5.4: un vídeo corto (WhatsApp, Telegram…) se pasa a GIF: Discord deja al bot tener foto y banner animados.
+  const r = await prepararImagen(file, { max: MAX_MB * 1048576, video: true });
   return aDataUrl(r.archivo);
 }
 
@@ -129,7 +130,7 @@ export default function PerfilBotView({ dash }) {
                   <div className="flex flex-wrap gap-2">
                     <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-elevated px-3 py-2 text-sm font-semibold text-fg">
                       <Upload size={15} /> {t('dashboard.perfilBot_v.subir')}
-                      <input type="file" accept="image/*" className="hidden" disabled={!pro} onChange={elegir(setAvatar)} />
+                      <input type="file" accept="image/*,video/*" className="hidden" disabled={!pro} onChange={elegir(setAvatar)} />
                     </label>
                     <button type="button" disabled={!pro} onClick={() => setAvatar(null)} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-muted hover:bg-elevated"><RotateCcw size={15} /> {t('dashboard.perfilBot_v.volverSokyo')}</button>
                   </div>
@@ -140,7 +141,7 @@ export default function PerfilBotView({ dash }) {
                   <div className="flex flex-wrap gap-2">
                     <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-elevated px-3 py-2 text-sm font-semibold text-fg">
                       <Upload size={15} /> {t('dashboard.perfilBot_v.subir')}
-                      <input type="file" accept="image/*" className="hidden" disabled={!pro} onChange={elegir(setBanner)} />
+                      <input type="file" accept="image/*,video/*" className="hidden" disabled={!pro} onChange={elegir(setBanner)} />
                     </label>
                     <button type="button" disabled={!pro} onClick={() => setBanner(null)} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-muted hover:bg-elevated"><RotateCcw size={15} /> {t('dashboard.perfilBot_v.quitarBanner')}</button>
                   </div>
