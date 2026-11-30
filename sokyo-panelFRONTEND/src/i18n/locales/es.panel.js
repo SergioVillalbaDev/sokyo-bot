@@ -2240,6 +2240,7 @@ export default {
       urgPlaceholder: 'Ej.: Muy urgente', motivoPlaceholder: 'Ej.: Problema con un pago',
     },
     logs_v: {
+      imagenBorrada: 'Imagen del mensaje borrado', imagenCaducada: 'Imagen caducada',
       prevTitle: 'Así sale un registro en ese canal', prevAction: 'Mensaje borrado', prevCategory: 'Mensajes', prevDetails: 'Hola, ¿alguien sabe a qué hora es el evento?',
       title: 'Registro de Auditoría', subtitle: 'Monitorizando la actividad del servidor en tiempo real.',
       capacity: 'Capacidad:', empty: 'No hay eventos registrados en esta categoría.', involvedUser: 'Usuario implicado:',

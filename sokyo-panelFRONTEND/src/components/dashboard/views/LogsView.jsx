@@ -1,5 +1,5 @@
 // Vista de logs — timeline con filtro por "pills" e indicador de capacidad del plan.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Inbox, Crown, ScrollText, Hash, Save, Check } from 'lucide-react';
@@ -7,6 +7,7 @@ import { Card, Toggle } from '../../ui/primitives';
 import { cn } from '../../../lib/cn';
 import { OpcionCrear } from '../CrearAlVuelo';
 import VistaDiscord from '../VistaDiscord';
+import { apiFetch } from '../../../lib/api';
 
 const pills = [
   { tab: 'logs-todos', key: 'todos' },
@@ -90,6 +91,30 @@ function AjustesLogs({ dash }) {
         </div>
       </div>
     </Card>
+  );
+}
+
+// 2.5.5: las copias de las imágenes de mensajes borrados las sirve la API con la sesión (área de registros), así que se
+// piden con apiFetch y se enseñan como blob. Las de antes (enlaces de Discord) se enseñan tal cual.
+function ImagenLog({ url, t }) {
+  const protegida = String(url).startsWith('/api/');
+  const [src, setSrc] = useState(protegida ? null : url);
+  const [falla, setFalla] = useState(false);
+  useEffect(() => {
+    if (!protegida) return undefined;
+    let vivo = true; let blobUrl = null;
+    apiFetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error('no')))).then((b) => {
+      blobUrl = URL.createObjectURL(b);
+      if (vivo) setSrc(blobUrl); else URL.revokeObjectURL(blobUrl);
+    }).catch(() => { if (vivo) setFalla(true); });
+    return () => { vivo = false; if (blobUrl) URL.revokeObjectURL(blobUrl); };
+  }, [url, protegida]);
+  if (falla) return <span className="grid h-20 w-20 place-items-center rounded-lg border border-line px-1 text-center text-[10px] text-muted">{t('dashboard.logs_v.imagenCaducada')}</span>;
+  if (!src) return <span className="block h-20 w-20 animate-pulse rounded-lg border border-line bg-card" />;
+  return (
+    <a href={src} target="_blank" rel="noreferrer">
+      <img src={src} alt={t('dashboard.logs_v.imagenBorrada')} className="h-20 w-20 rounded-lg border border-line object-cover" />
+    </a>
   );
 }
 
@@ -183,11 +208,7 @@ export default function LogsView({ dash }) {
                 )}
                 {log.imagenes?.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {log.imagenes.map((url, j) => (
-                      <a key={j} href={url} target="_blank" rel="noreferrer">
-                        <img src={url} alt="adjunto" className="h-20 w-20 rounded-lg border border-line object-cover" />
-                      </a>
-                    ))}
+                    {log.imagenes.map((url, j) => <ImagenLog key={j} url={url} t={t} />)}
                   </div>
                 )}
               </div>

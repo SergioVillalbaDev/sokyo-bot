@@ -9,6 +9,7 @@ const EN = {
     'La foto, el banner y la descripción del bot son de Sokyo Pro.': 'The bot’s picture, banner and description are part of Sokyo Pro.',
     'Discord solo deja cambiar el perfil del bot cada poco: espera un par de minutos.': 'Discord only lets you change the bot’s profile every so often: wait a couple of minutes.',
     'Solo los propietarios del bot pueden cambiar su perfil.': 'Only the bot’s owners can change its profile.',
+    'Esa imagen ya no está guardada': 'That image is no longer stored',
     'La imagen pesa más de 8 MB.': 'The image is larger than 8 MB.',
     'Al bot le falta el permiso «Cambiar apodo» en este servidor.': 'The bot is missing the “Change Nickname” permission on this server.',
     'Discord pide esperar un poco antes de volver a cambiar el perfil.': 'Discord asks to wait a bit before changing the profile again.',

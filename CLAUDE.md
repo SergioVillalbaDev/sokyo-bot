@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.4.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.5.5.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,14 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.5.5 **Imágenes de mensajes borrados en el registro** (`utils/imagenesBorradas.js`, test `test/registro255.test.js`): el
+  enlace de Discord de un adjunto deja de valer al borrar el mensaje. `events/messageDelete.js` → `copiar(guildId, adjuntos)`
+  baja cada imagen al momento (proxyURL, 8 s, ≤15 MB, 4 por mensaje; GIF = primer fotograma) y la guarda como WebP ≤640 px
+  q70 (~30-60 KB) en `cache/registro/<servidor>/` (fuera de git). `enviarLogADiscord(…, { archivos })` la ADJUNTA en el canal
+  de registro (la guarda Discord). Panel: `Log.imagenes` = `/api/logs/:g/imagen/:archivo` (área `logs`, `rutaDe` valida el
+  nombre) y `LogsView` la pide con `apiFetch` (blob). `limpiar()` (en `tickCrecimiento`, una vez por hora): 7 días/50 MB por
+  servidor en Free, 30 días/300 MB en Pro, y `REGISTRO_IMAGENES_MB` (2048) para todo el bot, lo más viejo fuera. Si Discord
+  ya no la sirve, el registro dice «Adjuntos sin copia: …».
 - 2.5.4 **Banner/foto del bot animados**: ya valían GIF (Discord deja a los bots tener banner y foto animados; `bannerURL`
   devuelve `.gif` si el hash empieza por `a_`). `PerfilBotView` acepta además vídeo corto (`prepararImagen(…, { video: true })`,
   se pasa a GIF) y los textos lo dicen.

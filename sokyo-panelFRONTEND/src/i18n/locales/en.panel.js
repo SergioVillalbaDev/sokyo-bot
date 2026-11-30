@@ -2235,6 +2235,7 @@ export default {
       urgPlaceholder: 'E.g. Critical', motivoPlaceholder: 'E.g. Payment issue',
     },
     logs_v: {
+      imagenBorrada: 'Image from the deleted message', imagenCaducada: 'Image expired',
       prevTitle: 'How an entry looks in that channel', prevAction: 'Message deleted', prevCategory: 'Messages', prevDetails: 'Hi, does anyone know what time the event is?',
       title: 'Audit Log', subtitle: 'Monitoring your server activity in real time.',
       capacity: 'Capacity:', empty: 'No events recorded in this category.', involvedUser: 'User involved:',

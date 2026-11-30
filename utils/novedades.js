@@ -6,6 +6,9 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.5.5': [
+        { tab: 'logs-todos', es: '🖼️ **Las imágenes borradas se ven en el registro**: si alguien borra un mensaje con una foto, el registro la enseña (antes solo quedaba un enlace roto). En el canal de registro va adjunta; en el panel se guarda en pequeño 7 días (30 con Pro).', en: '🖼️ **Deleted images show in the logs**: if someone deletes a message with a picture, the logs show it (before, only a broken link was left). In the log channel it’s attached; in the panel a small copy is kept for 7 days (30 with Pro).' },
+    ],
     '2.5.4': [
         { tab: 'config-perfil-bot', es: '🎞️ **Banner y foto del bot animados**: en «Perfil del bot» puedes subir un GIF (se mueve en Discord) o un vídeo corto, que se pasa a GIF solo.', en: '🎞️ **Animated bot banner and picture**: in “Bot profile” you can upload a GIF (it moves in Discord) or a short video, which is turned into a GIF for you.' },
     ],

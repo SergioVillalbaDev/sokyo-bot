@@ -1277,6 +1277,13 @@ app.get('/api/usuarios/stats', async (req, res) => {
     }
 });
 // --- RUTA PARA OBTENER LOS LOGS (CON LÍMITES FREE/PREMIUM) ---
+// 2.5.5: copia de una imagen de un mensaje borrado (utils/imagenesBorradas.js), solo con el área de registros.
+app.get('/api/logs/:guildId/imagen/:archivo', exigeArea('logs'), (req, res) => {
+    const ruta = require('../utils/imagenesBorradas.js').rutaDe(req.params.guildId, req.params.archivo);
+    if (!ruta || !fs.existsSync(ruta)) return res.status(404).json({ error: 'Esa imagen ya no está guardada' });
+    res.set('Cache-Control', 'private, max-age=86400');
+    res.type('image/webp').sendFile(ruta);
+});
 app.get('/api/logs', async (req, res) => {
     try {
         const { guildId } = req.query;

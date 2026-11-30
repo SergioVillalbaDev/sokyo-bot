@@ -4,7 +4,9 @@
 const { EmbedBuilder } = require('discord.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 
-async function enviarLogADiscord(client, log) {
+// `archivos` (2.5.5): imágenes ya descargadas ([{ buffer, nombre }]) que van adjuntas: las de un mensaje borrado (su
+// enlace de Discord ya no sirve). Discord las guarda en el canal de registro sin ocupar nada en la Pi.
+async function enviarLogADiscord(client, log, { archivos = [] } = {}) {
     try {
         const cfg = await ServidorConfig.findOne({ guildId: log.guildId });
         if (!cfg?.canalLogsId) return;
@@ -19,6 +21,13 @@ async function enviarLogADiscord(client, log) {
         if (log.detalles) embed.setDescription(String(log.detalles).slice(0, 4000));
 
         const embeds = [embed];
+        if (archivos.length) {
+            embed.setImage(`attachment://${archivos[0].nombre}`);
+            for (const a of archivos.slice(1, 4)) embeds.push(new EmbedBuilder().setColor(log.color || '#3498db').setImage(`attachment://${a.nombre}`));
+            const { AttachmentBuilder } = require('discord.js');
+            await canal.send({ embeds, files: archivos.slice(0, 4).map((a) => new AttachmentBuilder(a.buffer, { name: a.nombre })) }).catch(() => {});
+            return;
+        }
         if (log.imagenes?.length) {
             embed.setImage(log.imagenes[0]);
             // Discord solo permite una imagen grande por embed: las extra van en
