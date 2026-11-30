@@ -108,6 +108,14 @@ export default function SugerenciasView({ dash }) {
           </button>
         </div>
 
+        {/* 2.5.3: el mensaje con botón solo existe en «Solo formulario»; que se sepa dónde se personaliza */}
+        {modo === 'mensaje' && (
+          <p className="mb-3 rounded-xl border border-line bg-elevated/60 px-3 py-2 text-xs text-muted">
+            {t('dashboard.sugerencias_v.modeMessageHint')}{' '}
+            <button type="button" onClick={() => setModo('formulario')} className="font-semibold text-brand hover:underline">{t('dashboard.sugerencias_v.modeMessageHintCta')}</button>
+          </p>
+        )}
+
         {modo === 'formulario' && (
           <label className="mb-3 block">
             <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.sugerencias_v.formTemplate')}</span>

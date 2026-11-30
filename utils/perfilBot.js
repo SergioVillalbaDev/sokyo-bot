@@ -2,6 +2,8 @@
 // (Discord deja que cada servidor tenga su perfil del bot). El apodo es gratis; foto, banner y descripción son
 // de Pro (marca blanca de verdad). Si el servidor deja de ser Pro, se vuelven solos a los de Sokyo
 // (`quitarSinPro`, en el programador). Discord limita los cambios de perfil: uno cada 2 min por servidor.
+// 2.5.3: solo lo cambian los PROPIETARIOS del bot (utils/propietarios.js; la ruta lo comprueba). Lo que pone un
+// propietario no depende del plan (`porPropietario`: no se quita al dejar de ser Pro).
 const ServidorConfig = require('../models/ServidorConfig.js');
 const { esPro } = require('./billing.js');
 const { imagenDeDataUrl, ERROR_NO_IMAGEN } = require('./imagenes.js');
@@ -13,17 +15,18 @@ const ESPERA_MS = 2 * 60000;
 const ultimo = new Map(); // guildId → cuándo se cambió
 
 // Lo que se ve ahora (para el panel).
-function estado(guild, cfg) {
+function estado(guild, cfg, { propietario = false } = {}) {
     const me = guild?.members?.me;
     const p = cfg?.perfilBot || {};
     return {
         apodo: me?.nickname || null,
         avatarUrl: me?.avatar ? me.displayAvatarURL({ size: 256 }) : null,
         avatarSokyo: guild?.client?.user?.displayAvatarURL({ size: 256 }) || null,
-        bannerUrl: me?.banner ? (me.bannerURL?.({ size: 600 }) || null) : null,
+        // 2.5.3: Discord solo acepta tamaños potencia de 2 (con 600 lanzaba un error y el guardado salía «Fallo interno»).
+        bannerUrl: me?.banner ? (me.bannerURL?.({ size: 1024 }) || null) : null,
         bio: p.bio || null,
         nombreBot: guild?.client?.user?.username || 'Sokyo',
-        pro: esPro(cfg),
+        pro: propietario || esPro(cfg),
         esperaSeg: Math.max(0, Math.ceil(((ultimo.get(guild?.id) || 0) + ESPERA_MS - Date.now()) / 1000)),
         limites: { bio: BIO_MAX, apodo: APODO_MAX, mb: MAX_BYTES / 1048576 },
     };
@@ -31,9 +34,9 @@ function estado(guild, cfg) {
 
 // cambios: { apodo?: string|null, avatar?: dataURL|null, banner?: dataURL|null, bio?: string|null }
 // (undefined = no tocar; null = volver al de Sokyo). Devuelve { ok } o { error, codigo }.
-async function aplicar(guild, cfg, cambios = {}) {
+async function aplicar(guild, cfg, cambios = {}, { propietario = false } = {}) {
     if (!guild?.members?.me) return { error: 'El bot no está en ese servidor.', codigo: 'sinServidor' };
-    const pro = esPro(cfg);
+    const pro = propietario || esPro(cfg);
     const quiere = (k) => cambios[k] !== undefined;
     if (!pro && ['avatar', 'banner', 'bio'].some((k) => quiere(k) && cambios[k] !== null)) return { error: 'La foto, el banner y la descripción del bot son de Sokyo Pro.', codigo: 'pro' };
     const desde = ultimo.get(guild.id) || 0;
@@ -64,7 +67,7 @@ async function aplicar(guild, cfg, cambios = {}) {
         return { error: `Discord no ha aceptado el cambio: ${msg.slice(0, 140)}`, codigo: 'discord' };
     }
     await guild.members.fetchMe?.().catch(() => null);
-    const set = { 'perfilBot.actualizado': new Date() };
+    const set = { 'perfilBot.actualizado': new Date(), 'perfilBot.porPropietario': !!propietario };
     if (cuerpo.nick !== undefined) set['perfilBot.apodo'] = cuerpo.nick;
     if (cuerpo.bio !== undefined) set['perfilBot.bio'] = cuerpo.bio;
     if (cuerpo.avatar !== undefined) set['perfilBot.avatar'] = !!cuerpo.avatar;
@@ -78,7 +81,7 @@ async function quitarSinPro(client) {
     const lista = await ServidorConfig.find({ $or: [{ 'perfilBot.avatar': true }, { 'perfilBot.banner': true }, { 'perfilBot.bio': { $nin: [null, ''] } }] }).lean().catch(() => []);
     let n = 0;
     for (const cfg of lista) {
-        if (esPro(cfg)) continue;
+        if (esPro(cfg) || cfg.perfilBot?.porPropietario) continue;
         const guild = client.guilds.cache.get(cfg.guildId);
         // Si el bot ya no está en ese servidor, no hay nada que quitar: se limpia la marca para no mirarlo más.
         if (!guild) { await ServidorConfig.updateOne({ guildId: cfg.guildId }, { $set: { 'perfilBot.avatar': false, 'perfilBot.banner': false, 'perfilBot.bio': null } }).catch(() => {}); continue; }

@@ -13,6 +13,9 @@ import { isValidTheme, isPremiumTheme } from '../lib/themes';
 import { temaEfectivo, suscribirAspecto } from '../lib/aspecto';
 import { marcarEco } from './useDesdeServidor';
 
+// Siempre la misma lista vacía: una nueva en cada render haría que la campana se recalculara sin parar.
+const SIN_PENDIENTES = [];
+
 export function useDashboard() {
   // Tema persistido. Si el guardado es premium pero el plan no lo es, cae a 'lima'.
   const [theme, setThemeState] = useState(() => {
@@ -134,6 +137,8 @@ export function useDashboard() {
   const [eventos, setEventos] = useState([]);
   const [encuestas, setEncuestas] = useState([]);
   const [sugerencias, setSugerencias] = useState([]);
+  // 🔔 2.5.3: lo demás que espera al staff (presentaciones, verificaciones, solicitudes, confesiones) para la campana.
+  const [pendientesDe, setPendientes] = useState({ g: null, items: [] }); // de qué servidor son
   const [presentaciones, setPresentaciones] = useState([]);
   const [trivia, setTrivia] = useState([]); // banco de preguntas de la dinámica Trivia
   // Productividad: anuncios programados + presets de anuncio.
@@ -1741,7 +1746,9 @@ export function useDashboard() {
   // la campanita avise desde cualquier sitio del panel, no solo en tickets.
   useEffect(() => {
     if (!guildId) return;
-    const cargarNotificaciones = () => { cargarTickets(); cargarReportes(); cargarSugerencias(); };
+    const cargarPendientes = () => apiFetch(`/api/pendientes/${guildId}`).then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && Array.isArray(d.items)) setPendientes({ g: guildId, items: d.items }); }).catch(() => {});
+    const cargarNotificaciones = () => { cargarTickets(); cargarReportes(); cargarSugerencias(); cargarPendientes(); };
     cargarNotificaciones();
     const intervalo = setInterval(cargarNotificaciones, 30000);
     return () => clearInterval(intervalo);
@@ -1859,7 +1866,7 @@ export function useDashboard() {
     sorteos, crearSorteo, terminarSorteo, rerollSorteo, eliminarSorteo, cargarSorteos, cargarParticipantesSorteo,
     eventos, crearEvento, eliminarEvento, cargarEventos,
     encuestas, crearEncuesta, eliminarEncuesta, cargarEncuestas,
-    sugerencias, actualizarSugerencia, eliminarSugerencia, guardarConfigSugerencias, cargarSugerencias,
+    sugerencias, actualizarSugerencia, eliminarSugerencia, guardarConfigSugerencias, cargarSugerencias, pendientes: pendientesDe.g === guildId ? pendientesDe.items : SIN_PENDIENTES,
     presentaciones, eliminarPresentacion, guardarConfigPresentaciones, revisarPresentacion,
     // comunidad: dinámicas (config + banco de trivia)
     guardarDinamicas, trivia, cargarTrivia, crearTrivia, eliminarTrivia,

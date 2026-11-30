@@ -20,6 +20,7 @@ import {
   Vote, Handshake, Trophy, Award, Laugh, PawPrint, Medal, Coins, Heart, LifeBuoy,
   ShoppingBag, Palette,
 } from 'lucide-react';
+import { getStaffSession } from '../../lib/api';
 
 export const navSections = [
   { id: 'diario', groups: ['tickets', 'moderacion'] },
@@ -162,7 +163,7 @@ export const navGroups = [
       { tab: 'config-canales', icon: FolderTree, area: 'config', kw: 'canales categorias crear canal voz texto foro channels categories' },
       { tab: 'config-expresiones', icon: Smile, area: 'config', kw: 'emojis stickers expresiones' },
       { tab: 'config-acceso', icon: KeyRound, area: 'config', kw: 'acceso permisos staff quien entra al panel roles del panel access permissions' },
-      { tab: 'config-perfil-bot', icon: Palette, area: 'config', premium: true, kw: 'perfil del bot foto avatar banner descripcion bio apodo nombre marca blanca personalizar bot profile picture avatar banner bio nickname branding white label' },
+      { tab: 'config-perfil-bot', icon: Palette, area: 'config', soloOwner: true, kw: 'perfil del bot foto avatar banner descripcion bio apodo nombre marca blanca personalizar bot profile picture avatar banner bio nickname branding white label' },
       { tab: 'config-textos', icon: Type, area: 'config', kw: 'comandos prefijo idioma textos marca blanca commands prefix language' },
       { tab: 'config-cambios', icon: FileClock, area: 'config', kw: 'historial de cambios quien cambio deshacer volver atras restaurar como estaba auditoria change history undo revert who changed' },
       { tab: 'seg-backup', icon: DatabaseBackup, area: 'config', premium: true, kw: 'copia de seguridad backup exportar importar' },
@@ -199,7 +200,9 @@ export function ubicacion(tab) {
 }
 
 // ¿Puede ver este ítem? Propietario: todo. Si no, según su área de permisos.
-export const itemVisible = (item, permisos) => !item.area || !permisos || permisos[item.area] !== false;
+// `soloOwner` (2.5.3): solo para los propietarios del bot (p. ej. el perfil del bot), aunque estén en otro grupo.
+export const itemVisible = (item, permisos) => (!item.soloOwner || !!getStaffSession()?.owner)
+  && (!item.area || !permisos || permisos[item.area] !== false);
 
 // ¿Está bloqueado por el plan? (función de pago en un servidor Free; el propietario lo ve todo).
 export const bloqueadoPorPlan = (item, esPremium, esOwner) => !!item.premium && !esPremium && !esOwner;

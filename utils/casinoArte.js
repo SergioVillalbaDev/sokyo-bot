@@ -96,8 +96,10 @@ const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) =>
 // Es asíncrona y cede el turno cada pocos fotogramas: en la Raspberry Pi, una animación larga
 // (la carrera, el blackjack) bloqueaba el bot varios segundos y otros comandos no llegaban a tiempo.
 const ceder = () => new Promise((r) => setImmediate(r));
-async function aGif(frames, W, H, { repetir = false, tramado = 7 } = {}) {
-    const { GIFEncoder, quantize } = gifLib;
+// `nitidoFinal` (2.5.3): el último fotograma (el que se queda quieto) va con su propia paleta de 256 colores
+// y sin tramado. Con la paleta común de toda la animación las fotos (cartas) se veían borrosas y con grano.
+async function aGif(frames, W, H, { repetir = false, tramado = 7, nitidoFinal = false } = {}) {
+    const { GIFEncoder, quantize, applyPalette } = gifLib;
     const fila = new Float32Array(16);
     for (let k = 0; k < 16; k++) fila[k] = BAYER4[k] * tramado * 2;
     // 2.2.0: el tramado ya no se aplica a cada fotograma entero; se suma al buscar el color de los
@@ -135,7 +137,10 @@ async function aGif(frames, W, H, { repetir = false, tramado = 7 } = {}) {
     for (let i = 0; i < datos.length; i++) {
         const raw = datos[i];
         datos[i] = null;
-        if (!previo) {
+        if (nitidoFinal && previo && i === datos.length - 1) {
+            const pal = quantize(raw, 256);
+            gif.writeFrame(applyPalette(raw, pal), W, H, { palette: pal, delay: frames[i].delay, dispose: 1 });
+        } else if (!previo) {
             const a = new Uint32Array(raw.buffer, raw.byteOffset, N);
             previo = new Uint8Array(N);
             for (let p = 0; p < N; p++) previo[p] = buscar(a[p], tram[p]);

@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Palette, Upload, RotateCcw, Crown, Lock } from 'lucide-react';
-import { apiFetch } from '../../../lib/api';
+import { apiFetch, getStaffSession } from '../../../lib/api';
 import { prepararImagen, aDataUrl, textoErrorImagen } from '../../../lib/imagenes';
 import { tarjeta, campo, CabeceraTarjeta, Campo, Aviso, BotonGuardar } from './crecimientoShared';
 
@@ -62,6 +62,8 @@ export default function PerfilBotView({ dash }) {
     return () => { vivo = false; };
   }, [guildId, i18n.language, t]);
 
+  // 2.5.3: solo los propietarios del bot (la API también lo exige).
+  if (!getStaffSession()?.owner) return <Aviso tipo="alerta">{t('dashboard.perfilBot_v.soloPropietarios')}</Aviso>;
   if (!datos) return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
   if (datos.error) return <Aviso tipo="alerta">{datos.error}</Aviso>;
 

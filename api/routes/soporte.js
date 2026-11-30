@@ -4,6 +4,7 @@
 // GET. Los cambios pasan por el historial (utils/historialCambios.js) y se deshacen.
 //
 //   GET    /api/soporte/servidores              → todos, con lo que tienen activado
+//   GET    /api/soporte/errores                 → últimos errores del bot (en memoria)
 //   GET    /api/soporte/:guildId                → configuración, canales, roles y diagnóstico
 //   GET    /api/soporte/:guildId/cambios        → últimos cambios (de cualquiera)
 //   PATCH  /api/soporte/:guildId                → { set: { 'ruta.con.puntos': valor }, unset: ['ruta'] }
@@ -57,6 +58,9 @@ module.exports = ({ client }) => {
         }).sort((a, b) => b.miembros - a.miembros);
         res.json({ total: lista.length, servidores: lista });
     });
+
+    // 2.5.3: los últimos errores del bot (botón o comando, código y mensaje) para arreglarlos sin entrar a la Pi.
+    router.get('/soporte/errores', (req, res) => res.json({ errores: require('../../utils/erroresDiscord.js').erroresRecientes() }));
 
     router.get('/soporte/:guildId', async (req, res) => {
         try {

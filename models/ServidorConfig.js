@@ -48,6 +48,7 @@ const ServidorConfigSchema = new mongoose.Schema({
         banner: { type: Boolean, default: false },
         bio: { type: String, default: null },
         actualizado: { type: Date, default: null },
+        porPropietario: { type: Boolean, default: false }, // 2.5.3: lo puso un propietario del bot (no se quita al dejar de ser Pro)
     },
     panelCuenta: {                                                                     // mensaje fijo «Mi cuenta» (/panel-cuenta o el panel web)
         canalId: { type: String, default: null },

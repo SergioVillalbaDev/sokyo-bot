@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.2.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.5.3.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,26 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.5.3 **Arreglos que pidió el dueño** (test `test/arreglos253.test.js`):
+  - **Perfil del bot**: el banner daba «Fallo interno» porque `estado()` pedía `bannerURL({ size: 600 })` y Discord solo
+    acepta potencias de 2 (lanzaba después de cambiarlo). Ahora 1024. La sección es **solo de propietarios del bot**:
+    rutas con `soloPropietarios` (403 `codigo: 'propietario'`), ítem del menú con `soloOwner: true` (`itemVisible` lo mira
+    con `getStaffSession().owner`; vale para cualquier ítem), y lo que pone un propietario no pide Pro ni se quita al dejar
+    de serlo (`perfilBot.porPropietario`, `aplicar(…, { propietario })`).
+  - **Cartas nítidas**: `gifSobre` dibuja a 1,5× (una carta, lienzo de 460 de ancho) o 1,25× (sobres) con `E` y
+    `ctx.scale`; `aGif(…, { nitidoFinal: true })` escribe el último fotograma con su propia paleta (tabla de color local,
+    sin tramado). `tarjetaCarta` a 450 × 675.
+  - **Errores de la propia interacción** (`erroresDiscord.responderError`): 40060/10062/10015 e `InteractionAlreadyReplied`
+    no se enseñan como «😵 Algo ha fallado» (salía debajo de una tirada gratis que sí se había jugado; no se pudo
+    reproducir ni con el simulador). Todos se apuntan (sin datos personales) y el soporte los ve en
+    **`GET /api/soporte/errores`** (en memoria, últimos 60): mirar ahí antes de adivinar un fallo de la Pi.
+  - **Campana del panel**: `GET /api/pendientes/:guildId` (`api/routes/pendientes.js`, cada tipo con su área) →
+    presentaciones por aprobar, verificaciones con aprobación (`SolicitudEntrada`), solicitudes y confesiones (sin autor).
+    `useDashboard` lo carga con tickets/reportes/sugerencias cada 30 s (`pendientes`); `Header.jsx` los agrupa
+    (`TIPOS_PENDIENTES`, textos `header.notifPendientes.*`) y se descartan igual (x, «marcar todo», visitar la sección).
+  - **Sugerencias**: el mensaje «Nueva sugerencia» solo existe (y se edita) en «Solo formulario»; en «Mensaje» el panel
+    lo explica con un enlace para cambiar. `panelesSugerenciaEnCanal` encuentra los del bot sin apuntar (de antes de 1.9.14
+    o de cambiar de modo): al publicar se aprovecha el último y se borran los repetidos; al salir del modo se quitan todos.
 - 2.5.2 **Segunda revisión de fallos** (tests en `test/revision252.test.js` y `test/pagos.test.js`):
   - Automod: `enlacesPermitidos` mira el DOMINIO de cada enlace (antes bastaba con que el dominio de la lista blanca
     apareciera en el texto) y `events/messageUpdate.js` pasa lo editado por `revisarMensaje(…, { edicion: true })` (sin
