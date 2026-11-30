@@ -539,6 +539,17 @@ function contenidoPanelSugerencias(cfg, guild = null) {
     });
 }
 
+// 2.5.3: mensajes «Nueva sugerencia» del bot en ese canal (los últimos 50). Los de antes de 1.9.14, o los que se
+// quedaron al cambiar de modo, no estaban apuntados: no se podían personalizar y podía haber varios.
+async function panelesSugerenciaEnCanal(canal) {
+    const yo = canal?.client?.user?.id;
+    if (!yo || !canal?.messages?.fetch) return [];
+    const lista = await canal.messages.fetch({ limit: 50 }).catch(() => null);
+    if (!lista) return [];
+    const esPanel = (m) => m.author?.id === yo && (m.components || []).some((f) => (f.components || []).some((c) => String(c.customId || c.data?.custom_id || '').startsWith('sug_nueva:')));
+    return [...lista.values()].filter(esPanel).sort((a, b) => b.createdTimestamp - a.createdTimestamp);
+}
+
 // Publica el mensaje con el botón en el canal de sugerencias (modo formulario) y
 // bloquea el chat libre del canal (deja solo el botón para sugerir) o, si ya está,
 // lo actualiza: antes salía uno nuevo en cada guardado del panel. Con `soloEditar`
@@ -548,8 +559,15 @@ async function publicarPanelSugerencias(client, guildId, cfg, { soloEditar = fal
         if (cfg?.sugerenciasModo !== 'formulario' || !cfg.canalSugerencias) return false;
         const canal = await client.channels.fetch(cfg.canalSugerencias).catch(() => null);
         if (!canal?.isTextBased()) return false;
-        const mensajeId = cfg.sugerenciasPanel && cfg.sugerenciasPanel.mensajeId;
+        let mensajeId = cfg.sugerenciasPanel && cfg.sugerenciasPanel.mensajeId;
         if (soloEditar && !mensajeId) return false;
+        // 2.5.3: si ya hay mensajes «Nueva sugerencia» del bot que no estaban apuntados, se aprovecha el último
+        // (se edita con lo personalizado) y los demás se quitan: nunca dos botones iguales en el canal.
+        if (!soloEditar) {
+            const viejos = await panelesSugerenciaEnCanal(canal);
+            if (!mensajeId && viejos.length) mensajeId = viejos[0].id;
+            for (const m of viejos) if (m.id !== mensajeId) await m.delete().catch(() => {});
+        }
 
         // Bloquear el envío de mensajes a @everyone (el bot sí puede; el botón funciona).
         // Si ya estaba bloqueado por el staff, se apunta para no abrirlo al salir del modo.
@@ -568,7 +586,7 @@ async function publicarPanelSugerencias(client, guildId, cfg, { soloEditar = fal
 
         const payload = contenidoPanelSugerencias({ ...(cfg.toObject ? cfg.toObject() : cfg), guildId }, canal.guild);
         const { mensaje, nuevo } = await editarOPublicar(canal, mensajeId, payload, { soloEditar });
-        if (mensaje && nuevo) await ServidorConfig.updateOne({ guildId }, { $set: { 'sugerenciasPanel.mensajeId': mensaje.id } }).catch(() => {});
+        if (mensaje && (nuevo || mensaje.id !== (cfg.sugerenciasPanel && cfg.sugerenciasPanel.mensajeId))) await ServidorConfig.updateOne({ guildId }, { $set: { 'sugerenciasPanel.mensajeId': mensaje.id } }).catch(() => {});
         return !!mensaje;
     } catch (e) { console.error('Panel sugerencias:', e.message); return false; }
 }
@@ -586,6 +604,8 @@ async function quitarPanelSugerencias(client, guildId, cfgAntes) {
             const id = cfgAntes.sugerenciasPanel && cfgAntes.sugerenciasPanel.mensajeId;
             const msg = id ? await canal.messages.fetch(id).catch(() => null) : null;
             if (msg) await msg.delete().catch(() => {});
+            // 2.5.3: y los que se quedaron sin apuntar (de antes), para que no quede un botón suelto.
+            for (const m of await panelesSugerenciaEnCanal(canal)) if (m.id !== id) await m.delete().catch(() => {});
         }
         await ServidorConfig.updateOne({ guildId }, { $set: { 'sugerenciasPanel.mensajeId': null, 'sugerenciasPanel.bloqueado': null } }).catch(() => {});
     } catch (e) { console.error('Quitar panel sugerencias:', e.message); }
@@ -1094,7 +1114,7 @@ module.exports = {
     publicarEvento, manejarAvisoEvento,
     // sugerencias
     manejarMensajeSugerencia, manejarVotoSugerencia, refrescarSugerencia,
-    publicarPanelSugerencias, quitarPanelSugerencias, contenidoPanelSugerencias, defectoPanelSugerencias,
+    publicarPanelSugerencias, quitarPanelSugerencias, contenidoPanelSugerencias, defectoPanelSugerencias, panelesSugerenciaEnCanal,
     abrirModalSugerencia, procesarModalSugerencia,
     // presentaciones
     publicarPanelPresentacion, contenidoPanelPresentacion, defectoPanelPresentacion,

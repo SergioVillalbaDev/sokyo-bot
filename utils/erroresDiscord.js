@@ -41,6 +41,34 @@ function explicarError(error, idioma) {
     return { texto: t(idioma, '😵 Algo ha fallado al hacerlo. Prueba otra vez; si sigue, mira «¿Algo no funciona?» en el panel.', '😵 Something went wrong. Try again; if it keeps happening, check “Something not working?” in the panel.'), tab: diag };
 }
 
+// 2.5.3: errores de la propia interacción que NO hay que enseñar como «Algo ha fallado»: ya estaba contestada
+// (otra parte del bot respondió antes, o Discord la reenvió), o ha caducado. Lo que la persona pidió ya salió
+// (o no se puede contestar): un «😵 Algo ha fallado» debajo del resultado solo confunde.
+const DE_LA_INTERACCION = new Set([40060, 10062, 10015, 'InteractionAlreadyReplied', 'InteractionNotReplied']);
+const esDeLaInteraccion = (e) => !!e && (DE_LA_INTERACCION.has(e.code) || /already been acknowledged|Unknown interaction/i.test(String(e.message || '')));
+
+// Los últimos errores (en memoria, sin datos personales: qué botón o comando, el código y el mensaje). Los ve el
+// soporte en GET /api/soporte/errores para arreglarlos sin tener que entrar a la Raspberry.
+const recientes = [];
+function apuntarError(e, { donde = null, guildId = null } = {}) {
+    try {
+        recientes.unshift({ en: new Date().toISOString(), donde: donde ? String(donde).slice(0, 120) : null, guildId, codigo: e?.code ?? e?.status ?? null,
+            mensaje: String(e?.message || e).slice(0, 400), pila: String(e?.stack || '').split('\n').slice(1, 5).map((l) => l.trim()).join(' | ').slice(0, 600),
+            ignorado: esDeLaInteraccion(e) });
+        if (recientes.length > 60) recientes.length = 60;
+    } catch (_) { /* apuntar no puede romper nada */ }
+}
+const erroresRecientes = () => recientes.slice();
+
+// Contesta a una interacción con el error explicado (o nada si era de la propia interacción). Lo usan los
+// manejadores generales de events/interactionCreate.js y utils/interaccionesComunidad.js.
+async function responderError(interaction, e, idioma) {
+    apuntarError(e, { donde: interaction?.customId || (interaction?.commandName ? `/${interaction.commandName}` : null), guildId: interaction?.guildId || null });
+    if (esDeLaInteraccion(e) || !interaction) return;
+    const msg = respuestaError(e, idioma);
+    await (interaction.replied || interaction.deferred ? interaction.followUp(msg) : interaction.reply(msg)).catch(() => {});
+}
+
 // Mensaje listo para responder (privado si es una interacción).
 function respuestaError(error, idioma, { privado = true } = {}) {
     const { texto, tab } = explicarError(error, idioma);
@@ -50,4 +78,4 @@ function respuestaError(error, idioma, { privado = true } = {}) {
     return msg;
 }
 
-module.exports = { explicarError, respuestaError, permisosQueFaltan, nombrePermiso, NOMBRES };
+module.exports = { explicarError, respuestaError, responderError, esDeLaInteraccion, apuntarError, erroresRecientes, permisosQueFaltan, nombrePermiso, NOMBRES };

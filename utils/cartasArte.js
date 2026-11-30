@@ -159,7 +159,8 @@ function dibujarDorso(ctx, x, y, w, h, color) {
 async function tarjetaCarta(id, { estrellas = 1, idioma = 'es', holo = false } = {}) {
     if (!A.listo()) return null;
     const img = await A.imagenCompanero(id);
-    const W = 300; const H = 450;
+    // 2.5.3: a 1,5× (antes 300 × 450): en Discord se veía borrosa.
+    const W = 450; const H = 675;
     const { c, ctx } = A.lienzo(W, H);
     dibujarCarta(ctx, 0, 0, W, H, id, { estrellas, img, idioma, brillo: 0.45, holo });
     return c.toBuffer('image/png');
@@ -220,7 +221,10 @@ function dibujarSobre(ctx, cx, cy, color, emoji, nombre, sub, { brillo = 0, rasg
 }
 async function gifSobre(sobre, cartas, { idioma = 'es', color = '#8b5cf6', emoji = '🃏', nombre = null, sub: subtitulo = null } = {}) {
     if (!A.listo()) return null;
-    const W = 720; const H = 440; const CW = 190; const CH = 285;
+    // 2.5.3: se dibuja a 1,5× (E) y, con una sola carta, en un lienzo más estrecho para que Discord no la
+    // encoja; el último fotograma lleva su propia paleta (aGif `nitidoFinal`). Antes la carta se veía borrosa.
+    const E = cartas.length === 1 ? 1.5 : 1.25;
+    const W = cartas.length === 1 ? 460 : 720; const H = 440; const CW = 190; const CH = 285;
     const en = idioma === 'en';
     const def = require('./cartasNucleo.js').SOBRES[sobre];
     const nombrePack = nombre || (def ? (en ? def.en : def.es).toUpperCase() : (en ? 'CARD PACK' : 'SOBRE'));
@@ -228,12 +232,13 @@ async function gifSobre(sobre, cartas, { idioma = 'es', color = '#8b5cf6', emoji
     const huecos = cartas.map((_, i) => W / 2 - (cartas.length * CW + (cartas.length - 1) * 45) / 2 + i * (CW + 45));
     const Y = 70;
     // Fondo fijo (se pinta una vez)
-    const { c: fondoC, ctx: fx } = A.lienzo(W, H);
+    const { c: fondoC, ctx: fx } = A.lienzo(W * E, H * E);
+    fx.scale(E, E);
     const fondo = fx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.75); fondo.addColorStop(0, SPR.oscurecer(color, 0.55)); fondo.addColorStop(1, '#020617');
     fx.fillStyle = fondo; fx.fillRect(0, 0, W, H);
     for (let i = 0; i < 60; i++) { fx.fillStyle = `rgba(226,232,240,${0.1 + ((i * 37) % 10) / 20})`; fx.beginPath(); fx.arc((i * 131) % W, (i * 71) % H, (i % 3) * 0.6 + 0.4, 0, Math.PI * 2); fx.fill(); }
     const frames = [];
-    const cuadro = (pinta, delay) => { const { ctx } = A.lienzo(W, H); ctx.drawImage(fondoC, 0, 0); pinta(ctx); frames.push({ ctx, delay }); };
+    const cuadro = (pinta, delay) => { const { ctx } = A.lienzo(W * E, H * E); ctx.drawImage(fondoC, 0, 0); ctx.scale(E, E); pinta(ctx); frames.push({ ctx, delay }); };
     const rz = (c) => (c.id ? K.RAREZAS[K.def(c.id).rareza] : K.RAREZAS.comun);
     const sub = subtitulo || (en ? `ANIME CARDS · ${cartas.length} CARDS` : `CARTAS ANIME · ${cartas.length} CARTAS`);
     // 1) El sobre brilla y tiembla cada vez más
@@ -261,7 +266,8 @@ async function gifSobre(sobre, cartas, { idioma = 'es', color = '#8b5cf6', emoji
     // Las caras que no se mueven (sin holo ni brillo de legendaria) se pintan una vez.
     const caras = cartas.map((c, i) => {
         if (!c.id || c.holo || rz(c).orden >= 3) return null;
-        const { c: lz, ctx } = A.lienzo(CW, CH);
+        const { c: lz, ctx } = A.lienzo(Math.round(CW * E), Math.round(CH * E));
+        ctx.scale(E, E);
         dibujarCarta(ctx, 0, 0, CW, CH, c.id, { estrellas: c.estrellas, img: imgs[i], idioma });
         return lz;
     });
@@ -294,7 +300,7 @@ async function gifSobre(sobre, cartas, { idioma = 'es', color = '#8b5cf6', emoji
                 A.redondeado(ctx, -CW / 2, 0, CW, CH, 14); ctx.fillStyle = '#1f2937'; ctx.fill();
                 ctx.fillStyle = '#fde047'; ctx.textAlign = 'center'; ctx.font = `900 40px ${FUENTE}`; ctx.fillText('🪙', 0, CH / 2);
                 ctx.font = `bold 14px ${FUENTE}`; ctx.fillStyle = '#e2e8f0'; ctx.fillText(`+${c.devuelto}`, 0, CH / 2 + 30);
-            } else if (caras[i]) ctx.drawImage(caras[i], -CW / 2, 0);
+            } else if (caras[i]) ctx.drawImage(caras[i], -CW / 2, 0, CW, CH);
             else dibujarCarta(ctx, -CW / 2, 0, CW, CH, c.id, { estrellas: c.estrellas, img: imgs[i], idioma, brillo: ((g * 0.08) % 1.4), holo: !!c.holo });
             ctx.restore();
             if (estado[i] && !c.quitada) {
@@ -327,7 +333,7 @@ async function gifSobre(sobre, cartas, { idioma = 'es', color = '#8b5cf6', emoji
     // Brillo final (las holo y legendarias se siguen moviendo un poco) y se queda quieto
     for (let f = 0; f < 6; f++) cuadro((ctx) => pintarCartas(ctx, g++), 90);
     cuadro((ctx) => pintarCartas(ctx, g++), 9000);
-    return A.aGif(frames, W, H);
+    return A.aGif(frames, W * E, H * E, { nitidoFinal: true });
 }
 
 // Álbum: las mejores cartas que tiene alguien (hasta 18), en cuadrícula.

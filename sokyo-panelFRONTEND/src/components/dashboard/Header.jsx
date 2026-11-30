@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Search, Bell, HelpCircle, Menu, ChevronRight, ChevronsUpDown, Ticket as TicketIcon, Flag, Lightbulb, X, CheckCircle2, CheckCheck, SlidersHorizontal, Check, LayoutDashboard, PlayCircle, ArrowLeft } from 'lucide-react';
+import { Search, Bell, HelpCircle, Menu, ChevronRight, ChevronsUpDown, Ticket as TicketIcon, Flag, Lightbulb, ClipboardList, UserCheck, ClipboardCheck, MessageSquareHeart, X, CheckCircle2, CheckCheck, SlidersHorizontal, Check, LayoutDashboard, PlayCircle, ArrowLeft } from 'lucide-react';
 import { metaKey, ubicacion } from './navConfig';
 import { startOnboarding, startSectionTour, hasSectionTour } from '../../lib/onboarding';
 import OwnerBadge from './OwnerBadge';
@@ -21,7 +21,15 @@ import BotonPreferencias, { OpcionesComodidad } from './Preferencias';
 // visitar el panel de esa categoría o pulsar la "x" se marcan como vistas y
 // dejan de aparecer en la campanita, aunque sigan pendientes en el backend.
 const CLAVE_VISTOS = 'sokyoNotifVistas';
-const vistosVacio = () => ({ tickets: [], reportes: [], sugerencias: [] });
+// 2.5.3: además, lo que llega de /api/pendientes (presentaciones, verificaciones, solicitudes y confesiones).
+const TIPOS_PENDIENTES = {
+  presentaciones: { icon: ClipboardList, color: 'brand' },
+  verificaciones: { icon: UserCheck, color: 'warn' },
+  solicitudes: { icon: ClipboardCheck, color: 'brand' },
+  confesiones: { icon: MessageSquareHeart, color: 'warn' },
+};
+const SIN_PENDIENTES = [];
+const vistosVacio = () => ({ tickets: [], reportes: [], sugerencias: [], ...Object.fromEntries(Object.keys(TIPOS_PENDIENTES).map((k) => [k, []])) });
 const cargarVistos = (guildId) => {
   try {
     const todo = JSON.parse(localStorage.getItem(CLAVE_VISTOS) || '{}');
@@ -109,7 +117,7 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
   const {
     activeTab, theme, setTheme, temasPremium, esPremium, servidorInfo,
     ticketsReales, servidores, guildId, setMostrarSelectorServidor,
-    setActiveTab, verMensajes, reportes, sugerencias,
+    setActiveTab, verMensajes, reportes, sugerencias, pendientes = SIN_PENDIENTES,
   } = dash;
   const [notifAbiertas, setNotifAbiertas] = useState(false);
   const [prefsAbiertas, setPrefsAbiertas] = useState(false);
@@ -159,7 +167,9 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
   const ticketsAbiertosList = (ticketsReales || []).filter((tk) => tk.estado !== 'Cerrado' && !vistos.tickets.includes(tk.canalId));
   const reportesPendientesList = (reportes || []).filter((r) => r.estado === 'pendiente' && !vistos.reportes.includes(r._id));
   const sugerenciasPendientesList = (sugerencias || []).filter((s) => s.estado === 'pendiente' && !vistos.sugerencias.includes(s._id));
-  const totalNotificaciones = ticketsAbiertosList.length + reportesPendientesList.length + sugerenciasPendientesList.length;
+  const otrosPendientes = (pendientes || []).filter((p) => TIPOS_PENDIENTES[p.tipo] && !(vistos[p.tipo] || []).includes(p.id));
+  const gruposPendientes = Object.keys(TIPOS_PENDIENTES).map((tipo) => ({ tipo, lista: otrosPendientes.filter((p) => p.tipo === tipo) })).filter((g) => g.lista.length > 0);
+  const totalNotificaciones = ticketsAbiertosList.length + reportesPendientesList.length + sugerenciasPendientesList.length + otrosPendientes.length;
 
   // Cerrar el panel (clic fuera, Esc o la campana) NO descarta nada: descartar
   // es siempre una acción explícita (la X, "Marcar todo como leído" o visitar la sección).
@@ -169,6 +179,7 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
     if (ticketsAbiertosList.length) marcarVistos('tickets', ticketsAbiertosList.map((tk) => tk.canalId));
     if (reportesPendientesList.length) marcarVistos('reportes', reportesPendientesList.map((r) => r._id));
     if (sugerenciasPendientesList.length) marcarVistos('sugerencias', sugerenciasPendientesList.map((s) => s._id));
+    for (const g of gruposPendientes) marcarVistos(g.tipo, g.lista.map((p) => p.id));
   };
 
   // Poda: lo descartado que ya no existe (borrado) se olvida para no crecer sin límite.
@@ -178,25 +189,30 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
     const idsTickets = new Set((ticketsReales || []).map((x) => x.canalId));
     const idsReportes = new Set((reportes || []).map((r) => r._id));
     const idsSugerencias = new Set((sugerencias || []).map((s) => s._id));
+    const idsPendientes = new Set((pendientes || []).map((p) => p.id));
     setVistos((prev) => {
       const podado = {
         tickets: prev.tickets.filter((id) => idsTickets.has(id)),
         reportes: prev.reportes.filter((id) => idsReportes.has(id)),
         sugerencias: prev.sugerencias.filter((id) => idsSugerencias.has(id)),
+        // Sin lista todavía (cargando), no se olvida nada de estos tipos.
+        ...Object.fromEntries(Object.keys(TIPOS_PENDIENTES).map((k) => [k, idsPendientes.size ? (prev[k] || []).filter((id) => idsPendientes.has(id)) : (prev[k] || [])])),
       };
       guardarVistos(guildId, podado);
       return podado;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ticketsReales, reportes, sugerencias]);
+  }, [ticketsReales, reportes, sugerencias, pendientes]);
 
   // Visitar la sección de una categoría descarta sus avisos.
   useEffect(() => {
     if (activeTab === 'tickets-gestion') marcarVistos('tickets', (ticketsReales || []).filter((x) => x.estado !== 'Cerrado').map((x) => x.canalId));
     else if (activeTab === 'mod-reportes') marcarVistos('reportes', (reportes || []).filter((r) => r.estado === 'pendiente').map((r) => r._id));
     else if (activeTab === 'com-sugerencias') marcarVistos('sugerencias', (sugerencias || []).filter((s) => s.estado === 'pendiente').map((s) => s._id));
+    const deAqui = (pendientes || []).filter((p) => p.tab === activeTab && TIPOS_PENDIENTES[p.tipo]);
+    if (deAqui.length) marcarVistos(deAqui[0].tipo, deAqui.map((p) => p.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, ticketsReales, reportes, sugerencias]);
+  }, [activeTab, ticketsReales, reportes, sugerencias, pendientes]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Cierra los desplegables al hacer clic fuera o con Esc.
@@ -395,6 +411,21 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
                           ))}
                         </NotifGroup>
                       )}
+                      {gruposPendientes.map((g) => (
+                        <NotifGroup key={g.tipo} label={t(`dashboard.header.notifPendientes.${g.tipo}`)}>
+                          {g.lista.map((p) => (
+                            <NotifItem
+                              key={p.id}
+                              icon={TIPOS_PENDIENTES[p.tipo].icon}
+                              color={TIPOS_PENDIENTES[p.tipo].color}
+                              titulo={p.titulo || t(`dashboard.header.notifPendientes.${g.tipo}`)}
+                              fecha={p.fecha}
+                              onClick={() => { setActiveTab(p.tab); cerrarNotif(); }}
+                              onDismiss={(e) => descartarNotif(p.tipo, p.id, e)}
+                            />
+                          ))}
+                        </NotifGroup>
+                      ))}
                       {sugerenciasPendientesList.length > 0 && (
                         <NotifGroup label={t('dashboard.header.notifSugerencias')}>
                           {sugerenciasPendientesList.map((s) => (

@@ -58,9 +58,7 @@ async function manejar(interaction, client) {
         }
     } catch (e) {
         console.error(`Interacción ${id}:`, e);
-        const { respuestaError } = require('./erroresDiscord.js');
-        const msg = respuestaError(e, interaction.locale?.startsWith('es') ? 'es' : 'en');
-        (interaction.replied || interaction.deferred ? interaction.followUp(msg) : interaction.reply(msg)).catch(() => {});
+        await require('./erroresDiscord.js').responderError(interaction, e, interaction.locale?.startsWith('es') ? 'es' : 'en');
         return true;
     }
     return false;

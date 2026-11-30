@@ -11,7 +11,7 @@ const { getConfigCached } = require('../utils/config.js');
 const { t } = require('../utils/i18n.js');
 const { adaptarTextosAlIdioma, nombreUrgencia } = require('../utils/textosPorDefecto.js');
 const { botonWeb, botonAbrirCuenta, responderBotonCuenta } = require('../utils/cuenta.js');
-const { respuestaError } = require('../utils/erroresDiscord.js');
+const { responderError } = require('../utils/erroresDiscord.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 
 // --- Paneles de roles: botón de rol o de verificación ---
@@ -192,8 +192,7 @@ module.exports = {
             } catch (e) {
                 console.error('Error en slash command:', e);
                 // Qué ha pasado en palabras normales y, si se arregla en el panel, el botón.
-                const msg = respuestaError(e, await idiomaInteraccion(interaction, cfgSlash));
-                (interaction.replied || interaction.deferred ? interaction.followUp(msg) : interaction.reply(msg)).catch(() => {});
+                await responderError(interaction, e, await idiomaInteraccion(interaction, cfgSlash).catch(() => 'es'));
             }
             return;
         }
@@ -217,8 +216,7 @@ module.exports = {
             const cfgCtx = await getConfigCached(interaction.guildId).catch(() => null);
             try { await comando.execute(interaction, client, cfgCtx); } catch (e) {
                 console.error('Error en menú contextual:', e);
-                const msg = respuestaError(e, await idiomaInteraccion(interaction, cfgCtx));
-                (interaction.replied || interaction.deferred ? interaction.followUp(msg) : interaction.reply(msg)).catch(() => {});
+                await responderError(interaction, e, await idiomaInteraccion(interaction, cfgCtx).catch(() => 'es'));
             }
             return;
         }
