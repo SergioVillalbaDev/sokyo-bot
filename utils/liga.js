@@ -51,7 +51,7 @@ async function sumarPuntos(guildId, campo, puntos, mes = N.mesClave()) {
 
 // Un voto en top.gg: suma para cada servidor de la Liga donde esté quien vota.
 async function alVotar(client, userId) {
-    const cfgs = await ServidorConfig.find({ 'liga.activo': true }).select('guildId').lean();
+    const cfgs = await ServidorConfig.find({ guildId: { $nin: require('./servidorPruebas.js').lista() }, 'liga.activo': true }).select('guildId').lean();
     let n = 0;
     for (const cfg of cfgs) {
         const guild = client.guilds.cache.get(cfg.guildId);
@@ -66,7 +66,7 @@ async function alVotar(client, userId) {
 
 // Impulsar con oro (tope diario por persona, en todos los servidores juntos).
 async function impulsar(guildId, userId, cfg, oro, idioma) {
-    if (!cfg?.liga?.activo) return { error: t(idioma, '🏆 Este servidor no está en la Liga Sokyo.', '🏆 This server isn’t in the Sokyo League.') };
+    if (!cfg?.liga?.activo || require('./servidorPruebas.js').esPruebas(guildId)) return { error: t(idioma, '🏆 Este servidor no está en la Liga Sokyo.', '🏆 This server isn’t in the Sokyo League.') };
     const cantidad = Math.floor((parseInt(oro, 10) || 0) / ORO_POR_PUNTO) * ORO_POR_PUNTO;
     if (cantidad < ORO_POR_PUNTO) return { error: t(idioma, `Lo mínimo son 🪙 ${ORO_POR_PUNTO} (1 punto).`, `The minimum is 🪙 ${ORO_POR_PUNTO} (1 point).`) };
     const dia = N.diaClave();
@@ -164,7 +164,7 @@ async function cerrarMes(client, ahora = new Date()) {
     try { require('./paginaPublica.js').olvidarDirectorio(); } catch { /* opcional */ }
     const top = participantes.slice(0, 10).map((x, i) => ({ ...datosGuild(client, x.guildId), posicion: i + 1, puntos: x.puntos, division: divisionDe(x.puntos).id }));
     const posiciones = new Map(participantes.map((x, i) => [x.guildId, { puntos: x.puntos, posicion: i + 1 }]));
-    const cfgs = await ServidorConfig.find({ 'liga.activo': true }).select('guildId idioma liga mascota').lean();
+    const cfgs = await ServidorConfig.find({ guildId: { $nin: require('./servidorPruebas.js').lista() }, 'liga.activo': true }).select('guildId idioma liga mascota').lean();
     for (const cfg of cfgs) {
         const canal = await canalLiga(client, cfg);
         if (!canal) continue;
@@ -216,7 +216,7 @@ async function prepararCombates(client, ahora = new Date()) {
     if (ahora.getUTCHours() < HORA_ANUNCIO || ahora.getUTCHours() >= HORA_COMBATE) return 0;
     const dia = N.diaClave(ahora);
     try { await LigaMes.create({ mes: `combates:${dia}` }); } catch { return 0; } // ya preparados hoy
-    const cfgs = await ServidorConfig.find({ 'liga.activo': true, 'liga.combates': { $ne: false } }).select('guildId idioma liga mascota').lean();
+    const cfgs = await ServidorConfig.find({ guildId: { $nin: require('./servidorPruebas.js').lista() }, 'liga.activo': true, 'liga.combates': { $ne: false } }).select('guildId idioma liga mascota').lean();
     const porGuild = new Map(cfgs.map((c) => [c.guildId, c]));
     const mascotas = await Mascota.find({ guildId: { $in: cfgs.map((c) => c.guildId) }, estado: 'viva', hibernando: { $ne: true } }).lean();
     const lista = mascotas.filter((m) => client.guilds.cache.has(m.guildId)).map((m) => ({ guildId: m.guildId, poder: N.poderDe(m), m }));

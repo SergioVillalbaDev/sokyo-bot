@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.5.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.5.6.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,11 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.5.6 **Servidor de pruebas** (`utils/servidorPruebas.js`, test `test/pruebas256.test.js`): Tokyto (`1489043524509761588`,
+  fijo en el código) y los de `SERVIDORES_PRUEBAS`. Oro que no se acaba (`economia.obtenerUsuario` rellena hasta `SALDO` =
+  1.000 millones si baja de `RELLENO`; `cobrar` sube antes a `max(SALDO, cantidad)`), Pro (`billing.nivel`), casino sin
+  `limiteDiario`, `/diario` y tirada gratis sin espera, y fuera de la Liga (`impulsar` y las búsquedas de `liga.js` con
+  `$nin: lista()`). Lo que gasta oro con un `$gte` directo en `Monedero` también pasa (el saldo ya es enorme).
 - 2.5.5 **Imágenes de mensajes borrados en el registro** (`utils/imagenesBorradas.js`, test `test/registro255.test.js`): el
   enlace de Discord de un adjunto deja de valer al borrar el mensaje. `events/messageDelete.js` → `copiar(guildId, adjuntos)`
   baja cada imagen al momento (proxyURL, 8 s, ≤15 MB, 4 por mensaje; GIF = primer fotograma) y la guarda como WebP ≤640 px
