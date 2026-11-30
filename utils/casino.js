@@ -74,7 +74,8 @@ async function apostar({ guildId, canalId, userId, cfg, juego, cantidad }) {
     if (c.juegos && c.juegos[juego] === false) return { fallo: 'juego' };
     if (c.canalId && canalId && c.canalId !== canalId) return { fallo: 'canal' };
     const perfil = await PerfilCasino.findOne({ guildId, userId }).lean();
-    const ok = C.comprobarApuesta(cantidad, c, perfil || {});
+    // 2.5.6: en un servidor de pruebas no hay tope de pérdidas al día.
+    const ok = C.comprobarApuesta(cantidad, require('./servidorPruebas.js').esPruebas(guildId) ? { ...c, limiteDiario: 0 } : c, perfil || {});
     if (ok.fallo) return ok;
     // 1.32.0: juego responsable. Tras muchas seguidas sin ganar, un aviso (una vez por racha) y no se juega esa vez.
     if (C.tocaAviso(perfil || {})) {
@@ -991,7 +992,7 @@ async function diaria({ interaction, client, cfg, idioma }) {
     const c = cfg?.casino;
     if (!c?.activo) return { error: textoFallo({ fallo: 'apagado' }, idioma) };
     if (!esPrivado(interaction) && fueraDelCasino(cfg, interaction.channelId)) return { error: textoFallo({ fallo: 'canal' }, idioma, c) };
-    const hace = new Date(Date.now() - 20 * 3600000);
+    const hace = require('./servidorPruebas.js').esPruebas(interaction.guildId) ? new Date(Date.now() + 60000) : new Date(Date.now() - 20 * 3600000); // pruebas: sin espera
     await PerfilCasino.updateOne({ guildId: interaction.guildId, userId: interaction.user.id }, { $setOnInsert: { jugadas: 0 } }, { upsert: true });
     const r = await PerfilCasino.findOneAndUpdate({ guildId: interaction.guildId, userId: interaction.user.id, $or: [{ ultimaDiaria: null }, { ultimaDiaria: { $lt: hace } }] }, { $set: { ultimaDiaria: new Date() } });
     if (!r) {

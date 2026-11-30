@@ -67,6 +67,8 @@ function premiumActivo(cfg) {
 
 // Tramo efectivo del servidor: 'free' | 'pro' | 'agency' (respeta la caducidad).
 function nivel(cfg) {
+    // 2.5.6: los servidores de pruebas (utils/servidorPruebas.js) tienen Pro para probarlo todo.
+    if (cfg && require('./servidorPruebas.js').esPruebas(cfg.guildId) && cfg.plan !== 'agency') return 'pro';
     if (!premiumActivo(cfg)) return 'free';
     return cfg.plan === 'agency' ? 'agency' : 'pro';
 }

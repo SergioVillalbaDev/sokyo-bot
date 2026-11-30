@@ -5,14 +5,22 @@
 //   const eco = require('./economia.js').en(guildId); await eco.darOro(userId, 50);
 // Sin servidor no hay economía (lanza un error en vez de dar oro en un sitio cualquiera).
 const Usuario = require('../models/Monedero.js');
+const Pruebas = require('./servidorPruebas.js');
 
 // Devuelve el usuario, creándolo si es la primera vez que aparece (upsert).
 async function obtenerUsuario(guildId, discordId) {
-    return Usuario.findOneAndUpdate(
+    const u = await Usuario.findOneAndUpdate(
         { guildId, discordId },
         { $setOnInsert: { guildId, discordId } },
         { upsert: true, returnDocument: 'after' }
     );
+    return rellenar(guildId, discordId, u);
+}
+
+// 2.5.6: en un servidor de pruebas (utils/servidorPruebas.js) el oro no se acaba: se rellena hasta SALDO.
+async function rellenar(guildId, discordId, u) {
+    if (!Pruebas.esPruebas(guildId) || (u && (u.balance || 0) >= Pruebas.RELLENO)) return u;
+    return Usuario.findOneAndUpdate({ guildId, discordId }, { $max: { balance: Pruebas.SALDO } }, { upsert: true, returnDocument: 'after' });
 }
 
 // Da (o quita, si es negativo) oro a un usuario. Nunca deja el saldo por debajo de 0.
@@ -34,11 +42,14 @@ async function darOro(guildId, discordId, cantidad) {
 async function cobrar(guildId, discordId, cantidad) {
     cantidad = Math.max(0, Math.floor(cantidad || 0));
     if (!cantidad) { const u = await obtenerUsuario(guildId, discordId); return u.balance; }
+    // Pruebas: siempre hay de sobra para lo que se cobre, por grande que sea.
+    if (Pruebas.esPruebas(guildId)) await Usuario.findOneAndUpdate({ guildId, discordId }, { $max: { balance: Math.max(Pruebas.SALDO, cantidad) } }, { upsert: true, returnDocument: 'after' });
     const u = await Usuario.findOneAndUpdate(
         { guildId, discordId, balance: { $gte: cantidad } },
         { $inc: { balance: -cantidad } },
         { returnDocument: 'after' },
     );
+    if (u && Pruebas.esPruebas(guildId)) return (await rellenar(guildId, discordId, u)).balance;
     return u ? u.balance : null;
 }
 
@@ -55,7 +66,7 @@ async function reclamarDaily(guildId, discordId) {
     let racha;
     if (u.ultimoDaily) {
         const horas = (ahora - new Date(u.ultimoDaily)) / 3600000;
-        if (horas < HORAS_DAILY) return { ok: false, esperaHoras: HORAS_DAILY - horas };
+        if (horas < HORAS_DAILY && !Pruebas.esPruebas(guildId)) return { ok: false, esperaHoras: HORAS_DAILY - horas };
         racha = horas <= HORAS_RACHA ? (u.rachaDaily || 0) + 1 : 1; // dentro de 48h continúa; si no, reinicia
     } else {
         racha = 1;

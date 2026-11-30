@@ -6,6 +6,9 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.5.6': [
+        { tab: 'com-casino', es: '🧪 El servidor de pruebas del equipo de Sokyo tiene oro ilimitado, Pro y sin esperas para probar todo antes de que llegue a vuestros servidores (no compite en la Liga). En los demás servidores no cambia nada.', en: '🧪 The Sokyo team’s test server has unlimited gold, Pro and no waits to try everything before it reaches your servers (it doesn’t compete in the League). Nothing changes on other servers.' },
+    ],
     '2.5.5': [
         { tab: 'logs-todos', es: '🖼️ **Las imágenes borradas se ven en el registro**: si alguien borra un mensaje con una foto, el registro la enseña (antes solo quedaba un enlace roto). En el canal de registro va adjunta; en el panel se guarda en pequeño 7 días (30 con Pro).', en: '🖼️ **Deleted images show in the logs**: if someone deletes a message with a picture, the logs show it (before, only a broken link was left). In the log channel it’s attached; in the panel a small copy is kept for 7 days (30 with Pro).' },
     ],
