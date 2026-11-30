@@ -6,6 +6,9 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.5.4': [
+        { tab: 'config-perfil-bot', es: '🎞️ **Banner y foto del bot animados**: en «Perfil del bot» puedes subir un GIF (se mueve en Discord) o un vídeo corto, que se pasa a GIF solo.', en: '🎞️ **Animated bot banner and picture**: in “Bot profile” you can upload a GIF (it moves in Discord) or a short video, which is turned into a GIF for you.' },
+    ],
     '2.5.3': [
         { tab: 'com-compis', es: '🃏 **Las cartas se ven nítidas**: la carta gratis sale más grande y la última imagen del sobre (la que se queda) va con todos sus colores, sin el grano ni lo borroso de antes. `/carta ver` también, a más resolución.', en: '🃏 **Cards look sharp**: the free card is bigger and the last frame of the pack (the one that stays) keeps all its colours, without the old grain and blur. `/card view` too, at a higher resolution.' },
         { tab: 'com-casino', es: '🎰 Ya no sale «😵 Algo ha fallado» debajo de una partida que sí se ha jugado bien (pasaba cuando Discord daba la pulsación por contestada).', en: '🎰 No more “😵 Something went wrong” under a game that actually played fine (it happened when Discord treated the tap as already answered).' },

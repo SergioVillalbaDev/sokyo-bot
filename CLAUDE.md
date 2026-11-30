@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.3.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.5.4.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,9 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.5.4 **Banner/foto del bot animados**: ya valían GIF (Discord deja a los bots tener banner y foto animados; `bannerURL`
+  devuelve `.gif` si el hash empieza por `a_`). `PerfilBotView` acepta además vídeo corto (`prepararImagen(…, { video: true })`,
+  se pasa a GIF) y los textos lo dicen.
 - 2.5.3 **Arreglos que pidió el dueño** (test `test/arreglos253.test.js`):
   - **Perfil del bot**: el banner daba «Fallo interno» porque `estado()` pedía `bannerURL({ size: 600 })` y Discord solo
     acepta potencias de 2 (lanzaba después de cambiarlo). Ahora 1024. La sección es **solo de propietarios del bot**:
