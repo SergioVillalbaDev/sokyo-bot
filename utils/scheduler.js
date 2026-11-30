@@ -193,6 +193,8 @@ function iniciarProgramador(client, intervaloMs = 30 * 1000) {
         try { await require('./jefe.js').barrerJefes(client); } catch (e) { console.error('Programador (jefe semanal):', e.message); }
         try { await require('./comandosServidor.js').reintentar(client); } catch (e) { console.error('Programador (comandos):', e.message); }
         try { await require('./resumenJugador.js').pasada(client); } catch (e) { console.error('Programador (resumen del jugador):', e.message); }
+        // 2.5.5: copias de imágenes borradas caducadas o por encima del tope (una vez por hora).
+        try { await require('./imagenesBorradas.js').limpiar(); } catch (e) { console.error('Programador (imágenes borradas):', e.message); }
     });
     setTimeout(tickCrecimiento, 70 * 1000);
     setInterval(tickCrecimiento, 5 * 60 * 1000);
