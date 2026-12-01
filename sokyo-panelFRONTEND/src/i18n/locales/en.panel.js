@@ -1174,6 +1174,13 @@ export default {
       detail: 'The bot may be restarting (it takes less than a minute) or your connection may be failing. Wait a moment and reload the page.',
     },
     perfilBot_v: {
+      enServidor: 'Only in this server',
+      general: {
+        titulo: 'Sokyo’s main profile', previa: 'How it looks in every server',
+        intro: 'The bot’s picture and banner in EVERY server (except where one has been set just for that server, below).',
+        foto: 'Main picture', banner: 'Main banner',
+        nota: 'This changes the whole bot. Discord limits these changes a lot: if it asks you to wait, try again in a while. Only Sokyo’s owners can change it.',
+      },
       intro: 'This is how Sokyo looks on your server. Changes only show here: on other servers the bot stays the same.',
       titulo: 'Your bot, your brand', previa: 'What your members will see',
       apodo: 'Name on the server (nickname)', apodoAyuda: 'Free. Empty = “{{nombre}}”.',
