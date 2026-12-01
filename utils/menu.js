@@ -266,7 +266,22 @@ async function vistaMenu(interaction, cfg, idioma, { resultado = [] } = {}) {
     const extra = [new ButtonBuilder().setCustomId(`menu:res:${userId}`).setEmoji(resumen ? '🔔' : '🔕').setLabel(resumen ? t(idioma, 'Resumen diario: sí', 'Daily summary: on') : t(idioma, 'Resumen diario por privado', 'Daily summary by DM')).setStyle(ButtonStyle.Secondary)];
     if (interaction.memberPermissions?.has?.(PermissionFlagsBits.ManageGuild)) extra.push(new ButtonBuilder().setCustomId(`cfg:ver:${userId}`).setEmoji('⚙️').setLabel(t(idioma, 'Configurar el bot', 'Set up the bot')).setStyle(ButtonStyle.Secondary));
     filas.push(new ActionRowBuilder().addComponents(extra));
-    return { embeds: [emb], components: filas.slice(0, 5), files: [], attachments: [] };
+    return { embeds: [emb], components: sinRepetidos(filas).slice(0, 5), files: [], attachments: [] };
+}
+
+// 2.5.7: ningún botón puede repetir id en un mensaje (Discord lo rechaza ENTERO: «Algo ha fallado» al abrir el menú).
+// Pasaba cuando dos avisos de «Para ti» llevaban el mismo botón. Se queda el primero y las filas vacías se quitan.
+function sinRepetidos(filas) {
+    const vistos = new Set();
+    return filas.map((f) => {
+        const comps = (f.components || []).filter((c) => {
+            const id = c.data?.custom_id;
+            if (!id) return true; // botones de enlace
+            if (vistos.has(id)) return false;
+            vistos.add(id); return true;
+        });
+        return comps.length ? new ActionRowBuilder().addComponents(comps) : null;
+    }).filter(Boolean);
 }
 
 // Una zona: sus módulos activos (lo desbloqueado primero) y «¿Qué quieres hacer?».
@@ -440,4 +455,4 @@ async function manejar(interaction, client) {
     return false;
 }
 
-module.exports = { ACCIONES, estadoJugador, avisos, lineasHoy, botonesHoy, hacerHoy, recogibles, vistaMenu, vistaZona, vistaAyuda, simular, lanzar, manejar };
+module.exports = { sinRepetidos, ACCIONES, estadoJugador, avisos, lineasHoy, botonesHoy, hacerHoy, recogibles, vistaMenu, vistaZona, vistaAyuda, simular, lanzar, manejar };

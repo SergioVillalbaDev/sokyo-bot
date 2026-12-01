@@ -95,6 +95,7 @@ export default function PerfilBotView({ dash }) {
       }
       setDatos(d); setApodo(d.apodo || ''); setBio(d.bio || ''); setAvatar(undefined); setBanner(undefined);
       setEstado('ok');
+      if (d.aviso) setAviso(d.aviso); // 2.5.7: Discord aceptó lo demás pero no puso la imagen
     } catch { setEstado(t('dashboard.perfilBot_v.errorGuardar')); }
   };
 

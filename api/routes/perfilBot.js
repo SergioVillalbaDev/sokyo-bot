@@ -14,7 +14,7 @@ module.exports = function rutasPerfilBot({ client, exigeArea }) {
         try {
             const guild = client.guilds.cache.get(req.params.guildId);
             if (!guild) return res.status(404).json({ error: 'El bot no está en ese servidor.', codigo: 'sinServidor' });
-            await guild.members.fetchMe?.().catch(() => null);
+            await P.refrescarYo(guild);
             res.json(P.estado(guild, await cfgDe(guild.id) || {}, { propietario: true }));
         } catch (e) { console.error('Perfil del bot (ver):', e.message); res.status(500).json({ error: 'Fallo interno' }); }
     });
@@ -29,8 +29,12 @@ module.exports = function rutasPerfilBot({ client, exigeArea }) {
             const cfg = await cfgDe(guild.id) || {};
             const r = await P.aplicar(guild, cfg, cambios, { propietario: true });
             if (r.error) return res.status(r.codigo === 'pro' ? 402 : r.codigo === 'espera' ? 429 : 400).json(r);
-            res.json({ ok: true, ...P.estado(guild, await cfgDe(guild.id) || {}, { propietario: true }) });
-        } catch (e) { console.error('Perfil del bot (guardar):', e.message); res.status(500).json({ error: 'Fallo interno' }); }
+            res.json({ ok: true, ...(r.aviso ? { aviso: r.aviso } : {}), ...P.estado(guild, await cfgDe(guild.id) || {}, { propietario: true }) });
+        } catch (e) {
+            console.error('Perfil del bot (guardar):', e.message);
+            require('../../utils/erroresDiscord.js').apuntarError(e, { donde: 'perfil-bot (ruta)', guildId: req.params.guildId });
+            res.status(500).json({ error: 'Fallo interno' });
+        }
     });
 
     return router;

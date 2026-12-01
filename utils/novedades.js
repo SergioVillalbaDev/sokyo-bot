@@ -6,6 +6,10 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.5.7': [
+        { tab: 'config-perfil-bot', es: '🎨 Perfil del bot: tras guardar, el panel enseña el banner y la foto que tiene de verdad el bot (antes podía enseñar «sin banner» aunque se hubiera puesto), y si Discord no acepta la imagen, lo dice.', en: '🎨 Bot profile: after saving, the panel shows the banner and picture the bot really has (it could show “no banner” even when it was set), and if Discord rejects the image, it says so.' },
+        { tab: 'inicio', es: '🏠 El botón «Menú» y «Carta gratis» de `/menu` ya no dan «Algo ha fallado» cuando dos avisos llevaban el mismo botón.', en: '🏠 The “Menu” and “Free card” buttons in `/menu` no longer say “Something went wrong” when two notices had the same button.' },
+    ],
     '2.5.6': [
         { tab: 'com-casino', es: '🧪 El servidor de pruebas del equipo de Sokyo tiene oro ilimitado, Pro y sin esperas para probar todo antes de que llegue a vuestros servidores (no compite en la Liga). En los demás servidores no cambia nada.', en: '🧪 The Sokyo team’s test server has unlimited gold, Pro and no waits to try everything before it reaches your servers (it doesn’t compete in the League). Nothing changes on other servers.' },
     ],
