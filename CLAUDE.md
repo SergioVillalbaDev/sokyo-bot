@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.6.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.5.7.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,11 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.5.7 (test `test/arreglos257.test.js`): `/menu` fallaba con 50035 `COMPONENT_CUSTOM_ID_DUPLICATED` (dos avisos de «Para ti»
+  con el mismo botón; lo encontró `GET /api/soporte/errores`): `menu.sinRepetidos(filas)` antes de mandar. **Perfil del bot**:
+  `fetchMe()` devolvía la copia en caché y el panel enseñaba «sin banner» tras guardar; ahora `refrescarYo` (fetch con
+  `force: true`). Si la respuesta del PATCH trae `banner`/`avatar` vacío habiéndolo mandado, `aplicar` devuelve `aviso`
+  (sale en el panel) y lo apunta en los errores; los fallos de Discord y de la ruta también se apuntan (`donde: perfil-bot…`).
 - 2.5.6 **Servidor de pruebas** (`utils/servidorPruebas.js`, test `test/pruebas256.test.js`): Tokyto (`1489043524509761588`,
   fijo en el código) y los de `SERVIDORES_PRUEBAS`. Oro que no se acaba (`economia.obtenerUsuario` rellena hasta `SALDO` =
   1.000 millones si baja de `RELLENO`; `cobrar` sube antes a `max(SALDO, cantidad)`), Pro (`billing.nivel`), casino sin

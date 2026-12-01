@@ -58,21 +58,31 @@ async function aplicar(guild, cfg, cambios = {}, { propietario = false } = {}) {
     if (!Object.keys(cuerpo).length) return { ok: true, sinCambios: true };
     if (cuerpo.nick !== undefined && !guild.members.me.permissions.has('ChangeNickname')) return { error: 'Al bot le falta el permiso «Cambiar apodo» en este servidor.', codigo: 'permiso' };
     ultimo.set(guild.id, Date.now());
+    let respuesta = null;
     try {
-        await guild.client.rest.patch(`/guilds/${guild.id}/members/@me`, { body: cuerpo, reason: 'Perfil del bot desde el panel de Sokyo' });
+        respuesta = await guild.client.rest.patch(`/guilds/${guild.id}/members/@me`, { body: cuerpo, reason: 'Perfil del bot desde el panel de Sokyo' });
     } catch (e) {
         ultimo.delete(guild.id);
+        // 2.5.7: queda apuntado para el soporte (GET /api/soporte/errores).
+        try { require('./erroresDiscord.js').apuntarError(e, { donde: `perfil-bot:${Object.keys(cuerpo).join(',')}`, guildId: guild.id }); } catch (_) { /* nada */ }
         const msg = String(e?.message || e);
         if (/rate|too many|429/i.test(msg)) return { error: 'Discord pide esperar un poco antes de volver a cambiar el perfil.', codigo: 'espera' };
         return { error: `Discord no ha aceptado el cambio: ${msg.slice(0, 140)}`, codigo: 'discord' };
     }
-    await guild.members.fetchMe?.().catch(() => null);
+    // 2.5.7: se pide a Discord DE VERDAD (fetchMe a secas devolvía la copia de antes y el panel enseñaba «sin banner»).
+    await refrescarYo(guild);
+    // Si Discord ha aceptado la petición pero no ha puesto la imagen, se dice (antes parecía que no pasaba nada).
+    const ignorada = ['banner', 'avatar'].filter((k) => cuerpo[k] && respuesta && typeof respuesta === 'object' && k in respuesta && !respuesta[k]);
+    if (ignorada.length) {
+        try { require('./erroresDiscord.js').apuntarError(new Error(`Discord no ha puesto: ${ignorada.join(', ')}`), { donde: 'perfil-bot', guildId: guild.id }); } catch (_) { /* nada */ }
+    }
     const set = { 'perfilBot.actualizado': new Date(), 'perfilBot.porPropietario': !!propietario };
     if (cuerpo.nick !== undefined) set['perfilBot.apodo'] = cuerpo.nick;
     if (cuerpo.bio !== undefined) set['perfilBot.bio'] = cuerpo.bio;
     if (cuerpo.avatar !== undefined) set['perfilBot.avatar'] = !!cuerpo.avatar;
     if (cuerpo.banner !== undefined) set['perfilBot.banner'] = !!cuerpo.banner;
     await ServidorConfig.updateOne({ guildId: guild.id }, { $set: set }).catch(() => {});
+    if (ignorada.length) return { ok: true, aviso: ignorada.includes('banner') ? 'Discord ha guardado lo demás, pero no ha puesto el banner. Prueba con otra imagen (PNG o JPG apaisada).' : 'Discord ha guardado lo demás, pero no ha puesto la foto. Prueba con otra imagen.', ignorada };
     return { ok: true };
 }
 
@@ -96,5 +106,12 @@ async function quitarSinPro(client) {
     return n;
 }
 
+// El miembro del bot tal y como lo tiene Discord ahora (sin la caché de discord.js).
+async function refrescarYo(guild) {
+    const id = guild?.client?.user?.id;
+    if (id && guild.members?.fetch) await guild.members.fetch({ user: id, force: true }).catch(() => null);
+    else await guild?.members?.fetchMe?.().catch(() => null);
+}
+
 const _reiniciar = () => ultimo.clear();
-module.exports = { estado, aplicar, quitarSinPro, BIO_MAX, APODO_MAX, ESPERA_MS, _reiniciar };
+module.exports = { estado, aplicar, refrescarYo, quitarSinPro, BIO_MAX, APODO_MAX, ESPERA_MS, _reiniciar };
