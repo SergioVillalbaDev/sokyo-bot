@@ -56,6 +56,8 @@ const EN = {
     'Canal no válido': 'Invalid channel',
     'La fecha debe ser futura': 'The date must be in the future',
     'Ese canal no existe o no es de texto': 'That channel doesn’t exist or isn’t a text channel',
+    'Ese rol no existe': 'That role doesn’t exist',
+    'No se pudo publicar': 'Couldn’t publish',
     'Sin permiso para este servidor': 'No permission for this server',
     'Playlist no encontrada.': 'Playlist not found.',
     'No tienes acceso a esta sección del panel': 'You don’t have access to this section of the panel',

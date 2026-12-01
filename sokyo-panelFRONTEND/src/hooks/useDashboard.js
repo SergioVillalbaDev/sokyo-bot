@@ -1714,7 +1714,7 @@ export function useDashboard() {
     else if (activeTab === 'crec-contadores') { cargarConfiguracion(); cargarCategorias(); }
     else if (activeTab.startsWith('crec-')) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
     // 1.9.0: las secciones nuevas eligen canales, roles o categorías del servidor.
-    else if (['com-cumpleanos', 'com-solicitudes', 'com-salon', 'com-clanes', 'com-confesiones', 'com-tienda'].includes(activeTab)) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
+    else if (['com-cumpleanos', 'com-solicitudes', 'com-salon', 'com-clanes', 'com-confesiones', 'com-tienda', 'roles-colores'].includes(activeTab)) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
     else if (activeTab === 'com-grupos') { cargarConfiguracion(); cargarCanales(); cargarCategorias(); }
     else if (activeTab === 'prod-ausente' || activeTab === 'prod-fijos') { cargarConfiguracion(); cargarCanales(); }
     else if (activeTab === 'voz-temporal') { cargarConfiguracion(); cargarCanales(); cargarCanalesVoz(); cargarCategorias(); cargarVozActivos(); }
@@ -1807,6 +1807,7 @@ export function useDashboard() {
       'com-mascota': b(c.mascota && c.mascota.activo),
       'com-casino': b(c.casino && c.casino.activo),
       'com-tienda': b(c.tienda && c.tienda.activo),
+      'roles-colores': b(c.coloresNombre && c.coloresNombre.activo),
       'com-compis': b(c.casino && c.casino.activo && c.casino.cofres !== false),
       'com-bromas': b(c.bromas && c.bromas.activo),
       'crec-liga': b(c.liga && c.liga.activo),

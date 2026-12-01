@@ -24,6 +24,7 @@ const REGLAS = [
     [TODOS, /^\/config\/[^/]+\/modulos\/(cumpleanos|salon|grupos|clanes|confesiones|temporadas|bromas|mascota|casino|compis)(\/|$)/, 'comunidad'],
     [TODOS, /^\/config\/[^/]+\/economia$/, 'comunidad'],
     [TODOS, /^\/config\/[^/]+\/modulos\/tienda(\/|$)/, 'roles'],
+    [TODOS, /^\/config\/[^/]+\/modulos\/colores(\/|$)/, 'roles'],
     [TODOS, /^\/config\/[^/]+\/modulos\/solicitudes(\/|$)/, 'roles'],
     [TODOS, /^\/config\/[^/]+\/modulos\/(ausente|fijos|contadores)(\/|$)/, 'mensajes'],
     // ---- Música y voz

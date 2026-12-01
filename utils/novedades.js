@@ -6,6 +6,9 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.5.8': [
+        { tab: 'roles-colores', es: '🎨 **Colores de nombre**: publica un mensaje con un botón por color y cada miembro elige de qué color sale su nombre, gratis y cuando quiera (uno a la vez; «Quitar color» para volver al de siempre). Sokyo crea los roles solo y los pone debajo del staff. Panel → Roles → Colores de nombre.', en: '🎨 **Name colours**: post a message with one button per colour and each member picks the colour of their name, for free and whenever they like (one at a time; “Remove colour” to go back to normal). Sokyo creates the roles by itself and puts them below the staff. Panel → Roles → Name colours.' },
+    ],
     '2.5.7': [
         { tab: 'config-perfil-bot', es: '🎨 Perfil del bot: tras guardar, el panel enseña el banner y la foto que tiene de verdad el bot (antes podía enseñar «sin banner» aunque se hubiera puesto), y si Discord no acepta la imagen, lo dice.', en: '🎨 Bot profile: after saving, the panel shows the banner and picture the bot really has (it could show “no banner” even when it was set), and if Discord rejects the image, it says so.' },
         { tab: 'inicio', es: '🏠 El botón «Menú» y «Carta gratis» de `/menu` ya no dan «Algo ha fallado» cuando dos avisos llevaban el mismo botón.', en: '🏠 The “Menu” and “Free card” buttons in `/menu` no longer say “Something went wrong” when two notices had the same button.' },

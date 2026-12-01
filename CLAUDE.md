@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.7.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.5.8.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,17 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.5.8 **Colores de nombre** (`utils/coloresNombre.js`, test `test/coloresNombre.test.js`; panel Roles → `roles-colores`,
+  `ColoresNombreView.jsx`, textos `colores_v`; rutas `GET/PUT /api/config/:g/modulos/colores` y `POST …/colores/publicar`, área
+  `roles`): un mensaje con un botón por color (`colnom:<id>`, `colnom:-` = quitar; hasta 20, filas de 5) e imagen de muestra
+  (`imagenMuestra`, síncrona para `panelesPublicados`). Uno a la vez: pulsar otro quita el anterior y pulsar el tuyo lo quita.
+  Opcional `rolRequeridoId`. `ServidorConfig.coloresNombre` (`colores: [{ id, nombre, hex, rolId }]`; internos `mensajeId`,
+  `canalPublicadoId`, `hash`, `fecha`, `sobrantes`). Guardar NO toca Discord (autoguardado); **Publicar** crea los roles
+  «🎨 Nombre» sin permisos (y se los quita si alguien se los pone), los ordena con `ordenar` justo **debajo del rol de staff
+  más bajo** (`techoDe`: `rolStaffId`, `rolesModeracion`, `rolesPanelAcceso` o con `PERMISOS_PELIGROSOS`; si no hay, debajo de
+  Sokyo) para que nadie quede por encima de un moderador, borra los de colores quitados (`sobrantes`, solo si siguen sin
+  permisos y con 🎨) y publica/reedita el mensaje (`sinPublicar` en el GET avisa de cambios pendientes). Los `rolId` que manda
+  el panel solo valen si ya eran de ese color (`sanearColores`). Están en `rolesQueDaElBot` (la tienda no los vende).
 - 2.5.7 (test `test/arreglos257.test.js`): `/menu` fallaba con 50035 `COMPONENT_CUSTOM_ID_DUPLICATED` (dos avisos de «Para ti»
   con el mismo botón; lo encontró `GET /api/soporte/errores`): `menu.sinRepetidos(filas)` antes de mandar. **Perfil del bot**:
   `fetchMe()` devolvía la copia en caché y el panel enseñaba «sin banner» tras guardar; ahora `refrescarYo` (fetch con
