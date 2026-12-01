@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.8.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.5.9.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,9 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.5.9 `GET /api/soporte/:guildId/perfil-bot` (solo lectura): apodo, foto y banner del bot en ese servidor y los generales
+  preguntados a Discord en el momento (REST, sin caché), con sus URL del CDN, y lo que apuntó Sokyo (`perfilBot`). Para saber
+  si un banner de servidor que «no se ve» está guardado en Discord.
 - 2.5.8 **Colores de nombre** (`utils/coloresNombre.js`, test `test/coloresNombre.test.js`; panel Roles → `roles-colores`,
   `ColoresNombreView.jsx`, textos `colores_v`; rutas `GET/PUT /api/config/:g/modulos/colores` y `POST …/colores/publicar`, área
   `roles`): un mensaje con un botón por color (`colnom:<id>`, `colnom:-` = quitar; hasta 20, filas de 5) e imagen de muestra

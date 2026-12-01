@@ -6,6 +6,7 @@
 //   GET    /api/soporte/servidores              → todos, con lo que tienen activado
 //   GET    /api/soporte/errores                 → últimos errores del bot (en memoria)
 //   GET    /api/soporte/:guildId                → configuración, canales, roles y diagnóstico
+//   GET    /api/soporte/:guildId/perfil-bot     → apodo, foto y banner del bot tal y como los tiene Discord (2.5.9)
 //   GET    /api/soporte/:guildId/cambios        → últimos cambios (de cualquiera)
 //   PATCH  /api/soporte/:guildId                → { set: { 'ruta.con.puntos': valor }, unset: ['ruta'] }
 //   POST   /api/soporte/:guildId/deshacer/:id   → deshace un cambio del historial
@@ -61,6 +62,30 @@ module.exports = ({ client }) => {
 
     // 2.5.3: los últimos errores del bot (botón o comando, código y mensaje) para arreglarlos sin entrar a la Pi.
     router.get('/soporte/errores', (req, res) => res.json({ errores: require('../../utils/erroresDiscord.js').erroresRecientes() }));
+
+    // 2.5.9: el perfil del bot en ese servidor TAL Y COMO LO TIENE DISCORD (se le pregunta en el momento, sin caché ni
+    // nuestra base de datos): para saber si un banner o una foto de servidor que «no se ve» está guardado o no.
+    router.get('/soporte/:guildId/perfil-bot', async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            const id = client.user.id;
+            const m = await client.rest.get(`/guilds/${guild.id}/members/${id}`);
+            const u = await client.rest.get(`/users/${id}`);
+            const cdn = (tipo, hash) => (hash ? `https://cdn.discordapp.com/${tipo}/${hash.startsWith('a_') ? `${hash}.gif` : `${hash}.png`}?size=1024` : null);
+            const guardado = await ServidorConfig.findOne({ guildId: guild.id }).select('perfilBot').lean();
+            res.json({
+                servidor: { id: guild.id, nombre: guild.name },
+                enServidor: {
+                    apodo: m.nick || null,
+                    avatar: m.avatar || null, banner: m.banner || null,
+                    avatarUrl: m.avatar ? cdn(`guilds/${guild.id}/users/${id}/avatars`, m.avatar) : null,
+                    bannerUrl: m.banner ? cdn(`guilds/${guild.id}/users/${id}/banners`, m.banner) : null,
+                },
+                general: { avatar: u.avatar || null, banner: u.banner || null, bannerUrl: u.banner ? cdn(`banners/${id}`, u.banner) : null, bannerColor: u.banner_color || null },
+                guardadoEnSokyo: guardado?.perfilBot || null,
+            });
+        } catch (e) { console.error('soporte perfil-bot:', e.message); res.status(500).json({ error: 'Fallo interno', detalle: String(e.message).slice(0, 200) }); }
+    });
 
     router.get('/soporte/:guildId', async (req, res) => {
         try {
