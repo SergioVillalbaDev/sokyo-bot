@@ -113,5 +113,60 @@ async function refrescarYo(guild) {
     else await guild?.members?.fetchMe?.().catch(() => null);
 }
 
-const _reiniciar = () => ultimo.clear();
-module.exports = { estado, aplicar, refrescarYo, quitarSinPro, BIO_MAX, APODO_MAX, ESPERA_MS, _reiniciar };
+// ---------------------------------------------------------------------------------------------------------------------
+// 2.5.10: el perfil GENERAL del bot (foto y banner que se ven en todos los servidores, salvo donde haya uno de servidor).
+// Es la cuenta del bot (PATCH /users/@me). Solo propietarios (la ruta lo comprueba). Discord limita mucho estos cambios:
+// aquí, como mucho uno cada 2 min, y si Discord pide esperar más, se dice.
+let ultimoGeneral = 0;
+const cdnGeneral = (tipo, id, hash) => (hash ? `https://cdn.discordapp.com/${tipo}/${id}/${hash}.${hash.startsWith('a_') ? 'gif' : 'png'}?size=1024` : null);
+
+// Lo que tiene Discord ahora (preguntado en el momento, sin la caché de discord.js).
+async function estadoGeneral(client) {
+    const u = await client.rest.get('/users/@me');
+    return {
+        nombre: u.global_name || u.username,
+        avatarUrl: cdnGeneral('avatars', u.id, u.avatar),
+        bannerUrl: cdnGeneral('banners', u.id, u.banner),
+        esperaSeg: Math.max(0, Math.ceil((ultimoGeneral + ESPERA_MS - Date.now()) / 1000)),
+        limites: { mb: MAX_BYTES / 1048576 },
+    };
+}
+
+// cambios: { avatar?: dataURL, banner?: dataURL|null } (undefined = no tocar; banner null = quitarlo). La foto general no
+// se puede quitar (Discord pondría la de por defecto): solo cambiar. Devuelve { ok, ...estado } o { error, codigo }.
+async function aplicarGeneral(client, cambios = {}) {
+    const cuerpo = {};
+    for (const k of ['avatar', 'banner']) {
+        if (cambios[k] === undefined) continue;
+        if (cambios[k] === null) {
+            if (k === 'avatar') return { error: 'La foto general del bot no se puede quitar, solo cambiar.', codigo: 'noImagen' };
+            cuerpo.banner = null; continue;
+        }
+        const img = imagenDeDataUrl(cambios[k]);
+        if (!img) return { error: ERROR_NO_IMAGEN, codigo: 'noImagen' };
+        if (img.buffer.length > MAX_BYTES) return { error: 'La imagen pesa más de 8 MB.', codigo: 'grande' };
+        cuerpo[k] = `data:${img.mime};base64,${img.buffer.toString('base64')}`;
+    }
+    if (!Object.keys(cuerpo).length) return { ok: true, sinCambios: true, ...(await estadoGeneral(client)) };
+    if (Date.now() - ultimoGeneral < ESPERA_MS) return { error: 'Discord solo deja cambiar el perfil del bot cada poco: espera un par de minutos.', codigo: 'espera', esperaSeg: Math.ceil((ultimoGeneral + ESPERA_MS - Date.now()) / 1000) };
+    ultimoGeneral = Date.now();
+    let respuesta;
+    try {
+        respuesta = await client.rest.patch('/users/@me', { body: cuerpo });
+    } catch (e) {
+        ultimoGeneral = 0;
+        try { require('./erroresDiscord.js').apuntarError(e, { donde: `perfil-bot-general:${Object.keys(cuerpo).join(',')}` }); } catch (_) { /* nada */ }
+        const msg = String(e?.message || e);
+        if (/rate|too (many|fast)|429|demasiado/i.test(msg)) return { error: 'Discord pide esperar antes de volver a cambiar la foto o el banner del bot (lo limita mucho: prueba dentro de un rato).', codigo: 'espera' };
+        return { error: `Discord no ha aceptado el cambio: ${msg.slice(0, 140)}`, codigo: 'discord' };
+    }
+    // Así se ve al momento en el bot (la caché de discord.js se pone al día con el evento, pero mejor no esperar).
+    await client.user.fetch(true).catch(() => {});
+    const ignorada = ['banner', 'avatar'].filter((k) => cuerpo[k] && respuesta && typeof respuesta === 'object' && k in respuesta && !respuesta[k]);
+    const estadoNuevo = await estadoGeneral(client);
+    if (ignorada.length) return { ok: true, aviso: 'Discord ha aceptado el cambio, pero no ha puesto la imagen. Prueba con otra (PNG o JPG).', ...estadoNuevo };
+    return { ok: true, ...estadoNuevo };
+}
+
+const _reiniciar = () => { ultimo.clear(); ultimoGeneral = 0; };
+module.exports = { estado, aplicar, refrescarYo, quitarSinPro, estadoGeneral, aplicarGeneral, BIO_MAX, APODO_MAX, ESPERA_MS, _reiniciar };

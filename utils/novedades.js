@@ -6,6 +6,9 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.5.10': [
+        { tab: 'config-perfil-bot', es: '🖼️ **Perfil general del bot**: los propietarios de Sokyo cambian desde el panel la foto y el banner del bot en todos los servidores a la vez (además del perfil de cada servidor). Panel → Configuración → Perfil del bot.', en: '🖼️ **Bot’s main profile**: Sokyo’s owners change the bot’s picture and banner in every server at once from the panel (on top of each server’s own profile). Panel → Settings → Bot profile.' },
+    ],
     '2.5.9': [
         { tab: 'config-perfil-bot', es: '🛠️ El equipo de Sokyo puede comprobar al momento cómo tiene Discord el perfil del bot en tu servidor (apodo, foto y banner), para resolver antes cualquier problema con ellos.', en: '🛠️ The Sokyo team can instantly check how Discord has the bot’s profile in your server (nickname, picture and banner), to fix any problem with them faster.' },
     ],

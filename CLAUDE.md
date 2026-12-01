@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.9.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.5.10.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,12 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.5.10 **Perfil GENERAL del bot** (test `test/perfilGeneral.test.js`): `utils/perfilBot.js` → `estadoGeneral(client)`
+  (`GET /users/@me` en el momento) y `aplicarGeneral(client, { avatar, banner })` (`PATCH /users/@me`; banner `null` = quitar, la
+  foto general no se quita; uno cada 2 min, `ultimoGeneral`; 429/«too fast» → `codigo: 'espera'`). Rutas `GET/PUT
+  /api/owner/perfil-bot` (`soloPropietarios`, sin área) en `api/routes/perfilBot.js`. Panel: tarjeta «Perfil general de Sokyo»
+  (`PerfilGeneral` en `PerfilBotView.jsx`, textos `perfilBot_v.general.*`) encima de «Solo en este servidor». Ojo: donde el bot
+  tiene banner o foto de SERVIDOR, Discord enseña ese en vez del general.
 - 2.5.9 `GET /api/soporte/:guildId/perfil-bot` (solo lectura): apodo, foto y banner del bot en ese servidor y los generales
   preguntados a Discord en el momento (REST, sin caché), con sus URL del CDN, y lo que apuntó Sokyo (`perfilBot`). Para saber
   si un banner de servidor que «no se ve» está guardado en Discord.

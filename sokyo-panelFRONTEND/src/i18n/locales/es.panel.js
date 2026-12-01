@@ -1174,6 +1174,13 @@ export default {
       detail: 'Puede que el bot se esté reiniciando (tarda menos de un minuto) o que falle tu conexión. Espera un momento y recarga la página.',
     },
     perfilBot_v: {
+      enServidor: 'Solo en este servidor',
+      general: {
+        titulo: 'Perfil general de Sokyo', previa: 'Así se ve en todos los servidores',
+        intro: 'La foto y el banner del bot en TODOS los servidores (salvo donde se haya puesto uno solo para ese servidor, abajo).',
+        foto: 'Foto general', banner: 'Banner general',
+        nota: 'Esto cambia el bot entero. Discord limita mucho estos cambios: si pide esperar, prueba dentro de un rato. Solo lo pueden tocar los propietarios de Sokyo.',
+      },
       intro: 'Así se ve Sokyo en tu servidor. Los cambios solo se ven aquí: en los demás servidores el bot sigue igual.',
       titulo: 'Tu bot, con tu marca', previa: 'Así lo verán tus miembros',
       apodo: 'Nombre en el servidor (apodo)', apodoAyuda: 'Gratis. Vacío = «{{nombre}}».',

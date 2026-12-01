@@ -2,6 +2,7 @@
 //   GET /api/config/:guildId/perfil-bot → lo que se ve ahora (apodo, foto, banner, descripción) y si es Pro.
 //   PUT /api/config/:guildId/perfil-bot → { apodo?, avatar?, banner?, bio? } (null = volver al de Sokyo).
 // Área «config» y, desde 2.5.3, SOLO los propietarios del bot (utils/propietarios.js): 403 para los demás.
+//   GET/PUT /api/owner/perfil-bot → foto y banner GENERALES del bot (todos los servidores; 2.5.10, solo propietarios).
 const express = require('express');
 
 module.exports = function rutasPerfilBot({ client, exigeArea }) {
@@ -33,6 +34,26 @@ module.exports = function rutasPerfilBot({ client, exigeArea }) {
         } catch (e) {
             console.error('Perfil del bot (guardar):', e.message);
             require('../../utils/erroresDiscord.js').apuntarError(e, { donde: 'perfil-bot (ruta)', guildId: req.params.guildId });
+            res.status(500).json({ error: 'Fallo interno' });
+        }
+    });
+
+    // 2.5.10: el perfil GENERAL del bot (foto y banner en todos los servidores). Solo propietarios; no depende de ningún
+    // servidor, así que no lleva área.
+    router.get('/owner/perfil-bot', soloPropietarios, async (req, res) => {
+        try { res.json(await P.estadoGeneral(client)); } catch (e) { console.error('Perfil general del bot (ver):', e.message); res.status(500).json({ error: 'Fallo interno' }); }
+    });
+    router.put('/owner/perfil-bot', soloPropietarios, async (req, res) => {
+        try {
+            const b = req.body || {};
+            const cambios = {};
+            for (const k of ['avatar', 'banner']) if (k in b) cambios[k] = b[k] === '' ? null : b[k];
+            const r = await P.aplicarGeneral(client, cambios);
+            if (r.error) return res.status(r.codigo === 'espera' ? 429 : 400).json(r);
+            res.json(r);
+        } catch (e) {
+            console.error('Perfil general del bot (guardar):', e.message);
+            require('../../utils/erroresDiscord.js').apuntarError(e, { donde: 'perfil-bot-general (ruta)' });
             res.status(500).json({ error: 'Fallo interno' });
         }
     });
