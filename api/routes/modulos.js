@@ -1026,5 +1026,78 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso }) => {
         } catch (e) { console.error('PUT tienda:', e.message); res.status(500).json({ error: 'No se pudo guardar' }); }
     });
 
+    // ============================ COLORES DE NOMBRE (2.5.8) ============================
+    // Un mensaje con un botón por color (utils/coloresNombre.js). Guardar no toca Discord; «Publicar» crea y ordena los
+    // roles y publica el mensaje. Área «roles».
+    const vistaColores = (guild, cfg, idioma) => {
+        const CN = require('../../utils/coloresNombre.js');
+        const c = cfg.coloresNombre || {};
+        const techo = CN.techoDe(guild, cfg);
+        const canal = c.canalPublicadoId && c.mensajeId ? guild.channels.cache.get(c.canalPublicadoId) : null;
+        return {
+            config: {
+                activo: !!c.activo, canalId: c.canalId || '', rolRequeridoId: c.rolRequeridoId || '',
+                titulo: c.titulo || '', descripcion: c.descripcion || '',
+                colores: (c.colores || []).map((x) => ({ id: x.id, nombre: x.nombre, hex: x.hex, rolId: x.rolId || null })),
+            },
+            paleta: CN.PALETA.map((x) => ({ hex: x.hex, nombre: idioma === 'en' ? x.en : x.es })),
+            maximo: CN.MAX_COLORES,
+            publicado: canal ? { url: `https://discord.com/channels/${guild.id}/${canal.id}/${c.mensajeId}`, canalId: canal.id, fecha: c.fecha || null } : null,
+            // Lo que se ve en Discord no es lo que hay guardado: falta pulsar «Publicar».
+            sinPublicar: !!canal && c.hash !== CN.hashDe(c) || (c.sobrantes || []).length > 0 || (!!canal && (c.colores || []).some((x) => !x.rolId)),
+            // Cuántos lo llevan (de los miembros que el bot tiene en memoria).
+            usos: Object.fromEntries((c.colores || []).map((x) => [x.id, x.rolId ? guild.roles.cache.get(x.rolId)?.members.size || 0 : 0])),
+            debajoDe: techo ? { id: techo.id, nombre: techo.name, esSokyo: techo.id === guild.members.me?.roles.highest?.id } : null,
+            puedeRoles: !!guild.members.me?.permissions.has('ManageRoles'),
+        };
+    };
+    router.get(ruta('colores'), exigeArea('roles'), async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            const cfg = await cfgDe(guild.id);
+            const idioma = String(req.get('x-sokyo-lang') || cfg.idioma || 'es').slice(0, 2);
+            res.json(vistaColores(guild, cfg.toObject(), idioma));
+        } catch (e) { console.error('GET colores:', e.message); res.status(500).json({ error: 'Fallo interno' }); }
+    });
+    router.put(ruta('colores'), exigeArea('roles'), async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            const b = req.body || {};
+            const cfg = await cfgDe(guild.id);
+            const idioma = String(req.get('x-sokyo-lang') || cfg.idioma || 'es').slice(0, 2);
+            const set = {};
+            if (b.activo !== undefined) set['coloresNombre.activo'] = !!b.activo;
+            if (!ponerCanal(set, 'coloresNombre.canalId', guild, b.canalId, res)) return;
+            if (b.rolRequeridoId !== undefined) {
+                const r = rolDe(guild, b.rolRequeridoId);
+                if (r === false) return res.status(400).json({ error: 'Ese rol no existe' });
+                set['coloresNombre.rolRequeridoId'] = r;
+            }
+            if (b.titulo !== undefined) set['coloresNombre.titulo'] = String(b.titulo || '').slice(0, 256);
+            if (b.descripcion !== undefined) set['coloresNombre.descripcion'] = String(b.descripcion || '').slice(0, 1000);
+            if (b.colores !== undefined) {
+                const previos = cfg.coloresNombre?.colores || [];
+                const r = require('../../utils/coloresNombre.js').sanearColores(b.colores, previos, idioma);
+                if (r.error) return res.status(400).json({ error: r.error });
+                set['coloresNombre.colores'] = r.colores;
+                // Los roles de los colores quitados se borran al publicar (se suman a los que ya esperaban).
+                set['coloresNombre.sobrantes'] = [...new Set([...(cfg.coloresNombre?.sobrantes || []), ...r.sobrantes])];
+            }
+            const nueva = await guardar(guild.id, set);
+            res.json({ success: true, ...vistaColores(guild, nueva.toObject(), idioma) });
+        } catch (e) { console.error('PUT colores:', e.message); res.status(500).json({ error: 'No se pudo guardar' }); }
+    });
+    router.post(`${ruta('colores')}/publicar`, exigeArea('roles'), async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            const cfg0 = await cfgDe(guild.id);
+            const idioma = String(req.get('x-sokyo-lang') || cfg0.idioma || 'es').slice(0, 2);
+            const r = await require('../../utils/coloresNombre.js').publicar(guild, idioma);
+            if (r.error) return res.status(400).json({ error: r.error, codigo: r.codigo });
+            const cfg = await cfgDe(guild.id);
+            res.json({ success: true, mensajeUrl: r.mensajeUrl, avisos: r.avisos, ...vistaColores(guild, cfg.toObject(), idioma) });
+        } catch (e) { console.error('Publicar colores:', e.message); res.status(500).json({ error: 'No se pudo publicar' }); }
+    });
+
     return router;
 };

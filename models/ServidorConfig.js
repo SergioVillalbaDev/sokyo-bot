@@ -890,6 +890,29 @@ const ServidorConfigSchema = new mongoose.Schema({
     },
     // Tienda del servidor (2.0.0, utils/tiendaServidor.js): roles cosméticos que los admins ponen a la
     // venta por oro desde el panel. Nunca roles con permisos de staff (se comprueba al guardar y al comprar).
+    // 2.5.8: colores de nombre gratis (utils/coloresNombre.js). Un mensaje con un botón por color: al pulsarlo,
+    // tu nombre sale de ese color (un rol de color sin permisos que el bot crea y pone debajo del staff). Uno a la vez.
+    coloresNombre: {
+        activo: { type: Boolean, default: false },
+        canalId: { type: String, default: null },          // dónde se publica el mensaje con los botones
+        rolRequeridoId: { type: String, default: null },   // opcional: solo quien tenga este rol (p. ej. boosters)
+        titulo: { type: String, default: '', maxlength: 256 },
+        descripcion: { type: String, default: '', maxlength: 1000 },
+        colores: {
+            type: [new mongoose.Schema({
+                id: { type: String, required: true },          // corto y fijo (lo llevan los botones)
+                nombre: { type: String, required: true, maxlength: 40 },
+                hex: { type: String, required: true },          // #rrggbb
+                rolId: { type: String, default: null },         // el rol que crea el bot al publicar
+            }, { _id: false })],
+            default: [],
+        },
+        sobrantes: { type: [String], default: [] },          // (interno) roles de colores quitados: se borran al publicar
+        mensajeId: { type: String, default: null },         // (interno) mensaje publicado
+        canalPublicadoId: { type: String, default: null },  // (interno) canal donde está ese mensaje
+        hash: { type: String, default: null },              // (interno) lo que se publicó (para avisar de cambios sin publicar)
+        fecha: { type: Date, default: null },               // (interno) cuándo se publicó
+    },
     tienda: {
         activo: { type: Boolean, default: false },
         productos: {

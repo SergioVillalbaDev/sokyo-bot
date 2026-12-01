@@ -238,6 +238,9 @@ module.exports = {
             return responderBotonCuenta(interaction, cfgCuenta).catch((e) => console.error('Botón Mi cuenta:', e.message));
         }
 
+        // --- COLORES DE NOMBRE (2.5.8): un botón por color ---
+        if (await require('../utils/coloresNombre.js').manejar(interaction)) return;
+
         if (interaction.isButton() && (interaction.customId.startsWith('rp_btn:') || interaction.customId.startsWith('rp_verify:'))) {
             return manejarBotonRol(interaction);
         }

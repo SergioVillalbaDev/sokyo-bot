@@ -69,6 +69,7 @@ export const navGroups = [
     items: [
       { tab: 'roles-gestion', icon: UserCog, area: 'roles', kw: 'roles permisos crear rol colores asignar quitar roles permissions' },
       { tab: 'roles-paneles', icon: MousePointerClick, area: 'roles', kw: 'paneles de roles reaccion botones menu autoasignar self roles reaction roles' },
+      { tab: 'roles-colores', icon: Palette, area: 'roles', kw: 'colores de nombre color del nombre colorear nick nombre de color boton name colour color roles colour picker' },
     ],
   },
   {
@@ -211,7 +212,7 @@ export const bloqueadoPorPlan = (item, esPremium, esOwner) => !!item.premium && 
 // en «Ver todas las secciones», en el buscador (Ctrl K) y en el Centro de funciones.
 export const BASICOS = new Set([
   'tickets-gestion', 'tickets-config', 'mod-miembros', 'mod-automod', 'seg-verificacion', 'prod-bienvenidas',
-  'roles-gestion', 'config-niveles', 'com-sugerencias', 'com-sorteos', 'com-mascota', 'com-compis', 'com-casino',
+  'roles-gestion', 'roles-colores', 'config-niveles', 'com-sugerencias', 'com-sorteos', 'com-mascota', 'com-compis', 'com-casino',
   'musica', 'prod-anuncios', 'logs-todos', 'config-diagnostico', 'config-cambios', 'cuenta-plan',
 ]);
 export const esBasico = (tab) => BASICOS.has(tab);
@@ -223,7 +224,7 @@ export const esBasico = (tab) => BASICOS.has(tab);
 export const OBJETIVOS = {
   moderar: { emoji: '🛡️', tabs: ['tickets-gestion', 'tickets-usuarios', 'tickets-config', 'mod-miembros', 'mod-centro', 'mod-automod', 'mod-reportes', 'mod-registro', 'mod-tipos', 'seg-verificacion', 'logs-todos', 'roles-gestion', 'roles-autorol', 'roles-paneles', 'config-acceso', 'seg-backup', 'config-diagnostico', 'datos-staff'] },
   crecer: { emoji: '🚀', tabs: ['prod-bienvenidas', 'crec-invitaciones', 'crec-bump', 'crec-pagina', 'crec-directos', 'crec-contadores', 'crec-votos', 'crec-red', 'crec-liga', 'prod-anuncios', 'com-sorteos', 'com-eventos', 'com-presentaciones', 'datos-analitica', 'datos-resumen', 'datos-uso'] },
-  divertir: { emoji: '🎉', tabs: ['config-niveles', 'com-dinamicas', 'com-grupos', 'com-clanes', 'com-salon', 'com-confesiones', 'com-temporadas', 'com-mascota', 'com-compis', 'com-casino', 'com-tienda', 'com-economia', 'com-bromas', 'musica', 'voz-temporal', 'com-sugerencias', 'com-encuestas', 'com-cumpleanos', 'crec-liga'] },
+  divertir: { emoji: '🎉', tabs: ['config-niveles', 'com-dinamicas', 'com-grupos', 'com-clanes', 'com-salon', 'com-confesiones', 'com-temporadas', 'com-mascota', 'com-compis', 'com-casino', 'com-tienda', 'roles-colores', 'com-economia', 'com-bromas', 'musica', 'voz-temporal', 'com-sugerencias', 'com-encuestas', 'com-cumpleanos', 'crec-liga'] },
 };
 export function gruposVisibles(permisos, esOwner, { sencillo = false, extra = null, objetivo = null } = {}) {
   const deObjetivo = objetivo && OBJETIVOS[objetivo] ? new Set(OBJETIVOS[objetivo].tabs) : null;

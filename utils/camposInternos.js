@@ -27,6 +27,8 @@ const RUTAS_INTERNAS = new Set([
     'casino.lobby.canalId', 'casino.lobby.fecha',
     // Guía automática (1.34.0): dónde están sus mensajes y qué se publicó.
     'guiaCanal.mensajeIds', 'guiaCanal.hash',
+    // Colores de nombre (2.5.8): dónde y qué se publicó lo lleva el bot.
+    'coloresNombre.canalPublicadoId', 'coloresNombre.hash', 'coloresNombre.fecha', 'coloresNombre.sobrantes',
 ]);
 
 // ruta = 'dinamicas.qotd.lastDia' (o una lista de partes)

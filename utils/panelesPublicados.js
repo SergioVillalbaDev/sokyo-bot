@@ -32,6 +32,9 @@ function paneles() {
             (cfg) => require('./solicitudes.js').mensajePanel(cfg)],
         ['vozTemporal', (cfg) => ({ canalId: voz(cfg).panelCanalId, mensajeId: voz(cfg).panelMensajeId }),
             (cfg) => require('./vozTemporal.js').construirPanel(voz(cfg), cfg)],
+        // 2.5.8: colores de nombre (solo los colores ya publicados: los nuevos esperan a «Publicar»).
+        ['coloresNombre', (cfg) => ({ canalId: cfg.coloresNombre && cfg.coloresNombre.canalPublicadoId, mensajeId: cfg.coloresNombre && cfg.coloresNombre.mensajeId }),
+            (cfg, guild) => require('./coloresNombre.js').contenidoPanel(cfg, guild)],
     ];
 }
 
@@ -62,6 +65,7 @@ async function refrescarPanelesPublicados(client, guildId) {
 // Lo usa «Deshacer» del historial: si no, el mensaje de Discord se quedaba como estaba.
 const RAICES = ['idioma', 'colorEmbed', 'footerPersonalizado', 'textoBoton', 'mensajeSoporteTitulo', 'mensajeSoporteDescripcion',
     'presentaciones.panel', 'sugerenciasPanel', 'panelCuenta', 'verificacion', 'embudoAB', 'solicitudes', 'vozTemporal'];
+// (Colores de nombre no está aquí: sus cambios se publican con su botón, porque crean y borran roles.)
 const afectaPaneles = (claves) => (claves || []).some((k) => RAICES.some((r) => k === r || String(k).startsWith(`${r}.`)));
 
 module.exports = { refrescarPanelesPublicados, afectaPaneles, _paneles: paneles };
