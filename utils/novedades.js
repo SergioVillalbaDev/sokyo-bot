@@ -6,6 +6,9 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.5.9': [
+        { tab: 'config-perfil-bot', es: '🛠️ El equipo de Sokyo puede comprobar al momento cómo tiene Discord el perfil del bot en tu servidor (apodo, foto y banner), para resolver antes cualquier problema con ellos.', en: '🛠️ The Sokyo team can instantly check how Discord has the bot’s profile in your server (nickname, picture and banner), to fix any problem with them faster.' },
+    ],
     '2.5.8': [
         { tab: 'roles-colores', es: '🎨 **Colores de nombre**: publica un mensaje con un botón por color y cada miembro elige de qué color sale su nombre, gratis y cuando quiera (uno a la vez; «Quitar color» para volver al de siempre). Sokyo crea los roles solo y los pone debajo del staff. Panel → Roles → Colores de nombre.', en: '🎨 **Name colours**: post a message with one button per colour and each member picks the colour of their name, for free and whenever they like (one at a time; “Remove colour” to go back to normal). Sokyo creates the roles by itself and puts them below the staff. Panel → Roles → Name colours.' },
     ],
