@@ -7,7 +7,7 @@
 // Bot: utils/puertaEntrada.js.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ShieldAlert, ScrollText, Puzzle, PartyPopper, Hourglass, NotebookPen, ChevronDown, X, Info } from 'lucide-react';
+import { ShieldAlert, ScrollText, Puzzle, PartyPopper, Hourglass, NotebookPen, ChevronDown, X, Info, Lock, AlertTriangle } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
@@ -66,7 +66,7 @@ function Seccion({ id, abierta, onAbrir, Icono, color, titulo, desc, resumen, ac
   );
 }
 
-export default function OpcionesEntrada({ dash, modo }) {
+export default function OpcionesEntrada({ dash, modo, rolAccesoId = null }) {
   const { t } = useTranslation();
   const { configServidor, roles = [], canales = [], servidorInfo, guardarOpcionesEntrada } = dash;
   const [form, setForm] = useState(() => formDesde());
@@ -91,7 +91,11 @@ export default function OpcionesEntrada({ dash, modo }) {
   const dias = (n) => (n ? t('dashboard.verif_v.op.ageDays', { n }) : t('dashboard.verif_v.op.ageNone'));
   const horas = (n) => (!n ? t('dashboard.verif_v.op.kickNever') : n % 24 === 0 && n >= 48 ? t('dashboard.verif_v.op.kickDays', { n: n / 24 }) : t('dashboard.verif_v.op.kickHours', { n }));
   const requisitos = [form.edadMinDias > 0 && dias(form.edadMinDias), form.exigirAvatar && '🖼️', form.esperaMinutos > 0 && t('dashboard.verif_v.op.waitMin', { n: form.esperaMinutos })].filter(Boolean);
-  const alVerificarse = form.rolesExtra.length + (form.rolNoVerificadoId ? 1 : 0) + (form.dmActivo ? 1 : 0) + (form.mensajeExito.trim() ? 1 : 0);
+  // El rol de acceso (se elige arriba, en el modo) se da SIEMPRE al verificarse: aquí sale el
+  // primero y fijo, y los de esta lista son solo los de más (sin repetir el de acceso).
+  const extras = form.rolesExtra.filter((id) => id !== rolAccesoId);
+  const rolesQueDa = (rolAccesoId ? 1 : 0) + extras.length;
+  const resumenAl = [rolesQueDa ? t('dashboard.verif_v.op.rolesN', { count: rolesQueDa }) : t('dashboard.verif_v.op.noRole'), form.dmActivo && '✉️'].filter(Boolean).join(' · ');
   const sel = (v) => (ev) => cambiar({ [v]: Number(ev.target.value) });
   const props = (id) => ({ id, abierta: abierta === id, onAbrir: setAbierta });
 
@@ -189,24 +193,32 @@ export default function OpcionesEntrada({ dash, modo }) {
 
       {/* Al verificarse */}
       <Seccion {...props('al')} Icono={PartyPopper} color="#22c55e" titulo={t('dashboard.verif_v.op.doneTitle')} desc={t('dashboard.verif_v.op.doneDesc')}
-        resumen={alVerificarse ? `${alVerificarse} · ${on}` : off} activo={alVerificarse > 0}>
+        resumen={resumenAl} activo={!!rolAccesoId}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <span className={etiqueta}>{t('dashboard.verif_v.op.extraRoles')}</span>
-            {form.rolesExtra.length > 0 && (
-              <div className="mb-2 flex flex-wrap gap-1.5">
-                {form.rolesExtra.map((id) => (
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {rolAccesoId ? (
+                <span title={t('dashboard.verif_v.op.accessRoleTip')} className="flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-xs font-semibold text-fg">
+                  <Lock size={11} className="text-success" />@{nombreRol(rolAccesoId)}
+                  <span className="font-normal text-muted">· {t('dashboard.verif_v.op.accessRole')}</span>
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 rounded-full border border-warn/40 bg-warn/10 px-2.5 py-1 text-xs font-semibold text-warn">
+                  <AlertTriangle size={11} />{t('dashboard.verif_v.op.noAccessRole')}
+                </span>
+              )}
+                {extras.map((id) => (
                   <span key={id} className="flex items-center gap-1 rounded-full border border-line bg-bg px-2.5 py-1 text-xs font-semibold text-fg">
                     @{nombreRol(id)}
-                    <button type="button" onClick={() => cambiar({ rolesExtra: form.rolesExtra.filter((x) => x !== id) })} className="text-muted hover:text-danger" aria-label={`× @${nombreRol(id)}`}><X size={12} /></button>
+                    <button type="button" onClick={() => cambiar({ rolesExtra: extras.filter((x) => x !== id) })} className="text-muted hover:text-danger" aria-label={`× @${nombreRol(id)}`}><X size={12} /></button>
                   </span>
                 ))}
-              </div>
-            )}
-            {form.rolesExtra.length < 10 && (
-              <select value="" onChange={(ev) => { if (ev.target.value) cambiar({ rolesExtra: [...form.rolesExtra, ev.target.value] }); }} className={input}>
+            </div>
+            {extras.length < 10 && (
+              <select value="" onChange={(ev) => { if (ev.target.value) cambiar({ rolesExtra: [...extras, ev.target.value] }); }} className={input}>
                 <option value="">{t('dashboard.verif_v.op.extraRolesPh')}</option>
-                {roles.filter((r) => !form.rolesExtra.includes(r.id)).map((r) => <option key={r.id} value={r.id}>@{r.nombre}</option>)}
+                {roles.filter((r) => r.id !== rolAccesoId && !extras.includes(r.id)).map((r) => <option key={r.id} value={r.id}>@{r.nombre}</option>)}
                 <OpcionCrear tipo="rol" />
               </select>
             )}
