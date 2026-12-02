@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.10.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.5.11.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,8 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.5.11 **Verificación → Al verificarse**: `OpcionesEntrada` recibe `rolAccesoId` (el del modo) y lo enseña primero y fijo en
+  «Roles que se le dan»; `rolesExtra` nunca lo repite y la cabecera dice «Da N roles» (no «Apagado»).
 - 2.5.10 **Perfil GENERAL del bot** (test `test/perfilGeneral.test.js`): `utils/perfilBot.js` → `estadoGeneral(client)`
   (`GET /users/@me` en el momento) y `aplicarGeneral(client, { avatar, banner })` (`PATCH /users/@me`; banner `null` = quitar, la
   foto general no se quita; uno cada 2 min, `ultimoGeneral`; 429/«too fast» → `codigo: 'espera'`). Rutas `GET/PUT
