@@ -2234,6 +2234,15 @@ export default {
       reminder: 'Remember to click Save changes (top) and relaunch the panel with {{prefix}}sokyo to see the new color and button.',
     },
     tickets_set: {
+      b: {
+        panel: 'Message to open tickets', panelSub: 'What people see in the channel (text, colour and button) and where it is posted.', sinPublicar: 'Not posted',
+        reglas: 'Who handles them and how they open', reglasSub: 'Staff role, limits per person, categories and auto-close.',
+        ayuda: 'Before opening a ticket', ayudaSub: 'Let the bot try to help first with the auto-replies, and open tickets by DM.', ayudaOn: 'Help first', privadoOn: 'By DM',
+        motivos: 'Reasons and urgency', motivosSub: 'The reasons picked when opening and how long the staff has to answer.',
+        avisos: 'Staff alerts', avisosSub: 'Who gets mentioned when a ticket opens.',
+        macros: 'Quick replies', macrosSub: 'Saved texts to answer with one click from the panel.',
+        cerrar: 'When closing', cerrarSub: 'Rating, transcript and channel notice when a ticket is closed.',
+      },
       publishTitle: 'Publish the ticket panel', publishDesc: 'The message with “Open a ticket” and “See my tickets”, with the texts and colour above. No need to type !sokyo anymore: pick the channel and publish it. If it’s already in that channel, it’s updated instead of repeated.',
       publishChannelPh: 'Pick the channel…', publishBtn: 'Publish in the channel', publishUpdate: 'Update the panel', publishPick: 'Pick the channel to publish it in.',
       publishOk: '✅ Published.', publishUpdated: '✅ Updated in Discord.', publishPerm: 'The bot can’t write in that channel (it needs to view, send and embed links).',
@@ -3040,7 +3049,7 @@ export default {
       comoDar: 'Only paste it in the secure window that appears when it’s requested (“Authorization: Bearer” header for dashboard.sokyo.studio). Don’t share it in any chat.',
       activa: 'Active', caducada: 'Expired', termina: 'Key ending in …{{pista}}', creada: 'Created', caduca: 'Expires', ultimoUso: 'Last used', usos: 'Times used', quepuede: 'What it can do',
     },
-    vistazo: { titulo: 'In this section', ir: 'Open and scroll here', on: 'On', off: 'Off', aviso: 'Something missing' },
+    vistazo: { ninguno: 'None', titulo: 'In this section', ir: 'Open and scroll here', on: 'On', off: 'Off', aviso: 'Something missing' },
     plegable: {
       areasSub: 'Optional: which roles can open each part of the panel.',
       ver: 'Show', ocultar: 'Hide',

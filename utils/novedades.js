@@ -6,6 +6,10 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.6.1': [
+        { tab: 'tickets-config', es: '🎫 **Ajustes de tickets ordenados** según la vida de un ticket: el mensaje para abrirlos, quién atiende, ayuda antes de abrir, motivos y urgencias, avisos al staff, respuestas rápidas y al cerrar.', en: '🎫 **Ticket settings reordered** following a ticket’s life: the message to open them, who handles them, help before opening, reasons and urgency, staff alerts, quick replies and when closing.' },
+        { tab: 'config-niveles', es: '📈 **Niveles ordenados**: primero cómo se gana XP (texto, voz, multiplicadores, exclusiones), luego qué da subir, cómo se anuncia y la tarjeta. «En esta sección» sale ahora también en Comunidad, Diversión y Crecimiento.', en: '📈 **Levels reordered**: first how XP is earned (text, voice, multipliers, exclusions), then what levelling up gives, how it is announced and the card. “In this section” now also shows in Community, Fun and Growth.' },
+    ],
     '2.6.0': [
         { tab: 'seg-verificacion', es: '🧭 **Panel más ordenado**: arriba de cada sección sale «En esta sección», con todas sus partes y cómo está cada una (encendida, apagada o le falta algo). Pulsa una y te lleva directo.', en: '🧭 **Tidier panel**: at the top of each section, “In this section” lists all its parts and how each one is (on, off or missing something). Click one to jump straight to it.' },
         { tab: 'seg-verificacion', es: '🚪 **Verificación reordenada** en el orden en que entra la gente: lo básico, el mensaje del canal, requisitos, normas, captcha, preguntas, aprobación, al verificarse, quien no se verifica, cerrar el servidor y registro. Solo salen las partes que valen en el modo elegido.', en: '🚪 **Verification reordered** in the order people go through it: basics, the channel message, requirements, rules, captcha, questions, approval, when they verify, who doesn’t verify, locking the server and log. Only the parts that apply to the chosen mode are shown.' },

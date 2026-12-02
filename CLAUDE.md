@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.6.0.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.6.1.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -375,6 +375,12 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
     A/B) → captcha (solo en Captcha) → preguntas → aprobación → al verificarse → quien no se verifica → cierre → registro. Las
     opciones de entrada tienen un solo estado (`hooks/useOpcionesEntrada.js`) y `OpcionesEntrada` pinta una `parte`.
     `PreguntasEntrada`, `AprobacionEntrada`, `CierreServidor` y `RegistroVerificaciones` aceptan `sinTitulo` (ya lo dice el bloque).
+- 2.6.1 Más secciones en orden: `EnVistazo.jsx` apunta en «En esta sección» una tarjeta que no es `<Plegable>` (se pone dentro;
+  `nivel` = padres hasta la tarjeta); `CabeceraTarjeta` (crecimientoShared) lo hace sola, con su interruptor como estado, así
+  que todas las secciones que la usan ya tienen la tira. Las tarjetas dentro de un `Plegable` no salen (ya sale el bloque).
+  **Niveles**: encender → XP (texto, voz, multiplicadores, exclusiones) → guardar → recompensas → anuncios → tarjeta →
+  catálogo. **Ajustes de tickets** en 7 `Plegable` (mensaje para abrir, reglas, antes de abrir, motivos, avisos, respuestas
+  rápidas, al cerrar).
 - 2.5.11 **Verificación → Al verificarse**: `OpcionesEntrada` recibe `rolAccesoId` (el del modo) y lo enseña primero y fijo en
   «Roles que se le dan»; `rolesExtra` nunca lo repite y la cabecera dice «Da N roles» (no «Apagado»).
 - 2.5.10 **Perfil GENERAL del bot** (test `test/perfilGeneral.test.js`): `utils/perfilBot.js` → `estadoGeneral(client)`
