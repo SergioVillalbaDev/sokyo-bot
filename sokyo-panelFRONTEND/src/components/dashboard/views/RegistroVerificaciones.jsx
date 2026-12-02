@@ -22,7 +22,7 @@ const CIFRAS = [
 const ICONOS = { verificado: '✅', aceptado: '✅', manual: '🛠️', pendiente: '⏳', rechazado: '❌', captcha_fallido: '🧩', bloqueado: '🚧', expulsado: '👢' };
 const DETALLES = ['edad', 'avatar', 'espera', 'esperar', 'aislar', 'expulsar'];
 
-export default function RegistroVerificaciones({ dash }) {
+export default function RegistroVerificaciones({ dash, sinTitulo = false }) {
   const { t } = useTranslation();
   const { cargarRegistroVerificacion, verificarAMano, configServidor } = dash;
   const [datos, setDatos] = useState(null);
@@ -66,10 +66,10 @@ export default function RegistroVerificaciones({ dash }) {
   return (
     <div data-help="verif-registro" className={card}>
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        {!sinTitulo && <div className="min-w-0">
           <h3 className="flex items-center gap-2 font-bold text-fg"><NotebookPen size={18} className="text-brand" /> {t('dashboard.verif_v.reg.title')}</h3>
           <p className="mt-1 text-xs leading-snug text-muted">{t('dashboard.verif_v.reg.desc')}</p>
-        </div>
+        </div>}
         <button type="button" onClick={leer} className="shrink-0 rounded-xl border border-line p-2 text-muted transition-colors hover:text-fg" aria-label={t('dashboard.verif_v.reg.refresh')} title={t('dashboard.verif_v.reg.refresh')}><RefreshCw size={14} /></button>
       </div>
 

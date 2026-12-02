@@ -22,7 +22,7 @@ const nuevoId = (p) => `${p}${Date.now().toString(36)}${(contador++).toString(36
 const opcionVacia = () => ({ id: nuevoId('o'), etiqueta: '', emoji: '', descripcion: '', rolId: '', categoriaId: '', revisar: false });
 const preguntaVacia = () => ({ id: nuevoId('q'), texto: '', descripcion: '', multiple: false, obligatoria: true, opciones: [opcionVacia(), opcionVacia()] });
 
-export default function PreguntasEntrada({ dash, rolAccesoId }) {
+export default function PreguntasEntrada({ dash, rolAccesoId, sinTitulo = false }) {
   const { t } = useTranslation();
   const { configServidor, roles = [], categorias = [], canales = [], guardarPreguntasEntrada } = dash;
   const [activo, setActivo] = useState(false);
@@ -65,10 +65,10 @@ export default function PreguntasEntrada({ dash, rolAccesoId }) {
   return (
     <div data-help="verif-preguntas" className={card}>
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        {!sinTitulo && <div className="min-w-0">
           <h3 className="flex items-center gap-2 font-bold text-fg"><ListChecks size={18} className="text-brand" /> {t('dashboard.verif_v.q.title')}</h3>
           <p className="mt-1 text-xs leading-snug text-muted">{t('dashboard.verif_v.q.desc')}</p>
-        </div>
+        </div>}
         <Toggle checked={activo} onChange={setActivo} />
       </div>
 

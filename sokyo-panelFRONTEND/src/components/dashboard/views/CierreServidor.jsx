@@ -19,7 +19,7 @@ function Punto({ ok, children }) {
   );
 }
 
-export default function CierreServidor({ dash }) {
+export default function CierreServidor({ dash, sinTitulo = false }) {
   const { t } = useTranslation();
   const { configServidor, roles = [], canales = [], estadoCierre, cambiarCierre, guardarPreguntasEntrada } = dash;
   const [estado, setEstado] = useState(null);
@@ -54,10 +54,10 @@ export default function CierreServidor({ dash }) {
   return (
     <div data-help="verif-cierre" className={card}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+        {!sinTitulo && <div className="min-w-0">
           <h3 className="flex items-center gap-2 font-bold text-fg">{estado?.cerrado ? <Lock size={18} className="text-success" /> : <LockOpen size={18} className="text-warning" />} {t('dashboard.verif_v.lock.title')}</h3>
           <p className="mt-1 text-xs leading-snug text-muted">{t('dashboard.verif_v.lock.desc')}</p>
-        </div>
+        </div>}
         <button type="button" onClick={cargar} className="rounded-xl border border-line p-2 text-muted transition-colors hover:text-fg" aria-label={t('dashboard.verif_v.lock.refresh')} title={t('dashboard.verif_v.lock.refresh')}><RefreshCw size={14} /></button>
       </div>
 

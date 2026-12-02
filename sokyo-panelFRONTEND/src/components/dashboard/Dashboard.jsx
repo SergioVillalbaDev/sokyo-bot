@@ -2,6 +2,7 @@
 // Toda la lógica vive en useDashboard(); aquí solo se decide QUÉ vista mostrar.
 import AvisoApagado from './AvisoApagado';
 import CabeceraSeccion from './CabeceraSeccion';
+import DeUnVistazo from './DeUnVistazo';
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -469,6 +470,8 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
           {/* Cabecera común (1.34.0): estado, comandos de Discord y guía de la sección */}
           <CabeceraSeccion key={`cab:${guildId}:${activeTab}`} tab={activeTab} dash={dash} />
           <AvisoApagado key={`${guildId}:${activeTab}`} tab={activeTab} dash={dash} />
+          {/* Todas las partes de la sección, de un vistazo (2.6.0, sale de los <Plegable>) */}
+          <DeUnVistazo />
           <AnimatePresence mode="wait">
             <motion.div
               data-vista-seccion

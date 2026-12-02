@@ -1794,6 +1794,13 @@ export default {
       save: 'Guardar automod', saving: 'Guardando…', saved: 'Guardado',
     },
     verif_v: {
+      b: {
+        basico: 'Lo básico', basicoSub: 'Encenderla, qué rol abre el servidor y en qué canal está el botón.',
+        rolAyuda: 'El rol que abre el servidor. Se da siempre al verificarse.', canalAyuda: 'Donde el bot deja el mensaje con el botón.',
+        sinRol: 'Sin rol de acceso', sinCanal: 'Sin canal', soloPanel: 'Solo en el panel', sinPublicar: 'Cambios sin publicar',
+        versiones: 'Las dos versiones (A y B)', versionesSub: 'A cada persona nueva le sale una de las dos al azar; en Analítica ves cuál retiene mejor.',
+        preguntasN_one: '{{count}} pregunta', preguntasN_other: '{{count}} preguntas',
+      },
       q: {
         title: 'Preguntas al entrar', desc: 'Una sola verificación para todo: después del botón (o del captcha), el bot le hace estas preguntas una a una, solo a él, con un desplegable. Cada respuesta puede darle un rol (edad, país, anuncios, juegos…) y abrirle una categoría. El rol de acceso se le da al terminar.',
         noRole: 'Elige arriba el rol de acceso: es el que se da al terminar las preguntas.', empty: 'Aún no hay preguntas. Empieza con un ejemplo (edad, de dónde eres, anuncios y juegos) y cámbialo a tu gusto.',
@@ -3038,6 +3045,7 @@ export default {
       comoDar: 'Pégala solo en la ventana segura que te salga al pedírtela (cabecera «Authorization: Bearer» para dashboard.sokyo.studio). No la compartas en ningún chat.',
       activa: 'Activa', caducada: 'Caducada', termina: 'Clave que termina en …{{pista}}', creada: 'Creada', caduca: 'Caduca', ultimoUso: 'Último uso', usos: 'Veces usada', quepuede: 'Qué puede hacer',
     },
+    vistazo: { titulo: 'En esta sección', ir: 'Abrir y bajar hasta aquí', on: 'Activo', off: 'Apagado', aviso: 'Falta algo' },
     plegable: {
       areasSub: 'Opcional: qué roles pueden abrir cada parte del panel.',
       ver: 'Ver', ocultar: 'Ocultar',

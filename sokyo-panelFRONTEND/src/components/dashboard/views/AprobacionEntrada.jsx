@@ -50,7 +50,7 @@ const formDesde = (pe = {}) => {
   };
 };
 
-export default function AprobacionEntrada({ dash, rolAccesoId }) {
+export default function AprobacionEntrada({ dash, rolAccesoId, sinTitulo = false }) {
   const { t } = useTranslation();
   const { configServidor, canales = [], roles = [], servidorInfo, guardarPreguntasEntrada, cargarVerificaciones, revisarVerificacion } = dash;
   const [form, setForm] = useState(VACIO);
@@ -126,10 +126,10 @@ export default function AprobacionEntrada({ dash, rolAccesoId }) {
 
   return (
     <div data-help="verif-aprobacion" className={card}>
-      <div className="min-w-0">
+      {!sinTitulo && <div className="min-w-0">
         <h3 className="flex items-center gap-2 font-bold text-fg"><UserCheck size={18} className="text-brand" /> {t('dashboard.verif_v.ap.title')}</h3>
         <p className="mt-1 text-xs leading-snug text-muted">{t('dashboard.verif_v.ap.desc')}</p>
-      </div>
+      </div>}
 
       {/* Quién espera al staff: nadie, todos o solo los sospechosos (1.9.15) */}
       <p className="mb-2 mt-4 text-sm font-semibold text-fg" id="ap-modo">{t('dashboard.verif_v.ap.modeTitle')}</p>

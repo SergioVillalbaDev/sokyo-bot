@@ -44,7 +44,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.5.11.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.6.0.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -365,6 +365,16 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.6.0 **Orden en todo el panel** (lo pidió el dueño: «que se vea de un vistazo todo lo que ofrece cada función»):
+  - **«En esta sección»** (`DeUnVistazo.jsx`, montado en `Dashboard.jsx` encima de la vista): fichas con TODAS las partes de
+    la sección y su estado; pulsar una la abre y baja hasta ella. Sale de los `<Plegable>` de la vista (se apuntan en
+    `lib/bloques.js`); con menos de 3 no sale. `Plegable` acepta `resumen` (pocas palabras) y `estado` ('on' | 'off' |
+    'aviso'), que salen en su cabecera y en las fichas. **Regla para cada sección**: todo en `<Plegable>` en el orden lógico
+    de uso (lo básico, abierto → lo que ve el miembro → opciones → avanzado → registro/listas), con `resumen`/`estado`.
+  - **Verificación** reordenada así (`VerificacionView.jsx`): modo → lo básico → mensaje → (A/B) → requisitos → normas (no en
+    A/B) → captcha (solo en Captcha) → preguntas → aprobación → al verificarse → quien no se verifica → cierre → registro. Las
+    opciones de entrada tienen un solo estado (`hooks/useOpcionesEntrada.js`) y `OpcionesEntrada` pinta una `parte`.
+    `PreguntasEntrada`, `AprobacionEntrada`, `CierreServidor` y `RegistroVerificaciones` aceptan `sinTitulo` (ya lo dice el bloque).
 - 2.5.11 **Verificación → Al verificarse**: `OpcionesEntrada` recibe `rolAccesoId` (el del modo) y lo enseña primero y fijo en
   «Roles que se le dan»; `rolesExtra` nunca lo repite y la cabecera dice «Da N roles» (no «Apagado»).
 - 2.5.10 **Perfil GENERAL del bot** (test `test/perfilGeneral.test.js`): `utils/perfilBot.js` → `estadoGeneral(client)`

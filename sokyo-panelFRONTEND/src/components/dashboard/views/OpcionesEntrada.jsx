@@ -4,39 +4,17 @@
 // verificarse (roles de más, rol «Sin verificar», mensaje y privado), quien no se
 // verifica (recordatorio y expulsión) y el canal del registro. Cada bloque se abre y
 // se cierra, con un resumen en la cabecera. Se guarda solo (`opcionesEntrada`).
-// Bot: utils/puertaEntrada.js.
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ShieldAlert, ScrollText, Puzzle, PartyPopper, Hourglass, NotebookPen, ChevronDown, X, Info, Lock, AlertTriangle } from 'lucide-react';
+// Bot: utils/puertaEntrada.js. El estado y el guardado: hooks/useOpcionesEntrada.js (2.6.0: cada
+// parte va en su propio bloque de la página de Verificación, `parte`).
+import { X, Info, Lock, AlertTriangle } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
-import { useAutoguardado } from '../../../hooks/useAutoguardado';
-import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
-import EstadoAutoguardado from '../EstadoAutoguardado';
 import TextareaCanales from '../TextareaCanales';
 import VistaDiscord from '../VistaDiscord';
 import { OpcionCrear } from '../CrearAlVuelo';
 
-const card = 'rounded-3xl border border-line bg-card shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
 const etiqueta = 'mb-1.5 block text-sm font-semibold text-fg';
 const ayuda = 'mt-1 block text-xs text-muted';
-
-// Lo de fábrica: lo mismo que DEF en utils/puertaEntrada.js.
-const DEF = {
-  edadMinDias: 0, exigirAvatar: false, esperaMinutos: 0,
-  normasActivo: false, normasTexto: '', normasBoton: '',
-  captchaLongitud: 5, captchaIntentos: 3, captchaMinutos: 5, captchaFallo: 'esperar',
-  rolesExtra: [], rolNoVerificadoId: '',
-  mensajeExito: '', dmActivo: false, mensajeDM: '',
-  expulsarHoras: 0, recordatorio: true, mensajeExpulsion: '',
-  canalRegistroId: '',
-};
-const formDesde = (o = {}) => ({
-  ...DEF, ...o,
-  rolesExtra: Array.isArray(o.rolesExtra) ? o.rolesExtra : [], rolNoVerificadoId: o.rolNoVerificadoId || '', canalRegistroId: o.canalRegistroId || '',
-});
-// Para guardar: sin lo que lleva el bot (desde cuándo cuenta la expulsión).
-const paraGuardar = (f) => { const c = { ...f }; delete c.expulsarDesde; return c; };
 
 const EDADES = [0, 1, 3, 7, 14, 30, 90];
 const ESPERAS = [0, 1, 2, 5, 10, 30, 60];
@@ -46,64 +24,12 @@ const FALLOS = ['esperar', 'aislar', 'expulsar'];
 // Las opciones de un desplegable, con el valor guardado aunque no sea de la lista.
 const conValor = (lista, v) => (lista.includes(Number(v)) ? lista : [...lista, Number(v)].sort((a, b) => a - b));
 
-function Seccion({ id, abierta, onAbrir, Icono, color, titulo, desc, resumen, activo, children }) {
+// El contenido de una parte (`parte`: requisitos, normas, captcha, al, tarde, registro).
+export default function OpcionesEntrada({ op, parte }) {
+  const { t, form, cambiar, configServidor, roles, canales, variables, dias, horas, extras, nombreRol, sel, modo, rolAccesoId } = op;
   return (
-    <div className={card} data-help={`verif-op-${id}`}>
-      <button type="button" onClick={() => onAbrir(abierta ? null : id)} aria-expanded={abierta}
-        className="flex w-full items-center gap-3 p-4 text-left sm:p-5">
-        <span className="sk-icono-grupo h-9 w-9 shrink-0" style={{ '--grupo': color }}><Icono size={17} /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-bold text-fg">{titulo}</span>
-          <span className="block text-xs text-muted">{desc}</span>
-        </span>
-        {resumen && (
-          <span className={`hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold sm:inline ${activo ? 'bg-success/10 text-success' : 'bg-elevated text-muted'}`}>{resumen}</span>
-        )}
-        <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${abierta ? 'rotate-180' : ''}`} />
-      </button>
-      {abierta && <div className="space-y-4 border-t border-line p-4 sm:p-5">{children}</div>}
-    </div>
-  );
-}
-
-export default function OpcionesEntrada({ dash, modo, rolAccesoId = null }) {
-  const { t } = useTranslation();
-  const { configServidor, roles = [], canales = [], servidorInfo, guardarOpcionesEntrada } = dash;
-  const [form, setForm] = useState(() => formDesde());
-  const [error, setError] = useState('');
-  const [abierta, setAbierta] = useState('requisitos');
-
-  useDesdeServidor(configServidor, () => { if (configServidor) setForm(formDesde(configServidor.opcionesEntrada || {})); });
-  const guardar = async () => {
-    const r = await guardarOpcionesEntrada(paraGuardar(form));
-    if (r === true) { setError(''); return true; }
-    setError(r?.codigo === 'mismo-rol' ? t('dashboard.verif_v.op.errSameRole') : (r?.error || t('dashboard.verif_v.op.saveErr')));
-    return false;
-  };
-  const autoguardado = useAutoguardado(form, guardar, { listo: !!configServidor, borrador: 'opciones-entrada', restaurar: (v) => setForm(formDesde(v || {})) });
-  const cambiar = (parche) => setForm((f) => ({ ...f, ...parche }));
-
-  const nombreRol = (id) => roles.find((r) => r.id === id)?.nombre || '?';
-  const servidor = servidorInfo?.nombre || 'Nébula';
-  const variables = { user: '@Alex', usuario: '@Alex', mention: '@Alex', server: servidor, servidor, horas: form.expulsarHoras, hours: form.expulsarHoras };
-  const on = t('dashboard.verif_v.op.on');
-  const off = t('dashboard.verif_v.op.off');
-  const dias = (n) => (n ? t('dashboard.verif_v.op.ageDays', { n }) : t('dashboard.verif_v.op.ageNone'));
-  const horas = (n) => (!n ? t('dashboard.verif_v.op.kickNever') : n % 24 === 0 && n >= 48 ? t('dashboard.verif_v.op.kickDays', { n: n / 24 }) : t('dashboard.verif_v.op.kickHours', { n }));
-  const requisitos = [form.edadMinDias > 0 && dias(form.edadMinDias), form.exigirAvatar && '🖼️', form.esperaMinutos > 0 && t('dashboard.verif_v.op.waitMin', { n: form.esperaMinutos })].filter(Boolean);
-  // El rol de acceso (se elige arriba, en el modo) se da SIEMPRE al verificarse: aquí sale el
-  // primero y fijo, y los de esta lista son solo los de más (sin repetir el de acceso).
-  const extras = form.rolesExtra.filter((id) => id !== rolAccesoId);
-  const rolesQueDa = (rolAccesoId ? 1 : 0) + extras.length;
-  const resumenAl = [rolesQueDa ? t('dashboard.verif_v.op.rolesN', { count: rolesQueDa }) : t('dashboard.verif_v.op.noRole'), form.dmActivo && '✉️'].filter(Boolean).join(' · ');
-  const sel = (v) => (ev) => cambiar({ [v]: Number(ev.target.value) });
-  const props = (id) => ({ id, abierta: abierta === id, onAbrir: setAbierta });
-
-  return (
-    <div className="space-y-3">
-      {/* Requisitos para verificarse */}
-      <Seccion {...props('requisitos')} Icono={ShieldAlert} color="#f97316" titulo={t('dashboard.verif_v.op.reqTitle')} desc={t('dashboard.verif_v.op.reqDesc')}
-        resumen={requisitos.length ? requisitos.join(' · ') : off} activo={requisitos.length > 0}>
+    <div className="space-y-4">
+      {parte === 'requisitos' && (<>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className={etiqueta}>{t('dashboard.verif_v.op.age')}</span>
@@ -124,11 +50,8 @@ export default function OpcionesEntrada({ dash, modo, rolAccesoId = null }) {
           <span className="min-w-0"><span className="block text-sm font-semibold text-fg">{t('dashboard.verif_v.op.avatar')}</span><span className="block text-xs text-muted">{t('dashboard.verif_v.op.avatarDesc')}</span></span>
           <Toggle checked={form.exigirAvatar} onChange={(v) => cambiar({ exigirAvatar: v })} />
         </div>
-      </Seccion>
-
-      {/* Normas que hay que aceptar */}
-      <Seccion {...props('normas')} Icono={ScrollText} color="#a855f7" titulo={t('dashboard.verif_v.op.rulesTitle')} desc={t('dashboard.verif_v.op.rulesDesc')}
-        resumen={form.normasActivo && modo !== 'ab' ? on : off} activo={form.normasActivo && modo !== 'ab'}>
+      </>)}
+      {parte === 'normas' && (<>
         {modo === 'ab' ? (
           <p className="flex items-start gap-2 text-sm text-muted"><Info size={15} className="mt-0.5 shrink-0 text-brand" /> {t('dashboard.verif_v.op.rulesAb')}</p>
         ) : (
@@ -157,11 +80,8 @@ export default function OpcionesEntrada({ dash, modo, rolAccesoId = null }) {
             )}
           </>
         )}
-      </Seccion>
-
-      {/* Captcha */}
-      <Seccion {...props('captcha')} Icono={Puzzle} color="#22d3ee" titulo={t('dashboard.verif_v.op.capTitle')} desc={t('dashboard.verif_v.op.capDesc')}
-        resumen={modo === 'captcha' ? `${form.captchaLongitud} · ×${form.captchaIntentos}` : off} activo={modo === 'captcha'}>
+      </>)}
+      {parte === 'captcha' && (<>
         {modo !== 'captcha' && <p className="flex items-start gap-2 text-xs text-muted"><Info size={14} className="mt-0.5 shrink-0 text-brand" /> {t('dashboard.verif_v.op.capOnly')}</p>}
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="block">
@@ -189,11 +109,8 @@ export default function OpcionesEntrada({ dash, modo, rolAccesoId = null }) {
             ))}
           </div>
         </div>
-      </Seccion>
-
-      {/* Al verificarse */}
-      <Seccion {...props('al')} Icono={PartyPopper} color="#22c55e" titulo={t('dashboard.verif_v.op.doneTitle')} desc={t('dashboard.verif_v.op.doneDesc')}
-        resumen={resumenAl} activo={!!rolAccesoId}>
+      </>)}
+      {parte === 'al' && (<>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <span className={etiqueta}>{t('dashboard.verif_v.op.extraRoles')}</span>
@@ -255,11 +172,9 @@ export default function OpcionesEntrada({ dash, modo, rolAccesoId = null }) {
             </div>
           </div>
         )}
-      </Seccion>
+      </>)}
 
-      {/* Quien no se verifica */}
-      <Seccion {...props('tarde')} Icono={Hourglass} color="#ef4444" titulo={t('dashboard.verif_v.op.lateTitle')} desc={t('dashboard.verif_v.op.lateDesc')}
-        resumen={horas(form.expulsarHoras)} activo={form.expulsarHoras > 0}>
+      {parte === 'tarde' && (<>
         <label className="block max-w-sm">
           <span className={etiqueta}>{t('dashboard.verif_v.op.kick')}</span>
           <select value={form.expulsarHoras} onChange={sel('expulsarHoras')} className={input}>
@@ -280,11 +195,9 @@ export default function OpcionesEntrada({ dash, modo, rolAccesoId = null }) {
             </label>
           </>
         )}
-      </Seccion>
+      </>)}
 
-      {/* Canal del registro */}
-      <Seccion {...props('registro')} Icono={NotebookPen} color="#60a5fa" titulo={t('dashboard.verif_v.op.logTitle')} desc={t('dashboard.verif_v.op.logDesc')}
-        resumen={form.canalRegistroId ? `#${canales.find((c) => c.id === form.canalRegistroId)?.nombre || '?'}` : off} activo={!!form.canalRegistroId}>
+      {parte === 'registro' && (<>
         <label className="block max-w-sm">
           <select value={form.canalRegistroId} onChange={(ev) => cambiar({ canalRegistroId: ev.target.value })} className={input} aria-label={t('dashboard.verif_v.op.logTitle')}>
             <option value="">{t('dashboard.verif_v.op.logPh')}</option>
@@ -292,12 +205,8 @@ export default function OpcionesEntrada({ dash, modo, rolAccesoId = null }) {
             <OpcionCrear tipo="canal" />
           </select>
         </label>
-      </Seccion>
+      </>)}
 
-      <div className="flex flex-wrap items-center gap-3 px-1">
-        <EstadoAutoguardado estado={autoguardado} />
-        {error && <span className="text-xs font-semibold text-danger">{error}</span>}
-      </div>
     </div>
   );
 }
