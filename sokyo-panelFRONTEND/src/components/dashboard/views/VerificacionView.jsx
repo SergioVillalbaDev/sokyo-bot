@@ -352,7 +352,7 @@ export default function VerificacionView({ dash }) {
           <PreguntasEntrada dash={dash} rolAccesoId={esAB ? e.rolVerificadoId : v.rolVerificadoId} />
           <AprobacionEntrada dash={dash} rolAccesoId={esAB ? e.rolVerificadoId : v.rolVerificadoId} />
           {/* Requisitos, normas, captcha, al verificarse, quien no se verifica y canal del registro (1.9.15) */}
-          <OpcionesEntrada dash={dash} modo={modo} />
+          <OpcionesEntrada dash={dash} modo={modo} rolAccesoId={esAB ? e.rolVerificadoId : v.rolVerificadoId} />
           <CierreServidor dash={dash} />
           <RegistroVerificaciones dash={dash} />
         </Plegable>

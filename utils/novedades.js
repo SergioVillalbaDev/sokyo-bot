@@ -6,6 +6,9 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.5.11': [
+        { tab: 'seg-verificacion', es: '🧭 **Verificación más clara**: en «Al verificarse» ahora se ve el rol de acceso junto a los demás roles que se dan, y la cabecera dice cuántos roles da en vez de «Apagado».', en: '🧭 **Clearer verification**: “When they verify” now shows the access role next to the other roles given, and the header says how many roles it gives instead of “Off”.' },
+    ],
     '2.5.10': [
         { tab: 'config-perfil-bot', es: '🖼️ **Perfil general del bot**: los propietarios de Sokyo cambian desde el panel la foto y el banner del bot en todos los servidores a la vez (además del perfil de cada servidor). Panel → Configuración → Perfil del bot.', en: '🖼️ **Bot’s main profile**: Sokyo’s owners change the bot’s picture and banner in every server at once from the panel (on top of each server’s own profile). Panel → Settings → Bot profile.' },
     ],
