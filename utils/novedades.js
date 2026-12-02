@@ -6,6 +6,10 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.6.0': [
+        { tab: 'seg-verificacion', es: '🧭 **Panel más ordenado**: arriba de cada sección sale «En esta sección», con todas sus partes y cómo está cada una (encendida, apagada o le falta algo). Pulsa una y te lleva directo.', en: '🧭 **Tidier panel**: at the top of each section, “In this section” lists all its parts and how each one is (on, off or missing something). Click one to jump straight to it.' },
+        { tab: 'seg-verificacion', es: '🚪 **Verificación reordenada** en el orden en que entra la gente: lo básico, el mensaje del canal, requisitos, normas, captcha, preguntas, aprobación, al verificarse, quien no se verifica, cerrar el servidor y registro. Solo salen las partes que valen en el modo elegido.', en: '🚪 **Verification reordered** in the order people go through it: basics, the channel message, requirements, rules, captcha, questions, approval, when they verify, who doesn’t verify, locking the server and log. Only the parts that apply to the chosen mode are shown.' },
+    ],
     '2.5.11': [
         { tab: 'seg-verificacion', es: '🧭 **Verificación más clara**: en «Al verificarse» ahora se ve el rol de acceso junto a los demás roles que se dan, y la cabecera dice cuántos roles da en vez de «Apagado».', en: '🧭 **Clearer verification**: “When they verify” now shows the access role next to the other roles given, and the header says how many roles it gives instead of “Off”.' },
     ],

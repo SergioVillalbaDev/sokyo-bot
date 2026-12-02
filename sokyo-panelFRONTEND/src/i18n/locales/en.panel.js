@@ -1794,6 +1794,13 @@ export default {
       save: 'Save automod', saving: 'Saving…', saved: 'Saved',
     },
     verif_v: {
+      b: {
+        basico: 'The basics', basicoSub: 'Turn it on, which role opens the server and which channel has the button.',
+        rolAyuda: 'The role that opens the server. Always given when they verify.', canalAyuda: 'Where the bot posts the message with the button.',
+        sinRol: 'No access role', sinCanal: 'No channel', soloPanel: 'Panel only', sinPublicar: 'Unpublished changes',
+        versiones: 'The two versions (A and B)', versionesSub: 'Each newcomer gets one of the two at random; Analytics shows which one keeps people better.',
+        preguntasN_one: '{{count}} question', preguntasN_other: '{{count}} questions',
+      },
       q: {
         title: 'Questions on joining', desc: 'One verification for everything: after the button (or the captcha), the bot asks these questions one by one, only to them, with a dropdown. Each answer can give a role (age, country, announcements, games…) and open a category. The access role is given at the end.',
         noRole: 'Pick the access role above: it’s given when they finish the questions.', empty: 'No questions yet. Start with an example (age, where you’re from, announcements and games) and change it as you like.',
@@ -3033,6 +3040,7 @@ export default {
       comoDar: 'Only paste it in the secure window that appears when it’s requested (“Authorization: Bearer” header for dashboard.sokyo.studio). Don’t share it in any chat.',
       activa: 'Active', caducada: 'Expired', termina: 'Key ending in …{{pista}}', creada: 'Created', caduca: 'Expires', ultimoUso: 'Last used', usos: 'Times used', quepuede: 'What it can do',
     },
+    vistazo: { titulo: 'In this section', ir: 'Open and scroll here', on: 'On', off: 'Off', aviso: 'Something missing' },
     plegable: {
       areasSub: 'Optional: which roles can open each part of the panel.',
       ver: 'Show', ocultar: 'Hide',

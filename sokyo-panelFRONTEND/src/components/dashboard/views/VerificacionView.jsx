@@ -22,6 +22,7 @@ import PreguntasEntrada from './PreguntasEntrada';
 import CierreServidor from './CierreServidor';
 import AprobacionEntrada from './AprobacionEntrada';
 import OpcionesEntrada from './OpcionesEntrada';
+import useOpcionesEntrada from '../../../hooks/useOpcionesEntrada';
 import RegistroVerificaciones from './RegistroVerificaciones';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
@@ -147,20 +148,37 @@ export default function VerificacionView({ dash }) {
   };
 
   const entregaConPanel = e.entrega === 'panel' || e.entrega === 'ambos';
+  const rolAcceso = esAB ? e.rolVerificadoId : v.rolVerificadoId;
+  // Opciones de la entrada (requisitos, normas, captcha, al verificarse…): un solo estado y guardado.
+  const op = useOpcionesEntrada(dash, modo, rolAcceso);
   const abBloqueado = esAB && !esPremium;
   // El panel de la doble bienvenida sin embed propio: se enseña el de siempre para editarlo.
   const embedPanel = e.panel.embed || { ...EMBED_VACIO, titulo: t('dashboard.dobleBienv.panelDefTitle'), descripcion: t('dashboard.dobleBienv.panelDefDesc'), color: e.varianteB.color || '#5865F2' };
 
+  // Resúmenes de cada bloque (cabecera y «De un vistazo», 2.6.0).
+  const nombreDe = (lista, id) => lista.find((x) => x.id === id)?.nombre;
+  const conPanel = !esAB || entregaConPanel;
+  const canalPanel = conPanel ? (esAB ? e.canalId : v.canalId) : null;
+  const encendida = esAB ? e.activo : v.activo;
+  const faltaBasico = !rolAcceso || (conPanel && !canalPanel);
+  const resumenBasico = [encendida ? t('dashboard.verif_v.op.on') : t('dashboard.verif_v.op.off'),
+    rolAcceso ? `@${nombreDe(roles, rolAcceso) || '?'}` : t('dashboard.verif_v.b.sinRol'),
+    conPanel && (canalPanel ? `#${nombreDe(canales, canalPanel) || '?'}` : t('dashboard.verif_v.b.sinCanal'))].filter(Boolean).join(' · ');
+  const pe = configServidor?.preguntasEntrada || {};
+  const nPreguntas = (pe.preguntas || []).length;
+  const modoAprob = ['nunca', 'siempre', 'sospechosos'].includes(pe.aprobacionModo) ? pe.aprobacionModo : (pe.aprobacion ? 'siempre' : 'nunca');
+  const tarjeta = (hijos) => <div className={card}>{hijos}</div>;
+  const r = op.resumen;
+  const etq = 'mb-1.5 block text-sm font-semibold text-fg';
+
+  // Orden = el camino de quien entra: lo básico → lo que ve en el canal → lo que se le pide antes
+  // (requisitos, normas, captcha) → preguntas → aprobación → al verificarse → quien no se
+  // verifica → cerrar el servidor → registro. Solo salen los bloques que valen en el modo elegido.
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <p className="text-sm text-muted">{t('dashboard.verif_v.intro')}</p>
 
-      <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-elevated px-4 py-3">
-        <Info size={16} className="mt-0.5 shrink-0 text-brand" />
-        <p className="text-xs text-muted">{esAB ? t('dashboard.dobleBienv.note') : t('dashboard.verif_v.note')}</p>
-      </div>
-
-      {/* Selector de modo */}
+      {/* Modo */}
       <div data-help="verif-modo" className={card}>
         <p className="mb-2 text-sm font-semibold text-fg">{t('dashboard.verif_v.mode')}</p>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -171,7 +189,7 @@ export default function VerificacionView({ dash }) {
           <ModoCard activo={modo === 'ab'} onClick={() => elegirModo('ab')} icon={Users}
             titulo={t('dashboard.verif_v.modeAb')} desc={t('dashboard.verif_v.modeAbDesc')} premium bloqueado={abBloqueado} />
         </div>
-        <p className="mt-2 text-xs text-muted">{t('dashboard.verif_v.modeExclusive')}</p>
+        <p className="mt-3 flex items-start gap-2 text-xs text-muted"><Info size={14} className="mt-0.5 shrink-0 text-brand" /> <span>{esAB ? t('dashboard.dobleBienv.note') : t('dashboard.verif_v.note')} {t('dashboard.verif_v.modeExclusive')}</span></p>
       </div>
 
       {/* ─────────── DOBLE BIENVENIDA bloqueada (Free) ─────────── */}
@@ -193,169 +211,194 @@ export default function VerificacionView({ dash }) {
         </div>
       )}
 
-      {/* ─────────── MODOS UN CLIC / CAPTCHA ─────────── */}
-      {!esAB && (
+      {!abBloqueado && (
         <>
-          <div className={card}>
-            <div data-help="verif-enable" className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-2 font-bold text-fg"><ShieldCheck size={18} className="text-brand" /> {t('dashboard.verif_v.enable')}</h3>
-              <Toggle checked={v.activo} onChange={(val) => { setVerif('activo', val); if (val) setE((prev) => ({ ...prev, activo: false })); }} />
-            </div>
-
-            <div data-help="verif-campos" className="mt-4 space-y-4 border-t border-line pt-4">
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.verif_v.role')}</span>
-                <Select items={roles} value={v.rolVerificadoId} onChange={(val) => setVerif('rolVerificadoId', val)} placeholder={t('dashboard.verif_v.rolePh')} />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.verif_v.channel')}</span>
-                <Select items={canales} value={v.canalId} onChange={(val) => setVerif('canalId', val)} placeholder={t('dashboard.verif_v.channelPh')} />
-              </label>
-            </div>
-          </div>
-
-          {/* Mensaje del panel: embed personalizable */}
-          <div className={card}>
-            <h3 className="flex items-center gap-2 font-bold text-fg"><LayoutTemplate size={18} className="text-brand" /> {t('dashboard.verif_v.embedTitle')}</h3>
-            <p className="mt-1 text-xs text-muted">{t('dashboard.verif_v.embedDesc')}</p>
-            <div className="mt-4 border-t border-line pt-4">
-              <EmbedBuilder value={v.embed || EMBED_VACIO} onChange={(emb) => setVerifPanel('embed', emb)} subirImagen={subirImagen} presets={presetsAnuncio} onGuardarPreset={(p) => guardarPresetAnuncio({ ...p, contenido: '' })}
-                canales={canales} botones={[{ texto: v.textoBoton || t('dashboard.verif_v.defButton'), estilo: v.estiloBoton }]} />
-            </div>
-            <div className="mt-4 border-t border-line pt-4">
-              <EditorBoton texto={v.textoBoton} estilo={v.estiloBoton} onTexto={(val) => setVerifPanel('textoBoton', val)} onEstilo={(val) => setVerifPanel('estiloBoton', val)} placeholder={t('dashboard.verif_v.defButton')} />
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* ─────────── MODO DOBLE BIENVENIDA (Pro, desbloqueado) ─────────── */}
-      {esAB && !abBloqueado && (
-        <>
-          <div className={card}>
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-2 font-bold text-fg"><Users size={18} className="text-brand" /> {t('dashboard.dobleBienv.enable')}</h3>
-              <Toggle checked={e.activo} onChange={(val) => { setAB('activo', val); if (val) setV((prev) => ({ ...prev, activo: false })); }} />
-            </div>
-
-            <div className="mt-4 space-y-4 border-t border-line pt-4">
-              <div>
-                <p className="mb-2 text-sm font-semibold text-fg">{t('dashboard.dobleBienv.delivery')}</p>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <OpcionEntrega activo={e.entrega === 'panel'} onClick={() => setAB('entrega', 'panel')} icon={MousePointerClick} titulo={t('dashboard.dobleBienv.deliveryPanel')} desc={t('dashboard.dobleBienv.deliveryPanelDesc')} />
-                  <OpcionEntrega activo={e.entrega === 'md'} onClick={() => setAB('entrega', 'md')} icon={Send} titulo={t('dashboard.dobleBienv.deliveryMd')} desc={t('dashboard.dobleBienv.deliveryMdDesc')} />
-                  <OpcionEntrega activo={e.entrega === 'ambos'} onClick={() => setAB('entrega', 'ambos')} icon={LayoutTemplate} titulo={t('dashboard.dobleBienv.deliveryBoth')} desc={t('dashboard.dobleBienv.deliveryBothDesc')} />
-                </div>
-              </div>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.role')}</span>
-                <Select items={roles} value={e.rolVerificadoId} onChange={(val) => setAB('rolVerificadoId', val)} placeholder={t('dashboard.dobleBienv.rolePh')} />
-              </label>
-              {entregaConPanel && (
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.channel')}</span>
-                  <Select items={canales} value={e.canalId} onChange={(val) => setAB('canalId', val)} placeholder={t('dashboard.dobleBienv.channelPh')} />
-                </label>
-              )}
-            </div>
-          </div>
-
-          {/* Mensaje del panel público (texto, embed con imágenes/GIF y botón) */}
-          {entregaConPanel && (
-            <div data-help="ab-panel" className={card}>
-              <h3 className="flex items-center gap-2 font-bold text-fg"><LayoutTemplate size={18} className="text-brand" /> {t('dashboard.dobleBienv.panelTitle')}</h3>
-              <p className="mt-1 text-xs text-muted">{t('dashboard.dobleBienv.panelDesc')}</p>
-              <div className="mt-4 space-y-4 border-t border-line pt-4">
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.panelText')}</span>
-                  <TextareaCanales canales={canales} value={e.panel.contenido} onChange={(ev) => setPanel('contenido', ev.target.value)} onValor={(val) => setPanel('contenido', val)}
-                    rows={2} className={input} maxLength={2000} placeholder={t('dashboard.dobleBienv.panelTextPh')} />
-                </label>
-                <EmbedBuilder value={embedPanel} onChange={(emb) => setPanel('embed', emb)} subirImagen={subirImagen} presets={presetsAnuncio} onGuardarPreset={(p) => guardarPresetAnuncio({ ...p, contenido: '' })}
-                  canales={canales} texto={e.panel.contenido} botones={[{ texto: e.panel.textoBoton || t('dashboard.dobleBienv.panelDefButton'), estilo: e.panel.estiloBoton }]} />
-                <div className="border-t border-line pt-4">
-                  <EditorBoton texto={e.panel.textoBoton} estilo={e.panel.estiloBoton} onTexto={(val) => setPanel('textoBoton', val)} onEstilo={(val) => setPanel('estiloBoton', val)} placeholder={t('dashboard.dobleBienv.panelDefButton')} />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Las dos versiones */}
-          <div className="grid gap-4 lg:grid-cols-2">
-            {/* Versión A */}
+          {/* 1. Lo básico: encender, rol de acceso y canal */}
+          <Plegable id="verif-basico" emoji="🚪" abierto titulo={t('dashboard.verif_v.b.basico')} sub={t('dashboard.verif_v.b.basicoSub')}
+            resumen={resumenBasico} estado={!encendida ? 'off' : faltaBasico ? 'aviso' : 'on'}>
             <div className={card}>
-              <h3 className="flex items-center gap-2 font-bold text-fg">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-brand text-sm font-extrabold text-on-brand">A</span>
-                <FileText size={16} className="text-brand" /> {t('dashboard.dobleBienv.variantA')}
-              </h3>
-              <p className="mt-1 text-xs text-muted">{t('dashboard.dobleBienv.variantADesc')}</p>
-              <div className="mt-4 space-y-4 border-t border-line pt-4">
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.title')}</span>
-                  <input value={e.varianteA.titulo} onChange={(ev) => setA('titulo', ev.target.value)} className={input} maxLength={256} />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.rules')}</span>
-                  <textarea value={e.varianteA.reglas} onChange={(ev) => setA('reglas', ev.target.value)} rows={5} className={input} maxLength={2000} />
-                </label>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm font-semibold text-fg">{t('dashboard.dobleBienv.captcha')}<span className="block text-xs font-normal text-muted">{t('dashboard.dobleBienv.captchaDesc')}</span></span>
-                  <Toggle checked={e.varianteA.captcha} onChange={(val) => setA('captcha', val)} />
-                </div>
-                {!e.varianteA.captcha && (
+              <div data-help="verif-enable" className="flex items-center justify-between gap-3">
+                <h3 className="flex items-center gap-2 font-bold text-fg">{esAB ? <Users size={18} className="text-brand" /> : <ShieldCheck size={18} className="text-brand" />} {esAB ? t('dashboard.dobleBienv.enable') : t('dashboard.verif_v.enable')}</h3>
+                {esAB
+                  ? <Toggle checked={e.activo} onChange={(val) => { setAB('activo', val); if (val) setV((prev) => ({ ...prev, activo: false })); }} />
+                  : <Toggle checked={v.activo} onChange={(val) => { setVerif('activo', val); if (val) setE((prev) => ({ ...prev, activo: false })); }} />}
+              </div>
+              <div data-help="verif-campos" className="mt-4 space-y-4 border-t border-line pt-4">
+                {esAB && (
+                  <div>
+                    <p className="mb-2 text-sm font-semibold text-fg">{t('dashboard.dobleBienv.delivery')}</p>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <OpcionEntrega activo={e.entrega === 'panel'} onClick={() => setAB('entrega', 'panel')} icon={MousePointerClick} titulo={t('dashboard.dobleBienv.deliveryPanel')} desc={t('dashboard.dobleBienv.deliveryPanelDesc')} />
+                      <OpcionEntrega activo={e.entrega === 'md'} onClick={() => setAB('entrega', 'md')} icon={Send} titulo={t('dashboard.dobleBienv.deliveryMd')} desc={t('dashboard.dobleBienv.deliveryMdDesc')} />
+                      <OpcionEntrega activo={e.entrega === 'ambos'} onClick={() => setAB('entrega', 'ambos')} icon={LayoutTemplate} titulo={t('dashboard.dobleBienv.deliveryBoth')} desc={t('dashboard.dobleBienv.deliveryBothDesc')} />
+                    </div>
+                  </div>
+                )}
+                <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.buttonText')}</span>
-                    <input value={e.varianteA.textoBoton} onChange={(ev) => setA('textoBoton', ev.target.value)} className={input + ' max-w-xs'} maxLength={80} />
+                    <span className={etq}>{t('dashboard.verif_v.role')}</span>
+                    <Select items={roles} value={rolAcceso} onChange={(val) => (esAB ? setAB('rolVerificadoId', val) : setVerif('rolVerificadoId', val))} placeholder={t('dashboard.verif_v.rolePh')} />
+                    <span className="mt-1 block text-xs text-muted">{t('dashboard.verif_v.b.rolAyuda')}</span>
                   </label>
+                  {conPanel && (
+                    <label className="block">
+                      <span className={etq}>{t('dashboard.verif_v.channel')}</span>
+                      <Select items={canales} value={canalPanel} onChange={(val) => (esAB ? setAB('canalId', val) : setVerif('canalId', val))} placeholder={t('dashboard.verif_v.channelPh')} />
+                      <span className="mt-1 block text-xs text-muted">{t('dashboard.verif_v.b.canalAyuda')}</span>
+                    </label>
+                  )}
+                </div>
+              </div>
+            </div>
+          </Plegable>
+
+          {/* 2. Lo que se ve en el canal (el mensaje con el botón) */}
+          {conPanel && (
+            <Plegable id="verif-mensaje" emoji="💬" titulo={t('dashboard.verif_v.embedTitle')} sub={esAB ? t('dashboard.dobleBienv.panelDesc') : t('dashboard.verif_v.embedDesc')}
+              resumen={sinPublicar ? t('dashboard.verif_v.b.sinPublicar') : null} estado={sinPublicar ? 'aviso' : null}>
+              <div data-help="ab-panel" className={card}>
+                {esAB ? (
+                  <div className="space-y-4">
+                    <label className="block">
+                      <span className={etq}>{t('dashboard.dobleBienv.panelText')}</span>
+                      <TextareaCanales canales={canales} value={e.panel.contenido} onChange={(ev) => setPanel('contenido', ev.target.value)} onValor={(val) => setPanel('contenido', val)}
+                        rows={2} className={input} maxLength={2000} placeholder={t('dashboard.dobleBienv.panelTextPh')} />
+                    </label>
+                    <EmbedBuilder value={embedPanel} onChange={(emb) => setPanel('embed', emb)} subirImagen={subirImagen} presets={presetsAnuncio} onGuardarPreset={(p) => guardarPresetAnuncio({ ...p, contenido: '' })}
+                      canales={canales} texto={e.panel.contenido} botones={[{ texto: e.panel.textoBoton || t('dashboard.dobleBienv.panelDefButton'), estilo: e.panel.estiloBoton }]} />
+                    <div className="border-t border-line pt-4">
+                      <EditorBoton texto={e.panel.textoBoton} estilo={e.panel.estiloBoton} onTexto={(val) => setPanel('textoBoton', val)} onEstilo={(val) => setPanel('estiloBoton', val)} placeholder={t('dashboard.dobleBienv.panelDefButton')} />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <EmbedBuilder value={v.embed || EMBED_VACIO} onChange={(emb) => setVerifPanel('embed', emb)} subirImagen={subirImagen} presets={presetsAnuncio} onGuardarPreset={(p) => guardarPresetAnuncio({ ...p, contenido: '' })}
+                      canales={canales} botones={[{ texto: v.textoBoton || t('dashboard.verif_v.defButton'), estilo: v.estiloBoton }]} />
+                    <div className="mt-4 border-t border-line pt-4">
+                      <EditorBoton texto={v.textoBoton} estilo={v.estiloBoton} onTexto={(val) => setVerifPanel('textoBoton', val)} onEstilo={(val) => setVerifPanel('estiloBoton', val)} placeholder={t('dashboard.verif_v.defButton')} />
+                    </div>
+                  </>
                 )}
               </div>
-            </div>
+            </Plegable>
+          )}
 
-            {/* Versión B */}
-            <div className={card}>
-              <h3 className="flex items-center gap-2 font-bold text-fg">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-brand text-sm font-extrabold text-on-brand">B</span>
-                <LayoutTemplate size={16} className="text-brand" /> {t('dashboard.dobleBienv.variantB')}
-              </h3>
-              <p className="mt-1 text-xs text-muted">{t('dashboard.dobleBienv.variantBDesc')}</p>
-              <div className="mt-4 space-y-4 border-t border-line pt-4">
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.title')}</span>
-                  <input value={e.varianteB.titulo} onChange={(ev) => setB('titulo', ev.target.value)} className={input} maxLength={256} />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.desc')}</span>
-                  <textarea value={e.varianteB.descripcion} onChange={(ev) => setB('descripcion', ev.target.value)} rows={2} className={input} maxLength={2000} />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.rules')}</span>
-                  <textarea value={e.varianteB.reglas} onChange={(ev) => setB('reglas', ev.target.value)} rows={3} className={input} maxLength={2000} />
-                </label>
-                <label className="flex items-center gap-3">
-                  <span className="text-sm font-semibold text-fg">{t('dashboard.dobleBienv.color')}</span>
-                  <input type="color" value={e.varianteB.color} onChange={(ev) => setB('color', ev.target.value)} className="h-9 w-14 cursor-pointer rounded-lg border border-line bg-bg" />
-                  <span className="text-xs text-muted">{e.varianteB.color}</span>
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.buttonText')}</span>
-                  <input value={e.varianteB.textoBoton} onChange={(ev) => setB('textoBoton', ev.target.value)} className={input + ' max-w-xs'} maxLength={80} />
-                </label>
+          {/* 2b. Doble bienvenida: las dos versiones */}
+          {esAB && (
+            <Plegable id="verif-versiones" emoji="🅰️" titulo={t('dashboard.verif_v.b.versiones')} sub={t('dashboard.verif_v.b.versionesSub')}>
+              <div className="grid gap-4 lg:grid-cols-2">
+                {/* Versión A */}
+                <div className={card}>
+                  <h3 className="flex items-center gap-2 font-bold text-fg">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-brand text-sm font-extrabold text-on-brand">A</span>
+                    <FileText size={16} className="text-brand" /> {t('dashboard.dobleBienv.variantA')}
+                  </h3>
+                  <p className="mt-1 text-xs text-muted">{t('dashboard.dobleBienv.variantADesc')}</p>
+                  <div className="mt-4 space-y-4 border-t border-line pt-4">
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.title')}</span>
+                      <input value={e.varianteA.titulo} onChange={(ev) => setA('titulo', ev.target.value)} className={input} maxLength={256} />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.rules')}</span>
+                      <textarea value={e.varianteA.reglas} onChange={(ev) => setA('reglas', ev.target.value)} rows={5} className={input} maxLength={2000} />
+                    </label>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm font-semibold text-fg">{t('dashboard.dobleBienv.captcha')}<span className="block text-xs font-normal text-muted">{t('dashboard.dobleBienv.captchaDesc')}</span></span>
+                      <Toggle checked={e.varianteA.captcha} onChange={(val) => setA('captcha', val)} />
+                    </div>
+                    {!e.varianteA.captcha && (
+                      <label className="block">
+                        <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.buttonText')}</span>
+                        <input value={e.varianteA.textoBoton} onChange={(ev) => setA('textoBoton', ev.target.value)} className={input + ' max-w-xs'} maxLength={80} />
+                      </label>
+                    )}
+                  </div>
+                </div>
+
+                {/* Versión B */}
+                <div className={card}>
+                  <h3 className="flex items-center gap-2 font-bold text-fg">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-brand text-sm font-extrabold text-on-brand">B</span>
+                    <LayoutTemplate size={16} className="text-brand" /> {t('dashboard.dobleBienv.variantB')}
+                  </h3>
+                  <p className="mt-1 text-xs text-muted">{t('dashboard.dobleBienv.variantBDesc')}</p>
+                  <div className="mt-4 space-y-4 border-t border-line pt-4">
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.title')}</span>
+                      <input value={e.varianteB.titulo} onChange={(ev) => setB('titulo', ev.target.value)} className={input} maxLength={256} />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.desc')}</span>
+                      <textarea value={e.varianteB.descripcion} onChange={(ev) => setB('descripcion', ev.target.value)} rows={2} className={input} maxLength={2000} />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.rules')}</span>
+                      <textarea value={e.varianteB.reglas} onChange={(ev) => setB('reglas', ev.target.value)} rows={3} className={input} maxLength={2000} />
+                    </label>
+                    <label className="flex items-center gap-3">
+                      <span className="text-sm font-semibold text-fg">{t('dashboard.dobleBienv.color')}</span>
+                      <input type="color" value={e.varianteB.color} onChange={(ev) => setB('color', ev.target.value)} className="h-9 w-14 cursor-pointer rounded-lg border border-line bg-bg" />
+                      <span className="text-xs text-muted">{e.varianteB.color}</span>
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.dobleBienv.buttonText')}</span>
+                      <input value={e.varianteB.textoBoton} onChange={(ev) => setB('textoBoton', ev.target.value)} className={input + ' max-w-xs'} maxLength={80} />
+                    </label>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </>
-      )}
+            </Plegable>
+          )}
 
-      {/* Una sola verificación: preguntas que dan roles y servidor cerrado sin el rol de acceso (1.9.12) */}
-      {!abBloqueado && (
-        <Plegable id="verif-mas" emoji="🧩" titulo={t('dashboard.plegable.verifTit')} sub={t('dashboard.plegable.verifSub')}>
-          <PreguntasEntrada dash={dash} rolAccesoId={esAB ? e.rolVerificadoId : v.rolVerificadoId} />
-          <AprobacionEntrada dash={dash} rolAccesoId={esAB ? e.rolVerificadoId : v.rolVerificadoId} />
-          {/* Requisitos, normas, captcha, al verificarse, quien no se verifica y canal del registro (1.9.15) */}
-          <OpcionesEntrada dash={dash} modo={modo} rolAccesoId={esAB ? e.rolVerificadoId : v.rolVerificadoId} />
-          <CierreServidor dash={dash} />
-          <RegistroVerificaciones dash={dash} />
-        </Plegable>
+          {/* 3. Lo que se le pide antes de verificarse */}
+          <Plegable id="verif-requisitos" emoji="🛡️" titulo={t('dashboard.verif_v.op.reqTitle')} sub={t('dashboard.verif_v.op.reqDesc')} {...r.requisitos}>
+            {tarjeta(<OpcionesEntrada op={op} parte="requisitos" />)}
+          </Plegable>
+          {!esAB && (
+            <Plegable id="verif-normas" emoji="📜" titulo={t('dashboard.verif_v.op.rulesTitle')} sub={t('dashboard.verif_v.op.rulesDesc')} {...r.normas}>
+              {tarjeta(<OpcionesEntrada op={op} parte="normas" />)}
+            </Plegable>
+          )}
+          {modo === 'captcha' && (
+            <Plegable id="verif-captcha" emoji="🧩" titulo={t('dashboard.verif_v.op.capTitle')} sub={t('dashboard.verif_v.op.capDesc')} {...r.captcha}>
+              {tarjeta(<OpcionesEntrada op={op} parte="captcha" />)}
+            </Plegable>
+          )}
+
+          {/* 4. Preguntas y aprobación del staff */}
+          <Plegable id="verif-preguntas" emoji="❓" titulo={t('dashboard.verif_v.q.title')} sub={t('dashboard.verif_v.q.desc')}
+            resumen={pe.activo ? t('dashboard.verif_v.b.preguntasN', { count: nPreguntas }) : t('dashboard.verif_v.op.off')} estado={pe.activo ? 'on' : 'off'}>
+            <PreguntasEntrada dash={dash} rolAccesoId={rolAcceso} sinTitulo />
+          </Plegable>
+          <Plegable id="verif-aprobacion" emoji="🕵️" titulo={t('dashboard.verif_v.ap.title')} sub={t('dashboard.verif_v.ap.desc')}
+            resumen={t(`dashboard.verif_v.ap.mode${modoAprob[0].toUpperCase()}${modoAprob.slice(1)}`)} estado={modoAprob === 'nunca' ? 'off' : 'on'}>
+            <AprobacionEntrada dash={dash} rolAccesoId={rolAcceso} sinTitulo />
+          </Plegable>
+
+          {/* 5. Al verificarse y quien no lo hace */}
+          <Plegable id="verif-al" emoji="🎉" titulo={t('dashboard.verif_v.op.doneTitle')} sub={t('dashboard.verif_v.op.doneDesc')} {...r.al}>
+            {tarjeta(<OpcionesEntrada op={op} parte="al" />)}
+          </Plegable>
+          <Plegable id="verif-tarde" emoji="⏳" titulo={t('dashboard.verif_v.op.lateTitle')} sub={t('dashboard.verif_v.op.lateDesc')} {...r.tarde}>
+            {tarjeta(<OpcionesEntrada op={op} parte="tarde" />)}
+          </Plegable>
+
+          {/* 6. Cerrar el servidor y registro */}
+          <Plegable id="verif-cierre" emoji="🔒" titulo={t('dashboard.verif_v.lock.title')} sub={t('dashboard.verif_v.lock.desc')}>
+            <CierreServidor dash={dash} sinTitulo />
+          </Plegable>
+          <Plegable id="verif-registro" emoji="📒" titulo={t('dashboard.verif_v.reg.title')} sub={t('dashboard.verif_v.reg.desc')} {...r.registro}>
+            {tarjeta(<>
+              <p className="text-sm font-semibold text-fg">{t('dashboard.verif_v.op.logTitle')}</p>
+              <p className="mb-3 mt-0.5 text-xs text-muted">{t('dashboard.verif_v.op.logDesc')}</p>
+              <OpcionesEntrada op={op} parte="registro" />
+            </>)}
+            <RegistroVerificaciones dash={dash} sinTitulo />
+          </Plegable>
+
+          {op.error && <p className="px-1 text-xs font-semibold text-danger">{op.error}</p>}
+        </>
       )}
 
       {/* Cambios en el mensaje del panel que aún no están en Discord */}
