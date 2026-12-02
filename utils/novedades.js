@@ -6,6 +6,10 @@
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
 const NOVEDADES = {
+    '2.6.2': [
+        { tab: 'com-presentaciones', es: '👋 **Presentaciones ordenadas**: canales, formato, preguntas, el mensaje con botón, cómo lo verá la gente, filtros y aprobación, en ese orden.', en: '👋 **Introductions reordered**: channels, format, questions, the button message, how people will see it, filters and approval, in that order.' },
+        { tab: 'mod-automod', es: '🛡️ **Automod y Casino más claros**: el interruptor general del automod va antes que los presets y la guía «Cómo se juega» del casino va junto al resto, antes de las estadísticas.', en: '🛡️ **Clearer Automod and Casino**: the automod master switch comes before the presets, and the casino “How to play” guide sits with the rest, before the stats.' },
+    ],
     '2.6.1': [
         { tab: 'tickets-config', es: '🎫 **Ajustes de tickets ordenados** según la vida de un ticket: el mensaje para abrirlos, quién atiende, ayuda antes de abrir, motivos y urgencias, avisos al staff, respuestas rápidas y al cerrar.', en: '🎫 **Ticket settings reordered** following a ticket’s life: the message to open them, who handles them, help before opening, reasons and urgency, staff alerts, quick replies and when closing.' },
         { tab: 'config-niveles', es: '📈 **Niveles ordenados**: primero cómo se gana XP (texto, voz, multiplicadores, exclusiones), luego qué da subir, cómo se anuncia y la tarjeta. «En esta sección» sale ahora también en Comunidad, Diversión y Crecimiento.', en: '📈 **Levels reordered**: first how XP is earned (text, voice, multipliers, exclusions), then what levelling up gives, how it is announced and the card. “In this section” now also shows in Community, Fun and Growth.' },

@@ -67,47 +67,6 @@ export default function CasinoView({ dash }) {
       <p className="text-sm text-muted">{t('dashboard.casino_v.intro')}</p>
       <Aviso>{t('dashboard.casino_v.virtual')}</Aviso>
 
-      {/* Cómo se juega */}
-      <div data-help="casino-como" className={tarjeta}>
-        <CabeceraTarjeta icono={BookOpen} titulo={t('dashboard.casino_v.howTitle')} />
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((p) => (
-            <li key={p} className="rounded-2xl border border-line bg-bg p-3">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-amber-400/15 text-sm font-black text-amber-300">{p}</span>
-              <p className="mt-2 text-sm text-fg">{t(`dashboard.casino_v.how.p${p}`, { min: form.apuestaMin ?? 10, max: form.apuestaMax ?? 5000 })}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-4 grid gap-1.5 text-xs sm:grid-cols-2">
-          {JUEGOS.filter((j) => juegos[j] !== false).map((j) => (
-            <code key={j} className="truncate rounded-xl border border-line bg-bg px-3 py-1.5 text-fg">{EMOJI_JUEGO[j]} {t(`dashboard.casino_v.ej.${j}`)}</code>
-          ))}
-        </div>
-        {/* Lobby (1.23.0): el mensaje fijo con el desplegable de todos los juegos */}
-        <div className="mt-4 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-red-900/30 via-fuchsia-900/20 to-amber-700/20 p-4">
-          <p className="text-sm font-extrabold text-fg">🎰 {t('dashboard.casino_v.lobbyTitle')}</p>
-          <p className="mt-1 text-xs text-muted">{t('dashboard.casino_v.lobbySub')}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button type="button" disabled={!form.canalId || !form.activo || lobby === 'enviando'}
-              onClick={async () => { setLobby('enviando'); const r = await accionModulo('casino/lobby', 'POST', {}); setLobby(r.error ? { tipo: 'alerta', texto: r.error } : { tipo: 'info', texto: t('dashboard.casino_v.lobbyDone') }); }}
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2 text-sm font-extrabold text-on-brand shadow-soft disabled:opacity-50">
-              <Pin size={14} /> {lobby === 'enviando' ? t('dashboard.casino_v.lobbySending') : datos.config?.lobby?.mensajeId ? t('dashboard.casino_v.lobbyRepost') : t('dashboard.casino_v.lobbyPost')}
-            </button>
-            {(!form.canalId || !form.activo) && <span className="text-xs text-muted">{t('dashboard.casino_v.lobbyNeed')}</span>}
-          </div>
-          {lobby && lobby !== 'enviando' && <div className="mt-3"><Aviso tipo={lobby.tipo}>{lobby.texto}</Aviso></div>}
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" disabled={!form.canalId}
-            onClick={async () => { const r = await accionModulo('casino/guia', 'POST', {}); setGuia(r.error ? { tipo: 'alerta', texto: r.error } : { tipo: 'info', texto: t('dashboard.casino_v.guidePosted') }); }}
-            className="inline-flex items-center gap-2 rounded-2xl border border-line px-4 py-2 text-sm font-bold text-fg hover:border-brand disabled:opacity-50">
-            <Pin size={14} /> {t('dashboard.casino_v.postGuide')}
-          </button>
-          <span className="text-xs text-muted">{form.canalId ? t('dashboard.casino_v.postGuideHint') : t('dashboard.casino_v.postGuideNeed')}</span>
-        </div>
-        {guia && <div className="mt-3"><Aviso tipo={guia.tipo}>{guia.texto}</Aviso></div>}
-      </div>
-
       {/* Cabecera: la máquina y el bote */}
       <div data-help="casino-bote" className={`${tarjeta} relative overflow-hidden`}>
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-500/20 blur-3xl" />
@@ -211,6 +170,47 @@ export default function CasinoView({ dash }) {
           {['c1', 'c2', 'c3', 'c4'].map((k) => <li key={k}>⚔️ {t(`dashboard.casino_v.combate.${k}`)}</li>)}
         </ul>
         <div className="mt-5"><BotonGuardar estado={estado} onClick={guardar} autoguardado={autoguardado} /></div>
+      </div>
+
+      {/* Cómo se juega */}
+      <div data-help="casino-como" className={tarjeta}>
+        <CabeceraTarjeta icono={BookOpen} titulo={t('dashboard.casino_v.howTitle')} />
+        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((p) => (
+            <li key={p} className="rounded-2xl border border-line bg-bg p-3">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-amber-400/15 text-sm font-black text-amber-300">{p}</span>
+              <p className="mt-2 text-sm text-fg">{t(`dashboard.casino_v.how.p${p}`, { min: form.apuestaMin ?? 10, max: form.apuestaMax ?? 5000 })}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4 grid gap-1.5 text-xs sm:grid-cols-2">
+          {JUEGOS.filter((j) => juegos[j] !== false).map((j) => (
+            <code key={j} className="truncate rounded-xl border border-line bg-bg px-3 py-1.5 text-fg">{EMOJI_JUEGO[j]} {t(`dashboard.casino_v.ej.${j}`)}</code>
+          ))}
+        </div>
+        {/* Lobby (1.23.0): el mensaje fijo con el desplegable de todos los juegos */}
+        <div className="mt-4 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-red-900/30 via-fuchsia-900/20 to-amber-700/20 p-4">
+          <p className="text-sm font-extrabold text-fg">🎰 {t('dashboard.casino_v.lobbyTitle')}</p>
+          <p className="mt-1 text-xs text-muted">{t('dashboard.casino_v.lobbySub')}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" disabled={!form.canalId || !form.activo || lobby === 'enviando'}
+              onClick={async () => { setLobby('enviando'); const r = await accionModulo('casino/lobby', 'POST', {}); setLobby(r.error ? { tipo: 'alerta', texto: r.error } : { tipo: 'info', texto: t('dashboard.casino_v.lobbyDone') }); }}
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2 text-sm font-extrabold text-on-brand shadow-soft disabled:opacity-50">
+              <Pin size={14} /> {lobby === 'enviando' ? t('dashboard.casino_v.lobbySending') : datos.config?.lobby?.mensajeId ? t('dashboard.casino_v.lobbyRepost') : t('dashboard.casino_v.lobbyPost')}
+            </button>
+            {(!form.canalId || !form.activo) && <span className="text-xs text-muted">{t('dashboard.casino_v.lobbyNeed')}</span>}
+          </div>
+          {lobby && lobby !== 'enviando' && <div className="mt-3"><Aviso tipo={lobby.tipo}>{lobby.texto}</Aviso></div>}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button type="button" disabled={!form.canalId}
+            onClick={async () => { const r = await accionModulo('casino/guia', 'POST', {}); setGuia(r.error ? { tipo: 'alerta', texto: r.error } : { tipo: 'info', texto: t('dashboard.casino_v.guidePosted') }); }}
+            className="inline-flex items-center gap-2 rounded-2xl border border-line px-4 py-2 text-sm font-bold text-fg hover:border-brand disabled:opacity-50">
+            <Pin size={14} /> {t('dashboard.casino_v.postGuide')}
+          </button>
+          <span className="text-xs text-muted">{form.canalId ? t('dashboard.casino_v.postGuideHint') : t('dashboard.casino_v.postGuideNeed')}</span>
+        </div>
+        {guia && <div className="mt-3"><Aviso tipo={guia.tipo}>{guia.texto}</Aviso></div>}
       </div>
 
       <Plegable id="casino-stats" emoji="📊" titulo={t('dashboard.plegable.casinoStats')} sub={t('dashboard.plegable.casinoStatsSub')}>

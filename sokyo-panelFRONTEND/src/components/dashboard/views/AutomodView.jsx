@@ -2,6 +2,7 @@
 // entradas (anti-raid, cuentas nuevas) + anti-estafas, todo con presets.
 import {useState } from 'react';
 import Plegable from '../Plegable';
+import EnVistazo from '../EnVistazo';
 import { useTranslation } from 'react-i18next';
 import {
   Save, Check, Info, Power, MessageSquareWarning, Link2, Link,
@@ -273,8 +274,30 @@ export default function AutomodView({ dash }) {
         <p className="text-xs text-muted">{t('dashboard.automod_v.note')}</p>
       </div>
 
+      {/* Interruptor general + ajustes globales */}
+      <div data-help="automod-master" className={card}>
+        <div className="flex items-center justify-between gap-3">
+          <EnVistazo titulo={t('dashboard.automod_v.masterTitle')} icono={Power} estado={am.activo ? 'on' : 'off'} nivel={2} />
+          <h3 className="flex items-center gap-2 font-bold text-fg"><Power size={18} className="text-brand" /> {t('dashboard.automod_v.masterTitle')}</h3>
+          <Toggle on={am.activo} onChange={(v) => set('activo', v)} />
+        </div>
+        <p className="mt-1 text-xs text-muted">{t('dashboard.automod_v.masterDesc')}</p>
+        <div className="mt-4 space-y-3 border-t border-line pt-4">
+          <ToggleRow label={t('dashboard.automod_v.warnInChannel')} on={am.avisarEnCanal} onChange={(v) => set('avisarEnCanal', v)} />
+          <SelectUno
+            label={t('dashboard.automod_v.alertChannel')}
+            items={canales}
+            value={am.canalAlertasId}
+            onChange={(v) => set('canalAlertasId', v)}
+            placeholder={t('dashboard.automod_v.alertChannelNone')}
+          />
+          <p className="text-xs text-muted">{t('dashboard.automod_v.alertChannelHint')}</p>
+        </div>
+      </div>
+
       {/* Presets */}
       <div data-help="automod-presets" className={card}>
+        <EnVistazo titulo={t('dashboard.automod_v.presetsTitle')} emoji="🎚️" resumen={am.preset ? t(`dashboard.automod_v.presets.${am.preset}.name`, { defaultValue: '' }) || null : null} />
         <h3 className="mb-1 font-bold text-fg">{t('dashboard.automod_v.presetsTitle')}</h3>
         <p className="mb-4 text-xs text-muted">{t('dashboard.automod_v.presetsDesc')}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -296,26 +319,6 @@ export default function AutomodView({ dash }) {
               </button>
             );
           })}
-        </div>
-      </div>
-
-      {/* Interruptor general + ajustes globales */}
-      <div data-help="automod-master" className={card}>
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 font-bold text-fg"><Power size={18} className="text-brand" /> {t('dashboard.automod_v.masterTitle')}</h3>
-          <Toggle on={am.activo} onChange={(v) => set('activo', v)} />
-        </div>
-        <p className="mt-1 text-xs text-muted">{t('dashboard.automod_v.masterDesc')}</p>
-        <div className="mt-4 space-y-3 border-t border-line pt-4">
-          <ToggleRow label={t('dashboard.automod_v.warnInChannel')} on={am.avisarEnCanal} onChange={(v) => set('avisarEnCanal', v)} />
-          <SelectUno
-            label={t('dashboard.automod_v.alertChannel')}
-            items={canales}
-            value={am.canalAlertasId}
-            onChange={(v) => set('canalAlertasId', v)}
-            placeholder={t('dashboard.automod_v.alertChannelNone')}
-          />
-          <p className="text-xs text-muted">{t('dashboard.automod_v.alertChannelHint')}</p>
         </div>
       </div>
 

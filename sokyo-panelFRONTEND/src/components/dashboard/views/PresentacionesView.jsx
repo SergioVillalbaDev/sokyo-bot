@@ -8,6 +8,7 @@ import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { OpcionCrear } from '../CrearAlVuelo';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
+import EnVistazo from '../EnVistazo';
 import VistaDiscord from '../VistaDiscord';
 import VentanaDiscord from '../VentanaDiscord';
 import EditorMensajePanel from '../EditorMensajePanel';
@@ -182,8 +183,11 @@ export default function PresentacionesView({ dash }) {
         <p className="text-xs text-muted">{t('dashboard.presentaciones_v.note')}</p>
       </div>
 
+      {/* Orden (2.6.0): canales → cómo se presentan (formato y preguntas) → el mensaje con el botón y
+          cómo lo ve la gente → filtros → aprobación del staff → guardar → las recibidas. */}
       {/* Canales */}
       <div data-help="presentaciones-canales" className={card}>
+        <EnVistazo titulo={t('dashboard.presentaciones_v.channels')} emoji="#️⃣" resumen={canalIntro ? `#${canales.find((c) => c.id === canalIntro)?.nombre || '?'}` : t('dashboard.verif_v.b.sinCanal')} estado={canalIntro ? 'on' : 'aviso'} />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.presentaciones_v.channels')}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
@@ -205,65 +209,9 @@ export default function PresentacionesView({ dash }) {
         </div>
       </div>
 
-      {/* El mensaje con el botón «Presentarme» (utils/comunidad.js: contenidoPanelPresentacion) */}
-      <EditorMensajePanel dash={dash} tipo="presentaciones" valor={panel} onCambio={(parche) => setPanel((pn) => ({ ...pn, ...parche }))}
-        publicado={configServidor?.presentaciones?.panelMensajeId ? { canalId: configServidor.presentaciones.canalIntro, mensajeId: configServidor.presentaciones.panelMensajeId } : null}
-        pendiente={!!configServidor?.presentaciones?.panelPendiente} />
-
-      {/* Aprobación del staff (utils/comunidad.js: revisarPresentacion) */}
-      <div data-help="presentaciones-aprobacion" className={card}>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="flex items-center gap-2 font-bold text-fg"><ShieldCheck size={18} className="text-brand" /> {t('dashboard.presentaciones_v.approval')}</h3>
-            <p className="mt-0.5 text-xs leading-snug text-muted">{t('dashboard.presentaciones_v.approvalDesc')}</p>
-          </div>
-          <Toggle checked={aprobacion} onChange={setAprobacion} />
-        </div>
-        <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.publicChannel')}</span>
-            <select value={canalPublico} onChange={(e) => setCanalPublico(e.target.value)} className={input}>
-              <option value="">{t('dashboard.presentaciones_v.publicSame')}</option>
-              {canales.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-              <OpcionCrear tipo="canal" />
-            </select>
-            <span className="mt-1 block text-xs text-muted">{t('dashboard.presentaciones_v.publicChannelDesc')}</span>
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.acceptRole')}</span>
-            <select value={rolAceptadaId} onChange={(e) => setRolAceptadaId(e.target.value)} className={input}>
-              <option value="">{t('dashboard.presentaciones_v.acceptRoleNone')}</option>
-              {roles.map((r) => <option key={r.id} value={r.id}>@{r.nombre}</option>)}
-            </select>
-            <span className="mt-1 block text-xs text-muted">{t('dashboard.presentaciones_v.acceptRoleDesc')}</span>
-          </label>
-        </div>
-        {aprobacion && (
-          <div className="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-2">
-            <div className="space-y-3">
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.rejectMsg')}</span>
-                <textarea value={mensajeRechazo} onChange={(e) => setMensajeRechazo(e.target.value)} rows={5} maxLength={1500}
-                  className={`${input} resize-y`} placeholder={RECHAZO_FABRICA[idiomaBot]} />
-                <span className="mt-1 block text-xs text-muted">{t('dashboard.presentaciones_v.rejectVars')}</span>
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.acceptMsg')}</span>
-                <textarea value={mensajeAceptada} onChange={(e) => setMensajeAceptada(e.target.value)} rows={3} maxLength={1500}
-                  className={`${input} resize-y`} placeholder={t('dashboard.presentaciones_v.acceptMsgPh')} />
-                <span className="mt-1 block text-xs text-muted">{t('dashboard.presentaciones_v.acceptMsgDesc')}</span>
-              </label>
-            </div>
-            <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.presentaciones_v.rejectPreview')}</p>
-              <VistaDiscord texto={ejemploRechazo} />
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* Modo de presentación */}
       <div data-help="presentaciones-formato" className={card}>
+        <EnVistazo titulo={t('dashboard.presentaciones_v.formatTitle')} emoji="📝" resumen={modo === 'plantilla' ? t('dashboard.presentaciones_v.modeTemplate') : t('dashboard.presentaciones_v.modeQuestions')} />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.presentaciones_v.formatTitle')}</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => setModo('preguntas')}
@@ -290,6 +238,7 @@ export default function PresentacionesView({ dash }) {
       {/* Preguntas (acordeón) — solo en modo preguntas */}
       {modo === 'preguntas' && (
       <div data-help="presentaciones-preguntas" className={card}>
+        <EnVistazo titulo={t('dashboard.presentaciones_v.questions')} emoji="❓" resumen={String(preguntas.length)} />
         <button
           type="button"
           onClick={() => toggle('preguntas')}
@@ -361,8 +310,40 @@ export default function PresentacionesView({ dash }) {
       </div>
       )}
 
+      {/* El mensaje con el botón «Presentarme» (utils/comunidad.js: contenidoPanelPresentacion) */}
+      <EditorMensajePanel dash={dash} tipo="presentaciones" valor={panel} onCambio={(parche) => setPanel((pn) => ({ ...pn, ...parche }))}
+        publicado={configServidor?.presentaciones?.panelMensajeId ? { canalId: configServidor.presentaciones.canalIntro, mensajeId: configServidor.presentaciones.panelMensajeId } : null}
+        pendiente={!!configServidor?.presentaciones?.panelPendiente} />
+
+      {/* Cómo lo ve la gente en Discord (utils/comunidad.js: publicarPanelPresentacion, abrirModalPresentacion, procesarPresentacion) */}
+      <div data-help="presentaciones-previa" className={card}>
+        <EnVistazo titulo={t('dashboard.presentaciones_v.prevTitle')} emoji="👀" />
+        <h3 className="font-bold text-fg">{t('dashboard.presentaciones_v.prevTitle')}</h3>
+        <p className="mb-3 mt-0.5 text-xs text-muted">{t('dashboard.presentaciones_v.prevHint')}</p>
+        <div className="space-y-4">
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-muted">{t('dashboard.presentaciones_v.prevStepWindow')}</p>
+            <VentanaDiscord titulo={t('dashboard.presentaciones_v.prevModalTitle')}
+              campos={modo === 'plantilla'
+                ? [{ etiqueta: t('dashboard.presentaciones_v.prevTemplateField'), valor: plantilla.slice(0, 1500), parrafo: true, obligatorio: true }]
+                : preguntas.slice(0, 5).map((p) => ({ etiqueta: p.texto || t('dashboard.presentaciones_v.prevQuestion'), parrafo: p.tipo === 'texto', obligatorio: !!p.requerida }))} />
+            {modo !== 'plantilla' && preguntas.length > 5 && <p className="mt-1.5 text-xs text-warn">{t('dashboard.presentaciones_v.prevOnlyFive')}</p>}
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-muted">{t('dashboard.presentaciones_v.prevStepPost')}</p>
+            <VistaDiscord embed={{
+              autor: t('dashboard.presentaciones_v.prevAuthor'), titulo: t('dashboard.presentaciones_v.prevPostTitle'), color: configServidor?.colorEmbed || '#5865F2',
+              campos: modo === 'plantilla'
+                ? [{ nombre: t('dashboard.presentaciones_v.prevIntro'), valor: plantilla || t('dashboard.presentaciones_v.prevAnswer') }]
+                : preguntas.slice(0, 5).map((p) => ({ nombre: p.texto || p.id, valor: p.tipo === 'numero' ? '21' : t('dashboard.presentaciones_v.prevAnswer') })),
+            }} />
+          </div>
+        </div>
+      </div>
+
       {/* Filtros automáticos (acordeón) */}
       <div data-help="presentaciones-filtros" className={`${card} ${filtros.length > 0 ? 'border-warning/40' : ''}`}>
+        <EnVistazo titulo={t('dashboard.presentaciones_v.filtersTitle')} emoji="🧹" resumen={String(filtros.length)} estado={filtros.length ? 'on' : 'off'} />
         <button
           type="button"
           onClick={() => toggle('filtros')}
@@ -493,29 +474,57 @@ export default function PresentacionesView({ dash }) {
         )}
       </div>
 
-      {/* Cómo lo ve la gente en Discord (utils/comunidad.js: publicarPanelPresentacion, abrirModalPresentacion, procesarPresentacion) */}
-      <div data-help="presentaciones-previa" className={card}>
-        <h3 className="font-bold text-fg">{t('dashboard.presentaciones_v.prevTitle')}</h3>
-        <p className="mb-3 mt-0.5 text-xs text-muted">{t('dashboard.presentaciones_v.prevHint')}</p>
-        <div className="space-y-4">
-          <div>
-            <p className="mb-1.5 text-xs font-semibold text-muted">{t('dashboard.presentaciones_v.prevStepWindow')}</p>
-            <VentanaDiscord titulo={t('dashboard.presentaciones_v.prevModalTitle')}
-              campos={modo === 'plantilla'
-                ? [{ etiqueta: t('dashboard.presentaciones_v.prevTemplateField'), valor: plantilla.slice(0, 1500), parrafo: true, obligatorio: true }]
-                : preguntas.slice(0, 5).map((p) => ({ etiqueta: p.texto || t('dashboard.presentaciones_v.prevQuestion'), parrafo: p.tipo === 'texto', obligatorio: !!p.requerida }))} />
-            {modo !== 'plantilla' && preguntas.length > 5 && <p className="mt-1.5 text-xs text-warn">{t('dashboard.presentaciones_v.prevOnlyFive')}</p>}
+      {/* Aprobación del staff (utils/comunidad.js: revisarPresentacion) */}
+      <div data-help="presentaciones-aprobacion" className={card}>
+        <EnVistazo titulo={t('dashboard.presentaciones_v.approval')} emoji="🕵️" estado={configServidor?.presentaciones?.aprobacion ? 'on' : 'off'} />
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="flex items-center gap-2 font-bold text-fg"><ShieldCheck size={18} className="text-brand" /> {t('dashboard.presentaciones_v.approval')}</h3>
+            <p className="mt-0.5 text-xs leading-snug text-muted">{t('dashboard.presentaciones_v.approvalDesc')}</p>
           </div>
-          <div>
-            <p className="mb-1.5 text-xs font-semibold text-muted">{t('dashboard.presentaciones_v.prevStepPost')}</p>
-            <VistaDiscord embed={{
-              autor: t('dashboard.presentaciones_v.prevAuthor'), titulo: t('dashboard.presentaciones_v.prevPostTitle'), color: configServidor?.colorEmbed || '#5865F2',
-              campos: modo === 'plantilla'
-                ? [{ nombre: t('dashboard.presentaciones_v.prevIntro'), valor: plantilla || t('dashboard.presentaciones_v.prevAnswer') }]
-                : preguntas.slice(0, 5).map((p) => ({ nombre: p.texto || p.id, valor: p.tipo === 'numero' ? '21' : t('dashboard.presentaciones_v.prevAnswer') })),
-            }} />
-          </div>
+          <Toggle checked={aprobacion} onChange={setAprobacion} />
         </div>
+        <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.publicChannel')}</span>
+            <select value={canalPublico} onChange={(e) => setCanalPublico(e.target.value)} className={input}>
+              <option value="">{t('dashboard.presentaciones_v.publicSame')}</option>
+              {canales.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+              <OpcionCrear tipo="canal" />
+            </select>
+            <span className="mt-1 block text-xs text-muted">{t('dashboard.presentaciones_v.publicChannelDesc')}</span>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.acceptRole')}</span>
+            <select value={rolAceptadaId} onChange={(e) => setRolAceptadaId(e.target.value)} className={input}>
+              <option value="">{t('dashboard.presentaciones_v.acceptRoleNone')}</option>
+              {roles.map((r) => <option key={r.id} value={r.id}>@{r.nombre}</option>)}
+            </select>
+            <span className="mt-1 block text-xs text-muted">{t('dashboard.presentaciones_v.acceptRoleDesc')}</span>
+          </label>
+        </div>
+        {aprobacion && (
+          <div className="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-2">
+            <div className="space-y-3">
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.rejectMsg')}</span>
+                <textarea value={mensajeRechazo} onChange={(e) => setMensajeRechazo(e.target.value)} rows={5} maxLength={1500}
+                  className={`${input} resize-y`} placeholder={RECHAZO_FABRICA[idiomaBot]} />
+                <span className="mt-1 block text-xs text-muted">{t('dashboard.presentaciones_v.rejectVars')}</span>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.acceptMsg')}</span>
+                <textarea value={mensajeAceptada} onChange={(e) => setMensajeAceptada(e.target.value)} rows={3} maxLength={1500}
+                  className={`${input} resize-y`} placeholder={t('dashboard.presentaciones_v.acceptMsgPh')} />
+                <span className="mt-1 block text-xs text-muted">{t('dashboard.presentaciones_v.acceptMsgDesc')}</span>
+              </label>
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.presentaciones_v.rejectPreview')}</p>
+              <VistaDiscord texto={ejemploRechazo} />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Botón guardar */}
@@ -536,6 +545,7 @@ export default function PresentacionesView({ dash }) {
       {/* Presentaciones recibidas */}
       {(pendientes.length > 0 || procesadas.length > 0) && (
         <div data-help="presentaciones-recibidas" className={card}>
+          <EnVistazo titulo={t('dashboard.presentaciones_v.received')} emoji="📥" resumen={pendientes.length ? `${pendientes.length} ${t('dashboard.presentaciones_v.pending')}` : null} estado={pendientes.length ? 'aviso' : null} />
           <h3 className="mb-3 font-bold text-fg">
             {t('dashboard.presentaciones_v.received')}
             {pendientes.length > 0 && (
