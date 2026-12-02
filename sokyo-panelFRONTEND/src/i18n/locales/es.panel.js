@@ -2239,6 +2239,15 @@ export default {
       reminder: 'Recuerda pulsar Guardar cambios (arriba) y volver a lanzar el panel con {{prefix}}sokyo para ver el color y el botón nuevos.',
     },
     tickets_set: {
+      b: {
+        panel: 'Mensaje para abrir tickets', panelSub: 'Lo que ve la gente en el canal (texto, color y botón) y dónde se publica.', sinPublicar: 'Sin publicar',
+        reglas: 'Quién atiende y cómo se abren', reglasSub: 'Rol del staff, límites por persona, categorías y cierre automático.',
+        ayuda: 'Antes de abrir un ticket', ayudaSub: 'Que el bot intente ayudar primero con las respuestas automáticas, y abrir tickets por privado.', ayudaOn: 'Ayuda previa', privadoOn: 'Por privado',
+        motivos: 'Motivos y urgencias', motivosSub: 'Los motivos que se eligen al abrir y cuánto tiempo tiene el staff para responder.',
+        avisos: 'Avisos al staff', avisosSub: 'A quién se menciona cuando se abre un ticket.',
+        macros: 'Respuestas rápidas', macrosSub: 'Textos guardados para contestar con un clic desde el panel.',
+        cerrar: 'Al cerrar', cerrarSub: 'Valoración, transcripción y aviso en el canal al cerrar un ticket.',
+      },
       publishTitle: 'Publicar el panel de tickets', publishDesc: 'El mensaje con «Abrir un ticket» y «Ver mis tickets», con los textos y el color de arriba. Ya no hace falta escribir !sokyo: elige el canal y publícalo. Si ya está en ese canal, se actualiza en vez de repetirse.',
       publishChannelPh: 'Elige el canal…', publishBtn: 'Publicar en el canal', publishUpdate: 'Actualizar el panel', publishPick: 'Elige el canal donde publicarlo.',
       publishOk: '✅ Publicado.', publishUpdated: '✅ Actualizado en Discord.', publishPerm: 'El bot no puede escribir en ese canal (necesita ver, escribir e insertar enlaces).',
@@ -3045,7 +3054,7 @@ export default {
       comoDar: 'Pégala solo en la ventana segura que te salga al pedírtela (cabecera «Authorization: Bearer» para dashboard.sokyo.studio). No la compartas en ningún chat.',
       activa: 'Activa', caducada: 'Caducada', termina: 'Clave que termina en …{{pista}}', creada: 'Creada', caduca: 'Caduca', ultimoUso: 'Último uso', usos: 'Veces usada', quepuede: 'Qué puede hacer',
     },
-    vistazo: { titulo: 'En esta sección', ir: 'Abrir y bajar hasta aquí', on: 'Activo', off: 'Apagado', aviso: 'Falta algo' },
+    vistazo: { ninguno: 'Ninguno', titulo: 'En esta sección', ir: 'Abrir y bajar hasta aquí', on: 'Activo', off: 'Apagado', aviso: 'Falta algo' },
     plegable: {
       areasSub: 'Opcional: qué roles pueden abrir cada parte del panel.',
       ver: 'Ver', ocultar: 'Ocultar',

@@ -5,15 +5,18 @@ import { Save, Check, Loader2, AlertTriangle, Info } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { OpcionCrear } from '../CrearAlVuelo';
+import EnVistazo from '../EnVistazo';
 
 export const tarjeta = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 export const campo = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 disabled:opacity-50';
 
-// Cabecera de tarjeta con icono, título y (opcional) interruptor.
-export function CabeceraTarjeta({ icono: Icono, titulo, activo, onActivo, extra }) {
+// Cabecera de tarjeta con icono, título y (opcional) interruptor. 2.6.0: la tarjeta sale en «En esta
+// sección» (lib/bloques.js) con su estado si tiene interruptor; `resumen` opcional.
+export function CabeceraTarjeta({ icono: Icono, titulo, activo, onActivo, extra, resumen = null }) {
   const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
+      <EnVistazo titulo={titulo} icono={Icono} estado={onActivo ? (activo ? 'on' : 'off') : null} resumen={resumen ?? undefined} nivel={2} />
       <h3 className="flex items-center gap-2 font-bold text-fg">{Icono && <Icono size={18} className="text-brand" />} {titulo}</h3>
       <div className="flex items-center gap-3">
         {extra}

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { TrendingUp, Trophy, Save, Check, Plus, X, Mic, Gauge, Megaphone, Ban, Image, Zap, Palette, Eye, EyeOff, Info, Sparkles } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
+import EnVistazo from '../EnVistazo';
 import { PRESETS_TARJETA } from '../../../presetsTarjeta';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
@@ -125,11 +126,14 @@ export default function NivelesView({ dash }) {
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_340px]">
       <div className="space-y-5">
+        {/* Orden (2.6.0): encender → cómo se gana XP (texto, voz, multiplicadores, exclusiones) →
+            qué da subir (roles) → cómo se anuncia → cómo se ve la tarjeta → catálogo (propietarios). */}
         {/* Activar */}
         <div data-help="niveles-enable" className={card}>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="flex items-center gap-2 font-bold text-fg"><TrendingUp size={18} className="text-brand" /> {t('dashboard.niveles_v.enable')}</h3>
+              <EnVistazo titulo={t('dashboard.niveles_v.enable')} icono={TrendingUp} estado={f.nivelesActivo ? 'on' : 'off'} nivel={3} />
+<h3 className="flex items-center gap-2 font-bold text-fg"><TrendingUp size={18} className="text-brand" /> {t('dashboard.niveles_v.enable')}</h3>
               <p className="mt-0.5 text-xs text-muted">{t('dashboard.niveles_v.enableDesc')}</p>
             </div>
             <Toggle checked={f.nivelesActivo} onChange={(v) => set('nivelesActivo', v)} />
@@ -138,7 +142,8 @@ export default function NivelesView({ dash }) {
 
         {/* Ganancia de XP */}
         <div data-help="niveles-xp" className={card}>
-          <h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Gauge size={18} className="text-brand" /> {t('dashboard.niveles_v.gain')}</h3>
+          <EnVistazo titulo={t('dashboard.niveles_v.gain')} icono={Gauge} resumen={`${f.xpMin}-${f.xpMax} XP · ${f.xpCooldownSeg} s`} />
+<h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Gauge size={18} className="text-brand" /> {t('dashboard.niveles_v.gain')}</h3>
           <div className="flex flex-wrap items-end gap-4">
             <label className="text-xs font-semibold text-muted">{t('dashboard.niveles_v.xpMin')}<input type="number" min={0} value={f.xpMin} onChange={(e) => set('xpMin', Math.max(0, parseInt(e.target.value, 10) || 0))} className={`${numCls} mt-1 block`} /></label>
             <label className="text-xs font-semibold text-muted">{t('dashboard.niveles_v.xpMax')}<input type="number" min={0} value={f.xpMax} onChange={(e) => set('xpMax', Math.max(0, parseInt(e.target.value, 10) || 0))} className={`${numCls} mt-1 block`} /></label>
@@ -152,7 +157,8 @@ export default function NivelesView({ dash }) {
         <div className={card}>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="flex items-center gap-2 font-bold text-fg"><Mic size={18} className="text-brand" /> {t('dashboard.niveles_v.voice')}</h3>
+              <EnVistazo titulo={t('dashboard.niveles_v.voice')} icono={Mic} estado={f.xpVozActivo ? 'on' : 'off'} nivel={3} />
+<h3 className="flex items-center gap-2 font-bold text-fg"><Mic size={18} className="text-brand" /> {t('dashboard.niveles_v.voice')}</h3>
               <p className="mt-0.5 text-xs text-muted">{t('dashboard.niveles_v.voiceDesc')}</p>
             </div>
             <Toggle checked={f.xpVozActivo} onChange={(v) => set('xpVozActivo', v)} />
@@ -164,9 +170,79 @@ export default function NivelesView({ dash }) {
           )}
         </div>
 
+        {/* Multiplicadores por rol */}
+        <div className={card}>
+          <div className="mb-1 flex items-center justify-between">
+            <EnVistazo titulo={t('dashboard.niveles_v.multipliers')} icono={Zap} resumen={multiplicadores.length ? String(multiplicadores.length) : t('dashboard.vistazo.ninguno')} estado={multiplicadores.length ? 'on' : 'off'} nivel={2} />
+<h3 className="flex items-center gap-2 font-bold text-fg"><Zap size={18} className="text-brand" /> {t('dashboard.niveles_v.multipliers')}</h3>
+            <button onClick={addMulti} className="flex items-center gap-1 text-xs font-semibold text-brand hover:opacity-80"><Plus size={13} /> {t('dashboard.niveles_v.addMulti')}</button>
+          </div>
+          <p className="mb-3 text-xs text-muted">{t('dashboard.niveles_v.multipliersDesc')}</p>
+          {multiplicadores.length === 0 ? (
+            <p className="text-sm italic text-muted">{t('dashboard.niveles_v.noMulti')}</p>
+          ) : (
+            <div className="space-y-2">
+              {multiplicadores.map((m, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <select value={m.rolId} onChange={(e) => setMulti(i, 'rolId', e.target.value)} className={`${inputCls} flex-1`}>
+                    <option value="">{t('dashboard.niveles_v.pickRole')}</option>
+                    {roles.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre}</option>)}
+                  </select>
+                  <span className="text-sm font-bold text-muted">×</span>
+                  <input type="number" min={0} step={0.5} value={m.multiplicador} onChange={(e) => setMulti(i, 'multiplicador', parseFloat(e.target.value) || 1)} className="w-20 rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg outline-none focus:border-brand" />
+                  <button onClick={() => removeMulti(i)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line text-muted hover:border-danger/40 hover:text-danger"><X size={14} /></button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Exclusiones */}
+        <div className={card}>
+          <EnVistazo titulo={t('dashboard.niveles_v.exclusions')} icono={Ban} />
+<h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Ban size={18} className="text-brand" /> {t('dashboard.niveles_v.exclusions')}</h3>
+          <p className="mb-3 text-xs text-muted">{t('dashboard.niveles_v.exclusionsDesc')}</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.niveles_v.noXpChannels')}</p>
+          <Chips items={canales} seleccion={f.canalesSinXp} onToggle={(id) => toggleEnLista('canalesSinXp', id)} prefijo="#" />
+          <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.niveles_v.noXpRoles')}</p>
+          <Chips items={roles} seleccion={f.rolesSinXp} onToggle={(id) => toggleEnLista('rolesSinXp', id)} />
+        </div>
+
+        {/* Recompensas */}
+        <div data-help="niveles-recompensas" className={card}>
+          <div className="mb-1 flex items-center justify-between">
+            <EnVistazo titulo={t('dashboard.niveles_v.rewards')} icono={Trophy} resumen={recompensas.length ? String(recompensas.length) : t('dashboard.vistazo.ninguno')} estado={recompensas.length ? 'on' : 'off'} nivel={2} />
+<h3 className="flex items-center gap-2 font-bold text-fg"><Trophy size={18} className="text-brand" /> {t('dashboard.niveles_v.rewards')}</h3>
+            <button onClick={addRecompensa} className="flex items-center gap-1 text-xs font-semibold text-brand hover:opacity-80"><Plus size={13} /> {t('dashboard.niveles_v.addReward')}</button>
+          </div>
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-line bg-bg p-3">
+            <div><p className="text-sm font-semibold text-fg">{t('dashboard.niveles_v.cumulative')}</p><p className="text-xs text-muted">{t('dashboard.niveles_v.cumulativeDesc')}</p></div>
+            <Toggle checked={f.recompensaAcumulativa} onChange={(v) => set('recompensaAcumulativa', v)} />
+          </div>
+          {recompensas.length === 0 ? (
+            <p className="text-sm italic text-muted">{t('dashboard.niveles_v.noRewards')}</p>
+          ) : (
+            <div className="space-y-2">
+              {recompensas.map((r, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <span className="text-xs text-muted">{t('dashboard.niveles_v.level')}</span>
+                  <input type="number" min={1} value={r.nivel} onChange={(e) => setRecompensa(i, 'nivel', Math.max(1, parseInt(e.target.value, 10) || 1))} className="w-20 rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg outline-none focus:border-brand" />
+                  <span className="text-xs text-muted">→</span>
+                  <select value={r.rolId} onChange={(e) => setRecompensa(i, 'rolId', e.target.value)} className={`${inputCls} flex-1`}>
+                    <option value="">{t('dashboard.niveles_v.pickRole')}</option>
+                    {roles.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre}</option>)}
+                  </select>
+                  <button onClick={() => removeRecompensa(i)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line text-muted hover:border-danger/40 hover:text-danger"><X size={14} /></button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Anuncios */}
         <div data-help="niveles-anuncios" className={card}>
-          <h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Megaphone size={18} className="text-brand" /> {t('dashboard.niveles_v.announce')}</h3>
+          <EnVistazo titulo={t('dashboard.niveles_v.announce')} icono={Megaphone} resumen={t(`dashboard.niveles_v.announce_${f.anuncioTipo}`)} estado={f.anuncioTipo === 'off' ? 'off' : 'on'} />
+<h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Megaphone size={18} className="text-brand" /> {t('dashboard.niveles_v.announce')}</h3>
           <div className="mb-3 grid grid-cols-3 gap-2">
             {ANUNCIOS.map((a) => (
               <button key={a} onClick={() => set('anuncioTipo', a)} className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${f.anuncioTipo === a ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>{t(`dashboard.niveles_v.announce_${a}`)}</button>
@@ -193,17 +269,27 @@ export default function NivelesView({ dash }) {
         <div className={card}>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="flex items-center gap-2 font-bold text-fg"><Image size={18} className="text-brand" /> {t('dashboard.niveles_v.cardTitle')}</h3>
+              <EnVistazo titulo={t('dashboard.niveles_v.cardTitle')} icono={Image} estado={f.tarjetaActiva ? 'on' : 'off'} nivel={3} />
+<h3 className="flex items-center gap-2 font-bold text-fg"><Image size={18} className="text-brand" /> {t('dashboard.niveles_v.cardTitle')}</h3>
               <p className="mt-0.5 text-xs text-muted">{t('dashboard.niveles_v.cardDesc')}</p>
             </div>
             <Toggle checked={f.tarjetaActiva} onChange={(v) => set('tarjetaActiva', v)} />
           </div>
         </div>
 
+        <div className="flex items-center gap-3">
+          <button onClick={guardar} disabled={guardando} className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
+            <Save size={16} /> {guardando ? t('dashboard.niveles_v.saving') : t('dashboard.niveles_v.save')}
+          </button>
+          <EstadoAutoguardado estado={autoguardado} />
+          {guardado && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.niveles_v.saved')}</span>}
+        </div>
+
         {/* Catálogo de diseños (presets): global, solo para los propietarios del bot */}
         {esPropietario && <div className={card}>
           <div className="mb-1 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-bold text-fg"><Palette size={18} className="text-brand" /> {t('dashboard.niveles_v.catTitle')}</h3>
+            <EnVistazo titulo={t('dashboard.niveles_v.catTitle')} icono={Palette} nivel={2} />
+<h3 className="flex items-center gap-2 font-bold text-fg"><Palette size={18} className="text-brand" /> {t('dashboard.niveles_v.catTitle')}</h3>
             <button onClick={addCustom} className="flex items-center gap-1 text-xs font-semibold text-brand hover:opacity-80"><Plus size={13} /> {t('dashboard.niveles_v.catAdd')}</button>
           </div>
           <p className="mb-3 text-xs text-muted">{t('dashboard.niveles_v.catDesc')}</p>
@@ -268,85 +354,12 @@ export default function NivelesView({ dash }) {
             {guardadoCat && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.niveles_v.catSaved')}</span>}
           </div>
         </div>}
-
-        {/* Multiplicadores por rol */}
-        <div className={card}>
-          <div className="mb-1 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-bold text-fg"><Zap size={18} className="text-brand" /> {t('dashboard.niveles_v.multipliers')}</h3>
-            <button onClick={addMulti} className="flex items-center gap-1 text-xs font-semibold text-brand hover:opacity-80"><Plus size={13} /> {t('dashboard.niveles_v.addMulti')}</button>
-          </div>
-          <p className="mb-3 text-xs text-muted">{t('dashboard.niveles_v.multipliersDesc')}</p>
-          {multiplicadores.length === 0 ? (
-            <p className="text-sm italic text-muted">{t('dashboard.niveles_v.noMulti')}</p>
-          ) : (
-            <div className="space-y-2">
-              {multiplicadores.map((m, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <select value={m.rolId} onChange={(e) => setMulti(i, 'rolId', e.target.value)} className={`${inputCls} flex-1`}>
-                    <option value="">{t('dashboard.niveles_v.pickRole')}</option>
-                    {roles.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre}</option>)}
-                  </select>
-                  <span className="text-sm font-bold text-muted">×</span>
-                  <input type="number" min={0} step={0.5} value={m.multiplicador} onChange={(e) => setMulti(i, 'multiplicador', parseFloat(e.target.value) || 1)} className="w-20 rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg outline-none focus:border-brand" />
-                  <button onClick={() => removeMulti(i)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line text-muted hover:border-danger/40 hover:text-danger"><X size={14} /></button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Recompensas */}
-        <div data-help="niveles-recompensas" className={card}>
-          <div className="mb-1 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-bold text-fg"><Trophy size={18} className="text-brand" /> {t('dashboard.niveles_v.rewards')}</h3>
-            <button onClick={addRecompensa} className="flex items-center gap-1 text-xs font-semibold text-brand hover:opacity-80"><Plus size={13} /> {t('dashboard.niveles_v.addReward')}</button>
-          </div>
-          <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-line bg-bg p-3">
-            <div><p className="text-sm font-semibold text-fg">{t('dashboard.niveles_v.cumulative')}</p><p className="text-xs text-muted">{t('dashboard.niveles_v.cumulativeDesc')}</p></div>
-            <Toggle checked={f.recompensaAcumulativa} onChange={(v) => set('recompensaAcumulativa', v)} />
-          </div>
-          {recompensas.length === 0 ? (
-            <p className="text-sm italic text-muted">{t('dashboard.niveles_v.noRewards')}</p>
-          ) : (
-            <div className="space-y-2">
-              {recompensas.map((r, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <span className="text-xs text-muted">{t('dashboard.niveles_v.level')}</span>
-                  <input type="number" min={1} value={r.nivel} onChange={(e) => setRecompensa(i, 'nivel', Math.max(1, parseInt(e.target.value, 10) || 1))} className="w-20 rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg outline-none focus:border-brand" />
-                  <span className="text-xs text-muted">→</span>
-                  <select value={r.rolId} onChange={(e) => setRecompensa(i, 'rolId', e.target.value)} className={`${inputCls} flex-1`}>
-                    <option value="">{t('dashboard.niveles_v.pickRole')}</option>
-                    {roles.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre}</option>)}
-                  </select>
-                  <button onClick={() => removeRecompensa(i)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line text-muted hover:border-danger/40 hover:text-danger"><X size={14} /></button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Exclusiones */}
-        <div className={card}>
-          <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Ban size={18} className="text-brand" /> {t('dashboard.niveles_v.exclusions')}</h3>
-          <p className="mb-3 text-xs text-muted">{t('dashboard.niveles_v.exclusionsDesc')}</p>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.niveles_v.noXpChannels')}</p>
-          <Chips items={canales} seleccion={f.canalesSinXp} onToggle={(id) => toggleEnLista('canalesSinXp', id)} prefijo="#" />
-          <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.niveles_v.noXpRoles')}</p>
-          <Chips items={roles} seleccion={f.rolesSinXp} onToggle={(id) => toggleEnLista('rolesSinXp', id)} />
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button onClick={guardar} disabled={guardando} className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
-            <Save size={16} /> {guardando ? t('dashboard.niveles_v.saving') : t('dashboard.niveles_v.save')}
-          </button>
-          <EstadoAutoguardado estado={autoguardado} />
-          {guardado && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.niveles_v.saved')}</span>}
-        </div>
       </div>
 
       {/* Ranking */}
       <div data-help="niveles-ranking" className={`${card} h-fit`}>
-        <h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Trophy size={18} className="text-amber-400" /> {t('dashboard.niveles_v.ranking')}</h3>
+        <EnVistazo titulo={t('dashboard.niveles_v.ranking')} icono={Trophy} />
+<h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Trophy size={18} className="text-amber-400" /> {t('dashboard.niveles_v.ranking')}</h3>
         {ranking.length === 0 ? (
           <p className="py-4 text-center text-sm italic text-muted">{t('dashboard.niveles_v.noRanking')}</p>
         ) : (
