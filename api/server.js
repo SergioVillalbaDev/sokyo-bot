@@ -135,9 +135,10 @@ module.exports = (client) => {
                 scriptSrcAttr: ["'none'"],
                 styleSrc: ["'self'", "'unsafe-inline'"],
                 imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
-                mediaSrc: ["'self'", 'data:', 'blob:'],
+                mediaSrc: ["'self'", 'data:', 'blob:', 'https:'],
                 fontSrc: ["'self'", 'data:'],
-                connectSrc: ["'self'", 'data:', 'blob:'],
+                // https: el panel descarga imágenes de fuera para prepararlas (fondos de tarjeta, GIF de Tenor/Giphy…).
+                connectSrc: ["'self'", 'data:', 'blob:', 'https:'],
                 workerSrc: ["'self'", 'blob:'],
                 manifestSrc: ["'self'"],
                 objectSrc: ["'none'"],

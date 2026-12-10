@@ -50,7 +50,7 @@ despliega). Si trabajas en el código durante la revisión, mira `principal/esta
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.6.5.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.6.6.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -371,6 +371,12 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.6.6 **Revisión total, tanda 4** (test `test/revision-tanda4.test.js`): CSP propia (helmet; `'unsafe-inline'` solo en las
+  páginas del servidor de `CON_SCRIPT_PROPIO`; imágenes, medios y conexiones a cualquier https), copia de seguridad solo Pro
+  (`exigeProBackup`, sin datos de cobros), `utils/textosConfig.js` (largos de Discord al guardar textos), Guía de comandos desde el
+  catálogo, Diagnóstico de las funciones nuevas, mercado con precio mínimo y sin reventa a quien te compró en 7 días, referidos que
+  no repiten cuentas en 90 días, plan a mano 0-3650 días, anuncios únicos que reintentan a los 5 y 15 min, temporadas internas
+  (`siSeEncendieron`) y más vistas con bloques.
 - 2.6.5 **Revisión total, tanda 3** (5 ayudantes en paralelo; tests `test/revision-{areas,juegos2,comunidad,panel,cobros}.test.js`):
   - **Áreas**: `utils/areasConfig.js` (área de cada ajuste; la usan textos/comportamiento, «Deshacer» y el historial) e
     `utils/importarConfig.js` (`sanearImportacion`: importar/copiar exige el área de cada sección, recorta oro con `TOPES_ORO`,
