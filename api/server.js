@@ -1915,20 +1915,18 @@ app.get('/api/stats/uso', async (req, res) => {
             const dias = Number(req.body.dias);
             if (!guildId) return res.status(400).json({ error: 'Falta el guildId.' });
             if (!['free', 'pro', 'agency'].includes(plan)) return res.status(400).json({ error: 'Plan no válido.' });
-            if (plan === 'free') {
-                // Revisión (CAL-0027): si paga una suscripción en Stripe, pide confirmar y la cancela (si no, la renovación lo deshacía).
-                // Si Stripe no responde, se quita igual y `aviso` lo dice.
-                await billing.desactivarPlan(guildId, client);
-            } else {
-                const premiumHasta = (Number.isFinite(dias) && dias > 0)
-                    ? new Date(Date.now() + dias * 24 * 60 * 60 * 1000)
-                    : null; // null = de por vida
-                // De por vida: sin suscripción guardada (si no, cancelarla en Stripe le quitaría el plan).
-                await billing.activarPlan(guildId, { plan, premiumHasta, cancelaAlFinal: false, ...(premiumHasta === null ? { stripeSubscriptionId: null } : {}) });
-            }
+            // Revisión (CAL-0027): si el servidor paga una suscripción en Stripe, quitarle el plan (o darle días) pide
+            // confirmar y la cancela allí (si no, seguía cobrando y la renovación lo deshacía); darle uno de por vida
+            // hace que deje de renovarse. `aviso`: 'stripe_sin_respuesta' | 'renovacion_cancelada'.
+            const cancelarStripe = req.body.cancelarStripe === true;
+            const r = plan === 'free'
+                ? await billing.quitarPlanAMano(guildId, client, { cancelarStripe })
+                : await billing.darPlanAMano(guildId, { plan, dias }, client, { cancelarStripe }); // 0/ausente = de por vida
+            const aviso = r?.aviso || null;
             const config = await ServidorConfig.findOne({ guildId });
-            res.json({ success: true, config });
+            res.json({ success: true, config, ...(aviso ? { aviso } : {}) });
         } catch (error) {
+            if (error instanceof billing.ErrorCobro) return res.status(error.status).json({ error: error.message, codigo: error.codigo });
             console.error('owner/premium:', error.message);
             res.status(500).json({ error: 'No se pudo cambiar el plan.' });
         }
@@ -4542,6 +4540,13 @@ app.get('/api/stats/uso', async (req, res) => {
     // protegidos por el middleware /api: solo staff/propietario del servidor.
     // ========================================================================
 
+    // Quién pide un cambio de cobro (para billing.puedeCambiarPlan).
+    const quienCobra = (req, guildId) => ({
+        id: req.staff && req.staff.id,
+        owner: !!(req.staff && req.staff.owner),
+        ownerServidor: client.guilds.cache.get(String(guildId))?.ownerId || null,
+    });
+
     // Estado del plan del servidor (para pintar el panel y los candados).
     app.get('/api/billing/estado', async (req, res) => {
         try {
@@ -4556,6 +4561,7 @@ app.get('/api/stats/uso', async (req, res) => {
                 pagosActivos: !!billing.getStripe(),       // ¿hay pasarela configurada?
                 tieneSuscripcion: !!(cfg && cfg.stripeCustomerId),
                 // CAL-0008: cambiar, no comprar otra. Pregunta a Stripe (con tiempo máximo; nunca falla por Stripe).
+                suscripcionActiva: gid ? await billing.suscripcionActivaEstado(gid, cfg) : false,
                 iaActiva: ia.iaDisponible(),
                 iaUsos: estIA.usos, iaCuota: estIA.cuota,
             });
@@ -4589,6 +4595,7 @@ app.get('/api/stats/uso', async (req, res) => {
             });
             res.json({ url: sesion.url });
         } catch (e) {
+            if (e instanceof billing.ErrorCobro) return res.status(e.status).json({ error: e.message, codigo: e.codigo });
             console.error('Error creando checkout:', e.message);
             res.status(500).json({ error: 'No se pudo iniciar el pago' });
         }
@@ -4601,6 +4608,11 @@ app.get('/api/stats/uso', async (req, res) => {
             const { guildId } = req.body || {};
             const cfg = guildId ? await ServidorConfig.findOne({ guildId }) : null;
             if (!cfg || !cfg.stripeCustomerId) return res.status(400).json({ error: 'No hay suscripción que gestionar' });
+            // Revisión (CAL-0008): el portal deja cambiar de plan y cancelar, así que solo quien paga, el dueño del
+            // servidor o un propietario del bot (igual que /api/billing/cambiar-plan).
+            if (!billing.puedeCambiarPlan(cfg, quienCobra(req, guildId))) {
+                return res.status(403).json({ error: billing.MENSAJES_COBRO.solo_quien_paga, codigo: 'solo_quien_paga' });
+            }
             const sesion = await billing.crearSesionPortal({
                 clienteId: cfg.stripeCustomerId,
                 retornoUrl: `${FRONTEND_URL}/`,
@@ -4612,7 +4624,23 @@ app.get('/api/stats/uso', async (req, res) => {
         }
     });
 
-    // Revisión (CAL-0008): cambiar el plan de la suscripción que ya hay (nunca una segunda suscripción).
+    // Revisión (CAL-0008): cambiar el plan de la suscripción que ya hay (nunca una segunda suscripción). Todo lo que
+    // cobra (subir o cambiar de periodo) se confirma en el portal de Stripe.
+    app.post('/api/billing/cambiar-plan', async (req, res) => {
+        try {
+            if (!billing.getStripe()) return res.status(503).json({ error: 'Los pagos no están configurados.' });
+            const { guildId, plan, intervalo } = req.body || {};
+            if (!guildId) return res.status(400).json({ error: 'Falta el servidor' });
+            res.json(await billing.cambiarPlan({
+                guildId: String(guildId), plan, intervalo, retornoUrl: `${FRONTEND_URL}/?pago=cambio`, client,
+                quien: quienCobra(req, guildId), // lo comprueba billing.cambiarPlan con puedeCambiarPlan
+            }));
+        } catch (e) {
+            if (e instanceof billing.ErrorCobro) return res.status(e.status).json({ error: e.message, codigo: e.codigo });
+            console.error('Error cambiando de plan:', e.message);
+            res.status(500).json({ error: 'No se pudo cambiar el plan.' });
+        }
+    });
 
     // --- COMUNIDAD: sorteos, eventos, encuestas, sugerencias, presentaciones ---
     require('./comunidadRoutes.js')(app, client);

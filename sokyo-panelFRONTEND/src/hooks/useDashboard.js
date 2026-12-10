@@ -575,33 +575,34 @@ export function useDashboard() {
 
   // SOLO PROPIETARIO (OWNER_IDS): cambia el plan del servidor seleccionado.
   // El backend rechaza a cualquiera que no sea owner (403).
-  const ownerCambiarPlan = async (plan) => {
-    if (!gidActivo()) return false;
+  // Revisión (CAL-0027): devuelve { ok, aviso, codigo, error }. Si el servidor paga en Stripe, la API responde 409
+  // (`codigo` suscripcion_stripe / suscripcion_stripe_dias) hasta que se confirme con `cancelarStripe`.
+  const pedirPlanOwner = async (body) => {
     try {
       const res = await apiFetch('/api/owner/premium', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guildId: gidActivo(), plan }),
+        body: JSON.stringify(body),
       });
-      const data = await res.json();
-      if (data.success && data.config) { setConfigServidor(marcarEco(data.config)); return true; }
-    } catch (error) { console.error('Error cambiando plan (owner):', error); }
-    return false;
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) return { ok: true, aviso: data.aviso || '', config: data.config || null };
+      return { ok: false, codigo: data.codigo || '', error: data.error || '' };
+    } catch (error) { console.error('Error cambiando plan (owner):', error); return { ok: false, error: '' }; }
+  };
+  const ownerCambiarPlan = async (plan, { cancelarStripe = false } = {}) => {
+    if (!gidActivo()) return { ok: false, error: '' };
+    const r = await pedirPlanOwner({ guildId: gidActivo(), plan, ...(cancelarStripe ? { cancelarStripe: true } : {}) });
+    if (r.ok && r.config) setConfigServidor(marcarEco(r.config));
+    return r;
   };
 
   // (Owner) Lista de todos los servidores con su suscripción.
   const cargarOwnerServidores = () => apiFetch('/api/owner/servidores').then(procesarRespuesta).then((datos) => setOwnerServidores(Array.isArray(datos) ? datos : [])).catch(reportarError('cargando suscripciones'));
 
   // (Owner) Cambia el plan de CUALQUIER servidor con duración opcional (días; 0 = de por vida).
-  const ownerSetPlan = async (targetGuildId, plan, dias = 0) => {
-    try {
-      const res = await apiFetch('/api/owner/premium', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guildId: targetGuildId, plan, dias }),
-      });
-      const data = await res.json();
-      if (data.success) { await cargarOwnerServidores(); return true; }
-      return false;
-    } catch (error) { console.error('Error ownerSetPlan:', error); return false; }
+  const ownerSetPlan = async (targetGuildId, plan, dias = 0, { cancelarStripe = false } = {}) => {
+    const r = await pedirPlanOwner({ guildId: targetGuildId, plan, dias, ...(cancelarStripe ? { cancelarStripe: true } : {}) });
+    if (r.ok) await cargarOwnerServidores();
+    return r;
   };
 
   // Crea un panel (el backend lo publica si trae canal). Refresca la lista.

@@ -1213,7 +1213,8 @@ export default {
       cambio: {
         titulo: 'Cambiar de plan',
         texto: 'Tu suscripción pasará de {{de}} a {{a}} ({{precio}}{{periodo}}). Se cambia la que ya tienes: no se crea otra ni se cobra dos veces.',
-        subir: 'Al subir se cobra ahora solo la diferencia del tiempo que queda hasta la próxima renovación.',
+        subir: 'Te llevamos a Stripe para confirmarlo: verás lo que se cobra (solo la diferencia hasta la próxima renovación) antes de pagar nada.',
+        periodo: 'Cambiar de mensual a anual (o al revés) se confirma en Stripe, que te enseña el importe antes de cobrar nada.',
         bajar: 'Al bajar, lo que ya pagaste de más se descuenta de tus próximas facturas.',
         confirmar: 'Sí, cambiar de plan', cancelar: 'Cancelar',
         hecho: '✅ Plan cambiado. Puede tardar unos segundos en verse en todo el panel.',
@@ -1404,9 +1405,12 @@ export default {
       stripe: {
         aviso: 'Este servidor paga una suscripción en Stripe. Si solo le quitas el plan, Stripe sigue cobrando y el plan vuelve en la próxima renovación. ¿Cancelar también la suscripción en Stripe? Se corta ya, sin devolver lo pagado.',
         cancelar: 'Cancelar en Stripe y quitar el plan', no: 'No tocar nada',
-        manual: 'Ojo: la suscripción de Stripe sigue igual y en la próxima renovación vuelve a poner su plan.',
-        error: 'No se pudo quitar el plan.',
-        sinRespuesta: 'Plan quitado, pero Stripe no responde: si este servidor paga una suscripción, cancélala en Stripe (si no, sigue cobrando y el plan vuelve en la próxima renovación).',
+        manual: 'Este servidor paga una suscripción en Stripe: si le das días, se pedirá cancelarla; si le das un plan para siempre, la suscripción dejará de renovarse.',
+        avisoDias: 'Este servidor paga una suscripción en Stripe. Si solo le das días, Stripe sigue cobrando y la próxima renovación los pisa. ¿Cancelar también la suscripción en Stripe? Se corta ya, sin devolver lo pagado.',
+        cancelarDias: 'Cancelar en Stripe y dar los días',
+        renovacionCancelada: 'Hecho. Como ya tiene un plan para siempre, su suscripción de Stripe dejará de renovarse (dura hasta el final de lo pagado y no cobra más).',
+        error: 'No se pudo cambiar el plan.',
+        sinRespuesta: 'Hecho, pero Stripe no responde: si este servidor paga una suscripción, revísala en Stripe (si no, puede seguir cobrando y cambiar el plan en la próxima renovación).',
       },
     },
     serverpicker: {
