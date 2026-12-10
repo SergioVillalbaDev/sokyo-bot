@@ -19,3 +19,9 @@ Después: CALIDAD re-puntúa lo cambiado y PROBADOR prueba las zonas tocadas.
 - Calidad pasada 2: media 7,9 (antes 6,6), 16 secciones ≥9, sin reabiertos. Nuevos leves CAL-0138…0144.
 - Siguiente: 1 ayudante con las secciones de 5-7 que más pesan (P30, P36, T05, D19, P32, P33, P25, T03) + CAL-0022, 0025, 0049,
   0056, 0138…0144. Luego otra tanda con el resto de secciones de 7 y después el Probador en móvil/tema oscuro.
+
+## 10-12 ~16:30 UTC · MODO LENTO (el dueño: «70 %»)
+- 2.6.6 desplegada (PR #106). Probador 2.6.6: 288 pantallas, solo 5 leves (PRB-0117…0121).
+- En curso: tanda 5 (1 ayudante: PRB-0117…0121 + secciones de 7 y 8 + CAL-0056). Se deja terminar (pararlo tiraría lo gastado).
+- Desde aquí, orden AHORRADOR: PRINCIPAL → PRINCIPAL → CALIDAD → PRINCIPAL → PRINCIPAL → PROBADOR, 20 min entre turnos,
+  1 ayudante como mucho (Probador con sonnet), turnos de arreglos cortos hechos por la sesión principal.
