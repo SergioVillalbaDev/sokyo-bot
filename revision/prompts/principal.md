@@ -56,6 +56,11 @@ cuando haya algo que merezca la pena y esté todo probado:
 - como mucho **una cada 2 horas**;
 - antes, si arreglas algo **grave**.
 
+**Regla fija: cada tanda que llega a `feature/frontend-redesign` sube la versión y lleva sus
+novedades.** Así el bot manda «Bot actualizado» por privado con lo nuevo, como siempre. Nunca mezcles
+en esa rama sin subir la versión, ni siquiera para un cambio pequeño. Escribe las novedades pensando
+en quien las lee en Discord: qué ha mejorado para él, en pocas palabras.
+
 Para cada tanda:
 
 1. Sube la versión: `npm version X.Y.Z --no-git-tag-version`. Un cambio pequeño es un parche; si cambia
