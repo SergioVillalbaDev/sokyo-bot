@@ -76,7 +76,7 @@ ${servicioHtml(L.musica, musicaOk ? 'verde' : 'ambar', musicaOk ? L.ok : L.sinMu
 <div class="acciones"><a class="btn btn-sec" href="/novedades${lang === 'es' ? '' : '?lang=en'}">${esc(L.verNovedades)}</a></div>
 </main>
 ${pie(L)}`;
-    const html = documento({ lang, titulo: `${L.estadoTitulo} · Sokyo`, descripcion: L.estadoDesc, url: `${base}/estado`, cuerpo, indexar: true });
+    const html = documento({ lang, titulo: `${L.estadoTitulo} · Sokyo`, descripcion: L.estadoDesc, url: `${base}/estado`, cuerpo, indexar: true, idiomas: true });
     // Revisión (CAL-0115): ya no se recarga sola (un refresco automático molesta a quien usa lector de pantalla);
     // el enlace «Recargar» la pide de nuevo.
     return html.replace('</head>', `${CSS_EXTRA}</head>`);
@@ -99,7 +99,7 @@ function paginaNovedades({ lang, base }) {
 ${bloques}
 </main>
 ${pie(L)}`;
-    return documento({ lang, titulo: `${L.novTitulo} · Sokyo`, descripcion: L.novDesc, url: `${base}/novedades`, cuerpo, indexar: true })
+    return documento({ lang, titulo: `${L.novTitulo} · Sokyo`, descripcion: L.novDesc, url: `${base}/novedades`, cuerpo, indexar: true, idiomas: true })
         .replace('</head>', `${CSS_EXTRA}</head>`);
 }
 

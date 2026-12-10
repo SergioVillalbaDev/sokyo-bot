@@ -389,7 +389,18 @@ h1{margin:12px 0 4px;font-size:clamp(26px,5vw,36px);line-height:1.15;letter-spac
 @media (max-width:520px){.banner{height:120px}.cuerpo{padding:0 16px 20px}.icono{width:84px;height:84px;border-radius:22px;font-size:32px}.cabecera{margin-top:-38px}.btn{width:100%}main{padding:0 16px 44px}.cab{padding:14px 16px}}
 `;
 
-function documento({ lang, titulo, descripcion, url, imagen, cuerpo, indexar = true }) {
+// Revisión (CAL-0119): las páginas que existen en los dos idiomas (`?lang=en`) llevan `idiomas: true`: la canonical
+// apunta a la versión de ese idioma y `hreflang` le dice a Google que hay otra (sin `?lang` = español).
+function enlacesIdioma(url, lang) {
+    const sep = url.includes('?') ? '&' : '?';
+    const en = `${url}${sep}lang=en`;
+    return `<link rel="canonical" href="${esc(lang === 'en' ? en : url)}">
+<link rel="alternate" hreflang="es" href="${esc(url)}">
+<link rel="alternate" hreflang="en" href="${esc(en)}">
+<link rel="alternate" hreflang="x-default" href="${esc(url)}">`;
+}
+
+function documento({ lang, titulo, descripcion, url, imagen, cuerpo, indexar = true, idiomas = false }) {
     return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -397,7 +408,7 @@ function documento({ lang, titulo, descripcion, url, imagen, cuerpo, indexar = t
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descripcion)}">
-${indexar ? `<link rel="canonical" href="${esc(url)}">` : '<meta name="robots" content="noindex">'}
+${!indexar ? '<meta name="robots" content="noindex">' : idiomas ? enlacesIdioma(url, lang) : `<link rel="canonical" href="${esc(url)}">`}
 <meta name="theme-color" content="#07080f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sokyo">
@@ -541,7 +552,7 @@ ${lista.length ? `<p class="aviso" style="text-align:center;margin-top:28px">${e
 </main>
 ${pie(L)}`;
     const filtrado = !!(q || etiqueta);
-    return documento({ lang, titulo: `${L.dirTitulo} · Sokyo`, descripcion: L.dirDesc, url: `${base}/servidores`, imagen: `${base}/og-image.png`, cuerpo, indexar: !filtrado });
+    return documento({ lang, titulo: `${L.dirTitulo} · Sokyo`, descripcion: L.dirDesc, url: `${base}/servidores`, imagen: `${base}/og-image.png`, cuerpo, indexar: !filtrado, idiomas: true });
 }
 
 function paginaNoEncontrada(lang) {

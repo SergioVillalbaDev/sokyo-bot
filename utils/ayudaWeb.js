@@ -12,8 +12,8 @@ function enlace(modId = null, idioma = 'es') {
     return `${b}/ayuda${modId ? `/${encodeURIComponent(modId)}` : ''}${idioma === 'en' ? '?lang=en' : ''}`;
 }
 const T = {
-    es: { titulo: 'Cómo funciona Sokyo', desc: 'Todo lo que puedes hacer con el bot, explicado en sencillo: juegos, mascotas, comunidad y más.', mapa: 'El mapa del juego', volver: '← Toda la ayuda', comandos: 'Cómo se usa', conecta: 'Va junto con', panel: 'Para el staff: se configura en el panel', empieza: '¿No sabes por dónde empezar? Escribe /empezar en Discord o /menu para ver lo tuyo.' },
-    en: { titulo: 'How Sokyo works', desc: 'Everything you can do with the bot, explained simply: games, pets, community and more.', mapa: 'The game map', volver: '← All help', comandos: 'How to use it', conecta: 'Goes with', panel: 'For staff: set it up in the panel', empieza: 'Not sure where to start? Type /start in Discord, or /menu to see your stuff.' },
+    es: { titulo: 'Cómo funciona Sokyo', desc: 'Todo lo que puedes hacer con el bot, explicado en sencillo: juegos, mascotas, comunidad y más.', mapa: 'El mapa del juego', mapaAlt: 'Mapa de cómo se conectan las funciones del juego: oro, casino, cofres, mascotas, cartas, combates, pase y clanes', mapaNota: 'Pulsa el mapa para verlo en grande.', volver: '← Toda la ayuda', comandos: 'Cómo se usa', conecta: 'Va junto con', panel: 'Para el staff: se configura en el panel', empieza: '¿No sabes por dónde empezar? Escribe /empezar en Discord o /menu para ver lo tuyo.' },
+    en: { titulo: 'How Sokyo works', desc: 'Everything you can do with the bot, explained simply: games, pets, community and more.', mapa: 'The game map', mapaAlt: 'Map of how the game features connect: gold, casino, chests, pets, cards, fights, pass and clans', mapaNota: 'Tap the map to see it full size.', volver: '← All help', comandos: 'How to use it', conecta: 'Goes with', panel: 'For staff: set it up in the panel', empieza: 'Not sure where to start? Type /start in Discord, or /menu to see your stuff.' },
 };
 const CSS = `<style>
 .zona{margin-top:26px}.zona h2{font-size:20px;margin:0 0 12px}
@@ -39,16 +39,32 @@ function paginaIndice({ lang, url }) {
     const t = (es, en) => (lang === 'en' ? en : es);
     const zonas = ['basico', 'jugar', 'mascotas', 'comunidad', 'musica', 'crecimiento', 'staff'].map((z) => {
         const ms = C.MODULOS.filter((m) => m.zona === z);
-        return `<section class="zona"><h2>${esc(C.ZONAS[z].emoji)} ${esc(t(C.ZONAS[z].es, C.ZONAS[z].en))}</h2><div class="mods">${ms.map((m) => `<a class="mod" href="/ayuda/${esc(m.id)}${lang === 'en' ? '?lang=en' : ''}"><b>${esc(m.emoji)} ${esc(t(m.es, m.en))}</b><span>${esc(t(m.frase.es, m.frase.en))}</span></a>`).join('')}</div></section>`;
+        const nombreZona = t(C.ZONAS[z].es, C.ZONAS[z].en);
+        // Revisión (PRB-0037): si la función se llama igual que su zona («🎵 Música / 🎵 Música»), la ficha no repite el título.
+        const ficha = (m) => {
+            const titulo = t(m.es, m.en) === nombreZona ? '' : `<b>${esc(m.emoji)} ${esc(t(m.es, m.en))}</b>`;
+            return `<a class="mod" href="/ayuda/${esc(m.id)}${lang === 'en' ? '?lang=en' : ''}">${titulo}<span>${esc(t(m.frase.es, m.frase.en))}</span></a>`;
+        };
+        return `<section class="zona"><h2>${esc(C.ZONAS[z].emoji)} ${esc(nombreZona)}</h2><div class="mods">${ms.map(ficha).join('')}</div></section>`;
     }).join('\n');
     const cuerpo = `${cabecera(L)}
 <main><h1 class="titulo"><span class="grad">${esc(L.titulo)}</span></h1><p class="tenue" style="font-size:16px">${esc(L.desc)}</p>
 <p>${esc(L.empieza)}</p>
-<section class="zona"><h2>🗺️ ${esc(L.mapa)}</h2><img class="mapa" src="/ayuda/mapa.png${lang === 'en' ? '?lang=en' : ''}" alt="${esc(L.mapa)}" width="900" height="620" loading="lazy"></section>
+<section class="zona"><h2>🗺️ ${esc(L.mapa)}</h2><a href="/ayuda/mapa.png?lang=${lang}"><img class="mapa" src="/ayuda/mapa.png?lang=${lang}" alt="${esc(L.mapaAlt)}" width="900" height="620" decoding="async"></a><p class="tenue">${esc(L.mapaNota)}</p></section>
 ${zonas}
 </main>
 ${pie(L)}`;
-    return documento({ lang, titulo: `${L.titulo} · Sokyo`, descripcion: L.desc, url, cuerpo, indexar: true }).replace('</head>', `${CSS}</head>`);
+    return documento({ lang, titulo: `${L.titulo} · Sokyo`, descripcion: L.desc, url, cuerpo, indexar: true, idiomas: true }).replace('</head>', `${CSS}</head>`);
+}
+
+// Revisión (PRB-0037): la ficha del casino dice qué juegos hay (sale de la misma guía que /casino ayuda).
+function juegosCasino(lang) {
+    let GUIA = {};
+    try { ({ GUIA } = require('./casinoAyuda.js')); } catch { return ''; }
+    const i = lang === 'en' ? 1 : 0;
+    const filas = Object.values(GUIA).filter((g) => g && g.corto).map((g) => `<div>${esc(g.emoji || '🎲')} ${esc(g.corto[i])}</div>`);
+    if (!filas.length) return '';
+    return `<section class="zona"><h2>🎲 ${esc(lang === 'en' ? `Games (${filas.length})` : `Juegos (${filas.length})`)}</h2><div class="pasos">${filas.join('')}</div></section>`;
 }
 
 function paginaModulo({ lang, url, id }) {
@@ -62,11 +78,12 @@ function paginaModulo({ lang, url, id }) {
 <h1 class="titulo">${esc(m.emoji)} <span class="grad">${esc(t(m.es, m.en))}</span></h1>
 <p class="tenue" style="font-size:17px">${esc(t(m.frase.es, m.frase.en))}</p>
 <section class="zona"><h2>🎮 ${esc(L.comandos)}</h2><div class="pasos">${t(m.pasos.es, m.pasos.en).map((l) => `<div>• ${conCodigo(l)}</div>`).join('')}</div></section>
+${m.id === 'casino' ? juegosCasino(lang) : ''}
 ${relacion.length ? `<section class="zona"><h2>🔗 ${esc(L.conecta)}</h2><div class="chips">${relacion.map((r) => `<a class="chip" href="/ayuda/${esc(r.id)}${lang === 'en' ? '?lang=en' : ''}">${esc(r.emoji)} ${esc(t(r.es, r.en))}</a>`).join('')}</div></section>` : ''}
 ${m.tab ? `<p class="tenue" style="margin-top:22px">🛠️ ${esc(L.panel)} → <a href="/panel#dashboard/${esc(m.tab)}">${esc(t(m.es, m.en))}</a></p>` : ''}
 </main>
 ${pie(L)}`;
-    return documento({ lang, titulo: `${t(m.es, m.en)} · ${L.titulo}`, descripcion: t(m.frase.es, m.frase.en), url, cuerpo, indexar: true }).replace('</head>', `${CSS}</head>`);
+    return documento({ lang, titulo: `${t(m.es, m.en)} · ${L.titulo}`, descripcion: t(m.frase.es, m.frase.en), url, cuerpo, indexar: true, idiomas: true }).replace('</head>', `${CSS}</head>`);
 }
 
 // Todo encendido para el mapa de la web (es la guía general, no la de un servidor).

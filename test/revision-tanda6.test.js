@@ -43,3 +43,14 @@ test('/ayuda/<algo que no existe> → 404 (con el índice) y caché por idioma',
     const conLang = await pedir(app, '/ayuda?lang=en');
     assert.match(conLang.cache, /public/);
 });
+
+test('/ayuda: sin títulos repetidos, casino con sus juegos y hreflang/canonical por idioma', () => {
+    const a = require('../utils/ayudaWeb.js');
+    const indice = a.paginaIndice({ lang: 'es', url: 'https://x/ayuda' });
+    assert.doesNotMatch(indice, /<b>🎵 Música<\/b>/);
+    assert.match(indice, /hreflang="en" href="https:\/\/x\/ayuda\?lang=en"/);
+    assert.match(indice, /rel="canonical" href="https:\/\/x\/ayuda"/);
+    const casino = a.paginaModulo({ lang: 'en', url: 'https://x/ayuda/casino', id: 'casino' });
+    assert.match(casino, /Games \(\d+\)/);
+    assert.match(casino, /rel="canonical" href="https:\/\/x\/ayuda\/casino\?lang=en"/);
+});
