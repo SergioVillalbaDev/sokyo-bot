@@ -49,6 +49,14 @@ Commit de todo lo de abajo: `2a94f9d` (rama `revision-total`), desplegado en v2.
 | PRB-0026 | ✅ hecho (en parte) | Saludo sin nombre, idioma en la Instalación guiada y etiquetas aria (`dashboard.comun`). «Equipo de Sokyo» del historial (api/server.js) sigue pendiente. |
 | PRB-0001…0012, 0020…0025, 0031, 0034, 0035, 0037…0045 | ⏳ pendientes | Siguiente ciclo, por este orden: 0001, 0002 (medios de Discord), 0031, 0034, 0035, 0020-0025, luego leves. |
 
+## Turno PRINCIPAL 10-12 15:30 UTC (sesión de la nube)
+- **2.6.4 desplegada** con CAL-0001, 0002, 0003, 0004, 0005, 0007, 0010, 0011, 0012, 0029, 0036 (PR #104). Tests 1100/1100, simulador 0 fallos.
+- **Cobros y referidos (CAL-0008, 0009, 0027) APARTADOS**: siguen en `revision-total@cddef5b` (billing.js, PlanesView, OwnerSubsView,
+  referidos.js, slash/referrals.js, test/revision-cobros.test.js, y en api/server.js: quitarPlanAMano, suscripcionActivaEstado,
+  ErrorCobro y POST /api/billing/cambiar-plan). Sus tests se quedaban colgados y la 2.ª revisión vio 3 fallos (abajo). Se retoman en
+  un turno PRINCIPAL propio, empezando por los referidos (más sencillos) y dejando los reembolsos automáticos para el final.
+- La rama de trabajo del código pasa a ser `claude/eloquent-clarke-i1b7rk` (PR contra feature/frontend-redesign).
+
 ## ⚠️ Pendiente al cortar el ciclo 3 (límite de uso)
 Todo commiteado en `revision-total` (commit WIP), **sin desplegar**. Hechos y probados (tests, lint, build, simulador 0 fallos, navegador): CAL-0001, 0002, 0003, 0004, 0005, 0007, 0010, 0011, 0012, 0029, 0036. Cobros (CAL-0008, 0009, 0027) a medias: una 2.ª revisión encontró 3 fallos que hay que arreglar ANTES de desplegar: (1) suscripción viva junto a un plan de por vida sigue cobrando sin aviso (billing.js resolverOtraSuscripcion/pago de por vida/owner premium); (2) pasar de anual a mensual por la API cobra al momento: todo cambio de intervalo debe ir por el portal; (3) /api/billing/portal no aplica puedeCambiarPlan. Menores: re-pedir la suscripción a Stripe en created/updated. Versión preparada: 2.6.4 (novedades y CLAUDE.md ya escritos).
 
