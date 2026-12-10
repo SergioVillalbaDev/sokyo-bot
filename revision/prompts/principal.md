@@ -77,6 +77,14 @@ Para cada tanda:
 
 ## Primeras tareas (antes de los informes)
 
+0. **Prepara tus herramientas** (ver «Herramientas» en el README):
+   - Lanza un subagente explorador que busque, compare e instale las skills, plugins y MCP que mejor
+     sirvan a esta revisión: pruebas de web y Playwright, diseño de interfaces, accesibilidad,
+     rendimiento, revisión de código y seguridad.
+   - Apunta lo instalado en `.informes/principal/herramientas.md`.
+   - Desde ahí, **reparte el trabajo en todos los subagentes que haga falta**, en paralelo y sin
+     límite. Por ejemplo, uno por fallo o por sección, revisores independientes de cada cambio
+     grande, o un equipo para rediseñar una pantalla. Tú coordinas, compruebas y despliegas.
 1. Crea `scripts/demo-panel/` en el repo: arranca `api/server.js` con el Discord simulado
    (reutiliza `scripts/simulador/discordFalso.js`), MongoDB local y una sesión de staff de prueba, con un
    servidor de ejemplo lleno de datos. Así Probador y Calidad pueden recorrer **el panel de verdad en

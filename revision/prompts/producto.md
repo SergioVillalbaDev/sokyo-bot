@@ -67,3 +67,11 @@ Ten en cuenta:
 Sé valiente pero razonable. Quitar mucho de golpe asusta a los servidores que ya lo usan, así que
 prefiere **esconder** o **juntar** antes que **quitar** cuando haya usuarios. Si existe
 `.informes/principal/FIN.md`, haz una última revisión y termina el bucle.
+
+## Herramientas y subagentes
+
+- En tu primer ciclo, lanza un subagente que busque e instale las skills, plugins y MCP que te ayuden
+  (ver «Herramientas» en el README). Apúntalos en `.informes/producto/herramientas.md`.
+- Usa **todos los subagentes que necesites**, en paralelo y sin límite: por ejemplo, uno por sección o
+  por función, para cubrirlo todo en cada ciclo con detalle. Tú juntas lo que encuentren en un solo
+  informe, sin repetidos.
