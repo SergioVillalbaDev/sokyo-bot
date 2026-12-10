@@ -1,303 +1,499 @@
-# Probador · ciclo 1 · 2026-12-10 12:15
+# Probador · ciclo 2 · 2026-12-10 14:30
+
+Código probado: `feature/frontend-redesign` en `0e9d66b` (v2.6.3). Panel probado por fin por dentro con la demo
+(`scripts/demo-panel/`, puerto 3101): 4 revisores × ~18 secciones × (1440/390 px × es/en), sesiones `dueno`,
+`mod` y `propietario`, Nébula Gaming (Pro, es) y Otro servidor (Free, en). Además, un revisor de trampas con el
+simulador (dobles clics, botones ajenos, apuestas raras, pausas).
 
 ## Resumen
-- Simulador de Discord: **632 interacciones, 62 comandos, 0 fallos**. No se rompe nada, pero un usuario nuevo
-  sin oro recibe varias veces «consigue X con `/jugar cofre abrir`» cuando eso cuesta 🪙 500 que no tiene.
-- Los números salen en formato inglés en muchos sitios de Discord en español (`200,000`, `6.5 %`, `×3.13`).
-- `/menu` sigue ofreciendo el casino a quien acaba de pedir una pausa con `/casino pausa` (juego responsable).
-- Panel: es/en tienen las mismas claves (0 faltan), pero hay textos escritos a mano que no se traducen
-  (aviso de error de conexión y confirmaciones de tickets siempre en inglés, fechas siempre en español…).
-- **Grave:** Pro se vende con «🎨 el bot con tu marca» (web, `/premium` y novedad 2.4.0), pero desde la 2.5.3 esa
-  sección es solo de los propietarios del bot: un cliente que paga no puede usarla (PRB-0027).
-- Web: claves sin traducir en el mapa de la landing, `**` y comillas invertidas sin convertir en /novedades, /ayuda sin
-  enlace desde la landing, directorio /servidores vacío pero anunciado, botones de precios que solo invitan al bot.
+- **3 graves nuevos:**
+  - Pulsar «🤗 Mimar» en `/compi` sin parar da XP del pase, misiones y oro sin límite (PRB-0046).
+  - Se puede dar el rol Admin a todo el que entra, desde Verificación o Roles al entrar, sin aviso (PRB-0047).
+  - Bromas, Temporadas, Casino y Mascota del servidor no ofrecen canales ni roles si entras directo (PRB-0048).
+- Con el tema **Oscuro** (gratis) los botones principales de ~30 secciones son blanco sobre blanco (PRB-0049).
+- La tanda 1 está bien en la web en vivo y en Discord (`/premium`). En el panel, el saludo «Mi Servidor» sigue.
+- Sin errores de consola ni 4xx/5xx inesperados en las 69 secciones; sin desbordamiento horizontal; sin claves en
+  crudo dentro de las secciones. El simulador: 635 interacciones, 0 fallos.
 
 ## Hallazgos nuevos
 
-### PRB-0001 · medio · Discord: mascotas/combate · Te mandan a comprar un cofre que no puedes pagar
-- **Qué pasa:** usuario nuevo con 🪙 0 (antes de `/diario`). `/compi`, `/mascotas ver`, `/mascotas granja`,
-  `/mascotas guarderia`, `/mascotas expedicion`, `/jugar combate retar|torre|practicar` dicen «Consigue el primero
-  con `/jugar cofre abrir`». Al hacerlo: «❌ No tienes 🪙 500 para el cofre básico». Da vueltas sin salida.
-- **Qué se esperaba:** que diga cómo conseguir el primero GRATIS: «Usa `/diario`: el primero trae un cofre gratis»
-  (es lo que de verdad pasa) o un botón «Conseguir mi primera mascota» que lleve a `/empezar`.
-- **Dónde:** textos en `utils/compis.js`, `utils/granja.js`, `utils/guarderia.js`, `utils/combate.js`, `utils/casa.js`
-  (buscar «jugar cofre»). Transcripción del simulador: `/companion`, `/pets *`, `/games fight *`.
-- **Propuesta:** un único texto común «Aún no tienes mascota → `/diario` te regala un cofre (o tu ticket de cofre)»,
-  usando `empezar.siguientePaso` para decir lo que de verdad le toca.
+### PRB-0046 · grave · Discord /compi · «🤗 Mimar» sin límite da XP del pase, misiones y oro
+- **Qué pasa:** con una mascota, `/compi` → pulsar 🤗 Mimar (`cmp:mimar:<yo>:<mascota>`) una y otra vez. La espera de
+  10 min solo quita la afinidad: cada pulsación cuenta como «cuidar». Con 60 pulsaciones: pase de 30 a 390 XP
+  (nivel 0→3), misión semanal «Cuida 40 veces» cumplida (+400 de oro), misión diaria de mimar cumplida, oro 100→730
+  (la afinidad solo 3→18). 20 pulsaciones = 1 nivel: con ~1.000 se saca el pase entero (sobres, cofres, legendarios,
+  título); pasado el 50, 75 de oro cada 20 pulsaciones, sin fin.
+- **Qué se esperaba:** mimar durante la espera no suma XP, misiones ni cuidados.
+- **Dónde:** `utils/compisNucleo.js:140-141` (con espera solo `gana = 0`, sin fallo) y `utils/compis.js:102-113`
+  (siempre `m.cuidados++`, `semAcc = 'cuidar'`, `sumarMision(que)`), luego `:334` → `pase.registrar`.
+- **Propuesta:** en espera, devolver fallo `espera` con los minutos que faltan (como las interacciones con `cds`), o
+  al menos no sumar nada si `r.afinidad === 0`.
 
-### PRB-0002 · medio · Discord: casino / menú · `/menu` anima a jugar al casino a quien se ha puesto una pausa
-- **Qué pasa:** `/casino pausa` → «No podrás jugar hasta …». Después `/menu` sigue enseñando «🔓 Nuevo para ti: 🎰 El
-  casino y los cofres…», la línea «🎰 Tirada gratis del casino» en «Hoy» y, cuando toca, el botón «Tirada gratis».
-- **Qué se esperaba:** con la pausa activa, el menú no debería invitar al casino (y la tirada no debería contar en «Hoy»).
-- **Dónde:** `utils/menu.js:84-99` (estado `casino`) y `:154`, `:179`: no miran la pausa de `PerfilCasino`.
-- **Propuesta:** si está en pausa, quitar la línea y el botón, o poner «🧘 Casino en pausa hasta <fecha>».
+### PRB-0047 · grave · Panel Verificación / Roles al entrar / paneles de roles · Se puede dar Admin a todo el que entra
+- **Qué pasa:** `dueno`: Verificación → Lo básico → «Rol verificado» = **Admin** (permiso Administrador) + canal +
+  «Verificación activa» → `PUT /config/…/verificacion` 200, «Cambios guardados». Roles al entrar → ficha «Admin» en
+  «Cuando entra una persona» → `PUT /config/…/autoroles` 200. Los mismos roles (Admin, Staff) se ofrecen en «Al
+  verificarse → Roles que se le dan», «Sin verificar» y en los paneles de roles.
+- **Qué se esperaba:** rechazarlo o un aviso claro, como ya pasa con votos, campeón, tienda y payaso.
+- **Dónde:** `api/server.js:2121` (verificación) y `:3279` (autorol): solo `errorRolesNuevos` (jerarquía), nunca
+  `errorRolPeligroso` (no aparece en `server.js`).
+- **Propuesta:** `errorRolPeligroso` en todo lo que da roles a cualquiera (verificación, doble bienvenida, autorol,
+  opciones de entrada, roles de las preguntas, paneles de roles); en los desplegables, marcar «⚠️ tiene permisos de
+  staff». Capturas: `panel-seg-verificacion-rol-admin-aceptado-escritorio-es.png`, `panel-roles-autorol-admin-a-todos-escritorio-es.png`.
 
-### PRB-0003 · leve · Discord: varios · Números con formato inglés en los mensajes en español
-- **Qué pasa:** `/ricos` → «🪙 200,000» y «🪙 197,094»; `/jugar cofre probabilidades` → «Épica 6.5 %», «Mítica 0.19 %»;
-  `/jugar carta probabilidades` → «Legendaria 0.9 %»; botones de la carrera «×3.13», «×3.76»; crash «×1.84».
-- **Qué se esperaba:** en español «200.000», «6,5 %», «×3,13».
-- **Dónde:** `slash/ricos.js:23` (`toLocaleString('en-US')` fijo), `utils/cofres.js:296`, `utils/cartas.js:407`
-  (`${p} %`), `utils/casino.js:500-501` (`toFixed(2)`) y las cuotas de la carrera.
-- **Propuesta:** usar el `fmt(n, idioma)` que ya existe (o uno para decimales) en todos.
+### PRB-0048 · grave · Panel Bromas, Temporadas, Casino, Mascota del servidor · Sin canales ni roles para elegir
+- **Qué pasa:** entrar al panel y pulsar Diversión → Bromas (o recargar en ella): «Canal de las bromas» solo tiene
+  «Donde se use el comando» y «➕ Crear canal nuevo…», «Rol del payaso» solo «Sin rol», «Roles intocables»: «No hay
+  roles.». Igual en Temporadas (canal del podio, rol de campeón, roles que no compiten), Casino (canal del casino,
+  de grandes premios, del jefe) y Mascota → Ajustes («Canal donde vive»). Solo salen si antes visitaste otra
+  sección que los cargue. Un dueño nuevo no puede elegir el canal del casino ni proteger al staff de las bromas.
+- **Dónde:** `sokyo-panelFRONTEND/src/hooks/useDashboard.js:1712-1724`: `com-temporadas`, `com-bromas`, `com-casino`
+  y `com-mascota` no están en ninguna rama que llame a `cargarCanales`/`cargarRoles`.
+- **Propuesta:** añadirlas a la lista de la línea 1719. Captura: `panel-com-bromas-sin-roles-ni-canales-escritorio-es.png`.
 
-### PRB-0004 · leve · Discord: varios · Plurales mal: «1 jugadas», «1 cartas»
-- **Qué pasa:** `/casino bote` → «📊 Tú: 1 jugadas · apostado…»; `/empezar` → «0 mascotas · 1 cartas».
-- **Dónde:** `utils/casino.js:1017`, `utils/casinoLobby.js:288`, `utils/empezar.js:280`.
-- **Propuesta:** singular/plural según el número.
+### PRB-0049 · medio · Panel (todo, tema Oscuro) · Botones principales blanco sobre blanco
+- **Qué pasa:** tema «Oscuro» (gratis), cualquier idioma y ancho: no se leen «Crear rol», «Guardar automod», «Guardar
+  autorol», «Guardar» (Reportes, Bienvenida, Registro, Acceso, Sugerencias), «Enviar ahora» (Creador), «Programar»
+  (Anuncios), «Guardar cambios» (Respuestas automáticas, Música), «Publicar / actualizar panel» (Voz temporal),
+  «Crear categoría», «Modo simple» elegido, «Descargar copia»/«Copiar» (Backup), «Aplicar» (Suscripciones), «Añadir
+  producto» (Tienda), «Abrir el huevo ya» y la pestaña elegida (Mascota), «Color a mi gusto», «Todo guardado»
+  (Mensaje de entrada). Parecen desactivados. En Aurora se leen.
+- **Dónde:** ~38 sitios con `bg-gradient-brand … text-white` o `bg-brand text-white` (p. ej. `AnunciosView.jsx`,
+  `AutoRespuestasView.jsx`, `MusicaView.jsx`, `LogsView.jsx`, `RolesView.jsx`, `CanalesView.jsx`, `BackupView.jsx`,
+  `AccesoView.jsx`, `OwnerEntradaView.jsx`, `SelectorModoPermisos.jsx`, `MascotaView.jsx:157, 315, 341, 494`,
+  `TiendaView.jsx:55`, `DinamicasView.jsx:472`, `EmbedsView.jsx:206`). El tema dark tiene marca `#fafafa`
+  (`lib/themes.js:6`); ya existe `--on-brand: #0b0c0e` (`index.css:78`).
+- **Propuesta:** `text-on-brand` en todos (y una regla de lint/test que prohíba `text-white` junto a `bg-*brand`).
+  Capturas: `panel-roles-gestion-crear-rol-ilegible-…`, `panel-prod-embeds-boton-principal-ilegible-…`,
+  `panel-seg-backup-botones-ilegibles-…`, `panel-com-mascota-pestana-y-boton-ilegibles-…`, `panel-com-tienda-anadir-producto-ilegible-…`.
 
-### PRB-0005 · leve · Discord: diario · «Ábrelo … o en `/jugar pase`» no se entiende
-- **Qué pasa:** primer `/diario`: «🎁 ¡Bienvenido! Te regalo un cofre… Ábrelo con el botón de abajo o en `/jugar pase`».
-  Un usuario nuevo no relaciona «pase» con abrir un cofre.
-- **Propuesta:** «Ábrelo con el botón de abajo (o más tarde en `/menu` → Usar tickets)», que es lo que enseña `/menu`.
+### PRB-0050 · medio · Discord granja · Recoger cada minuto da XP y misión; lo producido cuenta hacia atrás
+- **Qué pasa:** (1) se puede recoger con 1 de oro acumulado y cada recogida da 10 XP del pase y cuenta para «Recoge la
+  granja 6 veces»: 7 recogidas en 7 minutos (7 de oro) cumplieron la misión (+400 oro, +50 XP) y +70 XP del pase.
+  (2) Con 1 común 12 h había 38 de oro; al equipar 1 divina + 2 míticas justo antes de recoger cobré 972, como si
+  hubieran estado 12 h. Igual al volver de una expedición de 8 h (556→972) o al darles de comer antes de recoger.
+- **Dónde:** `utils/granja.js:64` (mínimo 1 de oro), `:65-70` (misión y XP en cada recogida);
+  `utils/granjaNucleo.js:83-90` (`acumulado` = producción de AHORA × todas las horas).
+- **Propuesta:** XP y misión solo si `a.horas >= 1` (o tope diario); producción por tramos (recalcular al cambiar
+  equipo, volver de expedición o comer).
 
-### PRB-0006 · leve · Discord: casino · Ranking con «+🪙 0» y títulos que no coinciden
-- **Qué pasa:** `/casino menu` y `/casino bote` sin jugadas ganadas enseñan «🥇 @leo +🪙 0» como «Los que más ganan».
-  El mismo bloque se llama «Los que más ganan» en el lobby y «Los que más han ganado» en `/casino bote`.
-- **Propuesta:** no listar a quien ha ganado 0 («Aún no ha ganado nadie») y un solo título.
+### PRB-0051 · medio · Panel Automod · Aplicar un preset borra el «Canal de alertas»
+- **Qué pasa:** canal de alertas en `#📋・registro-sokyo`; pulsar «Relajado» o «Equilibrado» → «Sin canal», y se
+  guarda solo. **Dónde:** `AutomodView.jsx` (aplicar preset). **Propuesta:** mezclar el preset con lo que hay
+  (conservar `canalAlertas`, exenciones…). Captura: `panel-mod-automod-preset-borra-canal-alertas-escritorio-es.png`.
 
-### PRB-0007 · leve · Discord: ayuda · `/ayuda` repite el nombre de la zona y usa ⚪ sin explicar
-- **Qué pasa:** `/ayuda` tiene campos «✨ Lo básico: Lo básico», «🐾 Mis mascotas: Mis mascotas», «🎵 Música: Música».
-  «⚪ Invitaciones», «⚪ Reportes» llevan un círculo blanco que no se explica (¿apagado?). Y «También funcionan con
-  **!** delante, como siempre»: «como siempre» no significa nada para alguien nuevo.
-- **Dónde:** `utils/catalogo.js` (zonas con un solo módulo) y el armado de `/ayuda`.
-- **Propuesta:** en zonas de un solo módulo poner los comandos (o la frase del módulo); leyenda «⚪ = apagado en este
-  servidor»; quitar «como siempre».
+### PRB-0052 · medio · Panel Reportes · En español dice al revés quién reporta a quién
+- **Qué pasa:** mario reportó a pablo; la bandeja (es) dice «pablo · reporta mario» (en inglés bien: «reported by
+  mario»). La etiqueta dice «Pendientes» con un solo reporte. **Dónde:** `es.panel.js:2026` (`reportes_v.by:
+  'reporta'`). **Propuesta:** «reportado por». Captura: `panel-mod-reportes-reporta-al-reves-escritorio-es.png`.
 
-### PRB-0008 · leve · Discord: pase · Título «Pase de temporada · 2026-12» y dos botones ❔
-- **Qué pasa:** `/jugar pase` → título «🎟️ Pase de temporada · 2026-12» (fecha de máquina). Tiene dos «❔» (uno en su fila
-  con Logros/Granja/🔄 y otro en la fila Menú/❔).
-- **Dónde:** `utils/pase.js:99`.
-- **Propuesta:** «Pase de diciembre 2026» y un solo ❔.
+### PRB-0053 · medio · Panel Ajustes de tickets · Urgencias en inglés con el panel en español
+- **Qué pasa:** «Urgent / High / Normal / Low» en la lista, las etiquetas de motivos y los desplegables (la Bandeja sí
+  las traduce). **Dónde:** `TicketsAjustesView.jsx:311-366` (`u.nombre` tal cual). **Propuesta:** `nombrePrioridad(t, …)`.
+  Captura: `panel-tickets-config-urgencias-en-ingles-escritorio-es.png`.
 
-### PRB-0009 · leve · Discord: varios · «Premium» y «Pro» para lo mismo
-- **Qué pasa:** `/premium` habla de «Sokyo **Pro**» y Free/Pro; `/referidos ver` promete «7 días de **Premium**».
-  Un usuario no sabe si son planes distintos.
-- **Dónde:** `utils/referidos.js` (textos) y otros que digan «Premium».
-- **Propuesta:** usar «Pro» en todos los textos que ve el usuario.
+### PRB-0054 · medio · Panel (secciones con `CabeceraTarjeta`) · «Activado» junto a un interruptor apagado
+- **Qué pasa:** arriba «Apagado ahora mismo · … no está funcionando» y en la tarjeta «Activado» con el interruptor en
+  off. Visto en Colores de nombre, Solicitudes, Invitaciones, Bump, Página pública, Directos, Votos, Red y Liga.
+- **Dónde:** `views/crecimientoShared.jsx:25` (`crec_v.enable` fijo). **Propuesta:** etiqueta según el estado
+  («Encendido»/«Apagado») o un verbo («Activar»). Capturas: `panel-roles-colores-activado-con-interruptor-apagado-…`,
+  `panel-com-solicitudes-apagado-dice-activado-…`, `panel-crec-invitaciones-activado-con-interruptor-apagado-movil-es.png`.
 
-### PRB-0010 · leve · Discord: comunidad · Mensajes de error con estilos distintos en el mismo comando
-- **Qué pasa:** en `/comunidad mascota *` sin mascota, unos dicen «❌ Todavía no hay mascota… (¿Cómo funciona?)» y
-  `tienda`/`diario` dicen lo mismo sin ❌ ni botón. En `/comunidad broma`, solo `escudo` lleva «¿Cómo funciona?».
-  `/clan unirme` → «Sal de él primero con /clan salir» (sin formato de comando, el resto sí).
-  `/jugar combate perfil` no lleva la fila «Menú · ❔» que llevan los demás.
-- **Propuesta:** mismo formato en todos (❌ + botón de ayuda; comandos entre comillas invertidas).
+### PRB-0055 · medio · Panel Inicio · Con `mod`, la instalación guiada deja hacer 7 pasos y el error no se ve
+- **Qué pasa:** `mod` → «Deja Sokyo listo» → 7 pasos → «¡Déjalo listo!»: 403 «Necesitas ser administrador», pero el
+  texto queda debajo de la lista, fuera de la vista; parece que no pasa nada (pulsado 6 veces).
+- **Propuesta:** avisar desde el primer paso o no enseñar la tarjeta a quien no es admin; el error junto al botón.
+  Captura: `panel-inicio-instalacion-mod-error-oculto-escritorio-es.png`.
 
-### PRB-0011 · leve · Discord: comunidad · `/comunidad broma payaso` se ofrece pero «no está disponible»
-- **Qué pasa:** el comando ofrece «payaso»; al usarlo: «❌ Esa broma no está disponible en este servidor» (y
-  `/comunidad broma precios` ni la nombra). No se dice por qué ni qué hacer.
-- **Propuesta:** decir «El staff no ha elegido el rol del payaso (panel → Bromas)» o no ofrecerla en ese servidor.
+### PRB-0056 · medio · Panel Inicio / Usuarios y valoraciones · Fechas mes/día con el panel en español
+- **Qué pasa:** «Actividad reciente» del Inicio: «12/10/2026, 12/9/2026…»; Usuarios: «12/8/2026».
+- **Dónde:** `InicioView.jsx:330`, `UsersView.jsx:74` (`toLocaleDateString()` sin idioma), `RegistroVerificaciones.jsx:63`
+  (`undefined`). **Propuesta:** `i18n.language`. Captura: `panel-inicio-fechas-formato-eeuu-escritorio-es.png`.
 
-### PRB-0012 · leve · Discord: cartas · Campo con el emoji repetido
-- **Qué pasa:** `/jugar carta probabilidades` → campo «🔥» con valor «🔥 Serie de la semana: **Naruto**…».
-- **Dónde:** `utils/cartas.js` (cerca de la línea 400).
-- **Propuesta:** nombre del campo «🔥 Serie de la semana» y valor sin repetir.
+### PRB-0057 · medio · Panel Miembros · Aislar/Expulsar/Banear activos sobre el bot, el dueño y uno mismo
+- **Qué pasa:** las filas de @Sokyo y @dueno tienen la casilla desactivada pero los tres botones activos: abren «Ban ·
+  Permanente» sobre el propio bot. Con `mod`, «No puedes sancionar al dueño» solo sale tras rellenar y pulsar
+  Aplicar; su propia fila (@mod) tiene casilla y botones activos. La ventana de expulsión dice «Expulsión · Permanente».
+- **Propuesta:** botones desactivados con el motivo en el tooltip, como la casilla; quitar «Permanente» de la expulsión.
 
-### PRB-0013 · medio · Panel · El aviso «no conecta» sale siempre en inglés y con datos técnicos
-- **Qué pasa:** si una carga falla, la barra roja dice «Couldn’t connect to the API at https://… — HTTP 500» también
-  con el panel en español.
-- **Dónde:** `sokyo-panelFRONTEND/src/hooks/useDashboard.js:207`, pintado en `Dashboard.jsx:451-454`.
-- **Propuesta:** clave `dashboard.errorConexion` (es/en) con un texto normal; la dirección y el código, solo en consola.
+### PRB-0058 · medio · Panel Ajustes de tickets · Mensajes contradictorios y vista previa incompleta
+- **Qué pasa:** arriba «Los cambios se guardan automáticamente al instante», pero hay «Guardar cambios» y «Guardar
+  urgencias y motivos». La vista previa del panel solo tiene «Abrir un ticket» aunque se publica con «Ver mis
+  tickets» también. Dice «cuando ejecutes !sokyo» y justo debajo «Ya no hace falta escribir !sokyo». El resumen de
+  «Motivos y urgencias» promete «cuánto tiempo tiene el staff para responder», y dentro solo hay niveles.
+- **Propuesta:** una sola forma de guardar, el segundo botón en la vista previa, quitar `!sokyo`, resumen veraz.
 
-### PRB-0014 · medio · Panel: tickets · Confirmaciones de Cerrar/Reabrir/Ocultar siempre en inglés
-- **Qué pasa:** en Tickets, al pulsar Cerrar sale «Close ticket in Discord?» (también «Reopen this ticket in Discord?»
-  y «Hide from the web panel?»), con el panel en español.
-- **Dónde:** `src/hooks/useDashboard.js:1498, 1509, 1520`.
-- **Propuesta:** pasarlas por `t()`.
+### PRB-0059 · medio · Panel Analítica · Cifras que se contradicen y periodo que no afecta a todo
+- **Qué pasa (en, 30 d):** «Net growth 0 · in 30 days» y a la vez «You've grown from 27 to 37 members»; «Messages 0»
+  pero «92 % active members» y «Most active users» (dueno 2025…); con 7d/90d «Most active users» no cambia; «Peak:
+  0h» sin datos. Subtítulo de la cabecera: «Ticket metrics: volume, urgencies…» (es: «Métricas de tus tickets…»),
+  cuando la sección es de todo el servidor. (Confirma lo que vio el Principal.)
+- **Dónde:** `utils/analitica.js:93` (neto por registros) vs `:384` (tendencia por fotos diarias); `:57, :104`
+  (`mensajesTotal`); `*.panel.js:199`. Ojo: «Messages 0» es en parte por la demo; la mezcla de fuentes es real.
+- **Propuesta:** una sola fuente; activos del periodo; «—» sin datos; subtítulo «Crecimiento, actividad, niveles,
+  moderación y tickets». Captura: `panel-datos-analitica-cifras-contradictorias-escritorio-en.png`.
 
-### PRB-0015 · medio · Panel · Fechas siempre en formato español en 8 sitios
-- **Qué pasa:** con el panel en inglés, Anuncios, Centro de mando (3), Eventos, Registro de actividad, Historial de
-  sanciones y Reportes enseñan «10 dic 2026».
-- **Dónde:** `views/AnunciosView.jsx:67`, `CentroMandoView.jsx:19, 20, 217`, `EventosView.jsx:90`, `LogsView.jsx:203`,
-  `RegistroSancionesView.jsx:148`, `ReportesView.jsx:48` (`'es-ES'` fijo).
-- **Propuesta:** `i18n.language`, como en las otras 27 llamadas.
+### PRB-0060 · medio · Panel Parte diario · En Free se enciende y dice «Guardado», pero nunca se manda
+- **Qué pasa:** Otro servidor (Free): encender → 200, «Saved automatically», «Changes saved · Undo». «Send a test now»
+  → 400 «The daily report is a Pro feature.». **Dónde:** `ResumenView.jsx`; `PUT /api/config/:g/resumen` acepta
+  `activo` en Free. **Propuesta:** candado «Subir a Pro» como en Analítica y que la API no acepte `activo: true` en
+  Free. Captura: `panel-datos-resumen-free-sin-candado-escritorio-en.png`.
 
-### PRB-0016 · medio · Panel · Estado del ticket sin traducir («Abierto», «Cerrado»)
-- **Dónde:** `views/InicioView.jsx:311` (`{tk.estado}`) y `Header.jsx:391` (campana).
-- **Propuesta:** traducir con una clave, como en Sugerencias.
+### PRB-0061 · medio · Panel Directos · Los errores al añadir un canal salen siempre en español
+- **Qué pasa:** panel en inglés → Twitch → «!!» → Add: «Escribe el nombre del canal de Twitch o su enlace…».
+- **Dónde:** `throw new Error('…')` de `utils/directos.js` (140-643), ninguno en `utils/erroresApi.js` (el test de
+  `erroresApi` no los ve). **Propuesta:** traducciones o códigos. Captura: `panel-crec-directos-error-sin-traducir-escritorio-en.png`.
 
-### PRB-0017 · medio · Panel: paneles de roles · Un panel nuevo empieza con el título en inglés
-- **Qué pasa:** «Crear» rellena «🎭 Choose your roles» / «Click to assign or remove a role.» aunque el panel esté en
-  español; si no se cambia, se publica así en Discord. El valor de fábrica del modelo es «🎭 Elige tus roles».
-- **Dónde:** `views/PanelesView.jsx:120-121`.
-- **Propuesta:** texto inicial según el idioma del bot, o vacío para que ponga el de fábrica.
+### PRB-0062 · medio · Panel (móvil 390) · Textos aplastados y el botón del vídeo tapa la lupa
+- **Qué pasa:** Liga: la cabecera («LIGA DE DICIEMBRE DE 2026», «Faltan 200 para Plata») sale palabra por palabra por
+  la pastilla «Quedan 22 días». Música: etiquetas y explicación de «Canal de música», «Rol DJ», «Autoplay…» en
+  columnas de una palabra junto al desplegable. En Analítica, Mi cuenta, Niveles, Sorteos (todas las que tienen
+  «Ver cómo se hace») el botón ▶ queda encima de la lupa de buscar.
+- **Dónde:** `Header.jsx:298` (`botonVideo` `shrink-0` dentro del título). Capturas: `panel-crec-liga-cabecera-apretada-movil-es.png`,
+  `panel-musica-etiquetas-apretadas-movil-es.png`, `panel-com-sorteos-boton-video-tapa-buscar-movil-es.png`.
 
-### PRB-0018 · medio · Panel: voz temporal · Plantillas con nombres de sala en inglés
-- **Qué pasa:** plantillas «📚 Estudio» / «🔒 Privada» ponen «📚 Alex studying», «🔒 Alex's room» con el panel en español.
-- **Dónde:** `views/VozTemporalView.jsx:64-68`.
+### PRB-0063 · medio · Panel Respuestas automáticas · Una regla nueva se pierde sin avisar
+- **Qué pasa:** «Añadir regla» → escribir «horario» y la respuesta → ir a Mensajes fijos → volver: «Reglas (0)», sin
+  aviso ni borrador. **Propuesta:** `useAutoguardado` con `borrador`, o `manual: true` («Cambios sin guardar»).
 
-### PRB-0019 · leve · Panel: presentaciones · Tres opciones del desplegable solo en español
-- **Qué pasa:** «🔇 Aislar (timeout 1h)», «👢 Expulsar», «🔨 Banear» no cambian en inglés (las otras dos sí).
-- **Dónde:** `views/PresentacionesView.jsx:422-424`.
+### PRB-0064 · medio · Panel (vistas previas) · Ponen siempre «Nébula Gaming» y 1.280 miembros
+- **Qué pasa:** en Otro servidor, la vista previa del Parte diario dice «Server report · Nébula Gaming», «1280
+  members». Es texto fijo: cualquier dueño real lo verá.
+- **Dónde:** `en.panel.js:2322` (`prevName`), `CrecBumpView.jsx:91`, `CrecInvitacionesView.jsx:84`, `CrecRedView.jsx:84`,
+  `CrecVotosView.jsx:85`; también Bienvenida, Cumpleaños, Solicitudes, Tipos de sanción, Dinámicas.
+- **Propuesta:** el nombre (y nº de miembros) del servidor elegido.
 
-### PRB-0020 · leve · Panel · Errores de reserva mezclan español e inglés
-- **Qué pasa:** ~70 textos fijos en `useDashboard.js`: 23 «Network error» y «The AI didn't respond» (inglés) junto a
-  «No se pudo crear», «Fallo de conexión», «Selecciona un servidor» (español). También `CentroMandoView.jsx:484`,
-  `MusicaView.jsx:379`, `PlanesView.jsx:100-101`, `lib/api.js:85, 90`.
-- **Propuesta:** grupo `dashboard.errores.*`.
+### PRB-0065 · medio · Panel/Discord Juegos y retos · Los mensajes de las dinámicas vienen en inglés en un servidor en español
+- **Qué pasa:** «Gota de oro»: «React with {emoji} to grab **{xp} XP**! Only the first one gets it. Quick!», «grabbed
+  the drop», «Nobody grabbed it in time…». Igual en Pregunta del día, Contador, Trivia, Reto diario («day(s)»),
+  Palabra secreta, Miembro de la semana y Logros. Son los textos de fábrica: los miembros los verían en inglés.
+  «Gota de oro» lleva 🪙 pero da XP, no oro.
+- **Dónde:** `DinamicasView.jsx:26-34`, `models/ServidorConfig.js:540-559`. **Propuesta:** vacíos por defecto (el bot
+  ya tiene es/en en `utils/dinamicas.js`), vista previa en el idioma del bot; «Lluvia de XP» o premio en oro.
+  Captura: `panel-com-dinamicas-textos-en-ingles-escritorio-es.png`.
 
-### PRB-0021 · leve · Panel · Ejemplos (placeholder) en el idioma equivocado
-- **Dónde:** `TicketsAjustesView.jsx:110, 131, 140` («🎫 Support is open», «📩 Open a ticket» en español;
-  «🗄️ Tickets Archivados» en inglés), `PresentacionesView.jsx:232` y `SugerenciasView.jsx:123` (siempre en inglés).
+### PRB-0066 · medio · Panel Mi cuenta de los miembros · Dice «no está funcionando» y luego «ya funcionan»
+- **Qué pasa:** «APAGADO AHORA MISMO · Mi cuenta de los miembros no está funcionando» y más abajo «Otras formas de
+  entrar (ya funcionan, sin configurar nada)». «Encenderlo aquí abajo» resalta «Botón de la web», que ya estaba
+  encendido. El estado solo mira si el mensaje está publicado.
+- **Dónde:** `useDashboard.js:1797`, `AvisoApagado.jsx`. **Propuesta:** «El botón aún no está publicado en ningún
+  canal» y que lleve a «Canal donde publicarlo».
 
-### PRB-0022 · leve · Panel · Palabras en inglés y plurales «(s)» en los textos en español
-- **Qué pasa:** «Rating Medio», «Total Tickets», «Última Actividad» (`users_v`), «Cooldown (s)» (Niveles), «Presets»
-  (Automod), «Autoplay al acabar la cola» (Música). Plurales «1 miembro(s) · 3 permiso(s)» (Roles),
-  «rol(es)», «abierto(s)», «día(s)», «pregunta(s)», «directo(s) programado(s)»; en inglés «member(s)», «category(ies)».
-- **Dónde:** `es.panel.js` (`users_v.*`, `niveles_v.cooldown`, `automod_v.presetsTitle`, `music_v.autoplayLabel`,
-  `roles_v.memberCount/permCount`, `paneles_v.roleCount`, `users_v.openCount`, `ownersubs_v.expires`,
-  `dinamicas_v.qotdQuestionsHint`, `crec_v.directos.scheduled`, `verif_v.lock.categories`, `mod_v.bulkCount`,
-  `voztemporal_v.connected`).
-- **Propuesta:** «Valoración media», «Tickets en total», «Espera (s)», «Ajustes rápidos», «Reproducción automática»;
-  plurales con `_one`/`_other`.
+### PRB-0067 · medio · Panel Presentaciones · La explicación describe algo que el bot no hace
+- **Qué pasa:** intro: «Pide a los nuevos miembros que se presenten **antes de acceder al servidor**»; nota: «Cuando
+  alguien entra, **el bot le envía el formulario por DM**». Lo que configura la pantalla es un mensaje con botón
+  «Preséntate» en un canal; no hay ningún privado al entrar (`events/guildMemberAdd.js`). Con «Sin canal» no avisa de
+  que no funciona, y la tira dice «Aprobación del staff · Activo».
+- **Dónde:** `es.panel.js:2682-2683` (`presentaciones_v.intro`, `note`) y en. **Propuesta:** texto veraz y aviso sin canal.
 
-### PRB-0023 · leve · Panel: menú · Nombres que se confunden
-- **Qué pasa:** en Diversión, «Juegos y retos» y «Juegos y economía» juntos; en inglés «Reports» y «Daily report»;
-  «Registro de actividad» y «Actividad del staff»; «Historial de cambios» e «Historial de sanciones»; el grupo
-  «Comunidad» dentro del bloque «Tu comunidad». La descripción de Diversión no nombra mascota, casino, tienda, bromas
-  ni temporadas.
-- **Dónde:** `navConfig.js`, `dashboard.nav.items.*`, `nav.groups.*`, `nav.groupDesc.diversion`.
-- **Propuesta:** p. ej. «Minijuegos en el chat» y «Resumen del oro»; en inglés «Daily stats DM».
+### PRB-0068 · medio · Panel Mascotas de los miembros / Casino · Las mascotas dependen del casino sin decirlo
+- **Qué pasa:** en Free, «Activar» Mascotas de los miembros dice «Crea el canal 🎰・casino (solo se juega ahí). Publica
+  la guía…»: enciende el casino. En Nébula, «Cofres de mascotas» está dentro de Casino y apagarlo apaga las mascotas.
+  Y el casino se contradice: «solo se juega ahí» vs «Fuera, cada uno juega en privado».
+- **Dónde:** `lib/activar.js:12` (`'com-compis': 'casino'`), `useDashboard.js:1813`, `es.panel.js:2751`
+  (`activar.que.casino`). Captura: `panel-com-compis-activar-crea-casino-escritorio-es.png`.
+- **Propuesta:** texto propio para mascotas («no hace falta jugar al casino»), quitar «(solo se juega ahí)».
 
-### PRB-0024 · leve · Panel: menú · El nombre del menú no coincide con el título de la sección
-- **Qué pasa:** «Miembros y baneos» → cabecera «Miembros»; «Mascotas de los miembros» → «…y cartas»; «Bump de
-  DISBOARD» → «Recordatorio de bump».
-- **Dónde:** `nav.items` frente a `meta.<tab>.title` (`mod-miembros`, `com-compis`, `crec-bump`).
+### PRB-0069 · medio · Panel menú Diversión · Secciones que se solapan (amplía PRB-0023)
+- **Qué pasa:** «Combates» en tres sitios (pestaña Combate de la Mascota del servidor, «Combates de mascotas» dentro
+  de Casino, «Liga Sokyo» en Crecimiento); tres «temporadas» (Temporadas de XP, Pase de temporada, Liga mensual);
+  «mascota/compañero/compi» mezclados en Mascotas de los miembros; «Se queda la casa (7 días)» repetido en Casino y
+  Juegos y economía (mismo icono de monedas).
+- **Propuesta:** «Mascota común del servidor» / «Mascotas de cada miembro» y solo «mascota»; mover «Combates» y
+  «Cofres de mascotas» a Mascotas de los miembros; «Retos del chat» y «Resumen del oro».
 
-### PRB-0025 · leve · Panel: Centro de funciones · Una tarjeta sin descripción y 4 secciones sin ayuda (?)
-- **Qué pasa:** la tarjeta «Registro de actividad» sale sin descripción (busca `meta.logs-todos.subtitle`, el texto está
-  en `meta.logs`). «Mi cuenta de los miembros», «Juegos y economía», «Uso de las funciones» y «Perfil del bot» no tienen
-  botón (?) (sin `sectionHelp` ni recorrido).
-- **Dónde:** `views/FuncionesView.jsx:43` (usar `metaKey(it.tab)`); faltan `dashboard.sectionHelp.{com-micuenta,
-  com-economia, datos-uso, config-perfil-bot}`.
+### PRB-0070 · medio · Panel Acceso al panel · La ficha de una persona sale tapada en escritorio
+- **Qué pasa:** 1440, «Quién puede entrar al panel» → pulsar «mod»: la ventana queda dentro de su tarjeta; la cabecera
+  tapa la ✕ y «Acceso por persona» tapa el final. Solo se cierra con Escape o pulsando fuera (en móvil bien).
+- **Dónde:** `QuienAccede.jsx:67, :225` (velo `fixed` dentro de una tarjeta con `backdrop-filter`). **Propuesta:**
+  portal, como `RecortarImagen`. Captura: `panel-config-acceso-ficha-tapada-escritorio-es.png`.
 
-### PRB-0026 · leve · Panel · Nombres sueltos en un idioma fijo
-- **Qué pasa:** saludo «Hi, servidor! 👋» en inglés mientras carga (`Header.jsx:261`); en la Instalación guiada «I'll
-  speak español.» / «Hablaré en English.» (`InstalacionGuiada.jsx:293`; existe `dashboard.idiomaBot.nombres.*`);
-  historial de cambios «Equipo de Sokyo» también en inglés (`api/server.js:331`). Etiquetas para lector de pantalla
-  solo en español: «Cerrar», «Quitar», «Eliminar», «adjunto» (`AnaliticaView.jsx:209`, `ChatView.jsx:219, 266, 299`,
-  `TicketsAjustesView.jsx:419`, `VozTemporalView.jsx:359`).
+### PRB-0071 · medio · Panel · Una sección que no existe enseña claves en crudo
+- **Qué pasa:** `#dashboard/una-seccion-que-no-existe` (enlace o recarga, es/en): título
+  `dashboard.meta.una-seccion-que-no-existe.title` y subtítulo igual, el Inicio debajo y la dirección sin cambiar.
+  (Confirma lo que vio el Principal.) **Dónde:** `useDashboard.js:28-31` (acepta cualquier pestaña).
+  **Propuesta:** validar con `navConfig` e ir a `inicio`. Captura: `panel-seccion-inexistente-claves-en-crudo-escritorio-es.png`.
 
-### PRB-0027 · grave · Web precios + Discord `/premium` · Pro promete «el bot con tu marca», pero solo lo pueden usar los propietarios del bot
-- **Qué pasa:** la tarjeta «Sokyo Pro» de https://dashboard.sokyo.studio/#pricing (es/en), `/premium` en Discord («🎨 **El
-  bot con tu marca**: su foto, banner y descripción solo en tu servidor») y /novedades 2.4.0 lo venden como ventaja de
-  Pro. Pero /novedades 2.5.3 dice que la sección es solo de los propietarios de Sokyo, y es así: las rutas
-  `/api/config/:g/perfil-bot` responden 403 a quien no es propietario y el ítem del menú lleva `soloOwner: true`.
-- **Qué se esperaba:** que quien paga Pro pueda usar lo que se le promete, o que no se le prometa.
-- **Dónde:** `sokyo-panelFRONTEND/src/i18n/locales/es.js:351` y `en.js:351`, `api/routes/perfilBot.js:12-23`,
-  `components/dashboard/navConfig.js:167`, texto de `/premium` (`slash/premium.js`), `utils/novedades.js` (2.4.0).
-- **Propuesta:** (a) abrir foto/banner/«Sobre mí» por servidor a los servidores Pro (el perfil GENERAL, solo
-  propietarios), o (b) quitar la promesa de la web, de `/premium` y de «Mi plan».
+### PRB-0072 · medio · Panel Plan / Acceso · Sin conexión, el plan dice «Free» y sale «Failed to fetch»
+- **Qué pasa:** Nébula (Pro), cortar `/api` y cambiar de sección: el aviso general sale bien traducido, pero Plan y
+  facturación dice «Tu plan actual: **Free**» (el menú «Premium plan»), Acceso al panel enseña dos veces «Failed to
+  fetch» (en inglés con el panel en español) y 0 en todas las áreas.
+- **Propuesta:** plan `null` hasta saberlo (la regla «cargando ≠ Free») y un texto de error propio.
+  Capturas: `panel-cuenta-plan-sin-conexion-dice-free-escritorio-en.png`, `panel-config-acceso-failed-to-fetch-movil-es.png`.
 
-### PRB-0028 · medio · Web landing «Así está organizado» · Claves de traducción en crudo
-- **Qué pasa:** https://dashboard.sokyo.studio/#mapa (móvil y escritorio, es y en) enseña `landing.map.items.datos-uso`,
-  `landing.map.items.config-perfil-bot`, `landing.map.items.roles-colores`, `landing.map.items.com-tienda` y
-  `landing.map.items.com-economia`. Además «Perfil del bot» es solo de propietarios y no debería salir en público.
-- **Dónde:** `src/components/landing/Mapa.jsx:35` y `:10` (filtra grupos `owner`, no ítems `soloOwner`); faltan las 5
-  claves en `landing.map.items` de `es.js`/`en.js`. Captura: `capturas/web-landing-mapa-claves-en-crudo-es.png`.
-- **Propuesta:** añadir las claves, filtrar `soloOwner` y un test que compare `navConfig` con `landing.map.items`.
+### PRB-0073 · medio · Panel Buscador (Ctrl+K) · Resultados que llevan a donde no está el ajuste
+- **Qué pasa:** «bienvenida» → «Bienvenida · En Historial de cambios»; «prefijo» → «Prefijo · En Historial de
+  cambios»; en inglés «gold» → «Gold per invite · In Change history» (no resalta nada); «welcome» → «Welcome message
+  (when a ticket opens) · In Commands & prefix» (allí no está); «ban» → primero «Bandeja de tickets» y «Banco de
+  preguntas»; «oro» → «Roles al entrar» (autorol) y «Categorías y canales» (foro).
+- **Dónde:** `lib/indiceAjustes.js:20` (`cambios: 'config-cambios'` mete los nombres del historial) y `:17` (`texts_v`
+  → `config-textos`). **Propuesta:** sacar `cambios.campos` del índice, textos de tickets a `tickets-config` y puntuar
+  más el principio de palabra.
 
-### PRB-0029 · medio · Web /novedades · Se ven los `**` y las comillas invertidas
-- **Qué pasa:** https://dashboard.sokyo.studio/novedades (es/en, móvil y escritorio): «👋 \*\*Presentaciones
-  ordenadas\*\*: …», «\`/premium\`» (~98 líneas con `**`, ~40 con comillas invertidas).
-- **Dónde:** `utils/paginasEstado.js:86` (`<li>${esc(n.texto)}</li>`). Captura: `capturas/web-novedades-markdown-en-crudo-movil-es.png`.
-- **Propuesta:** tras `esc()`, `**x**` → `<strong>` y `` `x` `` → `<code>`. Y la fecha de cada versión.
+### PRB-0074 · medio · Panel Comandos y prefijo · Guía de comandos desfasada y en inglés
+- **Qué pasa:** en es lista `/play /queue /daily /shop /rich /vote /system`, `!ban !kick !timeout !sanction`… en
+  inglés; faltan tickets, casino, mascotas…; dice que los «!» son solo de prefijo (todos tienen «/»); en Miembros se
+  enseña `/banear /expulsar /aislar`. «con el comando sokyolanguage» sin «!».
+- **Dónde:** `TextsView.jsx:12-25` (lista fija), `es.panel.js:2244`. **Propuesta:** sacarla de `GET /api/catalogo` en el
+  idioma del panel. Captura: `panel-config-textos-guia-comandos-en-ingles-escritorio-es.png`.
 
-### PRB-0030 · medio · Web /novedades · Novedades internas y contradictorias en público
-- **Qué pasa:** salen la 2.5.6 («el servidor de pruebas del equipo tiene oro ilimitado, Pro…»), 2.5.9 y 2.5.10 (cosas
-  de los propietarios). La 2.4.0 («el bot con tu marca (Pro)») y la 2.5.3 («solo para los propietarios») se contradicen.
-- **Dónde:** `utils/novedades.js`.
-- **Propuesta:** marcar entradas como internas (`publica: false`) y no sacarlas en la web ni en «Bot actualizado».
+### PRB-0075 · medio · Panel · «Premium»/«Pro» y «Propietario»/«Dueño» mezclados (amplía PRB-0009)
+- **Qué pasa:** menú bajo el servidor «Plan Premium»; Inicio → «Memoria del plan» insignia «Premium»; selector de tema
+  grupo «PREMIUM» + «Sokyo Pro»; Backup «estado premium»; Plan «Sokyo Pro» y «temas premium»; botón «Subir a Pro»;
+  Suscripciones «PRO». Con `propietario`, bajo el servidor «Propietario» en vez del plan y la cabecera «Cuenta de
+  Dueño»; el dueño del servidor también es «dueño»; Diagnóstico «avisa al dueño del bot».
+- **Dónde:** `es.panel.js:62` (`plan.premium`, `ownerBadge`), `Sidebar.jsx:142`, `InicioView.jsx:190`,
+  `ThemePicker.jsx:94`, `LogsView.jsx:143`, `es.panel.js:2032`. **Propuesta:** siempre «Pro»; «Propietario de Sokyo»
+  para el del bot; el plan visible también para propietarios.
 
-### PRB-0031 · medio · Web precios · «Subir a Pro» y «Quiero Agencia» solo invitan al bot
-- **Qué pasa:** en #pricing los tres botones llevan al mismo enlace de invitación de Discord. Quien ya tiene el bot y
-  quiere pagar, o quiere hablar del plan Agencia, acaba en «Añadir a un servidor».
-- **Propuesta:** «Subir a Pro» → `/panel` (Plan y facturación); «Quiero Agencia» → contacto.
+### PRB-0076 · leve · Discord bromas · Varias bromas a la vez se saltan la espera
+- **Qué pasa:** `/comunidad broma apodo` a 3 personas a la vez: salen las 3 (3 × 300), aunque la espera es de 10 min.
+- **Dónde:** `utils/bromas.js:166-171` y `:66` leen `ultimaBroma`, que no se guarda hasta `:218` (tras cobrar).
+- **Propuesta:** reservar la espera de forma atómica antes de cobrar y deshacerla si falla.
 
-### PRB-0032 · medio · Web landing · /ayuda no está enlazada desde la web principal
-- **Qué pasa:** ni la barra, ni el menú del móvil, ni el pie («Legal y ayuda»: Estado, Novedades, Términos, Privacidad,
-  Escríbenos) enlazan a /ayuda. Solo se llega por el sitemap o desde Discord.
-- **Propuesta:** «Cómo funciona / Ayuda» → `/ayuda` en el pie y en el menú (con `?lang=en` en inglés).
+### PRB-0077 · leve · Discord casino · La pausa no bloquea la tirada gratis (amplía PRB-0002)
+- **Qué pasa:** `/casino pausa días:1` → `/casino diaria` juega y gana +100. Todo lo demás sí queda bloqueado.
+- **Dónde:** `utils/casino.js:991-1003` (`diaria` no mira `pausaHasta`). **Propuesta:** `textoFallo({ fallo: 'pausa' })`.
 
-### PRB-0033 · medio · Web /servidores · Directorio vacío pero anunciado en la barra
-- **Qué pasa:** /servidores solo dice «Todavía no hay servidores en el directorio», pero la landing lo tiene en la barra
-  («Servidores») y las páginas del servidor en el pie («Explorar», «Explorar servidores»).
-- **Dónde:** `utils/paginaPublica.js`. Captura: `capturas/web-servidores-directorio-vacio-movil-es.png`.
-- **Propuesta:** esconder el enlace con menos de N servidores, o una página «Sé el primero» con el paso a paso.
+### PRB-0078 · leve · Discord casino · El tope de pérdidas diario se supera con partidas abiertas
+- **Qué pasa:** tope 20.000, apuesta máx. 5.000: 13 minas abiertas a la vez → se abren 9 (45.000 en juego; pérdidas
+  del día 40.000); una tras otra sin cerrar, 6 (30.000). Además la suma al acabar lee y escribe el total: dos partidas
+  que acaban a la vez pueden perder una suma.
+- **Dónde:** `utils/casinoNucleo.js:197-200`, `utils/casino.js:107-111`. **Propuesta:** sumar la apuesta al apostar,
+  atómico y con el tope en el filtro; restar lo ganado al cobrar.
 
-### PRB-0034 · medio · Web / y /cuenta en inglés · `lang="es"` y título de la pestaña en español
-- **Qué pasa:** con el navegador en inglés o eligiendo «English», el texto cambia pero `<html lang>` sigue en `es` y la
-  pestaña dice «Sokyo | Bot de Discord todo en uno…»; /cuenta, «Sokyo · Mi cuenta».
-- **Dónde:** `sokyo-panelFRONTEND/index.html:2,9`, `src/i18n/index.js` (`cambiarIdioma`), `src/Portal.jsx:75`.
-- **Propuesta:** en `languageChanged`, poner `document.documentElement.lang` y `document.title` desde una clave.
+### PRB-0079 · leve · Discord combates · Dejarse ganar entre amigos da los 120 de oro de las 3 victorias del día
+- **Qué pasa (por código, sin jugar un combate entero):** el límite de 3 combates por pareja frena el ELO pero no el
+  oro. **Dónde:** `utils/combate.js:270-271, 292`. **Propuesta:** el oro también solo contra rivales distintos o con
+  tope por pareja.
 
-### PRB-0035 · medio · Web privacidad · No nombra servicios ni datos que el bot usa
-- **Qué pasa:** #legal/privacidad dice que solo se comparten datos con Discord, MongoDB Atlas, Stripe y Anthropic. Pero
-  «Traducir» manda el texto a MyMemory (`utils/traducir.js:3,37`) y el registro guarda copias de las imágenes de
-  mensajes borrados 7/30 días (novedad 2.5.5), que la política no menciona.
-- **Dónde:** textos `legal` de `src/i18n/locales/{es,en}.js`.
-- **Propuesta:** añadir MyMemory, las copias de imágenes y los mensajes borrados/editados del registro con sus plazos;
-  revisar si «MongoDB Atlas» sigue siendo cierto.
+### PRB-0080 · leve · Discord cartas · Intercambio: la restauración pisa el álbum entero (sospecha)
+- **Qué pasa:** si falla la segunda escritura, `utils/cartas.js:387` restaura el álbum con la copia leída al
+  principio; si justo entonces regala o vende otra carta, la recuperaría. 150 intentos: 1 restauración, 0 duplicados
+  (no confirmado). **Propuesta:** restaurar solo lo que cambió (`$inc`/`arrayFilters`).
 
-### PRB-0036 · leve · Web landing · La etiqueta «Nuevo · El panel, también en app para Android» lleva a otra sección
-- **Dónde:** `src/components/landing/Hero.jsx:21` (`href="#panel"`). **Propuesta:** `#app`.
+### PRB-0081 · leve · Panel Registro de sanciones · «Revocar» en sanciones ya terminadas
+- **Qué pasa:** un aislamiento de 1 h de hace 6 días sigue con «Revocar»; fichas «Aviso Aviso» sin tipo propio; el
+  Centro de mando cuenta «0 Bans activos» con un ban con «Revocar» en la lista (puede ser de la demo).
+- **Dónde:** la vista solo mira `!s.revocada`; `moderationManager.js:178-193`. **Propuesta:** «Revocar» solo si
+  `activa` y `expiraEn` no ha pasado.
 
-### PRB-0037 · leve · Web /ayuda · Títulos repetidos y fichas escuetas
-- **Qué pasa:** «✨ Lo básico / ✨ Lo básico», «🐾 Mis mascotas / 🐾 Mis mascotas», «🎵 Música / 🎵 Música» (como en
-  `/ayuda`, PRB-0007). 🛡️ a la vez para Clanes, «Staff y moderación» y Moderación. La ficha del casino no dice qué juegos
-  hay (la landing promete «17 juegos»).
-- **Dónde:** `utils/ayudaWeb.js` / `utils/catalogo.js`.
-- **Propuesta:** sin cabecera de grupo si tiene una sola ficha; otro emoji para Moderación; lista de juegos y comandos.
+### PRB-0082 · leve · Panel Usuarios y valoraciones · Tabla
+- **Qué pasa:** «Sin valorar 0.0» (dice las dos cosas), «4.0» con punto en español, el orden de filas cambia entre
+  cargas, y en móvil la tabla se desplaza de lado sin pista (no se ven valoración, fecha ni «Ver en moderación»).
+  Captura: `panel-tickets-usuarios-fechas-plural-rating-escritorio-es.png`.
 
-### PRB-0038 · leve · Web /estado, /ayuda, /novedades, /servidores · Pie de «página de un servidor»
-- **Qué pasa:** pie «Página creada con Sokyo» (como si fuera la página de un cliente), cabecera «Explorar» sin decir qué,
-  /servidores enlaza a sí mismo, sin selector de idioma ni enlace claro a la web principal.
-- **Dónde:** `utils/paginasEstado.js` (`documento`), `utils/paginaPublica.js:254`, `utils/ayudaWeb.js`.
+### PRB-0083 · leve · Panel · Mayúsculas a la inglesa y anglicismos (amplía PRB-0022)
+- **Qué pasa (es):** «Ver Conversación», «Cerrar Ticket», «Asunto Inicial», «Notas Internas», «Guardar Nota», «Vista
+  Previa (Discord)», «Transcript HTML/PDF», «PIE DE PÁGINA (FOOTER)», «Categorías del Menú», «CSAT», «round-robin»,
+  categoría por defecto «Archived Tickets» en un servidor en español, «Bans activos», «Ver logs», «Antirraid» y
+  «Anti-raid», Verificación «1 días». (en): «Participants: alex · **Creador**» (`useDashboard.js:1619`), «Name
+  colours» frente a «Color» en el resto.
 
-### PRB-0039 · leve · Web /estado · Hora de «Comprobado» sin zona horaria
-- **Qué pasa:** /estado?lang=en: «Checked 12:16 PM» con la hora de España, sin decirlo.
-- **Dónde:** `utils/paginasEstado.js:66` (sin `timeZone`). **Propuesta:** «12:16 CET» o formatear en el navegador.
+### PRB-0084 · leve · Panel · Demasiados indicadores de guardado
+- **Qué pasa:** al guardar salen a la vez «Guardado automáticamente», «✓ Guardado» y «Cambios guardados · Deshacer»;
+  «Guardar» desactivado siempre junto a «Se guarda solo» (Automod, Roles al entrar, Reportes, Bienvenida).
 
-### PRB-0040 · leve · Web · Rutas que no existen responden 200
-- **Qué pasa:** /ayuda/noexiste → 200 con el índice; /pagina-que-no-existe → 200 con la landing. /s/noexiste sí da 404.
-- **Dónde:** `utils/ayudaWeb.js` (`/ayuda/:id`) y el comodín de la SPA en `api/server.js`.
+### PRB-0085 · leve · Panel campana · Fondo transparente
+- **Qué pasa:** se lee lo de detrás («Support team», el aviso de idioma); «Reportes pendientes» solo dice «pablo»
+  (el reportado), sin motivo. Captura: `panel-inicio-campana-transparente-escritorio-en.png`.
 
-### PRB-0041 · leve · Web términos · Frase rara
-- **Qué pasa:** punto 4: «Salvo los pagos de pago único, las suscripciones se renuevan…».
-- **Propuesta:** «Salvo los pagos únicos (de por vida), las suscripciones se renuevan…».
+### PRB-0086 · leve · Panel Bandeja de tickets · Prioridad desconocida invisible y al final
+- **Qué pasa:** tickets con prioridad que no está en la lista (en la demo «Alta»/«Baja»; pasaría al borrar una
+  urgencia) salen con etiqueta casi invisible (#34495e sobre oscuro), sin traducir y por detrás de los cerrados.
 
-### PRB-0042 · leve · Web landing · Términos → Atrás no vuelve al pie
-- **Qué pasa:** (1440 px) bajar al pie, «Términos de servicio», «Atrás» del navegador: vuelve a ~1281 px, no al pie.
+### PRB-0087 · leve · Panel Verificación / Bienvenida · Vistas previas que no enseñan lo que se manda
+- **Qué pasa:** «Mensaje del panel» con embed vacío dice «Rellena algún campo para ver la vista previa» aunque el
+  texto dice «Déjalo vacío para un panel básico» (debería enseñar el básico). En Bienvenida la vista previa del texto
+  solo sale al abrir «Embed (opcional)».
 
-### PRB-0043 · leve · Web landing (móvil) · La tabla «Un bot, no cinco» esconde dos columnas sin avisar
-- **Qué pasa:** a 390 px la tabla (560 px) se desplaza de lado dentro de 348 px; solo se ven «Sokyo» y «Bot de tickets»
-  y nada indica que hay más. **Propuesta:** degradado/«desliza →» o una tarjeta por fila.
+### PRB-0088 · leve · Panel Centro de mando / Centro de funciones · Cifras y textos que no cuadran
+- **Qué pasa:** «0 Tipos disponibles» junto a 4 acciones rápidas. Centro de funciones: «Pulsa «Activar»…» y no hay
+  ningún «Activar» (54 «Abrir», 11 «Configurar»); la tarjeta del canal «Cómo funciona» sale antes del título.
 
-### PRB-0044 · idea · Web · La invitación pide Administrador (`permissions=8`) sin explicar por qué
-- **Propuesta:** pedir solo lo necesario o una pregunta frecuente «¿Por qué pide administrador?».
+### PRB-0089 · leve · Panel (móvil) · La tira «En esta sección» ocupa toda la primera pantalla
+- **Qué pasa:** Verificación (10 fichas) y Ajustes de tickets (7) a 390 px: no se ve nada de la sección sin bajar.
+- **Propuesta:** en móvil, fila con desplazamiento lateral o plegada. Captura: `panel-seg-verificacion-tira-ocupa-pantalla-movil-es.png`.
 
-### PRB-0045 · idea · Web /estado · «En 5 servidores» resta confianza junto al directorio vacío
-- **Propuesta:** quitar la cifra mientras sea pequeña o poner solo «Conectado».
+### PRB-0090 · leve · Panel · Ventanas que no se cierran con Escape ni son `role="dialog"`
+- **Dónde:** ventanas de sanción, «Nuevo canal», «Nueva categoría».
+
+### PRB-0091 · leve · Panel (temas oscuros) · Controles del navegador en claro
+- **Qué pasa:** el icono de calendario de «Fecha y hora» (Anuncios) negro sobre negro; casillas blancas en Respuestas
+  automáticas. **Dónde:** el panel no declara `color-scheme` (solo `landing.css`, `portal.css`). **Propuesta:**
+  `color-scheme: dark` en los temas oscuros. Captura: `panel-prod-anuncios-icono-calendario-invisible-escritorio-en.png`.
+
+### PRB-0092 · leve · Panel Analítica · Textos sin traducir y plurales
+- **Qué pasa:** en inglés «Nivel 0», tipos «aviso / timeout / expulsion / ban», urgencias «Alta / Normal / Baja»; en
+  español «timeout» y «expulsion» sin tilde; «Tienes 1 reporte(s) pendiente(s)» (`utils/analitica.js`); el título de
+  las recomendaciones lleva icono y además 💡.
+
+### PRB-0093 · leve · Panel Registro · Entradas en el idioma del bot, filtros incompletos y tres nombres
+- **Qué pasa:** con el panel en inglés las entradas salen en español («Miembro nuevo», «Mensaje borrado»); hay
+  entradas de Moderación y Seguridad sin filtro; la pantalla se llama «Registro de actividad» (menú), «Registros de
+  auditoría» (ajustes) y «Audit Log» (lista); los ajustes dicen «se registran en la pestaña Logs» estando en ella.
+  Captura: `panel-logs-todos-entradas-en-espanol-escritorio-en.png`.
+
+### PRB-0094 · leve · Panel Anuncios programados · Borrar sin confirmar, sin zona horaria
+- **Qué pasa:** la papelera borra al momento (sin confirmar, sin Deshacer, sin `aria-label`); «Fecha y hora» no dice
+  la zona (la del navegador; el Parte diario va en UTC); «Cada mes» con día 31 no explica que pasa al último día.
+
+### PRB-0095 · leve · Panel Anuncios / Creador · Lo mismo con dos nombres
+- **Qué pasa:** «Presets guardados» / «Guardar como preset» en Anuncios y «Mensajes guardados» en el Creador (cuyo
+  subtítulo dice «guárdalos como preset»). **Propuesta:** «Mensajes guardados» en todas partes.
+
+### PRB-0096 · leve · Panel (vistas previas) · Siguen el idioma del panel, no el del bot
+- **Qué pasa:** Nébula (bot en español), panel en inglés: Bump «¡Gracias por el bump, @Alex! Próximo bump in 2 hours.»,
+  Votos «…Puedes volver a votar in 12 hours.», Directos texto en español con «Watch stream»/«Playing», Música
+  «▶️ Now playing», Tipos de sanción y panel de roles en inglés; Mi cuenta y Solicitudes salen en español sin el aviso
+  `AvisoIdiomaBot` que sí tiene Presentaciones. En inglés, Ausente «has been away since 2 hours ago»
+  (`utils/ausente.js:94`). Capturas: `panel-crec-bump-vista-previa-mezcla-idiomas-escritorio-en.png`,
+  `panel-crec-votos-vista-previa-mezcla-idiomas-escritorio-en.png`.
+- **Propuesta:** las vistas previas (y los textos que se guardan) en el idioma del bot; `AvisoIdiomaBot` en todos los editores.
+
+### PRB-0097 · leve · Panel · Subtítulos y nombres del menú cortados
+- **Qué pasa:** a 1440 se cortan con «…» los subtítulos de Actividad del staff, Contadores, Voz temporal y Creador (y
+  el párrafo de debajo repite lo mismo; también en Canales, Acceso, Backup). Menú: «Messages & announce…», «Scheduled
+  announcements», «Members’ My account», «Temporary voice rooms» (en, escritorio); «Mascotas de los mi…» (es, móvil);
+  «Something not workin…» (en, móvil). En modo sencillo desaparece el grupo «Crecimiento» aunque arriba está el chip
+  «Crecer». Captura: `panel-datos-staff-subtitulo-cortado-escritorio-en.png`.
+
+### PRB-0098 · leve · Panel Parte diario · Se llama «diario» pero enseña 7 días
+- **Qué pasa:** vista previa y envío: «Estadísticas de los últimos 7 días» (`utils/resumenDiario.js:65`): cada día casi
+  las mismas cifras. **Propuesta:** añadir «Ayer» o explicarlo.
+
+### PRB-0099 · leve · Panel Historial de cambios · Detalles
+- **Qué pasa:** «Equipo de Sokyo changed…» en inglés (sigue de PRB-0026); el detalle enseña campos en crudo
+  («Goodbye › mencionar»; falta `cambios.campos.mencionar`); en «deshizo un cambio», «Ver el cambio» se abre vacío; la
+  página de la clave de soporte dice «with Undo» y el botón se llama «Put it back».
+- **Dónde:** `CambiosView.jsx:76, 114`. Captura: `panel-config-cambios-equipo-sokyo-en-espanol-escritorio-en.png`.
+
+### PRB-0100 · leve · Panel Mensaje de entrada · La vista previa no es igual a lo que se manda
+- **Qué pasa:** 4.º botón gris vacío, «English» azul (en Discord gris); con el panel en inglés sale en español con
+  «¡Gracias por añadirme a Your server!». **Dónde:** `OwnerEntradaView.jsx:99-101` (4 botones) frente a
+  `utils/onboarding.js:128, 186-199` (3). Captura: `panel-owner-entrada-boton-vacio-vista-previa-escritorio-es.png`.
+
+### PRB-0101 · leve · Panel Acceso al panel · La ficha y las áreas no cuadran con el menú
+- **Qué pasa:** la ficha de «mod» marca ✓ «Perfil del bot» (solo propietarios) y «¿Quién ve cada sección?» también lo
+  lista; Niveles está en el área «Llegada de miembros y niveles» (menú «Comunidad»), Tienda en «Roles», «Mi cuenta de
+  los miembros» en «Servidor y ajustes»; ningún rol marcado en «Acceso al panel web» y «mod» entra (el porqué, «Rol
+  del staff», solo sale dentro de la ficha). **Dónde:** `QuienAccede.jsx:64-65` (no mira `soloOwner`), `navConfig.js:81, 105`.
+
+### PRB-0102 · leve · Panel Propietario · Cada pantalla decide distinto si eres propietario
+- **Qué pasa:** Perfil del bot y Suscripciones miran `owner` en el token del navegador (en la demo no viene y un
+  propietario ve «solo para propietarios»; en real, quien pase a serlo tarda un día). Con `dueno` por dirección
+  directa: Acceso de soporte enseña el formulario entero y «Crear la clave» da 403; Perfil del bot da 403 en consola.
+  El perfil general con propietario enseña solo «Fallo interno» (500 en la demo). «Quitar el acceso» usa `confirm()`.
+- **Dónde:** `PerfilBotView.jsx:145`, `OwnerSubsView.jsx:105`; tokens `scripts/demo-panel/demo.js:175-177` (la demo
+  debería poner `owner` en el de `propietario`). **Propuesta:** usar el `owner` de `mis-permisos` en todas.
+
+### PRB-0103 · leve · Panel Categorías y canales (móvil) · Nombres cortados y botones tapados
+- **Qué pasa:** 390 px: categorías «ST…», «Tic…», «SO…» (los 4 iconos se comen la fila); «volver arriba» tapa la
+  papelera de la última; «2 miembro(s)» en las ventanas. Captura: `panel-config-canales-categorias-cortadas-movil-es.png`.
+- **Propuesta:** acciones en un menú «⋯» en móvil.
+
+### PRB-0104 · leve · Panel · Inglés y español cruzados fuera de los textos
+- **Qué pasa:** en inglés los temas siguen en español (Claro, Oscuro, Lavanda, Océano…; `lib/themes.js:5-16`); el
+  botón de idioma tiene `aria-label="Idioma"`; en Windows la bandera sale como letras («es ES», «GB EN»).
+
+### PRB-0105 · leve · Panel Plan / Backup / Soporte · Textos técnicos para un dueño
+- **Qué pasa:** Plan: «(El propietario debe configurar Stripe en el .env)» y en Free «Subir ahora» gris sin otra forma
+  de pagar; Backup: «NO incluye el estado premium ni datos de identidad»; soporte: «cabecera Authorization: Bearer…».
+- **Propuesta:** «Los pagos llegarán pronto; escríbenos para activar Pro», «La copia no incluye tu plan».
+
+### PRB-0106 · leve · Panel Mascotas de los miembros · Clave sin traducir
+- **Qué pasa:** «Pase de temporada, logros y guía» → «XP por cada cosa»: `dashboard.compis_v.pase.accion.voto +25`.
+- **Dónde:** `CompisView.jsx:352`; falta `compis_v.pase.accion.voto` (es/en). Captura: `panel-com-compis-clave-sin-traducir-escritorio-es.png`.
+
+### PRB-0107 · leve · Panel Eventos · «(opcional) (opcional)»
+- **Dónde:** `es.panel.js:2531` (`coverUrl` ya lo lleva). Captura: `panel-com-eventos-opcional-repetido-escritorio-es.png`.
+
+### PRB-0108 · leve · Panel Temporadas / Niveles · Cifras de XP con tres formatos
+- **Qué pasa:** en es, el ranking «5,787 XP», la vista previa «4.210 XP» y Niveles «40507 XP».
+
+### PRB-0109 · leve · Panel Presentaciones (móvil) · El filtro se sale de la tarjeta
+- **Qué pasa:** en, 390 px, «Add filter»: el desplegable y la caja salen por la derecha. **Dónde:**
+  `PresentacionesView.jsx:384-410`. Captura: `panel-com-presentaciones-filtro-desborda-movil-en.png`.
+
+### PRB-0110 · leve · Panel Niveles · Comando antiguo y palabras técnicas
+- **Qué pasa:** «…al subir de nivel y en **!nivel**» (la cabecera dice `/nivel`), «Cooldown (s)», «Por MD».
+
+### PRB-0111 · leve · Panel Mascotas de los miembros · Comandos que no cuadran
+- **Qué pasa:** los textos dicen «con **/compi**» y «el botón 🧺 de /compi», pero la cabecera «En Discord» solo enseña
+  `/mascotas ver`; «Estilo Mudae» nombra otro bot.
+
+### PRB-0112 · leve · Panel Mascota del servidor · Pestañas que no cambian nada mientras es un huevo
+- **Qué pasa:** Aspecto, Combate y Diario enseñan el mismo huevo. **Propuesta:** desactivarlas («Cuando nazca»).
+
+### PRB-0113 · leve · Panel Sorteos / Solicitudes · Detalles
+- **Qué pasa:** Sorteos: la papelera sin nombre accesible; «Nombre del sorteo» y «Premio» piden casi lo mismo;
+  «Lanzar sorteo» desactivado casi no se lee. Solicitudes: el botón se llama «Publicar en el canal» y el texto dice
+  «pulsa «Actualizar el mensaje»».
+
+### PRB-0114 · idea · Panel · Las horas se piden de cuatro formas
+- Eventos «tu hora (Europe/Madrid)»; Cumpleaños en UTC con «En tu hora: 10:00»; Juegos y retos «Hora (UTC)» sin
+  traducir; Mascota «(UTC)… En España, UTC + 1 en invierno…». **Propuesta:** siempre hora local.
+
+### PRB-0115 · idea · Panel Respuestas automáticas · Las variables no funcionan y no se avisa
+- La vista previa enseña «Hola {user}…»: el bot no sustituye variables (`utils/autoRespuestas.js`). **Propuesta:**
+  `{user}`/`{mention}` o «sin variables».
+
+### PRB-0116 · idea · Panel · Detalles que confunden
+- Actividad del staff: «40 puntos» sin explicar. Red Sokyo: «Cada 168 horas» (mejor «Cada semana»), la vista previa
+  recomienda tu propio servidor, «1.280» con punto en inglés. Liga: «Sin puntos todavía · 0 puntos»; el interruptor
+  está al final. Red y Contadores sin el aviso de apagado. Voz temporal: «Preferencias por usuario ✅ Activo» con la
+  sección apagada. Los selectores de canal (Invitaciones, Bump, Anuncios, Creador…) ofrecen canales de tickets.
+  Emojis enseña huecos; stickers no («Stickers 0/5»).
 
 ## Siguen
-(primer ciclo: nada anterior)
+PRB-0001, PRB-0002 (más PRB-0077), PRB-0003, PRB-0004, PRB-0005, PRB-0006, PRB-0007, PRB-0008, PRB-0009 (más PRB-0075),
+PRB-0010, PRB-0011, PRB-0012, PRB-0020, PRB-0021, PRB-0022 (más PRB-0083), PRB-0023 (más PRB-0069), PRB-0024 (solo
+queda «Mascotas de los miembros» → «…y cartas»), PRB-0025 («Registro de actividad» sigue sin descripción en el
+Centro de funciones), PRB-0031, PRB-0033 (en parte, ya anotado), PRB-0034 (`lang` y título siguen en español con la
+web en inglés), PRB-0035, PRB-0037…PRB-0039, PRB-0040 (ahora /ayuda/noexiste → 302 a /ayuda: mejor, pero no 404),
+PRB-0041…PRB-0045.
 
 ## Reabiertos
-(ninguno: aún no hay `principal/estado.md`)
+- **Reabierto: PRB-0026** — el saludo sigue: con la API lenta sale «¡Hola, Mi Servidor! 👋» / «Hi, Mi Servidor! 👋»
+  hasta que llega el nombre, porque `useDashboard.js:109` empieza con `{ nombre: 'Mi Servidor' }` y nunca entra en
+  `greetingSinNombre` (captura `panel-inicio-saludo-mi-servidor-cargando-escritorio-en.png`). «Equipo de Sokyo»
+  sigue en inglés (PRB-0099). Las etiquetas aria del panel sí están bien.
+- **Reabierto: PRB-0018** — ahora el nombre de sala sigue el idioma del PANEL: con el panel en inglés, en un servidor
+  en español, «Estudio» crea «📚 {user} studying». Debe seguir el idioma del bot del servidor
+  (`VozTemporalView.jsx:135`). Además, Privada y Gaming solo se distinguen por el emoji, y la tarjeta «Generador #1»
+  no dice qué plantilla tiene. Captura: `panel-voz-temporal-plantilla-idioma-escritorio-en.png`.
 
 ## Comprobado y bien
-- Simulador: 0 fallos en 632 interacciones; 0 mensajes privados nuevos al pulsar dentro de un privado.
-- Textos del panel: es/en con las mismas claves (681 web, 5.482 panel), mismas variables, 0 claves usadas que no existan.
-- Mensajes de permiso claros para un miembro normal (`/ban`, `/warn`, `/system`, `/referidos destino`…).
-- `/empezar`, `/votar`, `/invitar`, `/preferencias` y `/recordar` se entienden bien a la primera.
-- Web: 7 páginas × (1440/390 px × es/en): 0 errores de consola propios, 0 peticiones 4xx/5xx, 0 imágenes rotas, 0
-  desbordamientos. 28 fichas de /ayuda existen y llevan `?lang=en`. Vídeos del recorrido, FAQ, menú del móvil, «Copiar
-  /cuenta», APK (206, tipo Android), `assetlinks.json`, `robots.txt`, `sitemap.xml` (31) bien. Versión 2.6.2 igual en
-  /estado y /novedades; precios 0/7/25 € y 7 días de prueba iguales en cabecera, tarjetas y términos. /s/noexiste → 404.
+- **PRB-0027:** la web (es/en) ya no promete «el bot con tu marca», y `/premium` en Discord tampoco. El mapa no enseña
+  «Perfil del bot».
+- **PRB-0028:** 0 claves `landing.*` en crudo en la landing (es/en).
+- **PRB-0029:** /novedades sin `**` ni comillas invertidas (es/en).
+- **PRB-0030:** /novedades sin las entradas internas (servidor de pruebas, perfil del bot).
+- **PRB-0032:** «Ayuda» en la barra y en el pie (`/ayuda?lang=en` en inglés).
+- **PRB-0036:** la etiqueta «Nuevo · El panel, también en app» lleva a `#app`.
+- **PRB-0013:** el aviso general de conexión sale traducido y sin dirección ni código (es/en).
+- **PRB-0014:** «¿Cerrar el ticket en Discord?», «¿Reabrir…?», «¿Ocultarlo del panel web?» y en inglés bien.
+- **PRB-0015:** fechas en inglés en Centro de mando, Reportes, Registro de sanciones y Anuncios («Jan 31, 2027, 6:30 PM»).
+- **PRB-0016:** «Open/Closed» en el Inicio y la campana.
+- **PRB-0017:** panel de roles nuevo en el idioma del panel. **PRB-0019:** acciones de Presentaciones traducidas.
+- Trampas descartadas (dobles clics de 2-5 a la vez, botones de otra persona, apuestas negativas/0/enormes/con más
+  que el saldo, todo el saldo en 4 juegos a la vez, esperas cambiando de canal/menú/web): `/diario`, tirada gratis,
+  carta gratis, `menu:hoy:*`, tickets del pase, cofres ×1 y ×10, granja, crash, minas, mayor o menor, rasca,
+  blackjack, mercado, tienda con stock 1, regalar carta, devolver broma, duelo, poder, trucos y minijuegos: todos un
+  solo premio. La pausa bloquea todo salvo la tirada gratis.
+- Panel: sorteos, cumpleaños («Probar el mensaje»), chat de tickets, prueba de bienvenida, Creador («Enviar ahora»),
+  mensajes fijos, playlists, página pública, backup (descarga), App móvil (QR y copiar), clave de soporte
+  (crear/caducar/quitar), «Volver a como estaba» del historial, en Free los candados dicen «Pro».
+- Simulador: 635 interacciones, 62 comandos, 0 fallos.
 
 ## Qué no he podido probar y por qué
-- **Panel con sesión** (móvil/escritorio): no existe `scripts/demo-panel/`. Los hallazgos del panel salen de leer los
-  textos y el código, no de verlo. Cuando el Principal lo prepare, lo recorro con Playwright.
-- **Simulador con oro**: la transcripción solo guarda lo que ve el usuario nuevo; la pasada con oro solo cuenta fallos (0).
-- **Música real, Discord real**: no hay Lavalink ni Discord aquí.
-- **/panel por dentro y «Entrar con Discord»**: sin sesión salta al login de Discord; no se inicia sesión.
-- El bot se reinició durante la prueba de la web (uptime 260 s a las 12:14); probablemente un despliegue del Principal.
+- **Recortes por área con `mod`:** en la demo `mis-permisos` le da las 12 áreas.
+- **Pagar** (Stripe apagado), **perfil general del bot** (500 con el Discord simulado), importar/copiar ajustes a
+  otro servidor, cambiar el idioma del bot, crear contadores, publicar página/voz/lobby (demo compartida).
+- **Mascota del servidor ya nacida**, presentaciones recibidas o filtradas (la demo no tiene; por código, el motivo
+  del filtro se guarda en español y con nombres internos: «Filtro: edad igual_a 12», `utils/comunidad.js:839`).
+- **Sonido de la música, Discord real, concurrencia real de la Pi** (el simulador la imita en un proceso).
+- Nota para el Principal: `scripts/simulador/transcripcion.txt` se AÑADE al anterior en cada pasada (está ignorado
+  por git y `git clean -fd` no lo borra): conviene vaciarlo al empezar.
+- En la demo quedaron: preset «Equilibrado» en el automod de Nébula, un «Sorteo de prueba B» activo, mensajes de prueba
+  en #general/#anuncios, 2 pruebas del Parte diario y 2 entradas en el historial de Otro servidor.
