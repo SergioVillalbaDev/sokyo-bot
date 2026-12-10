@@ -16,6 +16,7 @@ const AnuncioProgramadoSchema = new mongoose.Schema({
     fallido: { type: Boolean, default: false },
     error: { type: String, default: null },                            // 'canal' | 'permisos' | 'contenido' | 'vacio' | 'otro'
     errorFecha: { type: Date, default: null },
+    intentos: { type: Number, default: 0 },                            // reintentos hechos tras un fallo pasajero (CAL-0144)
     ultimoEnvio: { type: Date, default: null },                        // la última vez que salió bien
     creadoPor: { type: String, default: '' },
     creadoFecha: { type: Date, default: Date.now },

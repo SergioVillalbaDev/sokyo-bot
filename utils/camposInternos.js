@@ -29,6 +29,9 @@ const RUTAS_INTERNAS = new Set([
     'guiaCanal.mensajeIds', 'guiaCanal.hash',
     // Colores de nombre (2.5.8): dónde y qué se publicó lo lleva el bot.
     'coloresNombre.canalPublicadoId', 'coloresNombre.hash', 'coloresNombre.fecha', 'coloresNombre.sobrantes',
+    // Temporadas (CAL-0138): la que está en curso la lleva el bot. Si se deshacía o se importaba con
+    // un `fin` ya pasado, el programador la cerraba al momento con premios de XP vieja.
+    'temporadas.numero', 'temporadas.inicio', 'temporadas.fin', 'temporadas.campeonId',
 ]);
 
 // ruta = 'dinamicas.qotd.lastDia' (o una lista de partes)

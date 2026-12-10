@@ -952,18 +952,17 @@ export function useDashboard() {
     if (!gidActivo()) return false;
     try {
       const res = await apiFetch(`/api/config/${gidActivo()}/export`);
-      // Si la API falla (sin acceso, sin configuración…), no se descarga un archivo con el error (CAL-0023).
-      if (!res.ok) return false;
+      // Si la API falla (sin acceso, sin configuración, sin Pro…), no se descarga un archivo con el error (CAL-0023).
       const data = await res.json().catch(() => null);
-      if (!data || !data.config) return false;
+      if (!res.ok || !data || !data.config) return { ok: false, error: data?.error || '' };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = `sokyo-config-${gidActivo()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      return true;
-    } catch (error) { console.error('Error exportando config:', error); return false; }
+      return { ok: true };
+    } catch (error) { console.error('Error exportando config:', error); return { ok: false }; }
   };
   const importarConfig = async (objeto) => {
     if (!gidActivo()) return false;
@@ -973,7 +972,7 @@ export function useDashboard() {
       });
       const data = await res.json().catch(() => ({}));
       // `omitidas` = áreas del panel que no tienes: esas secciones no se han importado.
-      if (res.ok && data.success && data.config) { setConfigServidor(marcarEco(data.config)); return { ok: true, omitidas: data.omitidas || [] }; }
+      if (res.ok && data.success && data.config) { setConfigServidor(marcarEco(data.config)); return { ok: true, omitidas: data.omitidas || [], rolesQuitados: data.rolesQuitados || [] }; }
       return { ok: false, error: data.error || '', omitidas: data.omitidas || [] };
     } catch (error) { console.error('Error importando config:', error); }
     return false;
@@ -1595,9 +1594,10 @@ export function useDashboard() {
         colorEmbed, textoBoton, mensajeBienvenida, prefijo, categoriaArchivados, idioma,
       }),
     });
-    // Sin alert (salía en inglés): lo dice el botón (BotonGuardar).
-    if (res.ok) { const data = await res.json().catch(() => null); if (data?.config) setConfigServidor(marcarEco(data.config)); return true; }
-    return false;
+    // Sin alert (salía en inglés): lo dice el botón (BotonGuardar), con el motivo si la API lo da (CAL-0090).
+    const data = await res.json().catch(() => null);
+    if (res.ok) { if (data?.config) setConfigServidor(marcarEco(data.config)); return true; }
+    return { ok: false, error: data?.error || '' };
   };
   // Cambia solo el idioma en el que escribe el bot en Discord (1.9.14, aviso «El bot
   // escribe en inglés…»). El bot pasa al idioma nuevo los textos de fábrica y reescribe

@@ -18,6 +18,13 @@ const PRECIO_MIN = 10;
 const PRECIO_MAX_RAREZA = { comun: 300, rara: 1000, epica: 3000, legendaria: 10000, mitica: 30000, divina: 100000 };
 const VENTAS_PAREJA_DIA = 3;
 const precioMax = (carta, holo = false) => (PRECIO_MAX_RAREZA[K.def(carta)?.rareza] || PRECIO_MAX_RAREZA.comun) * (holo ? 2 : 1);
+// 2.6.6 (CAL-0139): y un precio mínimo (la cuarta parte del máximo): una carta cara ya no «vuelve» por 🪙 10. Además,
+// quien te ha comprado algo hace menos de DIAS_VUELTA días no te puede vender a ti (la carta no va y viene entre dos cuentas).
+const precioMin = (carta, holo = false) => Math.max(PRECIO_MIN, Math.floor(precioMax(carta, holo) / 4));
+const DIAS_VUELTA = 7;
+const esVuelta = (guildId, comprador, vendedor, ahora = Date.now()) => OfertaMercado.exists({
+    guildId, estado: 'vendida', vendedor: comprador, comprador: vendedor, cerrada: { $gte: new Date(ahora - DIAS_VUELTA * 86400000) },
+});
 const diaDe = (ahora = Date.now()) => new Date(ahora).toISOString().slice(0, 10);
 // Reserva una compra a ese vendedor hoy (de una vez: dos compras a la vez no pasan del tope). false si ya no quedan.
 async function reservarPareja(guildId, comprador, vendedor, ahora = Date.now()) {
@@ -45,6 +52,8 @@ async function vender(guildId, userId, carta, precio, idioma) {
     if (!c) return { error: t(idioma, 'No tienes esa carta.', 'You don’t have that card.') };
     const holoAntes = (c.estrellas || 1) <= 1 && (col.holos || []).includes(carta);
     const max = precioMax(carta, holoAntes);
+    const min = precioMin(carta, holoAntes);
+    if (precio < min) return { error: t(idioma, `Una carta ${rz(carta).es.toLowerCase()}${holoAntes ? ' holográfica' : ''} se vende como poco por 🪙 ${fmt(min, idioma)}.`, `A ${rz(carta).en.toLowerCase()}${holoAntes ? ' holo' : ''} card sells for at least 🪙 ${fmt(min, idioma)}.`) };
     if (precio > max) return { error: t(idioma, `Una carta ${rz(carta).es.toLowerCase()}${holoAntes ? ' holográfica' : ''} se vende como mucho por 🪙 ${fmt(max, idioma)}.`, `A ${rz(carta).en.toLowerCase()}${holoAntes ? ' holo' : ''} card sells for at most 🪙 ${fmt(max, idioma)}.`) };
     // La copia sale del álbum (como al desencantar, pero sin polvo). Solo si el álbum no ha cambiado a la vez.
     const r = S.desencantar(col.cartas, carta);
@@ -80,6 +89,7 @@ async function comprar(guildId, userId, ofertaId, idioma) {
     if (o.vendedor === userId) return { error: t(idioma, 'Es tuya: quítala con `/jugar mercado mias`.', 'It’s yours: remove it with `/games market mine`.') };
     // Ofertas de antes del tope (2.6.5): por encima del máximo de su rareza ya no se venden.
     if (o.precio > precioMax(o.carta, o.holo)) return { error: t(idioma, 'Esa oferta pide más de lo que vale una carta de su rareza y ya no se puede comprar.', 'That listing asks more than a card of its rarity is worth and can no longer be bought.') };
+    if (await esVuelta(guildId, userId, o.vendedor)) return { error: t(idioma, `Esta persona te ha comprado una carta hace poco: no le puedes comprar a ella hasta dentro de ${DIAS_VUELTA} días.`, `This person bought a card from you recently: you can’t buy from them for ${DIAS_VUELTA} days.`) };
     // Se reserva (nadie más la puede comprar), se cobra y se entrega. Si no llega el oro, vuelve a estar a la venta.
     const reservada = await OfertaMercado.findOneAndUpdate({ _id: o._id, estado: 'activa' }, { $set: { estado: 'vendida', comprador: userId, cerrada: new Date() } });
     if (!reservada) return { error: t(idioma, '⌛ Alguien se te ha adelantado.', '⌛ Someone beat you to it.') };
@@ -198,4 +208,4 @@ async function manejar(interaction) {
     return false;
 }
 
-module.exports = { COMISION, MAX_OFERTAS, CADUCA_DIAS, PRECIO_MAX_RAREZA, VENTAS_PAREJA_DIA, precioMax, vender, comprar, quitar, vista, mias, barrerMercado, manejar, darCarta };
+module.exports = { COMISION, MAX_OFERTAS, CADUCA_DIAS, PRECIO_MAX_RAREZA, VENTAS_PAREJA_DIA, DIAS_VUELTA, precioMax, precioMin, esVuelta, vender, comprar, quitar, vista, mias, barrerMercado, manejar, darCarta };

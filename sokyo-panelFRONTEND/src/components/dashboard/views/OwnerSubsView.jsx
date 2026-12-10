@@ -34,15 +34,20 @@ function PlanBadge({ plan, activo }) {
 function FilaServidor({ s, onAplicar }) {
   const { t } = useTranslation();
   const [plan, setPlan] = useState(s.plan || 'free');
-  const [dias, setDias] = useState(0); // 0 = de por vida
+  // CAL-0141: «Para siempre» es una casilla aparte. Antes 0 (o el campo vacío) daba el plan de por vida sin querer.
+  const [dias, setDias] = useState('30');
+  const [siempre, setSiempre] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [ok, setOk] = useState(false);
   const [pideStripe, setPideStripe] = useState(''); // '' | 'free' | 'dias': confirmar cancelar también en Stripe
   const [nota, setNota] = useState(null); // { tipo: 'err' | 'aviso', texto }
 
+  const nDias = Number(dias);
+  const diasValen = siempre || (Number.isInteger(nDias) && nDias >= 1 && nDias <= 3650);
   const aplicar = async (cancelarStripe = false) => {
+    if (plan !== 'free' && !diasValen) { setNota({ tipo: 'err', texto: t('dashboard.ownersubs_v.diasNoValen') }); return; }
     setCargando(true); setOk(false); setNota(null);
-    const r = await onAplicar(s.guildId, plan, plan === 'free' ? 0 : Number(dias) || 0, { cancelarStripe });
+    const r = await onAplicar(s.guildId, plan, plan === 'free' || siempre ? 0 : nDias, { cancelarStripe });
     setCargando(false);
     if (r.codigo === 'suscripcion_stripe' || r.codigo === 'suscripcion_stripe_dias') {
       setPideStripe(r.codigo === 'suscripcion_stripe' ? 'free' : 'dias');
@@ -95,11 +100,19 @@ function FilaServidor({ s, onAplicar }) {
           <option value="agency">{t('dashboard.ownersubs_v.agency')}</option>
         </select>
         {plan !== 'free' && (
-          <div className="flex items-center gap-1">
-            <input type="number" min="0" max="3650" value={dias} onChange={(e) => setDias(e.target.value)}
-              title={t('dashboard.ownersubs_v.subDays')}
-              className={`w-20 ${inputCls}`} />
-            <span className="text-xs text-muted">{t('dashboard.ownersubs_v.days')}<br />(0 = ∞)</span>
+          <div className="flex items-center gap-2">
+            {!siempre && (
+              <label className="flex items-center gap-1">
+                <input type="number" min="1" max="3650" step="1" value={dias} onChange={(e) => setDias(e.target.value)}
+                  aria-label={t('dashboard.ownersubs_v.subDays')} aria-invalid={!diasValen}
+                  className={`w-20 ${inputCls} ${diasValen ? '' : 'border-red-400'}`} />
+                <span className="text-xs text-muted">{t('dashboard.ownersubs_v.days')}</span>
+              </label>
+            )}
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs text-fg">
+              <input type="checkbox" checked={siempre} onChange={(e) => setSiempre(e.target.checked)} className="h-4 w-4 accent-[var(--accent-color)]" />
+              <InfinityIcon size={12} /> {t('dashboard.ownersubs_v.forever')}
+            </label>
           </div>
         )}
         <button onClick={() => aplicar()} disabled={cargando}

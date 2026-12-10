@@ -69,8 +69,8 @@ export default function TextareaCanales({ canales, value, onChange, onValor, onK
         onKeyDown={teclas}
         onClick={(ev) => revisar(ev.currentTarget)}
         onBlur={(ev) => { setMenu(null); onBlur?.(ev); }}
+        // CAL-0132: sin aria-expanded (no vale en un cuadro de texto); la lista se anuncia con aria-controls.
         aria-autocomplete={activo ? 'list' : undefined}
-        aria-expanded={activo ? abierto : undefined}
         aria-controls={abierto ? idLista : undefined}
         aria-activedescendant={abierto && lista.length ? `${idLista}-${menu.activo}` : undefined}
         {...props} />

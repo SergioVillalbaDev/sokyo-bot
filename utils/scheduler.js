@@ -50,6 +50,9 @@ function motivoFalloAnuncio(e) {
     return 'otro';
 }
 
+// Minutos de espera de cada reintento de un anuncio único que falla por algo pasajero (CAL-0144).
+const REINTENTOS_ANUNCIO = [5, 15];
+
 // Publica los anuncios cuya fecha ya llegó. Reprograma los recurrentes.
 async function enviarAnunciosPendientes(client) {
     const ahora = new Date();
@@ -77,6 +80,11 @@ async function enviarAnunciosPendientes(client) {
             let next = proximaFecha(a.fechaEnvio, a.repetir, a.diaMes);
             while (next && next.getTime() <= Date.now()) next = proximaFecha(next, a.repetir, a.diaMes);
             a.fechaEnvio = next;
+        } else if (error === 'otro' && (a.intentos || 0) < REINTENTOS_ANUNCIO.length) {
+            // CAL-0144: un fallo pasajero (Discord da 500, se corta la red) se reintenta a los 5 y a los 15 min antes de
+            // darlo por fallido. Los demás motivos (permisos, canal, contenido) no se arreglan solos: fallido al momento.
+            a.fechaEnvio = new Date(Date.now() + REINTENTOS_ANUNCIO[a.intentos || 0] * 60000);
+            a.intentos = (a.intentos || 0) + 1;
         } else if (error) {
             a.fallido = true;
         } else {
@@ -277,4 +285,4 @@ function iniciarProgramador(client, intervaloMs = 30 * 1000) {
     setInterval(tickResumen, 30 * 60 * 1000);
 }
 
-module.exports = { proximaFecha, iniciarProgramador, enviarAnunciosPendientes, enviarRecordatoriosPendientes, motivoFalloAnuncio };
+module.exports = { proximaFecha, iniciarProgramador, enviarAnunciosPendientes, enviarRecordatoriosPendientes, motivoFalloAnuncio, REINTENTOS_ANUNCIO };

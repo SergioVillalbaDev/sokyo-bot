@@ -8,6 +8,7 @@ import {
   Mic, Gauge, Trash2, UserCog, Sparkles, Loader2, X, FlaskConical, Trophy,
 } from 'lucide-react';
 import { nombrePrioridad } from '../../../lib/prioridad';
+import EnVistazo from '../EnVistazo';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 
@@ -87,6 +88,8 @@ function Stat({ icon: Icon, label, value, sub, color }) {
 function Seccion({ icon: Icon, titulo, children, right }) {
   return (
     <div className={card}>
+      {/* CAL-0056: cada gráfica sale en «En esta sección» */}
+      <EnVistazo titulo={typeof titulo === 'string' ? titulo : ''} icono={Icon} resumen={null} />
       <div className="mb-4 flex items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 font-bold text-fg"><Icon size={18} className="text-brand" /> {titulo}</h3>
         {right}

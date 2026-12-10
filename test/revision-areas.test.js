@@ -259,7 +259,8 @@ describe('CAL-0023 · «Exportado» solo si la API responde bien', () => {
         const s = leer('sokyo-panelFRONTEND/src/hooks/useDashboard.js');
         const i = s.indexOf('const exportarConfig');
         const cuerpo = s.slice(i, s.indexOf('const importarConfig', i));
-        assert.match(cuerpo, /if \(!res\.ok\) return false;/);
-        assert.match(cuerpo, /if \(!data \|\| !data\.config\) return false;/);
+        // Tanda 4: devuelve { ok: false, error } para que la vista enseñe el motivo (p. ej., que es de Pro).
+        assert.match(cuerpo, /if \(!res\.ok \|\| !data \|\| !data\.config\) return \{ ok: false/);
+        assert.match(cuerpo, /return \{ ok: true \}/);
     });
 });

@@ -8,6 +8,7 @@ import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { OpcionCrear } from '../CrearAlVuelo';
 import VistaDiscord from '../VistaDiscord';
+import EnVistazo from '../EnVistazo';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
@@ -44,6 +45,7 @@ export default function ReportesView({ dash }) {
   // Se guarda solo al dejar de tocar algo (hooks/useAutoguardado.js).
   const autoguardado = useAutoguardado(cfg, guardar, { listo: !!configServidor, borrador: 'reportes', restaurar: setCfg });
 
+  const pendientes = (reportes || []).filter((r) => r.estado === 'pendiente').length;
   const lista = (reportes || []).filter((r) => filtro === 'todos' || r.estado === filtro);
   const fecha = (d) => new Date(d).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' });
 
@@ -58,6 +60,8 @@ export default function ReportesView({ dash }) {
 
       {/* Ajustes */}
       <div data-help="reportes-ajustes" className={card}>
+        {/* CAL-0056: cada tarjeta sale en «En esta sección» con su estado */}
+        <EnVistazo titulo={t('dashboard.reportes_v.enable')} icono={Flag} estado={cfg.activo ? (cfg.canalId ? 'on' : 'aviso') : 'off'} />
         <div className="flex items-center justify-between gap-3">
           <h3 className="flex items-center gap-2 font-bold text-fg"><Flag size={18} className="text-brand" /> {t('dashboard.reportes_v.enable')}</h3>
           <Toggle checked={cfg.activo} onChange={(v) => { setGuardado(false); setCfg((p) => ({ ...p, activo: v })); }} />
@@ -120,6 +124,7 @@ export default function ReportesView({ dash }) {
 
       {/* Cómo le llega al staff (utils/reportes.js: avisar) */}
       <div data-help="reportes-previa" className={card}>
+        <EnVistazo titulo={t('dashboard.reportes_v.prevTitle')} emoji="👀" resumen={null} />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.reportes_v.prevTitle')}</h3>
         <VistaDiscord
           embed={{
@@ -138,6 +143,7 @@ export default function ReportesView({ dash }) {
 
       {/* Bandeja */}
       <div data-help="reportes-bandeja" className={card}>
+        <EnVistazo titulo={t('dashboard.reportes_v.inbox')} emoji="📥" estado={pendientes ? 'aviso' : null} resumen={t('dashboard.vistazo.pendientes', { count: pendientes })} />
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-bold text-fg">{t('dashboard.reportes_v.inbox')}</h3>
           <div className="flex gap-1.5">

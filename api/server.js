@@ -118,13 +118,35 @@ module.exports = (client) => {
 
     // --- CABECERAS DE SEGURIDAD (helmet) ---
     // Añade cabeceras que protegen frente a ataques comunes (clickjacking, sniffing…).
-    // - contentSecurityPolicy: false → el panel es una SPA aparte (otro origen) y
-    //   servimos páginas propias (public/tienda.html) con scripts; una CSP estricta
-    //   las rompería. Se puede afinar más adelante con una CSP a medida.
+    // - contentSecurityPolicy (CAL-0049): solo se ejecutan scripts de esta misma web (los del build del panel y la
+    //   landing). Las páginas que pinta el servidor con un script pequeño dentro (/s/<slug>, /servidores, /estado,
+    //   /novedades, /ayuda, la tienda y la vuelta de Spotify) lo tienen permitido solo a ellas (`CON_SCRIPT_PROPIO`).
+    //   Imágenes de cualquier https (Discord, AniList, Tenor…); nada de plugins, <base> ni formularios a otras webs, y
+    //   la web no se puede meter en un marco ajeno. Sin `upgrade-insecure-requests`: rompería la prueba en local (http).
     // - crossOriginResourcePolicy cross-origin → el panel (otro origen) debe poder
     //   cargar las imágenes servidas en /uploads.
+    const CON_SCRIPT_PROPIO = /^\/(s\/|servidores\/?$|estado\/?$|novedades\/?$|ayuda(\/|$)|tienda\.html$|api\/portal\/spotify\/)/;
     app.use(helmet({
-        contentSecurityPolicy: false,
+        contentSecurityPolicy: {
+            useDefaults: false,
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'", (req) => (CON_SCRIPT_PROPIO.test(req.path) ? "'unsafe-inline'" : "'self'")],
+                scriptSrcAttr: ["'none'"],
+                styleSrc: ["'self'", "'unsafe-inline'"],
+                imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+                mediaSrc: ["'self'", 'data:', 'blob:', 'https:'],
+                fontSrc: ["'self'", 'data:'],
+                // https: el panel descarga imágenes de fuera para prepararlas (fondos de tarjeta, GIF de Tenor/Giphy…).
+                connectSrc: ["'self'", 'data:', 'blob:', 'https:'],
+                workerSrc: ["'self'", 'blob:'],
+                manifestSrc: ["'self'"],
+                objectSrc: ["'none'"],
+                baseUri: ["'self'"],
+                formAction: ["'self'"],
+                frameAncestors: ["'self'"],
+            },
+        },
         crossOriginResourcePolicy: { policy: 'cross-origin' },
     }));
     // La Actividad de Discord (1.34.0, api/routes/actividad.js) se ve DENTRO de Discord: solo esa página puede ir en un
@@ -1732,6 +1754,9 @@ app.get('/api/stats/uso', async (req, res) => {
             if (prefijo !== undefined) cambios.prefijo = (prefijo || '!').trim() || '!';
             if (categoriaArchivados !== undefined) cambios.categoriaArchivados = categoriaArchivados;
             if (idioma !== undefined) cambios.idioma = idioma === 'es' ? 'es' : 'en';
+            // CAL-0090: lo mismo que deja Discord (si no, el panel o el botón fallaban al publicarse).
+            const malo = require('../utils/textosConfig.js').errorTextos(cambios);
+            if (malo) return res.status(400).json({ error: malo });
 
             if (await faltaAreaDeCambios(req, res, guildId, cambios)) return;
 
@@ -2718,7 +2743,49 @@ app.get('/api/stats/uso', async (req, res) => {
 
     // --- SEGURIDAD: exportar / importar configuración del servidor ---
     // Campos que NO se exportan/importan (identidad, estado interno, premium).
-    const CAMPOS_NO_BACKUP = ['_id', '__v', 'guildId', 'esPremium', 'premiumHasta', 'autoAsignarIndex'];
+    // CAL-0092: tampoco el plan ni los datos de cobro (ids de Stripe, quién paga) ni la clave del webhook saliente
+    // (`limpiarBackup`): un archivo de copia se pasa de mano en mano.
+    const CAMPOS_NO_BACKUP = ['_id', '__v', 'guildId', 'esPremium', 'premiumHasta', 'autoAsignarIndex',
+        'plan', 'premiumCancelaAlFinal', 'stripeCustomerId', 'stripeSubscriptionId', 'soporteCompradorId', 'trialUsado', 'iaUsos', 'iaMesRef'];
+    const limpiarBackup = (cfg) => {
+        for (const k of CAMPOS_NO_BACKUP) delete cfg[k];
+        if (cfg.webhooksSalientes && typeof cfg.webhooksSalientes === 'object') delete cfg.webhooksSalientes.secret;
+        limpiarCrecimiento(cfg.crecimiento);
+        return cfg;
+    };
+    // CAL-0093: la copia de seguridad es de Pro (lo dicen el menú y la web). Los propietarios del bot, siempre.
+    const exigeProBackup = async (req, res, guildId) => {
+        if (req.staff?.owner) return true;
+        const cfg = await ServidorConfig.findOne({ guildId }).lean();
+        if (billing.esPro(cfg)) return true;
+        res.status(402).json({ error: 'La copia de seguridad es una función Pro.', codigo: 'pro' });
+        return false;
+    };
+    // CAL-0143: roles que el bot da a CUALQUIERA (al entrar, al votar, al ganar…). Al guardar su sección nunca valen
+    // con permisos de staff; al importar tampoco: se dejan vacíos y se dice cuáles (`rolesQuitados`).
+    const ROLES_PARA_CUALQUIERA = ['automod.cuentasNuevas.asignarRolId', 'crecimiento.votos.rolId', 'temporadas.rolCampeonId',
+        'bromas.rolPayasoId', 'mascota.rolCuidadorId', 'cumpleanos.rolId'];
+    function quitarRolesPeligrosos(planos, guild) {
+        const quitados = [];
+        if (!guild) return quitados;
+        const peligroso = (id) => {
+            const rol = id ? guild.roles.cache.get(String(id)) : null;
+            return rol && errorRolPeligroso(rol) ? rol : null;
+        };
+        for (const ruta of ROLES_PARA_CUALQUIERA) {
+            const rol = peligroso(planos[ruta]);
+            if (rol) { planos[ruta] = null; quitados.push(rol.name); }
+        }
+        const ruta = 'crecimiento.invitaciones.recompensas';
+        if (Array.isArray(planos[ruta])) {
+            planos[ruta] = planos[ruta].filter((r) => {
+                const rol = peligroso(r?.rolId);
+                if (rol) quitados.push(rol.name);
+                return !rol;
+            });
+        }
+        return [...new Set(quitados)];
+    }
     // Crecimiento: la dirección de la página, su invitación, las visitas y el estado
     // del bump son de ESTE servidor (la dirección es única: en otro chocaría).
     const CRECIMIENTO_NO_BACKUP = {
@@ -2734,11 +2801,10 @@ app.get('/api/stats/uso', async (req, res) => {
     };
     app.get('/api/config/:guildId/export', exigeArea('config'), async (req, res) => {
         try {
+            if (!(await exigeProBackup(req, res, req.params.guildId))) return;
             const cfg = await ServidorConfig.findOne({ guildId: req.params.guildId }).lean();
             if (!cfg) return res.status(404).json({ error: 'Sin configuración' });
-            for (const k of CAMPOS_NO_BACKUP) delete cfg[k];
-            limpiarCrecimiento(cfg.crecimiento);
-            res.json({ version: 1, exportado: new Date().toISOString(), config: cfg });
+            res.json({ version: 1, exportado: new Date().toISOString(), config: limpiarBackup(cfg) });
         } catch (error) {
             console.error('Error al exportar config:', error);
             res.status(500).json({ error: 'No se pudo exportar' });
@@ -2792,16 +2858,24 @@ app.get('/api/stats/uso', async (req, res) => {
         if (!Object.keys(planos).length && omitidas.length) {
             return { status: 403, cuerpo: { error: 'No tienes acceso a esta sección del panel', codigo: 'area', omitidas } };
         }
-        const config = await ServidorConfig.findOneAndUpdate(
+        delete planos['webhooksSalientes.secret'];
+        const rolesQuitados = quitarRolesPeligrosos(planos, client.guilds.cache.get(guildId));
+        let config = await ServidorConfig.findOneAndUpdate(
             { guildId },
             { $set: planos },
             { returnDocument: 'after', upsert: true },
         );
-        return { status: 200, cuerpo: { success: true, config, omitidas } };
+        // CAL-0138: si importar enciende las temporadas, empieza una nueva desde cero (como en su sección).
+        const tpNueva = await require('../utils/temporadas.js')
+            .siSeEncendieron(guildId, actualCfg.temporadas, config, { guild: client.guilds.cache.get(guildId) || null })
+            .catch((e) => { console.error('Temporadas tras importar:', e.message); return null; });
+        if (tpNueva) config = tpNueva;
+        return { status: 200, cuerpo: { success: true, config, omitidas, rolesQuitados } };
     }
 
     app.post('/api/config/:guildId/import', exigeArea('config'), async (req, res) => {
         try {
+            if (!(await exigeProBackup(req, res, req.params.guildId))) return;
             const r = await aplicarImportacion(req, req.params.guildId, (req.body && (req.body.config || req.body)) || {});
             res.status(r.status).json(r.cuerpo);
         } catch (error) {
@@ -2819,15 +2893,15 @@ app.get('/api/stats/uso', async (req, res) => {
             if (!origen || !destino) return res.status(404).json({ error: 'Servidor no encontrado' });
             if (origen.id === destino.id) return res.status(400).json({ error: 'Elige otro servidor' });
             if (!(await tieneAreaAcceso(req, destino.id, 'config'))) return res.status(403).json({ error: 'No tienes acceso a los ajustes de ese servidor' });
+            if (!(await exigeProBackup(req, res, origen.id))) return;
             const cfg = await ServidorConfig.findOne({ guildId: origen.id }).lean();
             if (!cfg) return res.status(404).json({ error: 'Sin configuración' });
-            for (const k of CAMPOS_NO_BACKUP) delete cfg[k];
-            limpiarCrecimiento(cfg.crecimiento);
+            limpiarBackup(cfg);
             const { remapearIds } = require('../utils/copiarConfig.js');
             const { cfg: copia, faltan } = remapearIds(cfg, origen, destino);
             const r = await aplicarImportacion(req, destino.id, copia);
             if (r.status !== 200) return res.status(r.status).json(r.cuerpo);
-            res.json({ success: true, destino: { id: destino.id, nombre: destino.name }, faltan, omitidas: r.cuerpo.omitidas || [] });
+            res.json({ success: true, destino: { id: destino.id, nombre: destino.name }, faltan, omitidas: r.cuerpo.omitidas || [], rolesQuitados: r.cuerpo.rolesQuitados || [] });
         } catch (error) {
             console.error('Error al copiar la config:', error);
             res.status(500).json({ error: 'No se pudo copiar la configuración' });
@@ -2972,6 +3046,7 @@ app.get('/api/stats/uso', async (req, res) => {
                 }
                 doc.fallido = false;
                 doc.error = null;
+                doc.intentos = 0;
             }
             const guild = client.guilds.cache.get(doc.guildId);
             if (b.canalId !== undefined) {

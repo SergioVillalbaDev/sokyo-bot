@@ -5,30 +5,48 @@ import { useTranslation } from 'react-i18next';
 import { Terminal, BookOpen, Languages } from 'lucide-react';
 import { Card } from '../../ui/primitives';
 import BotonGuardar from '../BotonGuardar';
+import { useCatalogo } from '../../../lib/catalogo';
 
-// Guía de comandos. `s` = comando slash (/), `p` = comando de texto (prefijo).
-const GUIA = [
-  { cat: 'music', icon: '🎵', cmds: [
-    ['play', 's'], ['queue', 's'], ['nowplaying', 's'], ['pause', 's'],
-    ['resume', 's'], ['skip', 's'], ['stop', 's'], ['volume', 's'], ['247', 's'], ['filter', 's'],
-  ] },
-  { cat: 'economy', icon: '🪙', cmds: [
-    ['daily', 's'], ['shop', 's'], ['rich', 's'], ['vote', 's'], ['system', 's'],
-  ] },
-  { cat: 'levels', icon: '📈', cmds: [['level', 's'], ['ranking', 'p'], ['xp', 'p']] },
-  { cat: 'moderation', icon: '🛡️', cmds: [
-    ['ban', 'p'], ['unban', 'p'], ['kick', 'p'], ['timeout', 'p'], ['warn', 'p'],
-    ['sanction', 'p'], ['history', 'p'], ['report', 'p'],
-  ] },
-  { cat: 'utility', icon: '🧰', cmds: [
-    ['ping', 'p'], ['user', 'p'], ['activity', 'p'], ['role', 'p'], ['remind', 'p'],
-    ['emoji', 'p'], ['sticker', 'p'], ['setup', 'p'], ['sokyo', 'p'], ['sokyolanguage', 'p'],
-  ] },
-];
+// CAL-0025: la guía de comandos sale del catálogo del bot (GET /api/catalogo, utils/catalogo.js) en el idioma del
+// panel, agrupada por zonas. Antes era una lista fija con nombres que no existían en español y le faltaban comandos.
+function GuiaComandos({ catalogo, t }) {
+  if (!catalogo) return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
+  const zonas = Object.entries(catalogo.zonas || {});
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {zonas.map(([id, z]) => {
+        const modulos = (catalogo.modulos || []).filter((m) => m.zona === id && m.comandos.length);
+        if (!modulos.length) return null;
+        return (
+          <div key={id} className="rounded-2xl border border-line bg-bg p-4">
+            <p className="mb-3 text-sm font-bold text-fg">{z.emoji} {z.nombre}</p>
+            <ul className="space-y-2">
+              {modulos.map((m) => (
+                <li key={m.id} className={m.activo === false ? 'opacity-60' : ''}>
+                  <p className="text-xs font-semibold text-muted">
+                    {m.emoji} {m.nombre}
+                    {m.activo === false && <span className="ml-1.5 rounded-full bg-elevated px-1.5 py-0.5 text-[10px] font-semibold text-muted">{t('dashboard.commands_v.apagado')}</span>}
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {m.comandos.map((c) => (
+                      <span key={c} className="rounded-lg border border-line bg-card px-2 py-1 font-mono text-xs text-brand">{c}</span>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 
 export default function TextsView({ dash }) {
-  const { t } = useTranslation();
-  const { configServidor, prefijo, setPrefijo, idioma, setIdioma, guardarTextosConfig } = dash;
+  const { t, i18n } = useTranslation();
+  const { configServidor, prefijo, setPrefijo, idioma, setIdioma, guardarTextosConfig, guildId } = dash;
+  const catalogo = useCatalogo(guildId, i18n.language);
 
   if (!configServidor) {
     return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
@@ -37,6 +55,7 @@ export default function TextsView({ dash }) {
   const field = 'w-full rounded-xl border border-line bg-bg px-4 py-3 text-sm text-fg outline-none transition-shadow focus:ring-2 focus:ring-brand/40';
   const label = 'text-xs font-bold uppercase tracking-wide text-muted';
   const pfx = prefijo || '!';
+  const sinGuardar = (prefijo || '!') !== (configServidor.prefijo || '!') || (idioma || 'en') !== (configServidor.idioma || 'en');
 
   return (
     <div className="flex flex-col gap-6">
@@ -47,17 +66,21 @@ export default function TextsView({ dash }) {
             <h2 className="flex items-center gap-2 text-xl font-bold text-fg"><Terminal size={18} className="text-brand" /> {t('dashboard.commands_v.prefixTitle')}</h2>
             <p className="mt-1 text-sm text-muted">{t('dashboard.commands_v.prefixDesc')}</p>
           </div>
-          <BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar>
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar>
+            {/* CAL-0090: avisar de lo que aún no se ha guardado (aquí no hay autoguardado) */}
+            {sinGuardar && <span role="status" className="text-xs font-semibold text-warning">{t('dashboard.autoguardado.sinGuardar')}</span>}
+          </div>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="max-w-xs">
             <label className={label}>{t('dashboard.texts_v.prefix')}</label>
-            <input type="text" value={prefijo} onChange={(e) => setPrefijo(e.target.value)} maxLength={5} placeholder="!" className={`${field} mt-2`} />
+            <input type="text" value={prefijo} onChange={(e) => setPrefijo(e.target.value.replace(/\s/g, ''))} maxLength={5} placeholder="!" aria-label={t('dashboard.texts_v.prefix')} className={`${field} mt-2`} />
             <p className="mt-1 text-xs text-muted">{t('dashboard.texts_v.prefixHint', { prefix: pfx })}</p>
           </div>
           <div className="max-w-xs">
             <label className={label}><Languages size={12} className="mr-1 inline-block text-brand" />{t('dashboard.texts_v.botLanguage')}</label>
-            <select value={idioma} onChange={(e) => setIdioma(e.target.value)} className={`${field} mt-2`}>
+            <select value={idioma} onChange={(e) => setIdioma(e.target.value)} aria-label={t('dashboard.texts_v.botLanguage')} className={`${field} mt-2`}>
               <option value="en">English</option>
               <option value="es">Español</option>
             </select>
@@ -72,20 +95,7 @@ export default function TextsView({ dash }) {
           <h3 className="flex items-center gap-2 font-bold text-fg"><BookOpen size={18} className="text-brand" /> {t('dashboard.commands_v.guideTitle')}</h3>
           <p className="mt-1 text-sm text-muted">{t('dashboard.commands_v.guideDesc', { prefix: pfx })}</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {GUIA.map((grupo) => (
-            <div key={grupo.cat} className="rounded-2xl border border-line bg-bg p-4">
-              <p className="mb-3 text-sm font-bold text-fg">{grupo.icon} {t(`dashboard.commands_v.cat.${grupo.cat}`)}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {grupo.cmds.map(([nombre, tipo]) => (
-                  <span key={nombre} className="rounded-lg border border-line bg-card px-2 py-1 font-mono text-xs text-brand">
-                    {tipo === 's' ? '/' : pfx}{nombre}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <GuiaComandos catalogo={catalogo} t={t} />
         <p className="rounded-xl border border-line bg-bg px-3 py-2 text-xs text-muted">{t('dashboard.commands_v.legend', { prefix: pfx })}</p>
       </Card>
     </div>

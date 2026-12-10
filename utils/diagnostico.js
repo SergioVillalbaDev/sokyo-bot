@@ -74,6 +74,31 @@ const REFERENCIAS = [
     ['confesiones.canalEscrituraId', 'texto', 'com-confesiones', 'el canal donde se escriben las confesiones', 'the channel where confessions are written', (cfg) => !!(cfg?.confesiones?.activo && cfg.confesiones.escribirEnCanal)],
     ['solicitudes.canalId', 'texto', 'com-solicitudes', 'el canal de las solicitudes', 'the applications channel', activo('solicitudes.activo')],
     ['solicitudes.canalRevisionId', 'texto', 'com-solicitudes', 'el canal donde el staff revisa las solicitudes', 'the applications review channel', activo('solicitudes.activo')],
+    // CAL-0022: las funciones de juegos y crecimiento más nuevas.
+    ['casino.canalId', 'texto', 'com-casino', 'el canal del casino', 'the casino channel', activo('casino.activo')],
+    ['casino.anunciosId', 'texto', 'com-casino', 'el canal de los premios gordos del casino', 'the casino big wins channel', activo('casino.activo')],
+    ['combate.canalId', 'texto', 'com-casino', 'el canal del jefe semanal', 'the weekly boss channel', (cfg) => !!(cfg?.casino?.activo && cfg?.combate?.activo !== false)],
+    ['mascota.canalId', 'texto', 'com-mascota', 'el canal de la mascota del servidor', 'the server pet channel', activo('mascota.activo')],
+    ['mascota.rolCuidadorId', 'rolDar', 'com-mascota', 'el rol del cuidador del mes', 'the carer of the month role', activo('mascota.activo')],
+    ['temporadas.canalId', 'texto', 'com-temporadas', 'el canal del podio de las temporadas', 'the seasons podium channel', activo('temporadas.activo')],
+    ['temporadas.rolCampeonId', 'rolDar', 'com-temporadas', 'el rol del campeón de la temporada', 'the season champion role', activo('temporadas.activo')],
+    ['liga.canalId', 'texto', 'crec-liga', 'el canal de la Liga Sokyo', 'the Sokyo League channel', activo('liga.activo')],
+    ['bromas.canalId', 'texto', 'com-bromas', 'el canal de las bromas', 'the pranks channel', activo('bromas.activo')],
+    ['bromas.rolPayasoId', 'rolDar', 'com-bromas', 'el rol de payaso de las bromas', 'the prank clown role', activo('bromas.activo')],
+    ['coloresNombre.canalId', 'texto', 'roles-colores', 'el canal de los colores de nombre', 'the name colours channel', activo('coloresNombre.activo')],
+    ['coloresNombre.rolRequeridoId', 'rol', 'roles-colores', 'el rol que hace falta para elegir color', 'the role needed to pick a colour', activo('coloresNombre.activo')],
+    ['crecimiento.votos.canalId', 'texto', 'crec-votos', 'el canal de las gracias por votar', 'the vote thanks channel', activo('crecimiento.votos.activo')],
+    ['crecimiento.votos.rolId', 'rolDar', 'crec-votos', 'el rol de quien vota', 'the voter role', activo('crecimiento.votos.activo')],
+    ['crecimiento.red.canalId', 'texto', 'crec-red', 'el canal de la Red Sokyo', 'the Sokyo Network channel', activo('crecimiento.red.activo')],
+];
+// CAL-0022: roles que el bot da a CUALQUIERA (al entrar, al votar, al ganar…). Con permisos de staff no los reparte.
+const ROLES_PARA_CUALQUIERA = [
+    ['automod.cuentasNuevas.asignarRolId', 'mod-automod', 'el rol de cuarentena', 'the quarantine role', activo('automod.cuentasNuevas.activo')],
+    ['crecimiento.votos.rolId', 'crec-votos', 'el rol de quien vota', 'the voter role', activo('crecimiento.votos.activo')],
+    ['temporadas.rolCampeonId', 'com-temporadas', 'el rol del campeón de la temporada', 'the season champion role', activo('temporadas.activo')],
+    ['bromas.rolPayasoId', 'com-bromas', 'el rol de payaso de las bromas', 'the prank clown role', activo('bromas.activo')],
+    ['mascota.rolCuidadorId', 'com-mascota', 'el rol del cuidador del mes', 'the carer of the month role', activo('mascota.activo')],
+    ['cumpleanos.rolId', 'com-cumpleanos', 'el rol de cumpleaños', 'the birthday role', activo('cumpleanos.activo')],
 ];
 // Listas de roles que el bot da: [ruta de la lista, campo del id (o null), pestaña, nombre es, nombre en, ¿vaciar?].
 // Con «vaciar», arreglarlo deja el elemento sin rol en vez de quitarlo de la lista
@@ -85,6 +110,7 @@ const LISTAS_ROLES = [
     ['crecimiento.invitaciones.recompensas', 'rolId', 'crec-invitaciones', 'un rol de recompensa por invitar', 'an invite reward role'],
     ['solicitudes.formularios', 'rolId', 'com-solicitudes', 'un rol que se da al aceptar una solicitud', 'a role given when an application is accepted', true],
     ['opcionesEntrada.rolesExtra', null, 'seg-verificacion', 'un rol de más que se da al verificarse', 'an extra role given on verification'],
+    ['tienda.productos', 'rolId', 'com-tienda', 'un rol que se vende en la tienda', 'a role sold in the shop'],
 ];
 
 function leer(obj, ruta) {
@@ -241,6 +267,24 @@ async function diagnosticar(client, guildId, cfg, idioma) {
     medio(cfg?.confesiones?.activo && !cfg?.confesiones?.canalId, 'medio:confesiones', 'com-confesiones', 'Las confesiones están encendidas pero sin canal', 'Confessions are on but have no channel', 'Elige en qué canal se publican.', 'Choose which channel they’re posted in.');
     medio(cfg?.clanes?.activo && !cfg?.nivelesActivo, 'medio:clanes', 'config-niveles', 'Los clanes están encendidos pero los niveles no', 'Clans are on but levels are off', 'Los clanes suman puntos con la XP: activa los niveles.', 'Clans earn points from XP: turn on levels.');
     medio(cfg?.solicitudes?.activo && !(cfg?.solicitudes?.formularios || []).length, 'medio:solicitudes', 'com-solicitudes', 'Las solicitudes están encendidas pero no hay ningún formulario', 'Applications are on but there are no forms', 'Crea al menos un formulario con sus preguntas.', 'Create at least one form with its questions.');
+    // CAL-0022: juegos y crecimiento.
+    medio(cfg?.mascota?.activo && !cfg?.mascota?.canalId, 'medio:mascota', 'com-mascota', 'La mascota del servidor está encendida pero sin canal', 'The server pet is on but has no channel', 'Elige el canal donde vive (ahí salen la votación del huevo, los avisos y los saludos).', 'Choose the channel where it lives (the egg vote, notices and greetings go there).');
+    medio(cfg?.liga?.activo && !cfg?.liga?.canalId, 'medio:liga', 'crec-liga', 'La Liga Sokyo está encendida pero sin canal', 'The Sokyo League is on but has no channel', 'Elige dónde anunciar los combates y el cierre del mes.', 'Choose where to announce the battles and the end of the month.');
+    medio(cfg?.liga?.activo && cfg?.liga?.combates !== false && !cfg?.mascota?.activo, 'medio:liga-mascota', 'com-mascota', 'La Liga tiene combates pero la mascota del servidor está apagada', 'The League has battles but the server pet is off', 'Los combates de la Liga los hace la mascota: enciéndela o apaga los combates.', 'League battles are fought by the pet: turn it on or turn battles off.');
+    medio(cfg?.temporadas?.activo && !cfg?.temporadas?.canalId, 'medio:temporadas', 'com-temporadas', 'Las temporadas están encendidas pero sin canal', 'Seasons are on but have no channel', 'Elige dónde anunciar el podio (si no, nadie se entera de quién gana).', 'Choose where to announce the podium (otherwise nobody knows who won).');
+    medio(cfg?.temporadas?.activo && !cfg?.nivelesActivo, 'medio:temporadas-niveles', 'config-niveles', 'Las temporadas están encendidas pero los niveles no', 'Seasons are on but levels are off', 'Las temporadas cuentan la XP: activa los niveles.', 'Seasons count XP: turn on levels.');
+    medio(cfg?.coloresNombre?.activo && !(cfg?.coloresNombre?.colores || []).length, 'medio:colores', 'roles-colores', 'Los colores de nombre están encendidos pero no hay colores', 'Name colours are on but there are no colours', 'Añade al menos un color y pulsa «Publicar».', 'Add at least one colour and press “Publish”.');
+    medio(cfg?.coloresNombre?.activo && (cfg?.coloresNombre?.colores || []).length > 0 && !cfg?.coloresNombre?.mensajeId, 'medio:colores-publicar', 'roles-colores', 'Los colores de nombre no están publicados', 'Name colours aren’t published', 'Pulsa «Publicar» para que salga el mensaje con los botones.', 'Press “Publish” so the message with the buttons is posted.');
+    medio(cfg?.tienda?.activo && !(cfg?.tienda?.productos || []).some((x) => x?.activo !== false), 'medio:tienda', 'com-tienda', 'La tienda está encendida pero no vende nada', 'The shop is on but sells nothing', 'Añade un producto (un rol de color o un título) con su precio.', 'Add a product (a colour or title role) with its price.');
+    // Roles que el bot da a cualquiera con permisos de staff: el bot no los reparte (utils/permisos.js).
+    for (const [ruta, tab, es, en, cond] of ROLES_PARA_CUALQUIERA) {
+        const rol = cond(cfg) && leer(cfg, ruta) ? guild.roles.cache.get(leer(cfg, ruta)) : null;
+        if (!rol) continue;
+        comprobados++;
+        if (require('./permisos.js').errorRolPeligroso(rol)) {
+            add({ id: `peligro:${ruta}`, nivel: 'error', titulo: t(idioma, `El bot no da ${es}: «${rol.name}» tiene permisos de staff`, `The bot won’t give ${en}: “${rol.name}” has staff permissions`), detalle: t(idioma, 'Ese rol se le da a cualquiera, así que el bot no reparte uno que permita moderar o gestionar el servidor.', 'That role goes to anyone, so the bot won’t hand out one that can moderate or manage the server.'), solucion: t(idioma, 'Quítale esos permisos al rol en Discord o elige otro en su sección.', 'Remove those permissions from the role in Discord or pick another one in its section.'), tab, arreglo: null });
+        }
+    }
     // 2.0.0: solo si de verdad usa tickets (si no, el aviso asustaba en servidores que no los tienen).
     medio(!cfg?.rolStaffId && !!(cfg?.categoriaTicketsId || cfg?.panelTickets?.mensajeId), 'medio:staff', 'tickets-config', 'Los tickets no tienen rol de staff', 'Tickets have no staff role', 'Elige qué rol atiende los tickets (si no, solo los que pueden «Gestionar canales»).', 'Choose which role handles tickets (otherwise, only those who can “Manage channels”).');
 

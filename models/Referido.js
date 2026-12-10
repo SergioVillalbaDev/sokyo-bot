@@ -16,6 +16,8 @@ const ReferidoSchema = new mongoose.Schema({
     premio: { type: String, default: '' },                  // qué se dio («7 días Premium» / «oro»)
     fecha: { type: Date, default: Date.now },
     resueltoEn: { type: Date, default: null },
+    // canje premiado (CAL-0140): las cuentas que contaron (y el dueño). En 90 días no vuelven a contar para el mismo referidor.
+    cuentas: { type: [String], default: undefined },
 });
 ReferidoSchema.index({ codigo: 1 }, { unique: true, partialFilterExpression: { tipo: 'codigo' } });
 ReferidoSchema.index({ tipo: 1, referidorId: 1 });

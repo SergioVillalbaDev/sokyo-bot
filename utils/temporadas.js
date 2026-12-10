@@ -100,6 +100,13 @@ async function alEncender(guildId, antes, duracion, { guild = null } = {}) {
     return iniciarTemporada(guildId, duracion || antes?.duracion || 'mensual', numero, { guild });
 }
 
+// CAL-0138: lo mismo cuando se encienden por otro camino que su sección (Deshacer, importar o copiar
+// de otro servidor). `antes` = temporadas antes del cambio; `despues` = config ya guardada.
+async function siSeEncendieron(guildId, antes, despues, { guild = null } = {}) {
+    if (!despues?.temporadas?.activo || antes?.activo) return null;
+    return alEncender(guildId, antes || {}, despues.temporadas.duracion, { guild });
+}
+
 const loc = (cfg) => t(cfg, 'es-ES', 'en-US');
 
 function embedPodio(cfg, guild, lista, numero) {
@@ -186,4 +193,4 @@ async function barrerTemporadas(client) {
     }
 }
 
-module.exports = { finDeTemporada, oroPodio, ranking, posicion, iniciarTemporada, alEncender, cerrarTemporada, barrerTemporadas, embedPodio };
+module.exports = { finDeTemporada, oroPodio, ranking, posicion, iniciarTemporada, alEncender, siSeEncendieron, cerrarTemporada, barrerTemporadas, embedPodio };

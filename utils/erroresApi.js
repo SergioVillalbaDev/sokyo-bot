@@ -20,7 +20,7 @@ const EN = {
     'Este servidor ya tiene un plan para siempre: no hace falta pagar otro.': 'This server already has a lifetime plan: there’s no need to pay for another.',
     'Este servidor no tiene una suscripción que cambiar.': 'This server has no subscription to change.',
     'Ya tienes ese plan.': 'You already have that plan.',
-    'Los días tienen que ser 0 (para siempre) o más.': 'Days must be 0 (forever) or more.',
+    'Los días tienen que ser un número entero entre 1 y 3650 (o 0 para siempre).': 'Days must be a whole number between 1 and 3650 (or 0 for forever).',
     'Solo quien paga la suscripción, el dueño del servidor o un propietario del bot pueden cambiar el plan.': 'Only whoever pays for the subscription, the server owner or a bot owner can change the plan.',
     'Este cambio hay que confirmarlo en Stripe y su portal de facturación aún no deja cambiar de plan. Hazlo desde «Gestionar mi suscripción» o pide que se activen los cambios de plan en el portal de Stripe.': 'This change has to be confirmed in Stripe, and its billing portal doesn’t allow plan changes yet. Do it from “Manage my subscription” or ask for plan changes to be enabled in the Stripe portal.',
     'Tu suscripción está cancelada para el final del periodo: reactívala en «Gestionar mi suscripción» antes de cambiar de plan.': 'Your subscription is set to cancel at the end of the period: reactivate it in “Manage my subscription” before changing plan.',
@@ -117,6 +117,13 @@ const EN = {
     'Tipo de sanción no válido': 'Invalid sanction type',
     'Ticket no encontrado': 'Ticket not found',
     'Solo el propietario del bot puede hacer esto.': 'Only the bot owner can do this.',
+    'La copia de seguridad es una función Pro.': 'Backups are a Pro feature.',
+    // CAL-0090: textos del bot (utils/textosConfig.js)
+    'Algún texto no es válido': 'One of the texts isn’t valid',
+    'Algún texto es demasiado largo para Discord': 'One of the texts is too long for Discord',
+    'El botón necesita un texto': 'The button needs a text',
+    'El prefijo tiene que tener de 1 a 5 caracteres y sin espacios': 'The prefix must be 1 to 5 characters with no spaces',
+    'El color tiene que estar en formato #rrggbb': 'The colour must be in #rrggbb format',
     'Sin configuración': 'No configuration',
     'Reporte no encontrado': 'Report not found',
     'Pon una pregunta y al menos 2 opciones': 'Add a question and at least 2 options',
@@ -382,7 +389,33 @@ const EN = {
     'Elige un canal donde publicarlo': 'Pick a channel to post it in',
     'Espera un par de segundos': 'Wait a couple of seconds',
     'Todavía no hay mascota': 'There’s no pet yet',
+    // CAL-0109: eventos de Discord (utils/eventosDiscord.js) y avisos de directos (utils/directos.js)
+    'Elige un canal de escenario para el evento de Discord': 'Pick a stage channel for the Discord event',
+    'Elige un canal de voz para el evento de Discord': 'Pick a voice channel for the Discord event',
+    'El bot necesita el permiso «Gestionar eventos» en el servidor': 'The bot needs the “Manage Events” permission on the server',
+    'Twitch: TWITCH_CLIENT_ID o TWITCH_CLIENT_SECRET no son válidos': 'Twitch: TWITCH_CLIENT_ID or TWITCH_CLIENT_SECRET aren’t valid',
+    'Escribe el nombre del canal de Twitch o su enlace (twitch.tv/…)': 'Type the Twitch channel name or its link (twitch.tv/…)',
+    'Ese canal de Twitch no existe': 'That Twitch channel doesn’t exist',
+    'Escribe el enlace del canal de YouTube, su @usuario o su ID (UC…)': 'Type the YouTube channel link, its @handle or its ID (UC…)',
+    'No encuentro ese canal de YouTube': 'I can’t find that YouTube channel',
+    'Escribe el nombre del canal de Kick o su enlace (kick.com/…)': 'Type the Kick channel name or its link (kick.com/…)',
+    'Ese canal de Kick no existe': 'That Kick channel doesn’t exist',
+    'Escribe el nombre de la comunidad de Reddit (r/…) o su enlace': 'Type the Reddit community name (r/…) or its link',
+    'No encuentro esa comunidad de Reddit (¿es privada?)': 'I can’t find that Reddit community (is it private?)',
+    'Pega la dirección completa del RSS (https://…)': 'Paste the full RSS address (https://…)',
+    'Esa dirección no es un RSS (busca el enlace «RSS» o «Feed» de la web)': 'That address isn’t an RSS feed (look for the site’s “RSS” or “Feed” link)',
+    'Elige Twitch, YouTube, Kick, Reddit o RSS': 'Pick Twitch, YouTube, Kick, Reddit or RSS',
+    'Esa dirección no está permitida': 'That address isn’t allowed',
+    'No puedo leer esa dirección': 'I can’t read that address',
 };
+
+// CAL-0109: errores con una parte que cambia (un número, el mensaje de Discord). [patrón, traducción con $1…].
+const PATRONES = [
+    [/^Discord no ha aceptado el evento \((.*)\)$/s, 'Discord didn’t accept the event ($1)'],
+    [/^(Twitch|YouTube|YouTube API|Kick) respondió (\d+)$/, '$1 answered $2'],
+    [/^La web respondió (\d+)$/, 'The website answered $1'],
+    [/^Como mucho (\d+) fuentes por servidor$/, 'At most $1 sources per server'],
+];
 
 // Códigos internos (el panel los interpreta) y mensajes que ya están en inglés: no se tocan.
 const NO_TRADUCIR = new Set([
@@ -391,7 +424,12 @@ const NO_TRADUCIR = new Set([
     'A job search is already running for you — wait for it to finish.',
 ]);
 
-const traducirError = (texto) => (typeof texto === 'string' && EN[texto]) || texto;
+function traducirError(texto) {
+    if (typeof texto !== 'string') return texto;
+    if (EN[texto]) return EN[texto];
+    for (const [re, en] of PATRONES) if (re.test(texto)) return texto.replace(re, en);
+    return texto;
+}
 
 // Middleware: con el panel en inglés, el `error` de las respuestas JSON sale traducido.
 function middlewareErrores(req, res, next) {
@@ -399,12 +437,17 @@ function middlewareErrores(req, res, next) {
     if (lang !== 'en') return next();
     const json = res.json.bind(res);
     res.json = (cuerpo) => {
-        if (cuerpo && typeof cuerpo === 'object' && !Array.isArray(cuerpo) && typeof cuerpo.error === 'string' && EN[cuerpo.error]) {
-            cuerpo = { ...cuerpo, error: EN[cuerpo.error] };
+        if (cuerpo && typeof cuerpo === 'object' && !Array.isArray(cuerpo)) {
+            // `error` y, en Eventos, `errorDiscord` (el evento se creó pero Discord no lo aceptó).
+            for (const campo of ['error', 'errorDiscord']) {
+                if (typeof cuerpo[campo] !== 'string') continue;
+                const en = traducirError(cuerpo[campo]);
+                if (en !== cuerpo[campo]) cuerpo = { ...cuerpo, [campo]: en };
+            }
         }
         return json(cuerpo);
     };
     next();
 }
 
-module.exports = { EN, NO_TRADUCIR, traducirError, middlewareErrores };
+module.exports = { EN, NO_TRADUCIR, PATRONES, traducirError, middlewareErrores };
