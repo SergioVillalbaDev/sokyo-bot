@@ -302,6 +302,16 @@ function elegirPonderado(lista, n, pesos) {
     return out;
 }
 
+// Quienes ya han ganado este sorteo (los de ahora y los de repeticiones anteriores).
+function yaGanaron(s) {
+    return new Set([...(s.ganadoresAnteriores || []), ...(s.ganadoresSeleccionados || []).map((g) => g.id)].map(String));
+}
+// ¿Queda alguien que no haya ganado ya para «Repetir»?
+function quedanParaRepetir(s) {
+    const ya = yaGanaron(s);
+    return (s.participantes || []).some((id) => !ya.has(String(id)));
+}
+
 // Termina un sorteo: elige ganadores, edita el mensaje y los anuncia.
 // reroll=true vuelve a elegir entre los participantes (sorteo ya finalizado).
 async function finalizarSorteo(client, s, { reroll = false } = {}) {
@@ -332,6 +342,12 @@ async function finalizarSorteo(client, s, { reroll = false } = {}) {
         validos = s.participantes.filter((id) => (totales.get(id) || 0) >= s.invitacionesMin);
     }
 
+    // CAL-0041: al repetir, los que ya ganaron no vuelven a entrar (antes salía el mismo la mitad de las veces).
+    if (reroll) {
+        const ya = yaGanaron(s);
+        validos = validos.filter((id) => !ya.has(id));
+        s.ganadoresAnteriores = [...ya];
+    }
     const ids = elegirPonderado(validos, Math.max(1, s.ganadores), pesos);
     const ganadores = [];
     for (const id of ids) {
@@ -729,6 +745,24 @@ async function publicarPanelPresentacion(client, guildId, cfg, { soloEditar = fa
     } catch (e) { console.error('Panel presentación:', e.message); return false; }
 }
 
+// Quita el mensaje «Preséntate» de un canal (al apagarlas o cambiar de canal; CAL-0043).
+async function quitarPanelPresentacion(client, canalId, mensajeId) {
+    if (!canalId || !mensajeId) return false;
+    const canal = await client.channels.fetch(canalId).catch(() => null);
+    const msg = canal?.messages ? await canal.messages.fetch(mensajeId).catch(() => null) : null;
+    if (!msg) return false;
+    await msg.delete();
+    return true;
+}
+
+// ¿Vale este botón/formulario «Preséntate»? Solo con las presentaciones encendidas y, si es el botón, en el canal
+// donde está ahora (CAL-0043: el de un canal viejo seguía funcionando).
+function presentacionAbierta(pres, interaction, { comprobarCanal = true } = {}) {
+    if (!pres || !pres.activo || !pres.canalIntro) return false;
+    if (comprobarCanal && interaction.channelId && interaction.channelId !== pres.canalIntro) return false;
+    return true;
+}
+
 // Botón "Presentarme" → abre el modal. En modo 'plantilla' es un único campo
 // rellenable; en modo 'preguntas', un campo por pregunta (máx. 5, límite Discord).
 async function abrirModalPresentacion(interaction) {
@@ -737,6 +771,9 @@ async function abrirModalPresentacion(interaction) {
         const guildId = interaction.customId.split(':')[1];
         const cfg = await ServidorConfig.findOne({ guildId }).select('presentaciones').lean();
         const pres = cfg?.presentaciones || {};
+        if (guildId !== interaction.guildId || !presentacionAbierta(pres, interaction)) {
+            return interaction.reply({ content: t(idioma, '🔒 Las presentaciones ya no se reciben por aquí.', '🔒 Introductions aren’t taken here any more.'), flags: 64 });
+        }
         const modal = new ModalBuilder().setCustomId(`intro_modal:${guildId}`).setTitle(t(idioma, 'Tu presentación', 'Your intro'));
 
         if (pres.modo === 'plantilla') {
@@ -798,6 +835,11 @@ async function procesarPresentacion(interaction) {
         const guildId = interaction.customId.split(':')[1];
         const cfg = await ServidorConfig.findOne({ guildId }).lean();
         const pres = cfg?.presentaciones || {};
+        // Si las apagaron mientras escribía, no se recibe (el formulario se abre en el canal, pero se envía de vuelta
+        // desde ese mismo sitio: solo se mira que sigan encendidas).
+        if (guildId !== interaction.guildId || !presentacionAbierta(pres, interaction, { comprobarCanal: false })) {
+            return interaction.reply({ content: t(idioma, '🔒 Las presentaciones están cerradas ahora mismo: no se ha enviado.', '🔒 Introductions are closed right now: it wasn’t sent.'), flags: 64 });
+        }
         const modoPlantilla = pres.modo === 'plantilla';
 
         const respuestas = [];
@@ -1109,7 +1151,7 @@ module.exports = {
     // encuestas
     publicarEncuesta, manejarVotoEncuesta, cerrarEncuesta,
     // sorteos
-    publicarSorteo, manejarEntradaSorteo, finalizarSorteo,
+    publicarSorteo, manejarEntradaSorteo, finalizarSorteo, quedanParaRepetir,
     // eventos
     publicarEvento, manejarAvisoEvento,
     // sugerencias
@@ -1117,7 +1159,7 @@ module.exports = {
     publicarPanelSugerencias, quitarPanelSugerencias, contenidoPanelSugerencias, defectoPanelSugerencias, panelesSugerenciaEnCanal,
     abrirModalSugerencia, procesarModalSugerencia,
     // presentaciones
-    publicarPanelPresentacion, contenidoPanelPresentacion, defectoPanelPresentacion,
+    publicarPanelPresentacion, contenidoPanelPresentacion, defectoPanelPresentacion, quitarPanelPresentacion, presentacionAbierta,
     abrirModalPresentacion, procesarPresentacion,
     revisarPresentacion, manejarRevisionPresentacion, rellenarAvisoPresentacion, RECHAZO_FABRICA,
     refrescarPublicado,

@@ -57,10 +57,10 @@ module.exports = {
         // 2.0.0: lo siguiente que más da cada día es votar (oro + cofre gratis).
         const web = new ActionRowBuilder();
         if (r.ok && r.bienvenida) web.addComponents(new ButtonBuilder().setCustomId(`pse:tk:cofre_basico:${interaction.user.id}`).setStyle(ButtonStyle.Success).setEmoji('📦').setLabel(t(cfg, 'Abrir mi cofre gratis', 'Open my free chest')));
-        web.addComponents(
-            new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(require('../utils/votos.js').urlVoto(client.user.id)).setEmoji('🗳️').setLabel(t(cfg, 'Votar: +oro y cofre gratis', 'Vote: +gold and free chest')),
-            botonWeb(cfg, 'inicio', t(cfg, 'Mi cuenta', 'My account')),
-        );
+        // CAL-0040: el botón de votar solo promete premios si top.gg está configurado (si no, el voto no llega).
+        const votos = require('../utils/votos.js');
+        if (votos.webhookConfigurado()) web.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(votos.urlVoto(client.user.id)).setEmoji('🗳️').setLabel(t(cfg, 'Votar: +oro y cofre gratis', 'Vote: +gold and free chest')));
+        web.addComponents(botonWeb(cfg, 'inicio', t(cfg, 'Mi cuenta', 'My account')));
         // 2.3.0: primero la respuesta (Discord da 3 s) y luego, en la misma, lo que te queda de hoy (carta gratis,
         // granja, tirada del casino, tu mascota) y tu menú, a un clic.
         await interaction.reply({ embeds: [embed], components: [web], files: png ? [new AttachmentBuilder(png, { name: 'diario.png' })] : [] });

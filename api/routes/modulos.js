@@ -13,6 +13,7 @@ const Solicitud = require('../../models/Solicitud.js');
 const MensajeFijo = require('../../models/MensajeFijo.js');
 const Log = require('../../models/Log.js');
 const { errorRolesNuevos } = require('../../utils/permisos.js');
+const { esEmojiValido } = require('../../utils/embeds.js');
 
 const MAX_FIJOS = 15;
 const MAX_CONTADORES = 6;
@@ -355,9 +356,11 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso }) => {
                     vistos.add(id);
                     const rol = rolDe(guild, f.rolId || null);
                     if (rol === false) return res.status(400).json({ error: `El rol del formulario «${nombre}» no existe o no se puede dar` });
+                    const emoji = texto(f.emoji, 64).trim();
+                    if (emoji && !esEmojiValido(emoji)) return res.status(400).json({ error: 'El emoji de un formulario no vale: elige uno de la lista (por ejemplo 📝) o uno del servidor', codigo: 'emoji', formulario: id });
                     forms.push({
                         id, nombre,
-                        emoji: texto(f.emoji, 64).trim() || '📝',
+                        emoji: emoji || '📝',
                         descripcion: texto(f.descripcion, 200),
                         preguntas: (Array.isArray(f.preguntas) ? f.preguntas : []).map((p) => texto(p, 300).trim()).filter(Boolean).slice(0, 5),
                         rolId: rol || null,

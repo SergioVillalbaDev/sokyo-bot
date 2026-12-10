@@ -13,7 +13,8 @@ module.exports = {
         .setContexts(InteractionContextType.Guild),
 
     async execute(interaction, client, cfg) {
-        const idioma = cfg?.idioma || 'en';
+        // CAL-0064: en el idioma de quien la abre.
+        const idioma = await require('../utils/preferencias.js').idiomaInteraccion(interaction, cfg).catch(() => cfg?.idioma || 'en');
         const v = await tienda.vista(interaction.guild, cfg, interaction.member, idioma);
         await interaction.reply({ ...v, flags: 64, allowedMentions: { parse: [] } });
     },

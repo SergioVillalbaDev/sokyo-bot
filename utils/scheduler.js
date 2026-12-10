@@ -42,27 +42,43 @@ function proximaFecha(desde, repetir, dia = null) {
     return d;
 }
 
+// Por qué no ha salido un anuncio, en una palabra que el panel explica (dashboard.anuncios_v.fallos.*).
+function motivoFalloAnuncio(e) {
+    if (e && (e.code === 50013 || e.code === 50001)) return 'permisos';
+    if (e && (e.code === 50035 || e.code === 50006 || e.code === 40005)) return 'contenido';
+    if (e && e.code === 10003) return 'canal';
+    return 'otro';
+}
+
 // Publica los anuncios cuya fecha ya llegó. Reprograma los recurrentes.
 async function enviarAnunciosPendientes(client) {
     const ahora = new Date();
-    const pendientes = await AnuncioProgramado.find({ enviado: false, fechaEnvio: { $lte: ahora } });
+    const pendientes = await AnuncioProgramado.find({ enviado: false, fallido: { $ne: true }, fechaEnvio: { $lte: ahora } });
     for (const a of pendientes) {
+        // CAL-0047: antes un fallo se marcaba igual como enviado y nadie se enteraba. Ahora se apunta el motivo.
+        let error = null;
         try {
             const canal = await client.channels.fetch(a.canalId).catch(() => null);
-            if (canal && canal.isTextBased()) {
+            if (!canal || !canal.isTextBased()) error = 'canal';
+            else {
                 const cfg = await ServidorConfig.findOne({ guildId: a.guildId }).lean().catch(() => null);
                 const payload = construirMensaje(a.contenido, a.embed, UPLOADS_DIR, cfg);
                 if (payload.content || payload.embeds) await canal.send(payload);
+                else error = 'vacio';
             }
         } catch (e) {
+            error = motivoFalloAnuncio(e);
             console.error('Error enviando anuncio programado:', e.message);
         }
-        // Recurrente: avanza la fecha al próximo turno (saltando los perdidos). Si no, lo marca enviado.
+        if (error) { a.error = error; a.errorFecha = new Date(); } else { a.ultimoEnvio = new Date(); a.error = null; }
+        // Recurrente: avanza la fecha al próximo turno (saltando los perdidos). Si no, enviado o fallido.
         if (['diario', 'semanal', 'mensual'].includes(a.repetir)) {
             if (a.repetir === 'mensual' && !a.diaMes) a.diaMes = new Date(a.fechaEnvio).getUTCDate();
             let next = proximaFecha(a.fechaEnvio, a.repetir, a.diaMes);
             while (next && next.getTime() <= Date.now()) next = proximaFecha(next, a.repetir, a.diaMes);
             a.fechaEnvio = next;
+        } else if (error) {
+            a.fallido = true;
         } else {
             a.enviado = true;
         }
@@ -261,4 +277,4 @@ function iniciarProgramador(client, intervaloMs = 30 * 1000) {
     setInterval(tickResumen, 30 * 60 * 1000);
 }
 
-module.exports = { proximaFecha, iniciarProgramador, enviarAnunciosPendientes, enviarRecordatoriosPendientes };
+module.exports = { proximaFecha, iniciarProgramador, enviarAnunciosPendientes, enviarRecordatoriosPendientes, motivoFalloAnuncio };

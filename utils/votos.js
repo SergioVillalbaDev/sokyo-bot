@@ -138,8 +138,22 @@ async function premiarEnServidor(client, cfg, userId, oro, proximo) {
     return true;
 }
 
+// CAL-0058: dos avisos de top.gg a la vez (reintento mientras el primero aún trabaja) pasaban los dos el «¿ya votó?»
+// antes de que ninguno lo apuntara, y se pagaba dos veces. Los votos de la misma persona van en fila (la API y el bot
+// son el mismo proceso): el segundo ya ve el voto apuntado y sale como «repetido».
+const enFila = new Map();
+function procesarVoto(client, datos) {
+    const k = String(datos?.userId || '');
+    const antes = enFila.get(k) || Promise.resolve();
+    const este = antes.catch(() => {}).then(() => procesarVotoYa(client, datos));
+    const cola = este.catch(() => {});
+    enFila.set(k, cola);
+    cola.then(() => { if (enFila.get(k) === cola) enFila.delete(k); });
+    return este;
+}
+
 // Un voto que llega de top.gg. Devuelve qué se hizo (para el registro y los tests).
-async function procesarVoto(client, { userId, finde, prueba }) {
+async function procesarVotoYa(client, { userId, finde, prueba }) {
     if (prueba) return { estado: 'prueba' };
     // top.gg reintenta el webhook si tardamos: un voto de la misma persona en las
     // últimas horas es el mismo (no se puede votar más de una vez cada 12 h).

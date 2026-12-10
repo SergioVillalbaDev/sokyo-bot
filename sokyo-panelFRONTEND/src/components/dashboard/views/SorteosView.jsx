@@ -103,6 +103,17 @@ export default function SorteosView({ dash }) {
     if (!r?.error) vaciar();
   };
 
+  // «Repetir sorteo»: pregunta antes y dice qué ha pasado (los que ya ganaron no vuelven a salir).
+  const [repetido, setRepetido] = useState({ id: null, texto: '', error: false });
+  const repetir = async (s) => {
+    if (!window.confirm(t('dashboard.sorteos_v.confirmReroll', { nombre: s.nombre }))) return;
+    setRepetido({ id: s._id, texto: '', error: false });
+    const r = await rerollSorteo(s._id);
+    setRepetido(r?.error
+      ? { id: s._id, texto: r.error, error: true }
+      : { id: s._id, texto: t('dashboard.sorteos_v.rerollOk'), error: false });
+  };
+
   const nombreCanal = (id) => (canales.find((c) => c.id === id) || {}).nombre || id;
   const nombreRol = (id) => (roles.find((r) => r.id === id) || {}).nombre || id;
 
@@ -195,7 +206,7 @@ export default function SorteosView({ dash }) {
                     <div className="flex shrink-0 gap-2">
                       <button
                         type="button"
-                        onClick={() => terminarSorteo(s._id)}
+                        onClick={() => { if (window.confirm(t('dashboard.sorteos_v.confirmEnd', { nombre: s.nombre }))) terminarSorteo(s._id); }}
                         title={t('dashboard.sorteos_v.endNow')}
                         className="rounded-xl border border-line px-2.5 py-2 text-brand transition-colors hover:bg-brand/10"
                       >
@@ -230,6 +241,9 @@ export default function SorteosView({ dash }) {
                     <Gift size={13} className="shrink-0 opacity-50" /> {s.nombre}
                   </p>
                   <p className="mt-0.5 text-xs text-muted">{t('dashboard.sorteos_v.prize')}: {s.premio}</p>
+                  {repetido.id === s._id && repetido.texto && (
+                    <p role="status" className={`mt-1 text-xs font-semibold ${repetido.error ? 'text-danger' : 'text-success'}`}>{repetido.texto}</p>
+                  )}
                   {s.ganadoresSeleccionados?.length > 0 && (
                     <p className="mt-1 text-xs font-semibold text-success">
                       <Trophy size={11} className="mr-1 inline" />
@@ -240,7 +254,7 @@ export default function SorteosView({ dash }) {
                 <div className="flex shrink-0 gap-2">
                   <button
                     type="button"
-                    onClick={() => rerollSorteo(s._id)}
+                    onClick={() => repetir(s)}
                     title={t('dashboard.sorteos_v.reroll')}
                     className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand"
                   >

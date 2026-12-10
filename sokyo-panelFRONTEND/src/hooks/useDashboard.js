@@ -1184,9 +1184,14 @@ export function useDashboard() {
     try { const res = await apiFetch(`/api/sorteos/${id}/terminar`, { method: 'POST' }); if (res.ok) await cargarSorteos(); }
     catch (error) { console.error('Error terminando sorteo:', error); }
   };
+  // Devuelve { ok, ganadores } o { error } (CAL-0041: p. ej. si ya han ganado todos).
   const rerollSorteo = async (id) => {
-    try { const res = await apiFetch(`/api/sorteos/${id}/reroll`, { method: 'POST' }); if (res.ok) await cargarSorteos(); }
-    catch (error) { console.error('Error haciendo reroll:', error); }
+    try {
+      const res = await apiFetch(`/api/sorteos/${id}/reroll`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) { await cargarSorteos(); return { ok: true, ganadores: data.ganadores || [] }; }
+      return { error: data.error || 'No se pudo repetir' };
+    } catch (error) { console.error('Error haciendo reroll:', error); return { error: 'Network error' }; }
   };
   const eliminarSorteo = async (id) => {
     try { const res = await apiFetch(`/api/sorteos/${id}`, { method: 'DELETE' }); if (res.ok) await cargarSorteos(); }

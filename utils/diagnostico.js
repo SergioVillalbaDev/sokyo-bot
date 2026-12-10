@@ -277,6 +277,17 @@ async function diagnosticar(client, guildId, cfg, idioma) {
         add({ id: 'perm:apodos', nivel: 'aviso', titulo: t(idioma, 'El bot no puede poner «[AFK]» en los apodos', 'The bot can’t add “[AFK]” to nicknames'), detalle: t(idioma, 'Le falta el permiso «Gestionar apodos».', 'It’s missing the “Manage nicknames” permission.'), solucion: t(idioma, 'Pulsa «Dar los permisos» o apaga esa opción en «Ausente y traducir».', 'Press “Grant permissions” or turn that option off in “Away & translate”.'), tab: 'prod-ausente', arreglo: url ? { accion: 'invitar', url } : null });
     }
 
+    // 3.c) CAL-0018: el autorol da el rol de acceso de la verificación encendida (se la saltaría). El bot ya no lo da
+    // al entrar, pero el staff tiene que saberlo.
+    comprobados++;
+    {
+        const { quitados } = require('./puertaEntrada.js').autoRolesSinAcceso(cfg, cfg?.autoRoles || []);
+        if (quitados.length) {
+            const nombre = guild.roles.cache.get(quitados[0])?.name || quitados[0];
+            add({ id: 'autorol:acceso', nivel: 'aviso', titulo: t(idioma, `El autorol tiene el rol de acceso «${nombre}»`, `The autorole includes the access role “${nombre}”`), detalle: t(idioma, 'Ese rol es el que da la verificación. Si el autorol lo diera al entrar, cualquiera se saltaría la verificación, así que el bot NO lo da al entrar: solo al verificarse.', 'That role is the one verification gives. If the autorole gave it on join, anyone would skip verification, so the bot does NOT give it on join: only after verifying.'), solucion: t(idioma, 'Quítalo del autorol (Roles → Autorol) o apaga la verificación si no la quieres.', 'Remove it from the autorole (Roles → Autorole) or turn verification off if you don’t want it.'), tab: 'roles-autorol', arreglo: null });
+        }
+    }
+
     // 4) La música (el servidor de música lo pone en marcha el dueño del bot).
     comprobados++;
     try {

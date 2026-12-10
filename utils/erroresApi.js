@@ -4,6 +4,14 @@
 // test/erroresApi.test.js comprueba que TODOS los errores fijos del código tienen aquí su
 // traducción: si añades un `error: '…'` nuevo, añádelo también aquí.
 const EN = {
+    // Revisión de Comunidad (CAL-0041/0042/0043/0046/0047)
+    'El bot no ha podido publicarlo en ese canal: comprueba que puede verlo, escribir y mandar enlaces/imágenes ahí. No se ha creado nada.': 'The bot couldn’t post it in that channel: check it can see it, write and send links/images there. Nothing has been created.',
+    'El emoji de un formulario no vale: elige uno de la lista (por ejemplo 📝) o uno del servidor': 'A form’s emoji isn’t valid: pick one from the list (e.g. 📝) or one of the server’s',
+    'El emoji de la gota no vale: elige uno de la lista (por ejemplo 🪙) o uno del servidor': 'The drop’s emoji isn’t valid: pick one from the list (e.g. 🪙) or one of the server’s',
+    'Discord ha rechazado el mensaje: revisa los nombres y emojis de los formularios': 'Discord rejected the message: check the forms’ names and emojis',
+    'Has llegado al máximo de anuncios programados de tu plan: borra alguno o sube a Pro.': 'You’ve reached your plan’s limit of scheduled announcements: delete one or upgrade to Pro.',
+    'El sorteo aún no ha terminado': 'The giveaway hasn’t ended yet',
+    'Ya han ganado todos los participantes: no queda nadie para un nuevo ganador': 'Every participant has already won: there’s nobody left for a new winner',
     // 2.6.3: rol de soporte de los tickets (CAL-0003, api/server.js → /reglas)
     'Solo un administrador del servidor puede cambiar el rol de soporte (también da acceso al panel)': 'Only a server admin can change the support role (it also gives access to the panel)',
     'Ese rol no se puede usar como rol de soporte (no existe, es @everyone o es de una integración)': 'That role can’t be the support role (it doesn’t exist, it’s @everyone or it belongs to an integration)',
