@@ -45,3 +45,8 @@ Después: CALIDAD re-puntúa lo cambiado y PROBADOR prueba las zonas tocadas.
   (mapa sin `loading=lazy`, con alt descriptivo y enlace para verlo en grande; sigue siendo PNG), CAL-0119 (`hreflang` +
   canonical por idioma en /ayuda, /estado, /novedades y /servidores: `documento({ idiomas: true })`). npm test 0 fallos.
 - **Siguiente turno: CALIDAD** (re-puntuar W01-W05 y lo tocado en 2.6.7/tanda 6) → luego PRINCIPAL (desplegar 2.6.8 desde ~18:50).
+
+## 10-12 ~18:15 UTC · CALIDAD pasada 3
+- Media 7,9 → 8,5; 35/70 secciones ≥9; 0 graves/medios abiertos. Nuevos leves CAL-0145…0149 (ver calidad/2026-12-10_1805.md).
+- **Siguiente turno: PRINCIPAL** → desplegar 2.6.8 (tanda 6 ya hecha) + CAL-0146, CAL-0149, CAL-0145 → luego PRINCIPAL (CAL-0148, 0087, 0147)
+  → PROBADOR → …
