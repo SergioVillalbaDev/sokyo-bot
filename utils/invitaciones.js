@@ -334,7 +334,8 @@ async function recompensar(guild, invitadorId, cfg) {
     const roles = recompensas
         .filter((r) => r.invitaciones <= validas)
         .map((r) => guild.roles.cache.get(r.rolId))
-        .filter((rol) => rol && rol.editable && !miembro.roles.cache.has(rol.id));
+        // Nunca un rol con permisos de staff (CAL-0029): se gana invitando gente.
+        .filter((rol) => rol && rol.editable && !miembro.roles.cache.has(rol.id) && !require('./permisos.js').errorRolPeligroso(rol));
     if (roles.length) {
         await miembro.roles.add(roles, t(cfg, `Recompensa por ${validas} invitaciones`, `Reward for ${validas} invites`))
             .catch((e) => console.error('Rol por invitaciones:', e.message));

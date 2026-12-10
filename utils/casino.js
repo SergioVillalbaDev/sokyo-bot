@@ -89,8 +89,8 @@ async function apostar({ guildId, canalId, userId, cfg, juego, cantidad }) {
     return { jugada, saldo };
 }
 
-// Cierra una jugada: paga, devuelve un poco si llevas compañero con «vuelta», apunta
-// los números y anuncia los premios gordos.
+// Cierra una jugada: paga, devuelve un poco si llevas compañero con «vuelta» (con el tope de cada juego
+// y nada en los de grupo: C.vueltaDe), apunta los números y anuncia los premios gordos.
 async function cobrarJugada(client, cfg, jugada, premio, detalle = null) {
     premio = Math.max(0, Math.floor(premio));
     const r = await JugadaCasino.findOneAndUpdate({ _id: jugada._id, estado: 'en_curso' }, { $set: { estado: 'hecha', premio, mult: jugada.apuesta ? Math.round((premio / jugada.apuesta) * 100) / 100 : 0, detalle } }, { returnDocument: 'after' });
@@ -98,9 +98,9 @@ async function cobrarJugada(client, cfg, jugada, premio, detalle = null) {
     const economia = require('./economia.js');
     const perdida = Math.max(0, jugada.apuesta - premio);
     let vuelta = 0;
-    if (perdida > 0) {
+    if (perdida > 0 && C.topeVuelta(jugada.juego, detalle) > 0) {
         const v = await require('./cofres.js').ventajasUsuario(jugada.guildId, jugada.userId).catch(() => null);
-        if (v?.vuelta) vuelta = Math.floor(perdida * v.vuelta);
+        if (v?.vuelta) vuelta = C.vueltaDe(jugada.juego, perdida, v.vuelta, detalle);
     }
     if (premio + vuelta > 0) await economia.en(jugada.guildId).darOro(jugada.userId, premio + vuelta);
     const hoy = hoyClave();
@@ -191,9 +191,11 @@ async function tragaperras({ interaction, client, cfg, idioma, cantidad, gratis 
     }
     const base = gratis ? 100 : cantidad;
     const r = C.tirarTragaperras();
-    // Al bote: un 2 % de cada tirada de pago.
+    // Al bote: un 2 % de cada tirada de pago, redondeado hacia abajo (antes era como mínimo 1: con la apuesta
+    // mínima de 10 iba al bote un 10 % y la tragaperras devolvía más de lo apostado a la larga).
     let bote = await CasinoBote.findOneAndUpdate({ guildId }, { $setOnInsert: { bote: BOTE_INICIAL } }, { upsert: true, returnDocument: 'after' });
-    if (!gratis) bote = await CasinoBote.findOneAndUpdate({ guildId }, { $inc: { bote: Math.max(1, Math.round(cantidad * BOTE_PARTE)) } }, { returnDocument: 'after' });
+    const alBote = gratis ? 0 : Math.floor(cantidad * BOTE_PARTE);
+    if (alBote > 0) bote = await CasinoBote.findOneAndUpdate({ guildId }, { $inc: { bote: alBote } }, { returnDocument: 'after' });
     let premio = Math.floor(base * r.mult);
     let boteGanado = 0;
     if (r.bote) {

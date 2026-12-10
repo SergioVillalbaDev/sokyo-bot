@@ -5,8 +5,8 @@
 // verificación), respetando exclusividad, límite, "no quitar" y temporales.
 // ============================================================================
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, AttachmentBuilder } = require('discord.js');
-const fs = require('fs');
 const path = require('path');
+const { rutaSubida } = require('./embeds.js');
 const RolTemporal = require('../models/RolTemporal.js');
 const { getConfigCached } = require('./config.js');
 const { t } = require('./i18n.js');
@@ -108,13 +108,13 @@ async function publicarPanel(client, panel) {
     // Imagen subida: la adjuntamos al mensaje y la referenciamos con attachment://.
     // (Así Discord la muestra aunque la API esté en localhost.)
     let tieneAdjunto = false;
-    if (panel.imagenArchivo) {
-        const ruta = path.join(UPLOADS_DIR, panel.imagenArchivo);
-        if (fs.existsSync(ruta)) {
-            embeds[0].setImage(`attachment://${panel.imagenArchivo}`);
-            payload.files = [new AttachmentBuilder(ruta, { name: panel.imagenArchivo })];
-            tieneAdjunto = true;
-        }
+    // Solo un archivo de verdad dentro de /uploads (nunca «../../.env»): rutaSubida lo comprueba.
+    const ruta = panel.imagenArchivo ? rutaSubida(UPLOADS_DIR, panel.imagenArchivo) : null;
+    if (ruta) {
+        const nombre = path.basename(ruta);
+        embeds[0].setImage(`attachment://${nombre}`);
+        payload.files = [new AttachmentBuilder(ruta, { name: nombre })];
+        tieneAdjunto = true;
     }
 
     let mensaje = panel.messageId ? await canal.messages.fetch(panel.messageId).catch(() => null) : null;

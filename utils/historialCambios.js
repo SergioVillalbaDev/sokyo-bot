@@ -47,8 +47,9 @@ const raiz = (ruta) => String(ruta).split('.')[0];
 const seccionDe = (ruta) => SECCION[raiz(ruta)] || 'inicio';
 
 // Ajustes que no se pueden deshacer desde aquí (dar o quitar acceso al panel lo
-// decide solo un administrador, en su sección).
-const NO_DESHACER = new Set(['rolesPanelAcceso', 'rolesModeracion', 'accesoAreas']);
+// decide solo un administrador, en su sección). El rol de soporte de los tickets
+// también entra al panel (CAL-0003).
+const NO_DESHACER = new Set(['rolesPanelAcceso', 'rolesModeracion', 'accesoAreas', 'rolStaffId']);
 
 const firma = (v) => JSON.stringify(v === undefined ? null : v);
 const valor = (obj, ruta) => { const v = leerRuta(obj, ruta); return v === undefined ? null : v; };
@@ -70,7 +71,7 @@ function guildDeLaPeticion(req) {
     // «Copiar a otro servidor»: lo que cambia es el de destino.
     if (/^\/config\/\d{15,22}\/copiar$/.test(req.path) && typeof req.body?.destino === 'string') return req.body.destino;
     return req.query?.guildId
-        || (req.path.match(/^\/[a-z-]+\/(\d{15,22})(?:\/|$)/) || [])[1]
+        || (req.path.match(/^\/[a-z-]+\/(\d{15,22})(?:\/|$)/i) || [])[1]
         || (req.body && typeof req.body.guildId === 'string' ? req.body.guildId : null);
 }
 

@@ -26,8 +26,8 @@ const AnuncioPreset = require('../models/AnuncioPreset.js');
 const { publicarPanel: publicarPanelVerificacion } = require('../utils/verificacion.js');
 const { publicarPanel: publicarPanelEmbudo } = require('../utils/embudo.js');
 const { enviarBienvenida, enviarDespedida, enviarExtra } = require('../utils/bienvenida.js');
-const { abrirTicketDesdeReporte } = require('../utils/reportes.js');
-const { construirMensaje, sanearEmbed, embedTieneContenido, embedTieneAlgo, sanearEstiloBoton } = require('../utils/embeds.js');
+const { abrirTicketDesdeReporte, reportesParaPanel } = require('../utils/reportes.js');
+const { construirMensaje, sanearEmbed, embedTieneContenido, embedTieneAlgo, sanearEstiloBoton, nombreArchivoSeguro } = require('../utils/embeds.js');
 const { cerrarTicket, reabrirTicket, construirTranscriptHTML, generarTranscriptPDF } = require('../utils/ticketManager.js');
 const ia = require('../utils/ia.js');
 const { publicarPanel } = require('../utils/rolePanelManager.js');
@@ -36,7 +36,7 @@ const { construirBuffer } = require('../utils/niveles.js');
 const { disenoDe, invalidarCatalogo, sanearDiseno, opcionesDeDiseno } = require('../utils/catalogoTarjetas.js');
 const { firmarToken, verificarToken, secretoGuardado } = require('../utils/auth.js');
 const cuenta = require('../utils/cuenta.js');
-const { errorRolesNuevos, errorJerarquiaStaff, rolesQueDaElBot } = require('../utils/permisos.js');
+const { errorRolesNuevos, errorJerarquiaStaff, rolesQueDaElBot, errorRolPeligroso } = require('../utils/permisos.js');
 const billing = require('../utils/billing.js');
 const { limite } = require('../utils/limites.js');
 const { construirAnalitica } = require('../utils/analitica.js');
@@ -53,6 +53,12 @@ try {
 
 module.exports = (client) => {
     const app = express();
+    // Rutas con mayúsculas y minúsculas distintas (CAL-0002): Express no las distingue por
+    // defecto, pero el filtro de servidor, la tabla de áreas (utils/areasRutas.js) y el
+    // historial sí, y «/api/CONFIG/<otro>/…» se colaba sin comprobar nada. Tiene que ir antes
+    // de la primera ruta (Express crea su router con esta opción) y cada Router de api/
+    // lleva también { caseSensitive: true } (no la hereda; lo vigila un test).
+    app.set('case sensitive routing', true);
     const port = process.env.PORT || 3000;
     const API_KEY = process.env.API_KEY;
 
@@ -307,6 +313,13 @@ module.exports = (client) => {
         res.set('X-Sokyo-Token', firmarToken(datos, JWT_SECRET, DURACION_SESION));
     }
 
+    // Red de seguridad (CAL-0002): «/api/CONFIG/…» o «/api/Soporte/…» nunca son rutas de
+    // verdad; se cortan aquí, antes de los filtros de servidor, de área y del historial.
+    app.use('/api', (req, res, next) => {
+        if (require('../utils/areasRutas.js').mayusculasEnRuta(req.path)) return res.status(404).json({ error: 'No encontrado' });
+        next();
+    });
+
     // --- AUTENTICACIÓN del panel de staff ---
     // Acepta: (1) sesión de staff (JWT con staff:true) acotada a SUS servidores, o
     //         (2) la API key del propietario (acceso total), por retrocompatibilidad.
@@ -344,7 +357,7 @@ module.exports = (client) => {
             // Acotamos por servidor: si la petición apunta a un guildId, debe ser de los suyos.
             const guildIds = guilds;
             const enQuery = req.query.guildId;
-            const enRuta = (req.path.match(/^\/config\/([^/]+)/) || [])[1];
+            const enRuta = (req.path.match(/^\/config\/([^/]+)/i) || [])[1];
             const enBody = req.body && req.body.guildId; // p. ej. crear rol/panel o asignar miembro
             const objetivo = enQuery || enRuta || enBody;
             if (objetivo && !guildIds.includes(objetivo)) {
@@ -628,6 +641,13 @@ module.exports = (client) => {
         } catch { /* cae al 403 de abajo */ }
         return res.status(403).json({ error: 'Necesitas ser administrador de este servidor' });
     };
+    // Lo mismo, pero como pregunta: para rutas en las que solo UN ajuste es de administradores.
+    async function esAdminServidor(req, guildId) {
+        if (!req.staff || req.staff.owner) return true;
+        const guild = client.guilds.cache.get(guildId);
+        const member = guild && await guild.members.fetch(req.staff.id).catch(() => null);
+        return !!(member && member.permissions.has(PermissionsBitField.Flags.Administrator));
+    }
 
     // --- Setup rápido (1.11.0, utils/setupRapido.js): deja Sokyo funcionando con unas
     // preguntas. Solo administradores reales del servidor (exigeAdmin). El historial de
@@ -1766,7 +1786,22 @@ app.get('/api/stats/uso', async (req, res) => {
             const { rolStaffId, categoriaTicketsId, categoriaArchivadosId, maxTicketsAbiertos, autoCierreDias, autoAsignar, avisoSinRespuestaHoras } = req.body;
 
             const cambios = {};
-            if (rolStaffId !== undefined) cambios.rolStaffId = rolStaffId || null;
+            // El rol de soporte también ENTRA al panel (guildsDelStaff): cambiarlo es dar o quitar
+            // acceso, así que solo lo hace un administrador, como «Acceso al panel» (CAL-0003).
+            let staffAntes;
+            if (rolStaffId !== undefined) {
+                const nuevo = rolStaffId ? String(rolStaffId) : null;
+                staffAntes = (await ServidorConfig.findOne({ guildId }).select('rolStaffId').lean())?.rolStaffId || null;
+                if (nuevo !== staffAntes) {
+                    if (!(await esAdminServidor(req, guildId))) return res.status(403).json({ error: 'Solo un administrador del servidor puede cambiar el rol de soporte (también da acceso al panel)', codigo: 'admin' });
+                    if (nuevo) {
+                        const guild = client.guilds.cache.get(guildId);
+                        const rol = guild && guild.roles.cache.get(nuevo);
+                        if (!rol || rol.id === guild.id || rol.managed) return res.status(400).json({ error: 'Ese rol no se puede usar como rol de soporte (no existe, es @everyone o es de una integración)', codigo: 'rol' });
+                    }
+                    cambios.rolStaffId = nuevo;
+                }
+            }
             if (categoriaTicketsId !== undefined) cambios.categoriaTicketsId = categoriaTicketsId || null;
             if (categoriaArchivadosId !== undefined) cambios.categoriaArchivadosId = categoriaArchivadosId || null;
             if (maxTicketsAbiertos !== undefined) cambios.maxTicketsAbiertos = Math.max(0, parseInt(maxTicketsAbiertos, 10) || 0);
@@ -1779,6 +1814,19 @@ app.get('/api/stats/uso', async (req, res) => {
                 { $set: cambios },
                 { returnDocument: 'after', upsert: true }
             );
+
+            // Alerta de seguridad: quién entra al panel ha cambiado.
+            if ('rolStaffId' in cambios) {
+                const guildR = client.guilds.cache.get(guildId);
+                const nombreRol = (id) => (id ? `@${guildR?.roles.cache.get(id)?.name || id}` : '—');
+                await require('../utils/accesoPanel.js').alertaSeguridad(client, guildId, {
+                    accion: ['🛡️ Rol de soporte cambiado', '🛡️ Support role changed'], usuario: nombreStaff(req),
+                    detalles: [
+                        `Rol de soporte de los tickets (también entra al panel): ${nombreRol(staffAntes)} → ${nombreRol(cambios.rolStaffId)}\nLo cambió ${nombreStaff(req)}.`,
+                        `Ticket support role (it can also open the panel): ${nombreRol(staffAntes)} → ${nombreRol(cambios.rolStaffId)}\nChanged by ${nombreStaff(req)}.`,
+                    ],
+                });
+            }
 
             res.json({ success: true, config: configActualizada });
         } catch (error) {
@@ -1867,8 +1915,11 @@ app.get('/api/stats/uso', async (req, res) => {
             const dias = Number(req.body.dias);
             if (!guildId) return res.status(400).json({ error: 'Falta el guildId.' });
             if (!['free', 'pro', 'agency'].includes(plan)) return res.status(400).json({ error: 'Plan no válido.' });
+            let aviso = null;
             if (plan === 'free') {
-                await billing.desactivarPlan(guildId, client);
+                // Revisión (CAL-0027): si paga una suscripción en Stripe, pide confirmar y la cancela (si no, la renovación lo deshacía).
+                // Si Stripe no responde, se quita igual y `aviso` lo dice.
+                aviso = (await billing.quitarPlanAMano(guildId, client, { cancelarStripe: req.body.cancelarStripe === true }))?.aviso || null;
             } else {
                 const premiumHasta = (Number.isFinite(dias) && dias > 0)
                     ? new Date(Date.now() + dias * 24 * 60 * 60 * 1000)
@@ -1877,8 +1928,9 @@ app.get('/api/stats/uso', async (req, res) => {
                 await billing.activarPlan(guildId, { plan, premiumHasta, cancelaAlFinal: false, ...(premiumHasta === null ? { stripeSubscriptionId: null } : {}) });
             }
             const config = await ServidorConfig.findOne({ guildId });
-            res.json({ success: true, config });
+            res.json({ success: true, config, ...(aviso ? { aviso } : {}) });
         } catch (error) {
+            if (error instanceof billing.ErrorCobro) return res.status(error.status).json({ error: error.message, codigo: error.codigo });
             console.error('owner/premium:', error.message);
             res.status(500).json({ error: 'No se pudo cambiar el plan.' });
         }
@@ -2089,6 +2141,21 @@ app.get('/api/stats/uso', async (req, res) => {
                     asignarRolId: (b.cuentasNuevas && b.cuentasNuevas.asignarRolId) ? String(b.cuentasNuevas.asignarRolId) : null,
                 },
             };
+
+            // Rol de cuarentena (CAL-0004): lo da el bot solo a cualquiera que entre, así que
+            // nunca uno con permisos de staff, y con la misma regla de jerarquía que los demás.
+            const rolCuarentena = am.cuentasNuevas.asignarRolId;
+            const antesAm = await ServidorConfig.findOne({ guildId: req.params.guildId }).select('automod.cuentasNuevas.asignarRolId').lean();
+            const rolCuarentenaAntes = antesAm?.automod?.cuentasNuevas?.asignarRolId || null;
+            if (rolCuarentena && rolCuarentena !== rolCuarentenaAntes) {
+                const guildAm = client.guilds.cache.get(req.params.guildId);
+                const rol = guildAm && guildAm.roles.cache.get(rolCuarentena);
+                if (guildAm && (!rol || rol.id === guildAm.id || rol.managed)) return res.status(400).json({ error: 'Ese rol no existe o no se puede dar' });
+                const peligro = errorRolPeligroso(rol);
+                if (peligro) return res.status(400).json({ error: peligro });
+                const errRol = await errorRolesNuevos(client, req.staff, req.params.guildId, [rolCuarentena], [rolCuarentenaAntes]);
+                if (errRol) return res.status(403).json({ error: errRol });
+            }
 
             const config = await ServidorConfig.findOneAndUpdate(
                 { guildId: req.params.guildId },
@@ -2576,25 +2643,7 @@ app.get('/api/stats/uso', async (req, res) => {
             else if (req.staff && !req.staff.owner) filtro.guildId = { $in: req.staff.guilds || [] };
             const docs = await Reporte.find(filtro).sort({ fecha: -1 }).limit(200).lean();
             // Quién reportó: solo para administradores y los roles elegidos (como en Discord).
-            const { puedeVerAutor, autorOculto } = require('../utils/reportes.js');
-            const permitido = new Map(); // guildId -> ¿puede verlo?
-            for (const d of docs) {
-                if (!permitido.has(d.guildId)) {
-                    let ok = !req.staff || !!req.staff.owner;
-                    if (!ok) {
-                        const cfgR = await ServidorConfig.findOne({ guildId: d.guildId }).select('reportes').lean().catch(() => null);
-                        if (!autorOculto(cfgR)) ok = true;
-                        else {
-                            const guild = client.guilds.cache.get(d.guildId);
-                            const member = guild && await guild.members.fetch(req.staff.id).catch(() => null);
-                            ok = puedeVerAutor(member, cfgR);
-                        }
-                    }
-                    permitido.set(d.guildId, ok);
-                }
-                if (!permitido.get(d.guildId)) { d.reportanteId = null; d.reportanteTag = ''; d.autorOculto = true; }
-            }
-            res.json(docs);
+            res.json(await reportesParaPanel(client, req.staff, docs));
         } catch (error) {
             console.error('Error al listar reportes:', error);
             res.status(500).json({ error: 'Fallo interno' });
@@ -2615,7 +2664,8 @@ app.get('/api/stats/uso', async (req, res) => {
             doc.resueltoPor = (req.staff && req.staff.username) || 'Panel Web';
             doc.resueltoFecha = estado === 'pendiente' ? null : new Date();
             await doc.save();
-            res.json({ success: true, reporte: doc });
+            const [reporte] = await reportesParaPanel(client, req.staff, [doc]); // sin el autor si no puede verlo
+            res.json({ success: true, reporte });
         } catch (error) {
             console.error('Error al actualizar reporte:', error);
             res.status(500).json({ error: 'Fallo interno' });
@@ -2631,7 +2681,8 @@ app.get('/api/stats/uso', async (req, res) => {
                 return res.status(403).json({ error: 'Sin permiso para este servidor' });
             }
             const r = await abrirTicketDesdeReporte(client, req.params.id, (req.staff && req.staff.username) || 'Panel Web');
-            res.json({ success: true, canalId: r.canalId, reporte: r.reporte });
+            const [reporte] = await reportesParaPanel(client, req.staff, [r.reporte]); // sin el autor si no puede verlo
+            res.json({ success: true, canalId: r.canalId, reporte });
         } catch (error) {
             console.error('Error al abrir ticket desde reporte:', error);
             res.status(400).json({ error: error.message || 'No se pudo abrir el ticket' });
@@ -2683,6 +2734,9 @@ app.get('/api/stats/uso', async (req, res) => {
             esAdmin = !!(m && m.permissions.has(PermissionsBitField.Flags.Administrator));
         }
         if (!esAdmin) for (const k of ['rolesPanelAcceso', 'rolesModeracion', 'accesoAreas']) delete cambios[k];
+        // El rol de soporte de los tickets también entra al panel (CAL-0003): nunca se importa
+        // ni se copia (de otro servidor no vale; aquí lo elige un administrador en Tickets).
+        delete cambios.rolStaffId;
         // Los roles que reparte el bot (autorol, recompensas, verificación…) siguen la
         // misma regla de jerarquía que al configurarlos uno a uno.
         const actualCfg = (await ServidorConfig.findOne({ guildId }).lean()) || {};
@@ -3629,7 +3683,8 @@ app.get('/api/stats/uso', async (req, res) => {
         if (body.descripcion !== undefined) out.descripcion = String(body.descripcion).slice(0, 2000);
         if (body.color !== undefined) out.color = body.color;
         if (body.imagen !== undefined) out.imagen = (body.imagen && /^https?:\/\//i.test(body.imagen)) ? String(body.imagen).slice(0, 500) : null;
-        if (body.imagenArchivo !== undefined) out.imagenArchivo = body.imagenArchivo ? String(body.imagenArchivo).slice(0, 200) : null;
+        // Solo el nombre del archivo subido: nada de rutas («../../.env» se publicaría en Discord).
+        if (body.imagenArchivo !== undefined) out.imagenArchivo = nombreArchivoSeguro(body.imagenArchivo) || null;
         if (body.channelId !== undefined) out.channelId = body.channelId || null;
         if (body.exclusivo !== undefined) out.exclusivo = !!body.exclusivo;
         if (body.maxRoles !== undefined) out.maxRoles = Math.max(0, parseInt(body.maxRoles, 10) || 0);
@@ -4502,6 +4557,8 @@ app.get('/api/stats/uso', async (req, res) => {
                 cancelaAlFinal: !!(cfg && cfg.premiumCancelaAlFinal),
                 pagosActivos: !!billing.getStripe(),       // ¿hay pasarela configurada?
                 tieneSuscripcion: !!(cfg && cfg.stripeCustomerId),
+                // CAL-0008: cambiar, no comprar otra. Pregunta a Stripe (con tiempo máximo; nunca falla por Stripe).
+                suscripcionActiva: gid ? await billing.suscripcionActivaEstado(gid, cfg) : false,
                 iaActiva: ia.iaDisponible(),
                 iaUsos: estIA.usos, iaCuota: estIA.cuota,
             });
@@ -4535,6 +4592,7 @@ app.get('/api/stats/uso', async (req, res) => {
             });
             res.json({ url: sesion.url });
         } catch (e) {
+            if (e instanceof billing.ErrorCobro) return res.status(e.status).json({ error: e.message, codigo: e.codigo });
             console.error('Error creando checkout:', e.message);
             res.status(500).json({ error: 'No se pudo iniciar el pago' });
         }
@@ -4555,6 +4613,22 @@ app.get('/api/stats/uso', async (req, res) => {
         } catch (e) {
             console.error('Error abriendo portal de pago:', e.message);
             res.status(500).json({ error: 'No se pudo abrir el portal' });
+        }
+    });
+
+    // Revisión (CAL-0008): cambiar el plan de la suscripción que ya hay (nunca una segunda suscripción).
+    app.post('/api/billing/cambiar-plan', async (req, res) => {
+        try {
+            if (!billing.getStripe()) return res.status(503).json({ error: 'Los pagos no están configurados.' });
+            const { guildId, plan, intervalo } = req.body || {};
+            if (!guildId) return res.status(400).json({ error: 'Falta el servidor' });
+            // Solo quien paga, el dueño del servidor o un propietario del bot (lo comprueba billing.cambiarPlan).
+            const quien = { id: req.staff && req.staff.id, owner: !!(req.staff && req.staff.owner), ownerServidor: client.guilds.cache.get(String(guildId))?.ownerId || null };
+            res.json(await billing.cambiarPlan({ guildId: String(guildId), plan, intervalo, retornoUrl: `${FRONTEND_URL}/?pago=cambio`, client, quien }));
+        } catch (e) {
+            if (e instanceof billing.ErrorCobro) return res.status(e.status).json({ error: e.message, codigo: e.codigo });
+            console.error('Error cambiando de plan:', e.message);
+            res.status(500).json({ error: 'No se pudo cambiar el plan.' });
         }
     });
 

@@ -10,7 +10,7 @@ import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, CabeceraTarjeta, Campo, SelectCanal, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
 import { useModulo } from '../../../hooks/useModulo';
-import { SIMBOLOS, JUEGOS, RAREZAS, COMPANEROS, COFRES, PIEDAD } from '../../../lib/casino';
+import { SIMBOLOS, JUEGOS, RAREZAS, COMPANEROS, COFRES, PIEDAD, VUELTA_MAX } from '../../../lib/casino';
 import { svgMascota, spriteCompanero } from '../../../lib/mascota';
 import { API_URL } from '../../../lib/api';
 
@@ -289,7 +289,7 @@ export default function CasinoView({ dash }) {
                     </span>
                   ))}
                 </div>
-                <p className="mt-2 text-[11px] text-muted">{[R.xp && `✨ +${pct(R.xp)} XP`, R.diario && `🪙 +${pct(R.diario)} ${t('dashboard.casino_v.inDaily')}`, R.vuelta && `🎰 ${pct(R.vuelta)} ${t('dashboard.casino_v.cashback')}`].filter(Boolean).join(' · ')}</p>
+                <p className="mt-2 text-[11px] text-muted">{[R.xp && `✨ +${pct(R.xp)} XP`, R.diario && `🪙 +${pct(R.diario)} ${t('dashboard.casino_v.inDaily')}`, R.vuelta && `🎰 ${t('dashboard.casino_v.cashbackHasta', { pct: pct(Math.min(R.vuelta, VUELTA_MAX)) })}`].filter(Boolean).join(' · ')}</p>
                 {divina && <p className="mt-1 text-[11px] font-semibold text-amber-300">{t('dashboard.casino_v.divineNote', { count: cof.divinasMundo, n: n(cof.divinasMundo) })}</p>}
               </div>
             );

@@ -3,9 +3,9 @@
 // el plan y la duración a mano (útil para corregir bugs de cobro).
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Crown, RefreshCw, Search, Check, Loader2, Infinity as InfinityIcon, ShieldCheck } from 'lucide-react';
+import { Crown, RefreshCw, Search, Check, Loader2, Infinity as InfinityIcon, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Card } from '../../ui/primitives';
-import { getStaffSession } from '../../../lib/api';
+import { getStaffSession, apiFetch } from '../../../lib/api';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/50';
@@ -26,26 +26,56 @@ function PlanBadge({ plan, activo }) {
   );
 }
 
+// Quitar el plan (Free). CAL-0027: si el servidor paga una suscripción viva en Stripe, la API responde 409
+// (`suscripcion_stripe`): quitarlo sin cancelarla no sirve (sigue cobrando y la renovación lo devuelve). Se
+// pregunta y, si se confirma, se manda `cancelarStripe` para que la cancele allí también.
+async function quitarPlan(guildId, cancelarStripe) {
+  try {
+    const res = await apiFetch('/api/owner/premium', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ guildId, plan: 'free', ...(cancelarStripe ? { cancelarStripe: true } : {}) }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) return { ok: true, aviso: data.aviso || '' };
+    return { codigo: data.codigo || '', error: data.error || '' };
+  } catch { return { error: '' }; }
+}
+
 // Editor inline de una fila: plan + días + aplicar.
-function FilaServidor({ s, onAplicar }) {
+function FilaServidor({ s, onAplicar, onRecargar }) {
   const { t } = useTranslation();
   const [plan, setPlan] = useState(s.plan || 'free');
   const [dias, setDias] = useState(0); // 0 = de por vida
   const [cargando, setCargando] = useState(false);
   const [ok, setOk] = useState(false);
+  const [pideStripe, setPideStripe] = useState(false); // confirmar cancelar también en Stripe
+  const [error, setError] = useState('');
 
-  const aplicar = async () => {
-    setCargando(true); setOk(false);
-    const r = await onAplicar(s.guildId, plan, plan === 'free' ? 0 : Number(dias) || 0);
+  const listo = (r) => {
     setCargando(false); setOk(r);
     if (r) setTimeout(() => setOk(false), 2500);
+  };
+
+  const aplicar = async (cancelarStripe = false) => {
+    setCargando(true); setOk(false); setError('');
+    if (plan === 'free') {
+      const r = await quitarPlan(s.guildId, cancelarStripe);
+      if (r.codigo === 'suscripcion_stripe') { setCargando(false); setPideStripe(true); return; }
+      setPideStripe(false);
+      if (r.ok) await onRecargar();
+      if (!r.ok) setError(r.error || t('dashboard.ownersubs_v.stripe.error'));
+      else if (r.aviso === 'stripe_sin_respuesta') setError(t('dashboard.ownersubs_v.stripe.sinRespuesta'));
+      listo(!!r.ok);
+      return;
+    }
+    listo(await onAplicar(s.guildId, plan, Number(dias) || 0));
   };
 
   const caduca = s.premiumHasta ? new Date(s.premiumHasta) : null;
   const restantes = caduca ? diasRestantes(caduca) : null;
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-bg/40 p-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-bg/40 p-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
       {/* Servidor + estado */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -87,12 +117,33 @@ function FilaServidor({ s, onAplicar }) {
             <span className="text-xs text-muted">{t('dashboard.ownersubs_v.days')}<br />(0 = ∞)</span>
           </div>
         )}
-        <button onClick={aplicar} disabled={cargando}
+        <button onClick={() => aplicar()} disabled={cargando}
           className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
           {cargando ? <Loader2 size={14} className="animate-spin" /> : ok ? <Check size={14} /> : null}
           {ok ? t('dashboard.ownersubs_v.done') : t('dashboard.ownersubs_v.apply')}
         </button>
       </div>
+
+      {/* Avisos de Stripe: dar un plan a mano no cambia lo que cobra Stripe */}
+      {s.pagado && plan !== 'free' && plan !== s.plan && (
+        <p className="w-full text-xs text-amber-400 lg:basis-full">{t('dashboard.ownersubs_v.stripe.manual')}</p>
+      )}
+      {error && <p className="w-full text-xs font-semibold text-red-400 lg:basis-full">{error}</p>}
+      {pideStripe && (
+        <div role="alert" className="w-full rounded-2xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-fg lg:basis-full">
+          <p className="flex items-start gap-2"><AlertCircle size={16} className="mt-0.5 shrink-0 text-amber-400" /> {t('dashboard.ownersubs_v.stripe.aviso')}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={() => aplicar(true)} disabled={cargando}
+              className="flex items-center gap-1.5 rounded-xl bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+              {cargando && <Loader2 size={14} className="animate-spin" />} {t('dashboard.ownersubs_v.stripe.cancelar')}
+            </button>
+            <button type="button" onClick={() => setPideStripe(false)}
+              className="rounded-xl border border-line bg-bg px-3 py-2 text-sm font-semibold text-fg hover:bg-elevated">
+              {t('dashboard.ownersubs_v.stripe.no')}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -156,7 +207,7 @@ export default function OwnerSubsView({ dash }) {
       <div data-help="ownersubs-lista" className="space-y-2">
         {lista.length === 0
           ? <Card className={card}><p className="text-center text-sm text-muted">{t('dashboard.ownersubs_v.noMatch')}</p></Card>
-          : lista.map((s) => <FilaServidor key={s.guildId} s={s} onAplicar={ownerSetPlan} />)}
+          : lista.map((s) => <FilaServidor key={s.guildId} s={s} onAplicar={ownerSetPlan} onRecargar={cargarOwnerServidores} />)}
       </div>
     </div>
   );

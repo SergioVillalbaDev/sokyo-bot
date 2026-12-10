@@ -1,9 +1,11 @@
 // Mi Plan — superficie de venta dentro del panel: muestra el plan actual y deja
 // subir a Pro / Agencia (Stripe Checkout) o gestionar la suscripción (Portal).
+// 2.6.3 (CAL-0008): con una suscripción ya pagada, elegir otro plan NO abre otro pago (se cobrarían
+// dos): cambia el de la suscripción que hay (POST /api/billing/cambiar-plan), con confirmación antes.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Crown, Check, Sparkles, ExternalLink, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
-import { getStaffSession } from '../../../lib/api';
+import { getStaffSession, apiFetch } from '../../../lib/api';
 
 // Precios de ESCAPARATE (deben coincidir con los precios que crees en Stripe).
 const PRECIO = {
@@ -17,9 +19,24 @@ const ORDEN = [
   { id: 'pro', destacado: true },
   { id: 'agency', destacado: false },
 ];
+const RANGO = { free: 0, pro: 1, agency: 2 };
+
+// Quitar el plan a mano (propietarios). Si el servidor paga en Stripe, la API responde 409
+// (`suscripcion_stripe`) hasta que se confirme cancelar también allí (CAL-0027).
+async function quitarPlanOwner(guildId, cancelarStripe) {
+  try {
+    const res = await apiFetch('/api/owner/premium', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ guildId, plan: 'free', ...(cancelarStripe ? { cancelarStripe: true } : {}) }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) return { ok: true, aviso: data.aviso || '' };
+    return { codigo: data.codigo || '', error: data.error || '' };
+  } catch { return { error: '' }; }
+}
 
 // Tarjeta de un plan. A nivel de módulo por la regla react-hooks (v7).
-function TierCard({ id, destacado, t, intervalo, planActual, pagosActivos, cargando, onAccion }) {
+function TierCard({ id, destacado, t, intervalo, planActual, dePorVida, pagosActivos, cargando, onAccion }) {
   const tier = t(`dashboard.planes_v.tiers.${id}`, { returnObjects: true });
   const esActual = planActual === id;
   const precio = id === 'free' ? '0€' : PRECIO[id][intervalo];
@@ -27,11 +44,14 @@ function TierCard({ id, destacado, t, intervalo, planActual, pagosActivos, carga
     ? t('dashboard.planes_v.forever')
     : intervalo === 'year' ? t('dashboard.planes_v.perYear') : t('dashboard.planes_v.perMonth');
 
+  // Subir o bajar según el plan que se tiene (antes, en Agencia, la tarjeta de Pro decía «Subir ahora»).
   let etiquetaBtn = t('dashboard.planes_v.cta.choose');
   if (esActual) etiquetaBtn = t('dashboard.planes_v.cta.current');
-  else if (id === 'pro') etiquetaBtn = t('dashboard.planes_v.cta.upgrade');
+  else if (RANGO[id] > RANGO[planActual]) etiquetaBtn = t('dashboard.planes_v.cta.upgradeTo', { name: tier.name });
+  else if (RANGO[id] < RANGO[planActual]) etiquetaBtn = t('dashboard.planes_v.cta.downgradeTo', { name: tier.name });
 
-  const deshabilitado = id === 'free' || esActual || !pagosActivos || cargando;
+  // Free no se «compra» (se cancela en el portal) y con un plan de por vida no hace falta una suscripción.
+  const deshabilitado = id === 'free' || esActual || dePorVida || !pagosActivos || cargando;
 
   return (
     <div className={`relative flex flex-col rounded-3xl border p-6 ${destacado ? 'border-brand/50 bg-card shadow-soft' : 'border-line bg-card/60'}`}>
@@ -77,7 +97,7 @@ function TierCard({ id, destacado, t, intervalo, planActual, pagosActivos, carga
 
 export default function PlanesView({ dash }) {
   const { t } = useTranslation();
-  const { billing, irACheckout, abrirPortalPago, ownerCambiarPlan, cargarEstadoBilling, configServidor, servidores, guildId } = dash;
+  const { billing, abrirPortalPago, ownerCambiarPlan, cargarEstadoBilling, configServidor, servidores, guildId } = dash;
 
   const [intervalo, setIntervalo] = useState('month'); // 'month' | 'year'
   const [cargandoId, setCargandoId] = useState(''); // qué botón está en marcha
@@ -90,9 +110,22 @@ export default function PlanesView({ dash }) {
   const planServidor = configServidor?.plan || 'free';
   const nombreServidor = servidores?.find((s) => s.id === guildId)?.nombre || guildId || t('dashboard.planes_v.thisServer');
 
-  const ownerAccion = async (plan) => {
+  const [ownerStripe, setOwnerStripe] = useState(false); // pide confirmar cancelar también en Stripe
+  const ownerAccion = async (plan, cancelarStripe = false) => {
     setOwnerCargando(plan);
     setOwnerMsg(null);
+    if (plan === 'free') {
+      const r = await quitarPlanOwner(guildId, cancelarStripe);
+      setOwnerCargando('');
+      if (r.codigo === 'suscripcion_stripe') { setOwnerStripe(true); return; }
+      setOwnerStripe(false);
+      if (r.ok) await cargarEstadoBilling();
+      setOwnerMsg(!r.ok ? { tipo: 'err', texto: r.error || t('dashboard.ownersubs_v.stripe.error') }
+        : r.aviso === 'stripe_sin_respuesta' ? { tipo: 'err', texto: t('dashboard.ownersubs_v.stripe.sinRespuesta') }
+          : { tipo: 'ok', texto: `Plan cambiado a FREE en ${nombreServidor}.` });
+      setTimeout(() => setOwnerMsg(null), r.aviso ? 12000 : 4000);
+      return;
+    }
     const ok = await ownerCambiarPlan(plan);
     if (ok) await cargarEstadoBilling();
     setOwnerCargando('');
@@ -105,20 +138,74 @@ export default function PlanesView({ dash }) {
   // Aviso de vuelta del pago (?pago=ok | ?pago=cancelado).
   const [aviso] = useState(() => new URLSearchParams(window.location.search).get('pago') || '');
 
-  const planActual = (billing && billing.plan) || 'free';
+  // El plan que vale AHORA (uno caducado ya es Free).
+  const planActual = (billing && billing.esPremium && billing.plan) || 'free';
   const pagosActivos = !!(billing && billing.pagosActivos);
   const tieneSuscripcion = !!(billing && billing.tieneSuscripcion);
+  const dePorVida = planActual !== 'free' && !(billing && billing.premiumHasta);
+  // ¿Paga ya una suscripción? (la API lo dice en `suscripcionActiva`; si aún no, se deduce: cliente de Stripe y
+  // plan con fecha). Entonces elegir otro plan cambia esa suscripción en vez de abrir otro pago.
+  const suscripcionActiva = billing && billing.suscripcionActiva !== undefined
+    ? !!billing.suscripcionActiva
+    : tieneSuscripcion && planActual !== 'free' && !dePorVida;
+  const [confirmar, setConfirmar] = useState(null); // { id, intervalo } del cambio que se está confirmando
+  const [hecho, setHecho] = useState('');
 
   const fecha = billing && billing.premiumHasta
     ? new Date(billing.premiumHasta).toLocaleDateString()
     : null;
 
+  // Abre la página de pago de Stripe. Si la API dice que el servidor YA paga una suscripción (`ya_suscrito`,
+  // aunque el panel no lo supiera), se pasa al cambio de plan en vez de quedarse sin salida.
+  const pagar = async (id, iv, { desdeCambio = false } = {}) => {
+    setCargandoId(id);
+    try {
+      const res = await apiFetch('/api/billing/checkout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guildId, plan: id, intervalo: iv }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.url) { window.location.href = data.url; return; }
+      setCargandoId('');
+      if (data.codigo === 'ya_suscrito' && !desdeCambio) { setConfirmar({ id, intervalo: iv }); return; }
+      setError(data.error || t('dashboard.planes_v.error'));
+    } catch {
+      setCargandoId('');
+      setError(t('dashboard.planes_v.error'));
+    }
+  };
+
   const accion = async (id) => {
     setError('');
+    setHecho('');
+    if (suscripcionActiva) { setConfirmar({ id, intervalo }); return; }
+    await pagar(id, intervalo);
+  };
+
+  // Cambia el plan de la suscripción que ya hay (sin crear otra).
+  const cambiarPlan = async () => {
+    if (!confirmar) return;
+    const { id, intervalo: iv } = confirmar;
+    setError('');
     setCargandoId(id);
-    const r = await irACheckout(id, intervalo);
-    if (r && r.error) { setError(r.error); setCargandoId(''); }
-    // Si va bien, irACheckout redirige a Stripe (no hace falta limpiar el estado).
+    try {
+      const res = await apiFetch('/api/billing/cambiar-plan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guildId, plan: id, intervalo: iv }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.url) { window.location.href = data.url; return; } // página de Stripe para confirmar el cambio
+      setConfirmar(null);
+      setCargandoId('');
+      if (res.ok && data.cambiado) { setHecho(t('dashboard.planes_v.cambio.hecho')); await cargarEstadoBilling(); return; }
+      if (res.ok && data.pendiente) { setError(t('dashboard.planes_v.cambio.pendiente')); await cargarEstadoBilling(); return; }
+      if (data.codigo === 'sin_suscripcion') { await pagar(id, iv, { desdeCambio: true }); return; } // ya no tiene: pago nuevo
+      setError(data.error || t('dashboard.planes_v.cambio.error'));
+    } catch {
+      setConfirmar(null);
+      setCargandoId('');
+      setError(t('dashboard.planes_v.cambio.error'));
+    }
   };
 
   const gestionar = async () => {
@@ -134,6 +221,16 @@ export default function PlanesView({ dash }) {
       {aviso === 'ok' && (
         <div className="flex items-center gap-2 rounded-2xl border border-success/40 bg-success/10 px-4 py-3 text-sm font-semibold text-success">
           {t('dashboard.planes_v.payOk')}
+        </div>
+      )}
+      {aviso === 'cambio' && (
+        <div className="flex items-center gap-2 rounded-2xl border border-line bg-elevated px-4 py-3 text-sm font-semibold text-fg">
+          {t('dashboard.planes_v.cambio.vuelta')}
+        </div>
+      )}
+      {hecho && (
+        <div className="flex items-center gap-2 rounded-2xl border border-success/40 bg-success/10 px-4 py-3 text-sm font-semibold text-success">
+          {hecho}
         </div>
       )}
       {aviso === 'cancelado' && (
@@ -193,6 +290,21 @@ export default function PlanesView({ dash }) {
               <span className={`text-sm font-semibold ${ownerMsg.tipo === 'ok' ? 'text-green-400' : 'text-red-400'}`}>{ownerMsg.texto}</span>
             )}
           </div>
+          {ownerStripe && (
+            <div role="alert" className="mt-3 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm text-fg">
+              <p className="flex items-start gap-2"><AlertCircle size={16} className="mt-0.5 shrink-0 text-warning" /> {t('dashboard.ownersubs_v.stripe.aviso')}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" onClick={() => ownerAccion('free', true)} disabled={!!ownerCargando}
+                  className="flex items-center gap-2 rounded-xl bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+                  {ownerCargando === 'free' && <Loader2 size={15} className="animate-spin" />} {t('dashboard.ownersubs_v.stripe.cancelar')}
+                </button>
+                <button type="button" onClick={() => setOwnerStripe(false)}
+                  className="rounded-xl border border-line bg-bg px-4 py-2 text-sm font-semibold text-fg hover:bg-elevated">
+                  {t('dashboard.ownersubs_v.stripe.no')}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -230,12 +342,41 @@ export default function PlanesView({ dash }) {
             t={t}
             intervalo={intervalo}
             planActual={planActual}
+            dePorVida={dePorVida}
             pagosActivos={pagosActivos}
             cargando={cargandoId === o.id}
             onAccion={accion}
           />
         ))}
       </div>
+
+      {/* Confirmar el cambio de plan de una suscripción que ya se paga */}
+      {confirmar && (
+        <div role="alertdialog" aria-labelledby="planes-cambio-titulo" ref={(el) => el && el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })} className="rounded-3xl border border-brand/40 bg-card p-5 shadow-soft">
+          <h3 id="planes-cambio-titulo" className="font-bold text-fg">{t('dashboard.planes_v.cambio.titulo')}</h3>
+          <p className="mt-2 text-sm text-fg/90">
+            {t('dashboard.planes_v.cambio.texto', {
+              de: t(`dashboard.planes_v.tiers.${planActual}.name`),
+              a: t(`dashboard.planes_v.tiers.${confirmar.id}.name`),
+              precio: PRECIO[confirmar.id][confirmar.intervalo],
+              periodo: confirmar.intervalo === 'year' ? t('dashboard.planes_v.perYear') : t('dashboard.planes_v.perMonth'),
+            })}
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            {RANGO[confirmar.id] > RANGO[planActual] ? t('dashboard.planes_v.cambio.subir') : t('dashboard.planes_v.cambio.bajar')}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" onClick={cambiarPlan} disabled={!!cargandoId}
+              className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand hover:opacity-90 disabled:opacity-50">
+              {cargandoId && <Loader2 size={16} className="animate-spin" />} {t('dashboard.planes_v.cambio.confirmar')}
+            </button>
+            <button type="button" onClick={() => setConfirmar(null)} disabled={!!cargandoId}
+              className="rounded-2xl border border-line bg-bg px-5 py-2.5 text-sm font-bold text-fg hover:bg-elevated disabled:opacity-50">
+              {t('dashboard.planes_v.cambio.cancelar')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {error && (
         <p className="flex items-center gap-1.5 text-sm font-semibold text-danger">

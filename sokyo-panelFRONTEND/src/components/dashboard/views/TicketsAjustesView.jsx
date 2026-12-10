@@ -64,6 +64,7 @@ export default function TicketsAjustesView({ dash }) {
   const [macroEd, setMacroEd] = useState(null);   // índice de la respuesta rápida que se edita
   const [macroTitulo, setMacroTitulo] = useState('');
   const [macroContenido, setMacroContenido] = useState('');
+  const [errorStaff, setErrorStaff] = useState(null); // motivo si no se pudo cambiar el rol de soporte (solo admins)
 
   if (!configServidor) {
     return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
@@ -203,10 +204,11 @@ export default function TicketsAjustesView({ dash }) {
                 <span className="mt-0.5 text-brand"><ShieldCheck size={18} /></span>
                 <div><p className="text-sm font-semibold text-fg">{t('dashboard.rules_v.staff')}</p><p className="text-xs text-muted">{t('dashboard.rules_v.staffDesc')}</p></div>
               </div>
-              <select value={c.rolStaffId || ''} onChange={(e) => guardarReglas({ rolStaffId: e.target.value || null })} className={select} style={{ maxWidth: 260 }}>
+              <select value={c.rolStaffId || ''} onChange={async (e) => { const r = await guardarReglas({ rolStaffId: e.target.value || null }); setErrorStaff(r && r.error ? r.error : null); }} className={select} style={{ maxWidth: 260 }}>
                 <option value="">{t('dashboard.rules_v.onlyAdmins')}</option>
                 {roles.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre}</option>)}
               </select>
+              {errorStaff && <p role="alert" className="w-full text-xs font-semibold text-danger">{errorStaff}</p>}
             </div>
             <div data-help="reglas-categoria" className="flex flex-wrap items-center justify-between gap-3 py-3.5">
               <div className="flex items-start gap-3">

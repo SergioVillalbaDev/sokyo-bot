@@ -8,7 +8,7 @@ const express = require('express');
 const C = require('../../utils/catalogo.js');
 
 module.exports = function rutasExperiencia({ client, exigeArea, idiomaPanel }) {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
     const cfgDe = (guildId) => require('../../models/ServidorConfig.js').findOne({ guildId }).lean();
     const dias = (n) => [...Array(n)].map((_, i) => new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
 
