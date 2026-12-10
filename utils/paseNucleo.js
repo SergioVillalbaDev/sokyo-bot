@@ -23,6 +23,18 @@ const TICKETS = {
     cofre_basico: { tipo: 'cofre', id: 'basico' }, cofre_epico: { tipo: 'cofre', id: 'epico' }, cofre_legendario: { tipo: 'cofre', id: 'legendario' },
 };
 
+// 2.6.5 (CAL-0037): un ticket solo sirve si en ese servidor se puede abrir. Sin cartas de anime, un sobre no se abre:
+// se da (o se cambia por) el cofre parecido, igual que el regalo de racha del /diario.
+const CAMBIO_SIN_CARTAS = { sobre_normal: 'cofre_basico', sobre_brillante: 'cofre_epico', sobre_legendario: 'cofre_epico' };
+const hayCartas = (cfg) => !!cfg?.compis?.anime;
+const hayCofres = (cfg) => !!cfg?.casino?.activo && cfg?.casino?.cofres !== false;
+const ticketParaServidor = (clave, cfg) => (TICKETS[clave]?.tipo === 'sobre' && !hayCartas(cfg) ? CAMBIO_SIN_CARTAS[clave] : clave);
+function ticketUsable(clave, cfg) {
+    const d = TICKETS[clave];
+    if (!d) return false;
+    return d.tipo === 'sobre' ? hayCartas(cfg) : hayCofres(cfg);
+}
+
 // Premio del nivel `n` del pase (1..NIVEL_MAX). Siempre oro; cada 5, un sobre; cada 10, un cofre.
 function premio(n) {
     if (n > NIVEL_MAX) return { oro: ORO_EXTRA, tickets: {} };
@@ -113,4 +125,4 @@ function logrosNuevos(col) {
     return LOGROS.filter((l) => !ya.has(l.id) && l.ok(col || {}));
 }
 
-module.exports = { XP_NIVEL, NIVEL_MAX, XP, TOPE_CASINO_DIA, ORO_EXTRA, TICKETS, temporadaDe, premio, nivelDe, actual, sumar, LOGROS, logrosNuevos };
+module.exports = { XP_NIVEL, NIVEL_MAX, XP, TOPE_CASINO_DIA, ORO_EXTRA, TICKETS, CAMBIO_SIN_CARTAS, ticketParaServidor, ticketUsable, temporadaDe, premio, nivelDe, actual, sumar, LOGROS, logrosNuevos };

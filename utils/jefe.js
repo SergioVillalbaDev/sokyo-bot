@@ -37,7 +37,7 @@ async function vista(guild, j, idioma) {
     const png = await require('./combateArte.js').tarjetaJefe({
         id: def.id, el: def.el, titulo: t(idioma, 'JEFE DE LA SEMANA', 'BOSS OF THE WEEK'), nombre: t(idioma, def.es, def.en),
         vida: j.vida, max: j.max, vidaTexto: `${fmt(Math.max(0, j.vida), idioma)} / ${fmt(j.max, idioma)}`,
-        lineaFin: j.muerto ? t(idioma, '💀 ¡Derrotado! Premios repartidos.', '💀 Defeated! Rewards handed out.') : t(idioma, 'Se va el domingo a medianoche (UTC)', 'Leaves Sunday at midnight (UTC)'),
+        lineaFin: j.muerto ? t(idioma, '💀 ¡Derrotado! Premios repartidos.', '💀 Defeated! Rewards handed out.') : t(idioma, 'Se va el lunes a las 00:00 (UTC)', 'Leaves Monday at 00:00 (UTC)'),
         rankingTitulo: t(idioma, '⚔️ Los que más pegan', '⚔️ Top damage'), ranking: r.slice(0, 6).map((x, i) => ({ nombre: nombres[i], danioTexto: fmt(x.danio, idioma) })),
         nadie: t(idioma, 'Nadie le ha pegado aún. ¡Sé el primero!', 'Nobody has hit it yet. Be the first!'), muerto: !!j.muerto,
     }).catch(() => null);

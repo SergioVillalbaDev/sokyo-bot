@@ -8,6 +8,11 @@ const P = require('./compisNucleo.js');
 const G = require('./granjaNucleo.js');
 const { t } = require('./i18n.js');
 
+// Los días de racha con regalo (de economia.REGALOS_RACHA: 3, 7, 14, 21 y 30), en palabras.
+function diasRegalo(idioma) {
+    const d = Object.keys(require('./economia.js').REGALOS_RACHA || {}).map(Number).sort((a, b) => a - b);
+    return d.length > 1 ? `${d.slice(0, -1).join(', ')} ${t(idioma, 'y', 'and')} ${d.at(-1)}` : String(d[0] || '');
+}
 const fmt = (n, idioma) => Math.floor(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
 const HORA = 3600000;
 
@@ -19,7 +24,8 @@ function siguientePaso({ usuario = {}, col = null, cfg = null, ahora = Date.now(
     const mascotas = col?.mascotas || [];
     const cofres = cfg?.casino?.activo && cfg?.casino?.cofres !== false;
     const cartas = !!cfg?.compis?.anime;
-    const tickets = Object.entries(col?.tickets || {}).filter(([, v]) => v > 0);
+    // 2.6.5 (CAL-0037): solo los tickets que se pueden abrir aquí (un sobre sin cartas de anime dejaba el paso atascado).
+    const tickets = Object.entries(col?.tickets || {}).filter(([k, v]) => v > 0 && require('./paseNucleo.js').ticketUsable(k, cfg));
     if (diarioListo) return { id: 'diario' };
     // 2.0.1: sin mascotas pero con un cofre gratis (bienvenida, voto, racha): lo primero es abrirlo.
     const cofreGratis = tickets.find(([k]) => k.startsWith('cofre_'));
@@ -135,7 +141,7 @@ function textoTema(tema, idioma, cfg) {
         rutina: [
             '⏱️ **Si solo tienes 5 minutos al día:**',
             '',
-            '1️⃣ `/diario` → oro gratis (y un regalo a los 3, 7, 14 y 30 días seguidos).',
+            `1️⃣ \`/diario\` → oro gratis (y un regalo a los ${diasRegalo('es')} días seguidos).`,
             '2️⃣ `/mascotas granja` → **Recoger**.',
             '3️⃣ `/compi` → 🍖 🎾 🤗 a tu mascota, un minijuego 🎮 y mándala de **expedición** 🧭.',
             '4️⃣ Tus 3 ataques al **jefe de la semana** (`/jugar combate jefe`) y un piso de la **torre**.',
@@ -224,7 +230,7 @@ function textoTema(tema, idioma, cfg) {
         rutina: [
             '⏱️ **If you only have 5 minutes a day:**',
             '',
-            '1️⃣ `/daily` → free gold (and a gift at 3, 7, 14 and 30 days in a row).',
+            `1️⃣ \`/daily\` → free gold (and a gift at ${diasRegalo('en')} days in a row).`,
             '2️⃣ `/pets farm` → **Collect**.',
             '3️⃣ `/companion` → 🍖 🎾 🤗 your pet, a minigame 🎮 and send it on an **expedition** 🧭.',
             '4️⃣ Your 3 attacks on the **weekly boss** (`/games fight boss`) and a **tower** floor.',

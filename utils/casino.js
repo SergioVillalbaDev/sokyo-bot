@@ -770,7 +770,8 @@ function vistaRasca(p, idioma, fin = false) {
     const e = new EmbedBuilder().setColor(fin ? (premio > p.apuesta ? '#16a34a' : premio ? '#ca8a04' : '#7f1d1d') : '#7c3aed')
         .setTitle(t(idioma, `🎟️ Rasca y gana · 🪙 ${fmt(p.apuesta, idioma)}`, `🎟️ Scratch card · 🪙 ${fmt(p.apuesta, idioma)}`))
         .setDescription(fin
-            ? (p.boleto.premio ? `# +🪙 ${fmt(premio, idioma)}\n${p.boleto.premio.simbolo}×3 · ×${p.boleto.premio.mult}` : '# 💨')
+            // 2.6.5 (CAL-0060): si solo recuperas lo apostado (o menos), «↩», como en las demás pastillas.
+            ? (p.boleto.premio ? `# ${premio > p.apuesta ? '+' : '↩ '}🪙 ${fmt(premio, idioma)}\n${p.boleto.premio.simbolo}×3 · ×${p.boleto.premio.mult}` : '# 💨')
             : null)
         .setFooter(fin ? null : { text: t(idioma, `3 iguales = premio · ${tabla}`, `3 of a kind wins · ${tabla}`) });
     return { embeds: [e], components: filas };
@@ -823,7 +824,7 @@ async function duelo({ interaction, client, cfg, idioma, cantidad, rival }) {
     setTimeout(async () => {
         if (!duelos.has(d.id)) return;
         duelos.delete(d.id);
-        await cobrarJugada(client, cfg, d.jugadaA, d.cantidad, { duelo: 'caducado' });
+        await devolverJugada(d.jugadaA); // 2.6.5 (CAL-0059): no es una partida (ni racha, ni pase, ni estadísticas)
         await interaction.editReply({ content: '', embeds: [EmbedBuilder.from(e).setColor('#475569').setDescription(t(idioma, `⌛ <@${d.rival}> no ha contestado. Se te devuelve el oro.`, `⌛ <@${d.rival}> didn’t answer. Your gold is refunded.`))], components: [] }).catch(() => {});
     }, 60000);
     return { ok: true };
@@ -835,7 +836,7 @@ async function botonDuelo(interaction, client) {
     if (interaction.user.id !== d.rival) return interaction.reply({ content: t(d.idioma, 'Este duelo no es para ti.', 'This duel isn’t for you.'), flags: 64 });
     duelos.delete(d.id);
     if (resp === 'no') {
-        await cobrarJugada(client, d.cfg, d.jugadaA, d.cantidad, { duelo: 'rechazado' });
+        await devolverJugada(d.jugadaA);
         return interaction.update({ content: '', embeds: [new EmbedBuilder().setColor('#475569').setDescription(t(d.idioma, `🏳️ <@${d.rival}> ha rechazado el duelo. Se devuelve el oro.`, `🏳️ <@${d.rival}> declined the duel. Gold refunded.`))], components: [] });
     }
     const b = await apostar({ guildId: interaction.guildId, canalId: null, userId: d.rival, cfg: d.cfg, juego: 'duelo', cantidad: d.cantidad });
@@ -978,7 +979,7 @@ async function modalCarrera(interaction, client) {
     if (a.fallo) { car.apuestas.delete(interaction.user.id); return interaction.reply({ content: textoFallo(a, idioma, car.cfg.casino), flags: 64 }); }
     // Llegó tarde (la carrera salió mientras se cobraba): se devuelve y no se toca el mensaje del resultado.
     if (car.corriendo || !carreras.has(car.canalId)) {
-        await cobrarJugada(client, car.cfg, a.jugada, cantidad, { carrera: 'tarde' }).catch(() => {});
+        await devolverJugada(a.jugada).catch(() => {});
         return interaction.reply({ content: t(idioma, '⌛ Las apuestas ya están cerradas: te devolvemos el oro.', '⌛ Bets are closed: your gold is refunded.'), flags: 64 });
     }
     car.apuestas.set(interaction.user.id, { userId: interaction.user.id, corredor, cantidad, jugada: a.jugada });

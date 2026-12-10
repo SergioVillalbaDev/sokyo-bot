@@ -237,9 +237,11 @@ async function responderEvento(interaction, client, cfg, idioma) {
         return interaction.reply({ content: t(idioma, '⌛ Esta sorpresa ya ha terminado.', '⌛ This surprise is already over.'), flags: 64 });
     }
     if (m.evento.tipo === 'adivina') {
-        if ((m.evento.fallos || []).includes(uid)) return interaction.reply({ content: t(idioma, 'Ya has probado: ¡un intento por persona!', 'You already tried: one try each!'), flags: 64 });
+        // 2.6.5 (CAL-0067): el intento se apunta ANTES de mirar si acierta y de una vez (varios clics a la vez de la
+        // misma persona: solo el primero entra). `fallos` = quien ya ha probado.
+        const intento = await Mascota.updateOne({ _id: m._id, 'evento.id': evId, 'evento.resuelto': false, 'evento.fallos': { $ne: uid } }, { $addToSet: { 'evento.fallos': uid } });
+        if (!intento.modifiedCount) return interaction.reply({ content: t(idioma, 'Ya has probado: ¡un intento por persona!', 'You already tried: one try each!'), flags: 64 });
         if (parseInt(opcion, 10) !== m.evento.respuesta) {
-            await Mascota.updateOne({ _id: m._id, 'evento.id': evId }, { $addToSet: { 'evento.fallos': uid } });
             return interaction.reply({ content: t(idioma, `❌ No era el ${opcion}. ¡Mala suerte!`, `❌ It wasn’t ${opcion}. Bad luck!`), flags: 64 });
         }
     }
