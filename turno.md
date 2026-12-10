@@ -1,6 +1,6 @@
 # Turno actual
 
-**Modo: A TOPE** (lo pidió el dueño el 10-12 a las 15:15 UTC). Varios ayudantes a la vez arreglando por bloques;
+**Modo: A TOPE con UN SOLO ayudante a la vez** (el dueño, 15:15 y 15:35 UTC). Un ayudante arreglando por bloques, uno detrás de otro;
 la sesión principal junta, prueba y despliega. Volver al modo ahorrador (PRINCIPAL → PRINCIPAL → CALIDAD → PRINCIPAL →
 PRINCIPAL → PROBADOR, 20 min entre turnos, 1 ayudante) cuando el uso del límite de 5 h llegue al 70 % y falte más de 1 h
 para que se renueve (el dueño lo avisa; si salta el límite, igual).
@@ -13,3 +13,9 @@ para que se renueve (el dueño lo avisa; si salta el límite, igual).
 - D · moderación y comunidad: CAL-0016…0018, 0030, 0031, 0040…0043, 0045…0048 (+ leves).
 - E · aspecto del panel: CAL-0020, 0021, 0024, 0026, 0050…0055 + lo rápido del Probador 14:30.
 Después: CALIDAD re-puntúa lo cambiado y PROBADOR prueba las zonas tocadas.
+
+## 10-12 15:47 UTC
+- **2.6.5 desplegada** (PR #105): todo lo de la tanda de arriba + 5 fallos de cobros que vio un revisor. Pi bien (música conectada).
+- Calidad pasada 2: media 7,9 (antes 6,6), 16 secciones ≥9, sin reabiertos. Nuevos leves CAL-0138…0144.
+- Siguiente: 1 ayudante con las secciones de 5-7 que más pesan (P30, P36, T05, D19, P32, P33, P25, T03) + CAL-0022, 0025, 0049,
+  0056, 0138…0144. Luego otra tanda con el resto de secciones de 7 y después el Probador en móvil/tema oscuro.
