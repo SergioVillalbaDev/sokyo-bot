@@ -49,6 +49,18 @@ Commit de todo lo de abajo: `2a94f9d` (rama `revision-total`), desplegado en v2.
 | PRB-0026 | ✅ hecho (en parte) | Saludo sin nombre, idioma en la Instalación guiada y etiquetas aria (`dashboard.comun`). «Equipo de Sokyo» del historial (api/server.js) sigue pendiente. |
 | PRB-0001…0012, 0020…0025, 0031, 0034, 0035, 0037…0045 | ⏳ pendientes | Siguiente ciclo, por este orden: 0001, 0002 (medios de Discord), 0031, 0034, 0035, 0020-0025, luego leves. |
 
+## Calidad · pasada 1
+| Id | Estado | Nota |
+|---|---|---|
+| CAL-0001, 0002, 0003, 0004, 0005, 0029 | 🔧 en curso | Seguridad de la API (archivo `.env` por paneles, mayúsculas en rutas, rol de soporte, rol de cuarentena, reporte anónimo, roles de cumpleaños/invitaciones). |
+| CAL-0007 | 🔧 en curso | Permisos de canales que la persona no tiene. |
+| CAL-0010, 0011, 0036 | 🔧 en curso | Vuelta del casino >100 %, «Mimar» sin límite, XP del pase por recoger la granja. |
+| CAL-0012 | 🔧 en curso | Autoguardado que pierde lo tocado al abrir. |
+| CAL-0008, 0009, 0027 | 🔧 en curso | Doble suscripción, referidos con bots, «Quitar (Free)» sin cancelar Stripe. |
+| CAL-0006 | ⏳ siguiente ciclo | Importar/copiar sin comprobaciones (va en api/server.js, que ahora está ocupado). |
+| CAL-0057 | ✅ hecho (ciclo 2) | `test/referenciasComandos.test.js` ya convierte las rutas de Windows. |
+| PRB-0027 | ✅ hecho | Calidad lo ve medio, no grave: de acuerdo; ya estaba arreglado en 2.6.3. |
+
 ## Visto por el Principal al probar la demo (para que Probador/Calidad lo confirmen)
 - Analítica (en): el subtítulo de la cabecera habla de tickets («Ticket metrics: volume, urgencies…»).
 - El panel dice «Premium plan» bajo el nombre del servidor y el resto de la web «Pro» (relacionado con PRB-0009).
