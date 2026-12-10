@@ -1257,7 +1257,8 @@ export default {
       cambio: {
         titulo: 'Change plan',
         texto: 'Your subscription will go from {{de}} to {{a}} ({{precio}}{{periodo}}). Your current one is changed: no new one is created and you’re never charged twice.',
-        subir: 'When upgrading, you’re charged now only the difference for the time left until the next renewal.',
+        subir: 'We take you to Stripe to confirm it: you’ll see what gets charged (only the difference until the next renewal) before paying anything.',
+        periodo: 'Switching from monthly to yearly (or back) is confirmed in Stripe, which shows you the amount before charging anything.',
         bajar: 'When downgrading, what you already overpaid is taken off your next invoices.',
         confirmar: 'Yes, change plan', cancelar: 'Cancel',
         hecho: '✅ Plan changed. It may take a few seconds to show everywhere in the panel.',
@@ -1448,9 +1449,12 @@ export default {
       stripe: {
         aviso: 'This server pays a Stripe subscription. If you only remove the plan, Stripe keeps charging and the plan comes back at the next renewal. Cancel the Stripe subscription too? It stops right away, with no refund.',
         cancelar: 'Cancel in Stripe and remove the plan', no: 'Leave everything as it is',
-        manual: 'Heads up: the Stripe subscription stays the same and at the next renewal it sets its plan again.',
-        error: 'Couldn’t remove the plan.',
-        sinRespuesta: 'Plan removed, but Stripe isn’t responding: if this server pays a subscription, cancel it in Stripe (otherwise it keeps charging and the plan comes back at the next renewal).',
+        manual: 'This server pays a Stripe subscription: if you give it days, you’ll be asked to cancel it; if you give it a lifetime plan, the subscription will stop renewing.',
+        avisoDias: 'This server pays a Stripe subscription. If you only give it days, Stripe keeps charging and the next renewal overwrites them. Cancel the Stripe subscription too? It stops right away, with no refund.',
+        cancelarDias: 'Cancel in Stripe and give the days',
+        renovacionCancelada: 'Done. Since it now has a lifetime plan, its Stripe subscription will stop renewing (it lasts until the end of what was paid and won’t charge again).',
+        error: 'Couldn’t change the plan.',
+        sinRespuesta: 'Done, but Stripe isn’t responding: if this server pays a subscription, check it in Stripe (otherwise it may keep charging and change the plan at the next renewal).',
       },
     },
     serverpicker: {
