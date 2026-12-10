@@ -107,35 +107,28 @@ El trabajo termina **solo** cuando se cumple todo esto:
 Entonces el Principal escribe `principal/FIN.md` con el resumen. Cada agente, al ver ese archivo,
 termina su bucle.
 
-## Herramientas: skills, plugins y todos los subagentes que hagan falta
+## Modo por turnos (desde el 10-12-2026): un solo agente a la vez
 
-El dueño da **permiso expreso** para todo esto: usadlo siempre que ayude a hacerlo mejor.
+Con los 4 agentes a la vez y equipos de subagentes, el límite de uso del plan se acababa en poco más de
+una hora. Por eso ahora trabaja **una sola sesión** (la carpeta `C:\sokyo\principal`) y va cambiando de
+papel por turnos. Cómo hacerlo está en `revision/prompts/turnos.md`. Lo que diga ese archivo manda sobre
+los prompts de cada papel cuando se contradigan.
 
-- **Subagentes sin límite.** Cada agente puede lanzar los subagentes que crea necesarios, en paralelo,
-  aunque sean 50 o 100. Puede hacerlo con la herramienta Agent, con agentes propios en `.claude/agents/`
-  o con **workflows**. Quedan autorizados la orquestación con muchos agentes y los workflows, sin
-  preguntar. Si un workflow se queda corto de tamaño, se sube en `/config` → «Dynamic workflow size».
-  Ejemplos:
-  - un subagente por sección para probarlas todas a la vez;
-  - varios revisores independientes de un mismo cambio;
-  - uno que solo mire la versión móvil.
-- **Skills y plugins.** Cada agente puede buscar e instalar las skills, plugins y servidores MCP que le
-  sirvan: pruebas de webs, diseño de interfaces, accesibilidad, rendimiento, revisión de código,
-  Playwright, etc.
-  - Lo recomendable es lanzar al principio un subagente «explorador» que los busque, los compare y los
-    instale. Por ejemplo, el marketplace oficial `anthropics/skills`, con `/plugin marketplace add` y
-    `/plugin install`, o `claude mcp add` para un MCP.
-  - Instaladlos **para el usuario** (no dentro del repo), así los tienen los cuatro agentes del PC.
-  - Apuntad lo instalado en `.informes/<agente>/herramientas.md`, para que los demás sepan qué hay.
-  - También se pueden **crear skills propias** (`~/.claude/skills/<nombre>/SKILL.md`) para lo que se
-    repite, como «recorrer el panel en móvil y escritorio» o «pasar el simulador y resumir». Si una
-    sirve para el proyecto a largo plazo, el Principal la sube a `.claude/skills/` del repo.
-  - Solo de fuentes fiables (las oficiales de Anthropic o proyectos conocidos y mantenidos). Leed lo que
-    hace antes de instalarlo y nunca le deis tokens ni secretos del bot.
-- **Todo lo demás que haga falta**: programas, librerías de pruebas, navegadores de Playwright,
-  herramientas de medida (Lighthouse), etc. Se instalan en el PC sin preguntar. Las dependencias nuevas
-  del **bot** solo las añade el Principal, y solo si de verdad hacen falta: todo lo que va en
+- **Subagentes, con medida.** Como máximo **1 subagente a la vez** y solo cuando ahorre trabajo de
+  verdad. Nada de workflows ni de equipos en paralelo.
+  - Los turnos de Probador y Producto los hace un subagente con `model: sonnet`, que gasta mucho menos.
+  - El de Calidad lo hace un subagente con el modelo normal.
+  - El trabajo del Principal lo hace la sesión ella misma.
+- **Skills y plugins.** Se pueden instalar las que de verdad ayuden: pruebas de web, Playwright,
+  revisión de código…
+  - Solo de fuentes fiables (las oficiales de Anthropic o proyectos conocidos), leyendo antes qué
+    hacen y sin darles nunca secretos del bot.
+  - Instálalas para el usuario y apúntalas en `.informes/principal/herramientas.md`.
+- **Programas del PC** (navegadores de Playwright, Lighthouse…): se instalan sin preguntar. Las
+  dependencias nuevas del **bot** solo si de verdad hacen falta, porque todo lo que va en
   `package.json` acaba en la Raspberry Pi.
+- **Si se acaba el límite de uso**, apunta en `principal/estado.md` dónde te has quedado. Al volver,
+  sigue desde ahí.
 
 ## Reglas para todos
 

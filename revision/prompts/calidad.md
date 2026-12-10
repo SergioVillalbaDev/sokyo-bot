@@ -77,8 +77,5 @@ termina tu bucle.
 
 ## Herramientas y subagentes
 
-- En tu primer ciclo, lanza un subagente que busque e instale las skills, plugins y MCP que te ayuden
-  (ver «Herramientas» en el README). Apúntalos en `.informes/calidad/herramientas.md`.
-- Usa **todos los subagentes que necesites**, en paralelo y sin límite: por ejemplo, uno por sección o
-  por función, para cubrirlo todo en cada ciclo con detalle. Tú juntas lo que encuentren en un solo
-  informe, sin repetidos.
+Ahora se trabaja por turnos (ver `revision/prompts/turnos.md`). No lances subagentes desde este papel:
+haz tú el trabajo, con calma y sin repetir lo ya comprobado.

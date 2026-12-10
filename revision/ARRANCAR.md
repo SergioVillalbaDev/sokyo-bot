@@ -1,5 +1,26 @@
 # Cómo arrancar la revisión en el PC (Windows)
 
+> **Desde el 10-12-2026 se trabaja POR TURNOS:** una sola sesión que va cambiando de papel (ver
+> `revision/prompts/turnos.md`). Solo hacen falta dos pestañas.
+>
+> 1. **Base de datos**: `node C:\sokyo\mongo\mongo.js` (déjala abierta).
+> 2. **El agente**:
+>
+>    ```
+>    cd C:\sokyo\principal
+>    git pull
+>    claude --dangerously-skip-permissions --model opus
+>    ```
+>
+>    y dentro de Claude:
+>
+>    ```
+>    /loop 20m Modo por turnos: sigue revision/prompts/turnos.md y revision/README.md. Haz UN turno.
+>    ```
+>
+> Lo de abajo es el modo antiguo, con 4 agentes a la vez. Gastaba el límite en una hora.
+
+
 ## 1. Instalar lo necesario (una sola vez)
 
 Instala estos programas. En todos vale la opción por defecto.
