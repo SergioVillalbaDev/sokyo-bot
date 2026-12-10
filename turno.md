@@ -39,3 +39,9 @@ Después: CALIDAD re-puntúa lo cambiado y PROBADOR prueba las zonas tocadas.
   «Recargar»), CAL-0116 (sin «Lavalink x.y.z»), PRB-0040 (/ayuda/<no existe> → 404 con el índice), CAL-0118 (sin `?lang` la
   caché es privada + Vary). Test `test/revision-tanda6.test.js`. npm test 0 fallos, lint 0.
 - **Siguiente turno: PRINCIPAL** (W05 restos: PRB-0037, CAL-0117, CAL-0119; W01 CAL-0120/0121; W03) → luego CALIDAD.
+
+## 10-12 ~17:45 UTC · PRINCIPAL (lento)
+- Encima de 0a5f6d7 (sin desplegar): PRB-0037 (/ayuda sin títulos repetidos; ficha del casino con sus 19 juegos), CAL-0117
+  (mapa sin `loading=lazy`, con alt descriptivo y enlace para verlo en grande; sigue siendo PNG), CAL-0119 (`hreflang` +
+  canonical por idioma en /ayuda, /estado, /novedades y /servidores: `documento({ idiomas: true })`). npm test 0 fallos.
+- **Siguiente turno: CALIDAD** (re-puntuar W01-W05 y lo tocado en 2.6.7/tanda 6) → luego PRINCIPAL (desplegar 2.6.8 desde ~18:50).
