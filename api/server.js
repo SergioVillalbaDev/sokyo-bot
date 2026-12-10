@@ -1181,7 +1181,9 @@ module.exports = (client) => {
     const AREAS = require('../utils/accesoPanel.js').AREAS;
     app.get('/api/mis-permisos', async (req, res) => {
         try {
-            const todo = () => res.json({ areas: Object.fromEntries(AREAS.map((a) => [a, true])) });
+            // `admin`: si puede usar lo que pide exigeAdmin (instalación guiada, «Activar»…). Así el
+            // panel lo explica antes en vez de dejar recorrer el asistente para fallar al final.
+            const todo = () => res.json({ areas: Object.fromEntries(AREAS.map((a) => [a, true])), admin: true });
             if (!req.staff || req.staff.owner) return todo();
 
             const guildId = req.query.guildId;
@@ -1196,7 +1198,7 @@ module.exports = (client) => {
                 const lista = (cfg && cfg.accesoAreas && cfg.accesoAreas[a]) || [];
                 areas[a] = lista.length === 0 || !!(member && lista.some((id) => member.roles.cache.has(id))) || !!(dada && (dada.areas || []).includes(a));
             }
-            res.json({ areas });
+            res.json({ areas, admin: false });
         } catch (error) {
             console.error('Error en mis-permisos:', error);
             res.status(500).json({ error: 'Error del servidor' });

@@ -230,7 +230,7 @@ export default function VozTemporalView({ dash }) {
                 <option value="">{esPremium ? t('dashboard.voztemporal_v.fromTemplate') : t('dashboard.voztemporal_v.templatesProOpt')}</option>
                 {esPremium && PLANTILLAS.map((p) => <option key={p.id} value={p.id}>{t(`dashboard.voztemporal_v.templates.${p.id}`)}</option>)}
               </select>
-              {!esPremium && <ProTag />}
+              {esPremium === false && <ProTag />}
             </div>
             <button onClick={addGen} disabled={f.generadores.length >= MAX_GENERADORES}
               className="flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-1.5 text-sm font-semibold text-fg hover:bg-elevated disabled:opacity-40">
@@ -316,7 +316,7 @@ export default function VozTemporalView({ dash }) {
           <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-fg">
             <Sparkles size={15} /> {t('dashboard.voztemporal_v.panelCustom')} <ProTag />
           </div>
-          {!esPremium && (
+          {esPremium === false && (
             <p className="mb-3 text-xs text-muted">{t('dashboard.voztemporal_v.panelCustomFree')}</p>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -373,7 +373,7 @@ export default function VozTemporalView({ dash }) {
         </Ajuste>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button onClick={publicar} disabled={publicando || !f.panelCanalId}
-            className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40">
+            className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-40">
             <Send size={16} /> {publicando ? t('dashboard.voztemporal_v.publishing') : t('dashboard.voztemporal_v.publishPanel')}
           </button>
           <span className="text-xs text-muted">{t('dashboard.voztemporal_v.publishHint')}</span>
@@ -425,7 +425,7 @@ export default function VozTemporalView({ dash }) {
       <div className="flex flex-wrap items-center justify-end gap-3">
         <EstadoAutoguardado estado={estadoGuardado} />
         <button onClick={guardar} disabled={guardando}
-          className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+          className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-50">
           {guardado ? <Check size={16} /> : <Save size={16} />}
           {guardando ? t('dashboard.voztemporal_v.saving') : guardado ? t('dashboard.voztemporal_v.saved') : t('dashboard.voztemporal_v.saveChanges')}
         </button>

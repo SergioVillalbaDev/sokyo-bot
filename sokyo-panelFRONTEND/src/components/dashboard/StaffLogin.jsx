@@ -37,7 +37,7 @@ export default function StaffLogin({ error }) {
               <li>{t('dashboard.auth.who3')}</li>
             </ul>
           </div>
-          <a href="/cuenta" className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-base font-semibold text-white shadow-lg transition-transform hover:scale-[1.02]">
+          <a href="/cuenta" className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-base font-semibold text-on-brand shadow-lg transition-transform hover:scale-[1.02]">
             <CircleUserRound size={18} /> {t('dashboard.auth.goAccount')}
           </a>
           <p className="mt-1.5 text-center text-xs text-muted">{t('dashboard.auth.goAccountHint')}</p>

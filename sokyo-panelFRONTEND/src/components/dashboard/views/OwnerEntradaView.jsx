@@ -139,7 +139,7 @@ export default function OwnerEntradaView({ dash }) {
               <div role="radiogroup" className="flex gap-1 rounded-xl border border-line bg-bg p-1">
                 {['es', 'en'].map((l) => (
                   <button key={l} type="button" role="radio" aria-checked={idioma === l} onClick={() => setIdioma(l)}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold ${idioma === l ? 'bg-gradient-brand text-white' : 'text-muted hover:text-fg'}`}>
+                    className={`rounded-lg px-3 py-1 text-xs font-bold ${idioma === l ? 'bg-gradient-brand text-on-brand' : 'text-muted hover:text-fg'}`}>
                     {l === 'es' ? 'Español' : 'English'}
                   </button>
                 ))}
@@ -178,7 +178,7 @@ export default function OwnerEntradaView({ dash }) {
         <button type="button" onClick={probar} disabled={!!ocupado} className="inline-flex items-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-fg transition-colors hover:border-brand disabled:opacity-50">
           {ocupado === 'probar' ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />} {t('dashboard.ownerEntrada.test')}
         </button>
-        <button type="button" onClick={guardarYa} disabled={!!ocupado || sinCambios} className="inline-flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
+        <button type="button" onClick={guardarYa} disabled={!!ocupado || sinCambios} className="inline-flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
           {ocupado === 'guardar' ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} {sinCambios ? t('dashboard.ownerEntrada.allSaved') : t('dashboard.ownerEntrada.save')}
         </button>
       </div>

@@ -247,16 +247,18 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
 
   // ▶ junto al título: el vídeo de cómo se hace (en las secciones que lo tienen).
   const video = VIDEOS_PANEL[activeTab];
-  const botonVideo = video ? (
+  // En el móvil va en la fila de «Dónde estás» (encima del título): junto al título no cabía y
+  // se montaba encima de la lupa de buscar.
+  const botonVideo = (enMovil) => (video ? (
     <button
       onClick={() => setVerVideo(true)}
-      className="sk-foco flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 px-2 text-xs font-semibold text-brand transition-colors hover:bg-brand/20 sm:px-2.5"
+      className={`sk-foco shrink-0 items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 font-semibold text-brand transition-colors hover:bg-brand/20 ${enMovil ? 'ml-auto flex h-6 px-1.5 sm:hidden' : 'hidden h-7 px-2.5 text-xs sm:flex'}`}
       aria-label={t('dashboard.videoAyuda.boton')}
       title={t('dashboard.videoAyuda.boton')}
     >
-      <PlayCircle size={15} /> <span className="hidden 2xl:inline">{t('dashboard.videoAyuda.boton')}</span>
+      <PlayCircle size={enMovil ? 14 : 15} /> {!enMovil && <span className="hidden 2xl:inline">{t('dashboard.videoAyuda.boton')}</span>}
     </button>
-  ) : null;
+  ) : null);
 
   const titulo = enInicio
     ? (servidorInfo?.nombre ? t('dashboard.header.greeting', { name: servidorInfo.nombre }) : t('dashboard.header.greetingSinNombre'))
@@ -291,11 +293,12 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
                 </span>
               </>
             )}
+            {botonVideo(true)}
           </nav>
           <div className="mt-0.5 flex min-w-0 items-center gap-2">
             <h1 className="sk-titulo min-w-[7rem] text-[17px] font-extrabold leading-tight tracking-tight text-fg sm:text-2xl sm:leading-8">{titulo}</h1>
             <span className="hidden sm:block">{ayudaSeccion}</span>
-            {botonVideo}
+            {botonVideo(false)}
           </div>
           <p className="hidden truncate text-[13px] text-muted md:block">{subtitulo}</p>
         </motion.div>
@@ -352,7 +355,7 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.15 }}
                 style={{ '--panel-top': `${panelTop}px` }}
-                className="fixed inset-x-3 top-[var(--panel-top)] z-40 overflow-hidden rounded-2xl border border-line bg-card shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-96"
+                className="sk-opaco fixed inset-x-3 top-[var(--panel-top)] z-40 overflow-hidden rounded-2xl border border-line bg-card shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-96"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
                   <span className="flex items-center gap-2 text-sm font-bold text-fg">

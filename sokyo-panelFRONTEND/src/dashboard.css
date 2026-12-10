@@ -95,6 +95,11 @@ html[data-theme='light'], html[data-theme='lavanda'], html[data-theme='cereza'] 
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
 }
+/* Paneles que se abren encima de otra cosa y tienen que leerse (la campana, PRB-0085): opacos del
+   todo. Dentro de la cabecera, que ya difumina, su propio difuminado no hacía nada y se leía lo de
+   detrás. Sin capa y después de la regla de arriba para ganarle. */
+.sk-dash .sk-opaco[class] { background-image: none; background-color: var(--solido-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
 .sk-dash select option, .sk-dash select optgroup { background-color: var(--solido-card); color: var(--text-primary); }
 
 /* Borde de luz (degradado del tema) para lo que debe destacar. */
@@ -157,7 +162,7 @@ html[data-theme='light'], html[data-theme='lavanda'], html[data-theme='cereza'] 
 @media (max-width: 639px) { .sk-boton-icono { width: 36px; height: 36px; } }
 /* Título de la sección: en el móvil hasta dos líneas antes de cortarse; en
    pantallas mayores, una sola con puntos suspensivos. */
-.sk-titulo { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.sk-titulo { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 @media (min-width: 640px) { .sk-titulo { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; } }
 .sk-boton-icono:hover { background: color-mix(in srgb, var(--solido-elevated) 80%, transparent); border-color: color-mix(in srgb, var(--accent-color) 45%, transparent); box-shadow: 0 0 18px -6px color-mix(in srgb, var(--accent-color) 70%, transparent); }
 .sk-boton-icono:focus-visible, .sk-foco:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

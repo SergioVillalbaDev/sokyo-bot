@@ -42,7 +42,7 @@ export default function PanelesView({ dash }) {
         <p className="text-sm text-muted">{t('dashboard.paneles_v.intro')}</p>
         <button
           onClick={() => setEditando({})}
-          className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90"
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90"
         >
           <Plus size={16} /> {t('dashboard.paneles_v.create')}
         </button>
@@ -370,7 +370,7 @@ function PanelModal({ panel, canales, emojis, subirImagen, roles, onClose, onGua
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={cerrar} className="rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-fg">{t('dashboard.paneles_v.cancel')}</button>
           <EstadoAutoguardado estado={borrador} />
-          <button onClick={guardar} disabled={guardando} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
+          <button onClick={guardar} disabled={guardando} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
             {guardando ? t('dashboard.paneles_v.saving') : t('dashboard.paneles_v.save')}
           </button>
         </div>

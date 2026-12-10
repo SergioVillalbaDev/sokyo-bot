@@ -147,7 +147,7 @@ export default function AnunciosView({ dash }) {
             type="button"
             onClick={programar}
             disabled={estado === 'creando' || !configServidor || !canalId || !fechaEnvio}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CalendarClock size={16} /> {estado === 'creando' ? t('dashboard.anuncios_v.scheduling') : editando ? t('dashboard.editar.save') : t('dashboard.anuncios_v.schedule')}
           </button>

@@ -263,7 +263,7 @@ export default function BienvenidaView({ dash }) {
 
       <div data-help="bienvenida-acciones" className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={guardar} disabled={guardando || !configServidor}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
           <Save size={16} /> {guardando ? t('dashboard.bienvenida_v.saving') : t('dashboard.bienvenida_v.save')}
         </button>
         <EstadoAutoguardado estado={autoguardado} />

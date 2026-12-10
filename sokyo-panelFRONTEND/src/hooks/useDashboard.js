@@ -12,6 +12,7 @@ import { apiFetch, API_URL, procesarRespuesta, getStaffSession } from '../lib/ap
 import { isValidTheme, isPremiumTheme } from '../lib/themes';
 import { temaEfectivo, suscribirAspecto } from '../lib/aspecto';
 import { marcarEco } from './useDesdeServidor';
+import { tabConocida } from '../components/dashboard/navConfig';
 
 // Siempre la misma lista vacía: una nueva en cada render haría que la campana se recalculara sin parar.
 const SIN_PENDIENTES = [];
@@ -28,7 +29,8 @@ export function useDashboard() {
   const idiomaPanel = i18nPanel.language;
   const [activeTab, setActiveTab] = useState(() => {
     const enUrl = window.location.hash.match(/^#dashboard\/([\w-]+)/);
-    return (enUrl && enUrl[1]) || sessionStorage.getItem('sokyoPestanaTrasLogin') || 'inicio';
+    const pedida = (enUrl && enUrl[1]) || sessionStorage.getItem('sokyoPestanaTrasLogin') || 'inicio';
+    return tabConocida(pedida) ? pedida : 'inicio';
   });
   useEffect(() => { sessionStorage.removeItem('sokyoPestanaTrasLogin'); }, []);
 
@@ -157,6 +159,8 @@ export function useDashboard() {
 
   // Secciones del panel que el usuario actual puede ver (según su rol en el servidor).
   const [misPermisos, setMisPermisos] = useState(null);
+  // ¿Administrador de este servidor? (lo que pide exigeAdmin: instalación guiada, «Activar»). null = no se sabe.
+  const [esAdmin, setEsAdmin] = useState(null);
   // «Ver el panel como…» (1.13.0): el menú y las secciones se ven con los permisos de otra
   // persona. Solo cambia lo que se ve: la API sigue usando los permisos reales de quien mira.
   const [verComo, setVerComo] = useState(null); // { nombre, avatar, areas }
@@ -1342,7 +1346,10 @@ export function useDashboard() {
   };
 
   // Carga qué secciones puede ver el usuario actual en el servidor seleccionado.
-  const cargarMisPermisos = () => apiFetch(`/api/mis-permisos${gp()}`).then(procesarRespuesta).then((d) => setMisPermisos(d && d.areas ? d.areas : null)).catch(() => setMisPermisos(null));
+  const cargarMisPermisos = () => apiFetch(`/api/mis-permisos${gp()}`).then(procesarRespuesta).then((d) => {
+    setMisPermisos(d && d.areas ? d.areas : null);
+    setEsAdmin(d && typeof d.admin === 'boolean' ? d.admin : null);
+  }).catch(() => { setMisPermisos(null); setEsAdmin(null); });
 
   // Guarda acceso al panel + roles de moderación + distribución de secciones.
   const guardarAcceso = async ({ rolesPanelAcceso, rolesModeracion, accesoAreas }) => {
@@ -1617,10 +1624,11 @@ export function useDashboard() {
 
   const obtenerParticipantes = (ticket) => {
     if (ticket.participantes && ticket.participantes.length > 0) return ticket.participantes;
-    const avatarFallback = ticket.creadorAvatar || `https://ui-avatars.com/api/?name=${ticket.creadorNombre}&background=2c3e50&color=fff`;
-    const implicados = [{ id: '1', username: ticket.creadorNombre, avatar: avatarFallback, rol: 'Creador' }];
+    // Sin foto, `Avatar` enseña las iniciales (sin mandar el nombre a una web de fuera). `rol` es
+    // una clave: ChatView la traduce (antes salía «Creador» con el panel en inglés).
+    const implicados = [{ id: '1', username: ticket.creadorNombre, avatar: ticket.creadorAvatar || null, rol: 'creador' }];
     if (ticket.asignadoNombre) {
-      implicados.push({ id: '2', username: ticket.asignadoNombre, avatar: `https://ui-avatars.com/api/?name=${ticket.asignadoNombre}&background=2c3e50&color=fff`, rol: 'Staff' });
+      implicados.push({ id: '2', username: ticket.asignadoNombre, avatar: null, rol: 'staff' });
     }
     return implicados;
   };
@@ -1718,7 +1726,8 @@ export function useDashboard() {
     else if (activeTab === 'crec-contadores') { cargarConfiguracion(); cargarCategorias(); }
     else if (activeTab.startsWith('crec-')) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
     // 1.9.0: las secciones nuevas eligen canales, roles o categorías del servidor.
-    else if (['com-cumpleanos', 'com-solicitudes', 'com-salon', 'com-clanes', 'com-confesiones', 'com-tienda', 'roles-colores'].includes(activeTab)) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
+    // PRB-0048: temporadas, bromas, casino, mascota y mascotas de los miembros también (si se entraba directo, sin canales ni roles).
+    else if (['com-cumpleanos', 'com-solicitudes', 'com-salon', 'com-clanes', 'com-confesiones', 'com-tienda', 'roles-colores', 'com-temporadas', 'com-bromas', 'com-casino', 'com-mascota', 'com-compis'].includes(activeTab)) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
     else if (activeTab === 'com-grupos') { cargarConfiguracion(); cargarCanales(); cargarCategorias(); }
     else if (activeTab === 'prod-ausente' || activeTab === 'prod-fijos') { cargarConfiguracion(); cargarCanales(); }
     else if (activeTab === 'voz-temporal') { cargarConfiguracion(); cargarCanales(); cargarCanalesVoz(); cargarCategorias(); cargarVozActivos(); }
@@ -1882,7 +1891,7 @@ export function useDashboard() {
     esBroadcaster, servidoresBot, difundir,
     subirImagen: subirImagenPanel, // subida genérica de imágenes a /uploads
     // acceso y permisos
-    guardarAcceso, misPermisos: verComo ? verComo.areas : misPermisos, misPermisosReales: misPermisos, verComo, setVerComo, ordenarTickets, editarCreado, publicarPanelTickets, cargarMensajeCuentaDefecto, guardarMensajeCuenta,
+    guardarAcceso, misPermisos: verComo ? verComo.areas : misPermisos, misPermisosReales: misPermisos, esAdmin, verComo, setVerComo, ordenarTickets, editarCreado, publicarPanelTickets, cargarMensajeCuentaDefecto, guardarMensajeCuenta,
     guardarPreguntasEntrada, estadoCierre, cambiarCierre, cargarVerificaciones, revisarVerificacion, guardarOpcionesEntrada, cargarRegistroVerificacion, verificarAMano,
     // emojis y stickers
     stickers, crearEmoji, eliminarEmoji, renombrarEmoji, cargarLimiteEmojis, crearSticker, eliminarSticker,

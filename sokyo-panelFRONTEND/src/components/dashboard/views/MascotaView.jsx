@@ -154,7 +154,7 @@ export default function MascotaView({ dash }) {
                   <span key={x.nombre} className={`rounded-full border px-3 py-1 text-sm font-semibold ${i === 0 && x.votos ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted'}`}>{x.nombre} · {x.votos} 🗳️</span>
                 ))}
             </div>
-            <button type="button" onClick={eclosionar} className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-brand px-4 py-2.5 text-sm font-bold text-white shadow-soft hover:opacity-90">
+            <button type="button" onClick={eclosionar} className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft hover:opacity-90">
               <Sparkles size={15} /> {t('dashboard.mascota_v.hatchNow')}
             </button>
           </div>
@@ -312,7 +312,7 @@ export default function MascotaView({ dash }) {
                     {puesto && <Check size={16} className="text-brand" />}
                   </button>
                   {!tiene && !a.soloLogro && verAcc === id && (
-                    <button type="button" onClick={() => comprar(id, a.precio)} className="mt-2 w-full rounded-xl bg-brand px-2 py-1.5 text-xs font-bold text-white hover:opacity-90">{t('dashboard.mascota_v.buyFor', { n: n(a.precio) })}</button>
+                    <button type="button" onClick={() => comprar(id, a.precio)} className="mt-2 w-full rounded-xl bg-brand px-2 py-1.5 text-xs font-bold text-on-brand hover:opacity-90">{t('dashboard.mascota_v.buyFor', { n: n(a.precio) })}</button>
                   )}
                 </div>
               );
@@ -338,7 +338,7 @@ export default function MascotaView({ dash }) {
                     </div>
                   </button>
                   {!tiene && verHab === id && (
-                    <button type="button" onClick={() => comprar(id, h.precio)} className="w-full bg-brand px-2 py-1.5 text-xs font-bold text-white hover:opacity-90">{t('dashboard.mascota_v.buyFor', { n: n(h.precio) })}</button>
+                    <button type="button" onClick={() => comprar(id, h.precio)} className="w-full bg-brand px-2 py-1.5 text-xs font-bold text-on-brand hover:opacity-90">{t('dashboard.mascota_v.buyFor', { n: n(h.precio) })}</button>
                   )}
                 </div>
               );
@@ -491,7 +491,7 @@ export default function MascotaView({ dash }) {
       <div role="tablist" className="flex gap-1 overflow-x-auto rounded-2xl border border-line bg-card p-1">
         {PESTANAS.map(({ id, icono: Icono }) => (
           <button key={id} type="button" role="tab" aria-selected={pestana === id} onClick={() => { setPestana(id); setVista(null); setAviso(null); }}
-            className={`inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1.5 py-2 text-xs font-semibold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm ${pestana === id ? 'bg-brand text-white shadow-soft' : 'text-muted hover:text-fg'}`}>
+            className={`inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1.5 py-2 text-xs font-semibold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm ${pestana === id ? 'bg-brand text-on-brand shadow-soft' : 'text-muted hover:text-fg'}`}>
             <Icono size={15} className="hidden shrink-0 min-[400px]:block" /> {t(`dashboard.mascota_v.tabs.${id}`)}
           </button>
         ))}

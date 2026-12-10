@@ -205,7 +205,7 @@ export default function EmbedsView({ dash }) {
           type="button"
           onClick={enviar}
           disabled={estado === 'enviando' || (!todos && !configServidor)}
-          className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 ${todos ? 'bg-warning' : 'bg-gradient-brand'}`}
+          className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 ${todos ? 'bg-warning' : 'bg-gradient-brand'}`}
         >
           {todos ? <Radio size={16} /> : <Send size={16} />}
           {estado === 'enviando' ? t('dashboard.embeds_v.sending') : (todos ? t('dashboard.embeds_v.broadcastSend') : t('dashboard.embeds_v.send'))}

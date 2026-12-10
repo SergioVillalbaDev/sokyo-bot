@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Crown, Check, Sparkles, ExternalLink, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
 import { getStaffSession } from '../../../lib/api';
+import i18nPanel from '../../../i18n';
 
 // Precios de ESCAPARATE (deben coincidir con los precios que crees en Stripe).
 const PRECIO = {
@@ -105,12 +106,13 @@ export default function PlanesView({ dash }) {
   // Aviso de vuelta del pago (?pago=ok | ?pago=cancelado).
   const [aviso] = useState(() => new URLSearchParams(window.location.search).get('pago') || '');
 
-  const planActual = (billing && billing.plan) || 'free';
+  // Sin respuesta aún (o sin conexión) = null: no se dice «Free» a un servidor Pro.
+  const planActual = billing ? (billing.plan || 'free') : null;
   const pagosActivos = !!(billing && billing.pagosActivos);
   const tieneSuscripcion = !!(billing && billing.tieneSuscripcion);
 
   const fecha = billing && billing.premiumHasta
-    ? new Date(billing.premiumHasta).toLocaleDateString()
+    ? new Date(billing.premiumHasta).toLocaleDateString(i18nPanel.language)
     : null;
 
   const accion = async (id) => {
@@ -150,13 +152,13 @@ export default function PlanesView({ dash }) {
           </span>
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">{t('dashboard.planes_v.currentPlan')}</p>
-            <p className="text-lg font-bold text-fg">{t(`dashboard.planes_v.tiers.${planActual}.name`)}</p>
+            <p className="text-lg font-bold text-fg">{planActual ? t(`dashboard.planes_v.tiers.${planActual}.name`) : '…'}</p>
             {billing && billing.iaActiva && billing.iaCuota != null && (
               <p className="mt-0.5 text-xs text-muted">{t('dashboard.planes_v.aiQuota', { usos: billing.iaUsos || 0, cuota: billing.iaCuota })}</p>
             )}
           </div>
         </div>
-        {planActual !== 'free' && (
+        {planActual && planActual !== 'free' && (
           <p className="text-sm text-muted">
             {!fecha ? t('dashboard.planes_v.lifetime')
               : billing.cancelaAlFinal ? t('dashboard.planes_v.cancels', { date: fecha })
@@ -178,7 +180,7 @@ export default function PlanesView({ dash }) {
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={() => ownerAccion('pro')} disabled={!!ownerCargando}
-              className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+              className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-50">
               {ownerCargando === 'pro' ? <Loader2 size={15} className="animate-spin" /> : <Crown size={15} />} Activar Pro
             </button>
             <button onClick={() => ownerAccion('agency')} disabled={!!ownerCargando}

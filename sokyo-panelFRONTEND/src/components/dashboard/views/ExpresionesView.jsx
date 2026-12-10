@@ -190,7 +190,7 @@ export default function ExpresionesView({ dash }) {
               <div key={s.id} className="group relative flex flex-col items-center gap-1 rounded-xl border border-line bg-bg p-2.5" title={s.nombre}>
                 <img src={s.url} alt={s.nombre} className="h-20 w-20 object-contain" />
                 <span className="max-w-[88px] truncate text-[11px] text-muted">{s.nombre}</span>
-                <button onClick={() => eliminarSticker(s.id)} className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 pointer-coarse:opacity-100" title={t('dashboard.expr_v.delete')}><Trash2 size={11} /></button>
+                <button onClick={() => { if (window.confirm(t('dashboard.expr_v.confirmDeleteSticker', { n: s.nombre }))) eliminarSticker(s.id); }} aria-label={`${t('dashboard.expr_v.delete')} · ${s.nombre}`} className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 pointer-coarse:opacity-100" title={t('dashboard.expr_v.delete')}><Trash2 size={11} /></button>
               </div>
             ))}
           </div>

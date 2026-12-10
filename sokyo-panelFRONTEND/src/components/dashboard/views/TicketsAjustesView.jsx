@@ -5,6 +5,7 @@
 // (auto-guardado por campo donde ya lo había; botón Guardar donde hacía falta).
 import { useState } from 'react';
 import Plegable from '../Plegable';
+import { nombrePrioridad } from '../../../lib/prioridad';
 import { useTranslation } from 'react-i18next';
 import {
   Save, Pencil, Eye, ShieldCheck, FolderTree, Hash, Clock, UserCheck, Info,
@@ -117,7 +118,7 @@ export default function TicketsAjustesView({ dash }) {
             <div className="flex flex-col gap-2">
               <label className={labelCls}>{t('dashboard.texts_v.footer')}</label>
               <input type="text" value={footerMensaje} onChange={(e) => setFooterMensaje(e.target.value)} className={field} />
-              <p className={`text-xs ${esPremium ? 'text-success' : 'text-muted'}`}>{esPremium ? t('dashboard.texts_v.wlPro') : t('dashboard.texts_v.wlFree')}</p>
+              {esPremium !== null && <p className={`text-xs ${esPremium ? 'text-success' : 'text-muted'}`}>{esPremium ? t('dashboard.texts_v.wlPro') : t('dashboard.texts_v.wlFree')}</p>}
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
@@ -314,7 +315,7 @@ export default function TicketsAjustesView({ dash }) {
                 <li key={i} className="flex items-center justify-between rounded-xl bg-bg px-4 py-3" style={{ border: `1px solid ${u.color}40`, borderLeft: `4px solid ${u.color}` }}>
                   <div className="flex items-center gap-3">
                     <span className="h-3 w-3 rounded-full" style={{ backgroundColor: u.color, boxShadow: `0 0 8px ${u.color}` }} />
-                    <strong className="text-fg">{u.nombre}</strong>
+                    <strong className="text-fg">{nombrePrioridad(t, u.nombre)}</strong>
                     <span className="rounded-full border border-line bg-card px-2 py-0.5 text-xs text-muted">{t('dashboard.incidents_v.level', { n: u.nivel })}</span>
                   </div>
                   <button onClick={() => eliminarUrgencia(u.nombre)} className="text-muted transition-colors hover:text-danger"><X size={16} /></button>
@@ -341,7 +342,7 @@ export default function TicketsAjustesView({ dash }) {
                       <form className="flex min-w-0 flex-1 flex-wrap items-center gap-2" onSubmit={(ev) => { ev.preventDefault(); if (editarMotivo(index, motivoEd.nombre, motivoEd.urgencia)) setMotivoEd(null); }}>
                         <input autoFocus value={motivoEd.nombre} onChange={(ev) => setMotivoEd({ ...motivoEd, nombre: ev.target.value })} maxLength={100} className={`${smallInput} min-w-[120px] flex-1`} />
                         <select value={motivoEd.urgencia} onChange={(ev) => setMotivoEd({ ...motivoEd, urgencia: ev.target.value })} className={`${smallInput} cursor-pointer`}>
-                          {urgencias.map((u, i) => <option key={i} value={u.nombre}>{u.nombre}</option>)}
+                          {urgencias.map((u, i) => <option key={i} value={u.nombre}>{nombrePrioridad(t, u.nombre)}</option>)}
                         </select>
                         <button type="submit" className="rounded-lg bg-gradient-brand px-3 py-2 text-xs font-bold text-on-brand">{t('dashboard.editar.save')}</button>
                         <button type="button" onClick={() => setMotivoEd(null)} className="text-muted hover:text-fg" aria-label={t('dashboard.editar.cancel')}><X size={15} /></button>
@@ -350,7 +351,7 @@ export default function TicketsAjustesView({ dash }) {
                       <>
                         <div className="flex flex-wrap items-center gap-2.5">
                           <strong className="text-fg">{nombre}</strong>
-                          <span className="rounded px-2 py-0.5 text-xs font-bold text-white" style={{ backgroundColor: colorUrg }}>{urgencia}</span>
+                          <span className="rounded px-2 py-0.5 text-xs font-bold text-white" style={{ backgroundColor: colorUrg }}>{nombrePrioridad(t, urgencia)}</span>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
                           <button onClick={() => setMotivoEd({ i: index, nombre, urgencia })} className="text-muted transition-colors hover:text-brand" aria-label={t('dashboard.editar.edit')} title={t('dashboard.editar.edit')}><Pencil size={15} /></button>
@@ -365,7 +366,7 @@ export default function TicketsAjustesView({ dash }) {
             <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-dashed border-line bg-bg p-4">
               <input type="text" value={nuevoMotivo} onChange={(e) => setNuevoMotivo(e.target.value)} placeholder={t('dashboard.incidents_v.motivoPlaceholder')} className={`${smallInput} min-w-[150px] flex-1`} />
               <select value={nuevaUrgencia} onChange={(e) => setNuevaUrgencia(e.target.value)} className={`${smallInput} cursor-pointer`}>
-                {urgencias.map((u, i) => <option key={i} value={u.nombre}>{u.nombre}</option>)}
+                {urgencias.map((u, i) => <option key={i} value={u.nombre}>{nombrePrioridad(t, u.nombre)}</option>)}
               </select>
               <button onClick={agregarMotivo} className="flex items-center gap-1.5 rounded-lg bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand transition-transform hover:scale-[1.03]"><Plus size={15} /> {t('dashboard.incidents_v.add')}</button>
             </div>

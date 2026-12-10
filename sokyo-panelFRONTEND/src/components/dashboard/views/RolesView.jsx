@@ -54,7 +54,7 @@ export default function RolesView({ dash }) {
         <p className="text-sm text-muted">{t('dashboard.roles_v.intro')}</p>
         <button
           onClick={() => setEditando({})}
-          className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90"
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90"
         >
           <Plus size={16} /> {t('dashboard.roles_v.create')}
         </button>
@@ -241,7 +241,7 @@ function RolRow({ rol, index, dash, onEditar }) {
                           <span className="min-w-0 flex-1 truncate text-sm text-fg">{m.displayName}</span>
                           <button
                             onClick={() => asignar(m.id)}
-                            className="flex items-center gap-1 rounded-lg bg-gradient-brand px-2.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                            className="flex items-center gap-1 rounded-lg bg-gradient-brand px-2.5 py-1.5 text-xs font-bold text-on-brand transition-opacity hover:opacity-90"
                           >
                             <UserPlus size={13} /> {t('dashboard.roles_v.assign')}
                           </button>
@@ -595,7 +595,7 @@ function RolModal({ rol, catalogo, roles = [], funciones = {}, onClose, onGuarda
           <button
             onClick={guardar}
             disabled={guardando || !nombre.trim()}
-            className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {guardando ? t('dashboard.roles_v.saving') : t('dashboard.roles_v.save')}
           </button>

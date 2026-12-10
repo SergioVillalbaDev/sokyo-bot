@@ -6,6 +6,7 @@ import { Upload, Clock, Image as ImageIcon, X, ChevronLeft, ChevronRight, Calend
 import { API_URL } from '../../../lib/api';
 import EstadoSubida from '../EstadoSubida';
 import { useSubidaImagen, resolverEnlaceImagen, ACEPTA_IMAGEN } from '../../../hooks/useSubidaImagen';
+import i18nPanel from '../../../i18n';
 
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
 const label = 'mb-1.5 block text-sm font-semibold text-fg';
@@ -17,7 +18,7 @@ function isoLocalPreview(iso) {
   if (!iso) return null;
   const d = new Date(iso);
   if (isNaN(d.getTime())) return null;
-  return d.toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' });
+  return d.toLocaleString(i18nPanel.language, { dateStyle: 'full', timeStyle: 'short' });
 }
 
 const dosDig = (n) => String(n).padStart(2, '0');
@@ -64,7 +65,7 @@ export function CalendarTimePicker({ value, onChange }) {
   const diasMes = new Date(vista.y, vista.m + 1, 0).getDate();
 
   const textoBtn = valido
-    ? base.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    ? base.toLocaleString(i18nPanel.language, { dateStyle: 'medium', timeStyle: 'short' })
     : t('dashboard.shared.pickDateTime');
 
   return (
@@ -107,7 +108,7 @@ export function CalendarTimePicker({ value, onChange }) {
                   <button key={d} type="button" disabled={pasado}
                     onClick={() => { const nd = { y: vista.y, m: vista.m, d }; setSel(nd); emitir(nd, h, min); }}
                     className={`h-8 rounded-lg text-xs transition-colors ${
-                      elegido ? 'bg-gradient-brand font-bold text-white'
+                      elegido ? 'bg-gradient-brand font-bold text-on-brand'
                       : pasado ? 'cursor-not-allowed text-muted/30'
                       : 'text-fg hover:bg-elevated'}`}>
                     {d}
