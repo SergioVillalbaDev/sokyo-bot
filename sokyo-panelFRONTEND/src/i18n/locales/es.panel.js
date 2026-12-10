@@ -2059,6 +2059,7 @@ export default {
       copyTitle: 'Copiar a otro servidor', copyDesc: 'Pasa estos ajustes a otro de tus servidores en un clic. Los canales y roles se buscan allí por su nombre; lo que no exista se queda vacío y te lo decimos.',
       copyPick: 'Elige el servidor de destino…', copyBtn: 'Copiar', copyConfirm: '¿Copiar estos ajustes a «{{server}}»? Se sobrescribirán los que tenga (podrás deshacerlo en su «Historial de cambios»).',
       copied: 'Copiado a «{{server}}».', copyMissing: 'En ese servidor no hay {{lista}}: esos ajustes se han quedado vacíos. Créalos allí y elígelos en su sección.',
+      omitted: 'No tienes acceso a estas partes del panel, así que no se han tocado: {{lista}}.',
     },
     autoresp_v: {
       intro: 'Si alguien escribe un texto concreto, el bot responde automáticamente. Ideal para FAQs.',

@@ -13,6 +13,7 @@ export default function BackupView({ dash }) {
   const { configServidor, exportarConfig, importarConfig, servidores = [], guildId } = dash;
   const fileRef = useRef(null);
   const [estado, setEstado] = useState(''); // '', 'export-ok', 'import-ok', 'error'
+  const [omitidas, setOmitidas] = useState([]); // áreas que no tienes: esas secciones no se importan
   const otros = servidores.filter((s) => s.id !== guildId);
   const [destino, setDestino] = useState('');
   const [copiando, setCopiando] = useState(false);
@@ -25,7 +26,7 @@ export default function BackupView({ dash }) {
     try {
       const res = await apiFetch(`/api/config/${guildId}/copiar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ destino }) });
       const d = await res.json().catch(() => ({}));
-      setCopia(res.ok && d.success ? { ok: true, nombre: d.destino?.nombre || nombre, faltan: d.faltan || [] } : { ok: false, error: d.error || '' });
+      setCopia(res.ok && d.success ? { ok: true, nombre: d.destino?.nombre || nombre, faltan: d.faltan || [], omitidas: d.omitidas || [] } : { ok: false, error: d.error || '' });
     } catch { setCopia({ ok: false, error: '' }); }
     setCopiando(false);
   };
@@ -44,8 +45,9 @@ export default function BackupView({ dash }) {
       const texto = await file.text();
       const objeto = JSON.parse(texto);
       if (!window.confirm(t('dashboard.backup_v.confirm'))) { e.target.value = ''; return; }
-      const ok = await importarConfig(objeto);
-      setEstado(ok ? 'import-ok' : 'error');
+      const r = await importarConfig(objeto);
+      setOmitidas(r?.omitidas || []);
+      setEstado(r?.ok ? 'import-ok' : 'error');
     } catch {
       setEstado('error');
     }
@@ -115,6 +117,11 @@ export default function BackupView({ dash }) {
           {copia?.ok && (
             <div className="mt-3 space-y-1.5">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.backup_v.copied', { server: copia.nombre })}</p>
+              {copia.omitidas.length > 0 && (
+                <p className="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+                  {t('dashboard.backup_v.omitted', { lista: copia.omitidas.map((a) => t(`dashboard.acceso_v.areaNames.${a}`, { defaultValue: a })).join(', ') })}
+                </p>
+              )}
               {copia.faltan.length > 0 && (
                 <p className="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
                   {t('dashboard.backup_v.copyMissing', { lista: copia.faltan.map((f) => (f.tipo === 'canal' ? `#${f.nombre}` : `@${f.nombre}`)).join(', ') })}
@@ -128,6 +135,11 @@ export default function BackupView({ dash }) {
 
       {estado === 'export-ok' && <p className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.backup_v.exported')}</p>}
       {estado === 'import-ok' && <p className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.backup_v.imported')}</p>}
+      {(estado === 'import-ok' || estado === 'error') && omitidas.length > 0 && (
+        <p className="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+          {t('dashboard.backup_v.omitted', { lista: omitidas.map((a) => t(`dashboard.acceso_v.areaNames.${a}`, { defaultValue: a })).join(', ') })}
+        </p>
+      )}
       {estado === 'error' && <p className="text-sm font-semibold text-danger">{t('dashboard.backup_v.error')}</p>}
     </div>
   );

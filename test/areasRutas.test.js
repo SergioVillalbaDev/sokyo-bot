@@ -43,7 +43,7 @@ function rutasQueEscriben() {
 describe('permisos de cada ruta que escribe', () => {
     for (const r of rutasQueEscriben()) {
         it(`${r.metodo} ${r.ruta}`, () => {
-            if (/exige(Area|Admin|Moderador|Confirmacion|Owner)|soloPropietario|scope|portalAuth/.test(r.resto)) return;
+            if (/exige(Area|Admin|Moderador|Confirmacion|Owner|StaffDe)|soloPropietario|scope|portalAuth/.test(r.resto)) return;
             if (ARCHIVOS_PROTEGIDOS.has(r.f)) return;
             if (SIN_AREA[`${r.metodo} ${r.ruta}`]) return;
             const ejemplo = r.ruta.replace(/:guildId/g, '123').replace(/:[a-zA-Z]+/g, '64b000000000000000000000');

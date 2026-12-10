@@ -21,6 +21,8 @@ async function enviarWebhook(cfg, evento, { text = '', data = {} } = {}) {
     if (!esPro(cfg)) return;                                  // gate de plan Pro
     if (w.eventos && w.eventos[evento] === false) return;     // evento desactivado
     if (!/^https:\/\//i.test(w.url)) return;                  // solo https
+    // Y nunca hacia la red local (CAL-0006: una URL importada a mano no pasaba por su sección).
+    if (!(await require('./redSegura.js').urlEsSegura(w.url).catch(() => false))) return;
 
     const payload = {
         event: evento,

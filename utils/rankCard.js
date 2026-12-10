@@ -29,11 +29,29 @@ const MAX_FRAMES_FONDO = 24;            // fotogramas como mucho de un fondo GIF
 const ANCHO_FRAME_MAX = W;              // se guardan como mucho al ancho de la tarjeta (memoria de la Pi)
 const MAX_PIXELES_GIF = 40 * 1000 * 1000; // ancho × alto × fotogramas: más, solo el primero
 
+// Ruta en el disco de un fondo SUBIDO al panel (/uploads/<archivo>); null para cualquier otra
+// cosa. Nunca se lee otra ruta del disco (CAL-0028: «/etc/…» o «../» iban tal cual a loadImage).
 function resolverFondo(fondoImagen) {
-    if (fondoImagen && fondoImagen.startsWith('/uploads/')) {
+    if (typeof fondoImagen === 'string' && /^\/uploads\/[\w.-]+$/.test(fondoImagen) && !fondoImagen.includes('..')) {
         return path.join(__dirname, '..', 'api', 'uploads', path.basename(fondoImagen));
     }
-    return fondoImagen;
+    return null;
+}
+
+// Imagen de fondo lista para dibujar: un archivo subido o una dirección https PÚBLICA, que se
+// descarga con utils/redSegura.js (nada de IPs locales, tampoco tras redirecciones; 8 MB como
+// mucho). Antes loadImage recibía la dirección tal cual y @napi-rs/canvas la descargaba o leía
+// del disco sin comprobar nada (CAL-0028). null si no vale o no se puede leer.
+const MAX_BYTES_FONDO = 8 * 1024 * 1024;
+async function cargarFondo(fondoImagen, loadImage) {
+    const ruta = resolverFondo(fondoImagen);
+    if (ruta) return loadImage(ruta).catch(() => null);
+    if (typeof fondoImagen !== 'string' || !/^https:\/\/\S+$/i.test(fondoImagen)) return null;
+    try {
+        const r = await require('./redSegura.js').pedirSeguro(fondoImagen, { maxBytes: MAX_BYTES_FONDO, timeoutMs: 8000 });
+        if (r.status !== 200 || !r.bytes.length) return null;
+        return await loadImage(r.bytes);
+    } catch { return null; }
 }
 
 // Encuadre de un fondo, tal y como se ajusta en el panel (lib/recorte.js): el ancho de
@@ -275,7 +293,7 @@ async function cargarImagenes(opts) {
     const imgs = { avatar: null, bg: null };
     if (opts.avatarURL) imgs.avatar = await loadImage(opts.avatarURL).catch(() => null);
     if (opts.fondoTipo === 'imagen' && opts.fondoImagen && !opts.estilo) {
-        imgs.bg = await loadImage(resolverFondo(opts.fondoImagen)).catch(() => null);
+        imgs.bg = await cargarFondo(opts.fondoImagen, loadImage);
     }
     return imgs;
 }
@@ -325,4 +343,4 @@ async function generarTarjetaAnimada(opts) {
     }
 }
 
-module.exports = { generarTarjeta, generarTarjetaAnimada, ESTILOS, fondoEsGif, encuadreValido };
+module.exports = { generarTarjeta, generarTarjetaAnimada, ESTILOS, fondoEsGif, encuadreValido, resolverFondo, cargarFondo };

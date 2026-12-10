@@ -137,10 +137,10 @@ export const navGroups = [
     color: '#22d3ee',
     items: [
       { tab: 'prod-anuncios', icon: Megaphone, area: 'mensajes', kw: 'anuncios programados repetir publicar announcements schedule' },
-      { tab: 'prod-embeds', icon: LayoutTemplate, kw: 'embeds creador de mensajes plantillas embed builder' },
+      { tab: 'prod-embeds', icon: LayoutTemplate, area: 'mensajes', kw: 'embeds creador de mensajes plantillas embed builder' },
       { tab: 'prod-autorespuestas', icon: MessagesSquare, area: 'mensajes', kw: 'auto respuestas faq respuestas automaticas palabras clave autoresponder' },
       { tab: 'prod-fijos', icon: Pin, area: 'mensajes', kw: 'mensaje fijo abajo siempre visible normas pegado sticky pinned message' },
-      { tab: 'prod-ausente', icon: Moon, kw: 'ausente afk fuera no estoy mencion traducir traductor idioma translate away' },
+      { tab: 'prod-ausente', icon: Moon, area: 'mensajes', kw: 'ausente afk fuera no estoy mencion traducir traductor idioma translate away' },
     ],
   },
   {

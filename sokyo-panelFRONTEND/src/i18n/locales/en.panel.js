@@ -2059,6 +2059,7 @@ export default {
       copyTitle: 'Copy to another server', copyDesc: 'Move these settings to another of your servers in one click. Channels and roles are matched there by name; anything missing is left empty and we tell you.',
       copyPick: 'Pick the target server…', copyBtn: 'Copy', copyConfirm: 'Copy these settings to “{{server}}”? Its current settings will be overwritten (you can undo it in its “Change history”).',
       copied: 'Copied to “{{server}}”.', copyMissing: 'That server has no {{lista}}: those settings were left empty. Create them there and pick them in their section.',
+      omitted: "You don't have access to these parts of the panel, so they were left as they were: {{lista}}.",
     },
     autoresp_v: {
       intro: 'If someone types a specific text, the bot replies automatically. Great for FAQs.',

@@ -947,7 +947,10 @@ export function useDashboard() {
     if (!gidActivo()) return false;
     try {
       const res = await apiFetch(`/api/config/${gidActivo()}/export`);
-      const data = await res.json();
+      // Si la API falla (sin acceso, sin configuración…), no se descarga un archivo con el error (CAL-0023).
+      if (!res.ok) return false;
+      const data = await res.json().catch(() => null);
+      if (!data || !data.config) return false;
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -963,8 +966,10 @@ export function useDashboard() {
       const res = await apiFetch(`/api/config/${gidActivo()}/import`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(objeto),
       });
-      const data = await res.json();
-      if (data.success && data.config) { setConfigServidor(marcarEco(data.config)); return true; }
+      const data = await res.json().catch(() => ({}));
+      // `omitidas` = áreas del panel que no tienes: esas secciones no se han importado.
+      if (res.ok && data.success && data.config) { setConfigServidor(marcarEco(data.config)); return { ok: true, omitidas: data.omitidas || [] }; }
+      return { ok: false, error: data.error || '', omitidas: data.omitidas || [] };
     } catch (error) { console.error('Error importando config:', error); }
     return false;
   };

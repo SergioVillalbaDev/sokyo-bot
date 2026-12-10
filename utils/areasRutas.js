@@ -26,13 +26,17 @@ const REGLAS = [
     [TODOS, /^\/config\/[^/]+\/modulos\/tienda(\/|$)/, 'roles'],
     [TODOS, /^\/config\/[^/]+\/modulos\/colores(\/|$)/, 'roles'],
     [TODOS, /^\/config\/[^/]+\/modulos\/solicitudes(\/|$)/, 'roles'],
-    [TODOS, /^\/config\/[^/]+\/modulos\/(ausente|fijos|contadores)(\/|$)/, 'mensajes'],
+    [TODOS, /^\/config\/[^/]+\/modulos\/(ausente|fijos)(\/|$)/, 'mensajes'],
+    // Contadores en canales: su sección está en Crecimiento (como la ruta; CAL-0044).
+    [TODOS, /^\/config\/[^/]+\/modulos\/contadores(\/|$)/, 'crecimiento'],
     // ---- Música y voz
     [TODOS, /^\/config\/[^/]+\/voztemporal(\/|$)/, 'musica'],
     [TODOS, /^\/config\/[^/]+\/musica(\/|$)/, 'musica'],
     // ---- Tickets
     [TODOS, /^\/tickets(\/|$)/, 'tickets'],
     [TODOS, /^\/usuarios\/stats$/, 'tickets'],
+    // La conversación de un ticket (leer y contestar): el servidor sale del propio ticket (CAL-0014).
+    [TODOS, /^\/mensajes(\/|$)/, 'tickets'],
     // ---- Moderación
     [TODOS, /^\/reportes(\/|$)/, 'moderacion', 'Reporte'],
     [TODOS, /^\/sanciones\/tipos(\/|$)/, 'moderacion', 'TipoSancion'],
@@ -79,6 +83,42 @@ function guildDeRuta(req) {
     return (m && m[1]) || req.query?.guildId || req.body?.guildId || null;
 }
 
+// TODOS los servidores a los que apunta la petición por lo que manda el cliente (CAL-0015):
+// el de la ruta y, además, los de la query y el cuerpo si son otros. Antes se cogía solo el
+// primero, así que «PUT /reportes/<id de B>?guildId=A» se miraba en A. El middleware añade
+// el servidor del recurso (por id o por canal) y exige el área en cada uno de ellos.
+function servidoresDeRuta(req) {
+    const p = String(req.path || '').replace(/^\/api(?=\/)/i, '');
+    const m = p.match(/^\/(?:config|seguridad|bienvenidas|cuenta|embed|embudo|resumen)\/([^/]+)/i);
+    const lista = [m && m[1], req.query?.guildId, req.body?.guildId]
+        .filter((g) => g !== undefined && g !== null && g !== '')
+        .map((g) => (typeof g === 'string' ? g : JSON.stringify(g))); // algo raro nunca coincide con un servidor suyo
+    return { enRuta: (m && m[1]) || null, todos: [...new Set(lista)] };
+}
+
+// Servidores en los que hay que tener el área de la regla para esta petición: los que manda
+// el cliente (servidoresDeRuta) más el DEL RECURSO, que manda siempre que se pueda saber:
+// el del documento por id (sorteo, reporte, panel…) o, si la ruta no dice servidor, el del
+// canal (tickets por canalId). Devuelve { servidores } o { noEncontrado: true }.
+// `buscarDoc(modelo, id)` y `guildDeCanal(id, area)` los pone el middleware (BD y Discord).
+async function servidoresAComprobar(req, regla, { buscarDoc, guildDeCanal }) {
+    const { enRuta, todos } = servidoresDeRuta(req);
+    let delRecurso = null;
+    if (regla.modelo) {
+        const id = idDeRuta(req.path);
+        if (id) {
+            const doc = await buscarDoc(regla.modelo, id);
+            if (!doc) return { noEncontrado: true };
+            delRecurso = doc.guildId || null;
+        }
+    }
+    if (!delRecurso && !enRuta) {
+        const sf = (String(req.path || '').match(/\/(\d{17,20})(?:\/|$)/) || [])[1];
+        if (sf) delRecurso = (await guildDeCanal(sf, regla.area)) || null;
+    }
+    return { servidores: [...new Set([...todos, delRecurso].filter(Boolean))] };
+}
+
 // ¿El primer tramo de la ruta (lo que va tras /api) lleva mayúsculas? (CAL-0002) Ninguna
 // ruta de la API las tiene ahí («/config», «/soporte», «/portal»…), así que algo como
 // «/api/CONFIG/<id>/…» se corta con un 404 antes de los filtros de acceso.
@@ -87,4 +127,4 @@ function mayusculasEnRuta(ruta) {
     return /[A-Z]/.test(p.split('/')[1] || '');
 }
 
-module.exports = { REGLAS, areaDeRuta, idDeRuta, guildDeRuta, mayusculasEnRuta };
+module.exports = { REGLAS, areaDeRuta, idDeRuta, guildDeRuta, servidoresDeRuta, servidoresAComprobar, mayusculasEnRuta };
