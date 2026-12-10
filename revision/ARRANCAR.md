@@ -115,6 +115,11 @@ Acepta las dos cosas.
   límite, se paran hasta que se renueva y siguen solos en la siguiente vuelta del bucle. Si se para
   demasiado, cierra Producto (es el que menos falta hace todo el rato) o pon `--model sonnet` en el
   Probador.
+- **Subagentes, skills y plugins**: cada agente puede lanzar los subagentes que quiera (aunque sean 50
+  o 100) e instalarse las skills y plugins que le hagan falta. Lo tienen autorizado en
+  `revision/README.md`. Para que los workflows grandes no se queden cortos, en cada pestaña escribe
+  `/config` y sube «Dynamic workflow size» al máximo. Tantos agentes gastan el plan **mucho** más
+  rápido: es lo esperado.
 - **Los bucles caducan a los 30 días.** Si la revisión dura más, repite la línea `/loop`.
 - **El modo sin permisos** deja que cada agente ejecute comandos sin preguntarte (si no, se pararía
   toda la noche esperando a que pulses «sí»). Solo trabajan en `C:\sokyo` y en GitHub, pero tienen
