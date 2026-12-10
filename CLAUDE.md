@@ -14,6 +14,12 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
   (móvil y escritorio) y una revisión del propio cambio (skill `code-review`).
 - Si se acaban los tokens a mitad, seguir donde se quedó al volver.
 
+## Revisión total con varios agentes (diciembre 2026)
+Hay (o hubo) una revisión con 4 agentes en el PC del dueño: Principal (el único que cambia código y despliega),
+Probador, Producto y Calidad (notas 1-10 por sección hasta que todo tenga 9+). Protocolo y prompts en
+`revision/README.md` y `revision/prompts/`; los informes van en la rama aparte **`revision-informes`** (la Pi no la
+despliega). Si trabajas en el código durante la revisión, mira `principal/estado.md` de esa rama para no pisar nada.
+
 ## Qué es cada parte
 - **Bot** (discord.js): `index.js`, `events/`, `slash/`, `comandos/`, `utils/`,
   `models/` (Mongoose 9, MongoDB). `deploy-commands.js` registra los slash.
