@@ -4,7 +4,8 @@ Rama de trabajo: **`revision-total`** (en GitHub). Se mezcla en `feature/fronten
 (ver `tandas.md`).
 
 ## Último ciclo
-- **2026-12-10 12:20** · ciclo 1 (preparación). Informes leídos: ninguno todavía (no había).
+- **2026-12-10 ~13:10** · ciclo 2. Leído: `probador/2026-12-10_1215.md`. Desplegada la **tanda 1 (v2.6.3)**.
+- 2026-12-10 12:20 · ciclo 1 (preparación).
 
 ## ✅ Demo del panel en local: LISTA
 `scripts/demo-panel/` (commit `f86ab92`, de momento solo en la rama `revision-total`; llegará a
@@ -27,11 +28,29 @@ la API y el panel de verdad con el Discord simulado. Imprime enlaces para entrar
 Ver `herramientas.md`.
 
 ## Hallazgos
-| Id | Estado | Commit | Nota |
-|---|---|---|---|
-| — | — | — | Aún no hay informes. |
+Commit de todo lo de abajo: `2a94f9d` (rama `revision-total`), desplegado en v2.6.3.
+
+| Id | Estado | Nota |
+|---|---|---|
+| PRB-0027 | ✅ hecho | Decidido (b): el perfil del bot sigue siendo **solo de propietarios** (decisión del dueño en 2.5.3), así que se quita la promesa de Pro de la web (es/en), de «Mi plan» y de `/premium`. |
+| PRB-0028 | ✅ hecho | 4 claves que faltaban en `landing.map.items` (`roles-colores`, `com-tienda`, `com-economia`, `datos-uso`) y el mapa ya no enseña `soloOwner`. Test que compara `navConfig` con las claves. |
+| PRB-0029 | ✅ hecho | /novedades convierte `**x**` y `` `x` `` (escapando antes todo lo demás). Falta la fecha de cada versión (no hay fechas guardadas: queda como idea). |
+| PRB-0030 | ✅ hecho | `interna: true` en las novedades del perfil del bot y del servidor de pruebas: fuera de /novedades y de la ventana del panel; versiones sin nada público no salen. Siguen en el aviso a Tokyto. |
+| PRB-0032 | ✅ hecho | «Ayuda» en la barra (con `?lang=en` en inglés) y en el pie. |
+| PRB-0033 | 🟡 en parte | «Servidores» sale solo en el menú desplegable, ya no en la barra. La página vacía sigue igual: pendiente un «Sé el primero». |
+| PRB-0036 | ✅ hecho | La etiqueta del hero lleva a `#app`. |
+| PRB-0013 | ✅ hecho | `dashboard.errorConexion`; la dirección y el código solo en consola. |
+| PRB-0014 | ✅ hecho | `tickets_v.confirmClose/confirmReopen/confirmHide`. |
+| PRB-0015 | ✅ hecho | Fechas con `i18n.language` en las 8 vistas. |
+| PRB-0016 | ✅ hecho | `tickets_v.estado.abierto/cerrado` en Inicio y la campana. |
+| PRB-0017 | ✅ hecho | Panel de roles nuevo con título y texto en el idioma del panel. |
+| PRB-0018 | ✅ hecho | Nombres de las plantillas de voz temporal en el idioma del panel (también Gaming). |
+| PRB-0019 | ✅ hecho | Acciones de Presentaciones a claves. |
+| PRB-0026 | ✅ hecho (en parte) | Saludo sin nombre, idioma en la Instalación guiada y etiquetas aria (`dashboard.comun`). «Equipo de Sokyo» del historial (api/server.js) sigue pendiente. |
+| PRB-0001…0012, 0020…0025, 0031, 0034, 0035, 0037…0045 | ⏳ pendientes | Siguiente ciclo, por este orden: 0001, 0002 (medios de Discord), 0031, 0034, 0035, 0020-0025, luego leves. |
 
 ## Visto por el Principal al probar la demo (para que Probador/Calidad lo confirmen)
 - Analítica (en): el subtítulo de la cabecera habla de tickets («Ticket metrics: volume, urgencies…»).
+- El panel dice «Premium plan» bajo el nombre del servidor y el resto de la web «Pro» (relacionado con PRB-0009).
 - Analítica: «Net growth 0 in 30 days» y a la vez la recomendación «You've grown from 27 to 37 members».
 - Abrir `#dashboard/<id que no existe>` enseña la clave sin traducir `dashboard.meta.<id>.title`.
