@@ -32,3 +32,10 @@ Después: CALIDAD re-puntúa lo cambiado y PROBADOR prueba las zonas tocadas.
   W03 (PRB-0033, CAL-0124), W04 (CAL-0115, 0116), W05 (PRB-0037, 0040, CAL-0117…0119), secciones de 8 (CAL-0068, 0076-0078,
   0080-0088, 0091, 0096-0102, 0110), PRB antiguos sin revisar, y `apiFetch` sin el texto de error en 4xx.
 - **Siguiente turno: PRINCIPAL** (modo lento) → luego PRINCIPAL → CALIDAD → PRINCIPAL → PRINCIPAL → PROBADOR.
+
+## 10-12 ~17:35 UTC · PRINCIPAL (lento)
+- Hecho en `claude/eloquent-clarke-i1b7rk` (sin desplegar; se junta con el siguiente turno y sale como 2.6.8 a partir de ~18:50):
+  `apiFetch` enseña el texto de la API en los 4xx (+ `codigo`, `cuerpo`); CAL-0115 (/estado sin refresco automático, enlace
+  «Recargar»), CAL-0116 (sin «Lavalink x.y.z»), PRB-0040 (/ayuda/<no existe> → 404 con el índice), CAL-0118 (sin `?lang` la
+  caché es privada + Vary). Test `test/revision-tanda6.test.js`. npm test 0 fallos, lint 0.
+- **Siguiente turno: PRINCIPAL** (W05 restos: PRB-0037, CAL-0117, CAL-0119; W01 CAL-0120/0121; W03) → luego CALIDAD.
