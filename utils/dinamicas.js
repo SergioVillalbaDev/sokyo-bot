@@ -283,6 +283,46 @@ async function dinReto(message, r, cfg, client) {
 
 // ============================ SCHEDULER ============================
 
+// CAL-0111: la gota y la trivia esperan respuestas en memoria. Si el bot se reinicia a mitad, el mensaje
+// se quedaba con botones que no hacían nada (o una gota que nadie podía coger). `vivas` = las que este
+// proceso está escuchando; las apuntadas en la config que no están aquí se cierran con un aviso.
+const vivas = new Set();
+const estaViva = (mensajeId) => vivas.has(mensajeId);
+
+async function cerrarHuerfanas(client, cfg) {
+    const d = cfg.dinamicas || {};
+    for (const tipo of ['gota', 'trivia']) {
+        const a = d[tipo]?.abierta;
+        if (!a?.mensajeId || vivas.has(a.mensajeId)) continue;
+        await ServidorConfig.updateOne({ guildId: cfg.guildId, [`dinamicas.${tipo}.abierta.mensajeId`]: a.mensajeId }, { $unset: { [`dinamicas.${tipo}.abierta`]: 1 } }).catch(() => {});
+        const canal = await client.channels.fetch(a.canalId).catch(() => null);
+        const msg = canal?.messages ? await canal.messages.fetch(a.mensajeId).catch(() => null) : null;
+        if (!msg || !msg.embeds?.[0]) continue;
+        const aviso = t(cfg, '⏹️ Se cerró antes de tiempo porque el bot se reinició. ¡La próxima no se escapa!', '⏹️ It closed early because the bot restarted. The next one won’t get away!');
+        const embed = EmbedBuilder.from(msg.embeds[0]).setColor('#95a5a6');
+        if (tipo === 'gota') {
+            await msg.edit({ embeds: [embed.setDescription(aviso).setImage(null)] }).catch(() => {});
+            continue;
+        }
+        const q = a.preguntaId ? await TriviaPregunta.findById(a.preguntaId).catch(() => null) : null;
+        const opciones = (q?.opciones || []).slice(0, 4);
+        embed.addFields({ name: t(cfg, '⏹️ Trivia cerrada', '⏹️ Trivia closed'), value: aviso });
+        if (q && opciones[q.correcta] != null) embed.addFields({ name: t(cfg, '✔️ Respuesta correcta', '✔️ Correct answer'), value: `**${opciones[q.correcta]}**` });
+        const botones = (msg.components?.[0]?.components || []).map((b, idx) => new ButtonBuilder().setCustomId(`trivia_done:${idx}`).setLabel(String(b.label || '—').slice(0, 80))
+            .setStyle(q && idx === q.correcta ? ButtonStyle.Success : ButtonStyle.Secondary).setDisabled(true));
+        await msg.edit({ embeds: [embed], components: botones.length ? [new ActionRowBuilder().addComponents(botones)] : [] }).catch(() => {});
+    }
+}
+
+// Un botón de una trivia que ya nadie escucha (se pulsó tras un reinicio): se avisa en vez de «la interacción falló».
+async function manejarTriviaSinDueno(interaction) {
+    if (estaViva(interaction.message?.id)) return false; // la atiende su colector
+    const cfg = await getConfigCached(interaction.guildId).catch(() => null);
+    await interaction.reply({ content: t(cfg, '⏹️ Esta trivia ya ha terminado. ¡Atento a la siguiente!', '⏹️ This trivia has already ended. Watch out for the next one!'), flags: 64 }).catch(() => {});
+    if (cfg) await cerrarHuerfanas(interaction.client, cfg).catch(() => {});
+    return true;
+}
+
 // Barrido periódico de las dinámicas programadas. Lo llama utils/scheduler.js
 // (cada 30s, junto a barrerComunidad). Solo mira los servidores con alguna
 // dinámica programada activa.
@@ -299,6 +339,8 @@ async function barrerDinamicas(client) {
             { 'dinamicas.trivia.activo': true },
             { 'dinamicas.miembroSemana.activo': true },
             { 'dinamicas.logros.activo': true },
+            { 'dinamicas.gota.abierta.mensajeId': { $ne: null } },
+            { 'dinamicas.trivia.abierta.mensajeId': { $ne: null } },
         ],
     });
 
@@ -306,6 +348,7 @@ async function barrerDinamicas(client) {
         const guild = client.guilds.cache.get(cfg.guildId);
         if (!guild) continue;
         const d = cfg.dinamicas || {};
+        await cerrarHuerfanas(client, cfg).catch((e) => console.error('Dinámicas (cerrar a medias):', e.message));
         if (d.qotd?.activo) await tickQotd(client, guild, cfg, d.qotd, hoy, horaUTC).catch((e) => console.error('Tick QOTD:', e.message));
         if (d.gota?.activo) await tickGota(client, guild, cfg, d.gota, ahora).catch((e) => console.error('Tick gota:', e.message));
         if (d.trivia?.activo) await tickTrivia(client, guild, cfg, d.trivia, hoy, horaUTC).catch((e) => console.error('Tick trivia:', e.message));
@@ -370,9 +413,12 @@ async function tickGota(client, guild, cfg, g, ahora) {
     if (dropImg) dropEmbed.setImage(dropImg);
     const msg = await canal.send({ embeds: [dropEmbed] }).catch(() => null);
     if (!msg) return;
+    const ventana = Math.max(5, g.ventanaSeg || 60) * 1000;
+    // CAL-0111: se apunta para cerrarla bien si el bot se reinicia antes de que acabe.
+    vivas.add(msg.id);
+    await ServidorConfig.updateOne({ guildId: guild.id }, { $set: { 'dinamicas.gota.abierta': { canalId: canal.id, mensajeId: msg.id, hasta: new Date(Date.now() + ventana) } } }).catch(() => {});
     await msg.react(emoji).catch(() => {});
 
-    const ventana = Math.max(5, g.ventanaSeg || 60) * 1000;
     const collector = msg.createReactionCollector({
         filter: (reaction, user) => !user.bot && (reaction.emoji.name === emoji || reaction.emoji.toString() === emoji),
         time: ventana,
@@ -391,6 +437,8 @@ async function tickGota(client, guild, cfg, g, ahora) {
         await msg.edit({ embeds: [recogida] }).catch(() => {});
     });
     collector.on('end', async (collected) => {
+        vivas.delete(msg.id);
+        await ServidorConfig.updateOne({ guildId: guild.id, 'dinamicas.gota.abierta.mensajeId': msg.id }, { $unset: { 'dinamicas.gota.abierta': 1 } }).catch(() => {});
         if (collected.size) return;
         const fallo = EmbedBuilder.from(dropEmbed)
             .setColor('#95a5a6')
@@ -423,10 +471,14 @@ async function tickTrivia(client, guild, cfg, triviaCfg, hoy, horaUTC) {
     );
     const msg = await canal.send({ embeds: [embed], components: [fila] }).catch(() => null);
     if (!msg) return;
+    const duracion = Math.max(5, triviaCfg.segundos || 30) * 1000;
+    // CAL-0111: se apunta para cerrarla bien si el bot se reinicia antes de que acabe.
+    vivas.add(msg.id);
+    await ServidorConfig.updateOne({ guildId: guild.id }, { $set: { 'dinamicas.trivia.abierta': { canalId: canal.id, mensajeId: msg.id, hasta: new Date(Date.now() + duracion), preguntaId: String(q._id) } } }).catch(() => {});
 
     const respondieron = new Set();
     const aciertos = [];
-    const collector = msg.createMessageComponentCollector({ time: Math.max(5, triviaCfg.segundos || 30) * 1000 });
+    const collector = msg.createMessageComponentCollector({ time: duracion });
     collector.on('collect', async (i) => {
         if (!i.customId.startsWith('trivia_ans:')) return;
         if (respondieron.has(i.user.id)) { await i.reply({ content: t(cfg, 'Ya has respondido 😉', 'You already answered 😉'), flags: 64 }).catch(() => {}); return; }
@@ -444,6 +496,8 @@ async function tickTrivia(client, guild, cfg, triviaCfg, hoy, horaUTC) {
         }
     });
     collector.on('end', async () => {
+        vivas.delete(msg.id);
+        await ServidorConfig.updateOne({ guildId: guild.id, 'dinamicas.trivia.abierta.mensajeId': msg.id }, { $unset: { 'dinamicas.trivia.abierta': 1 } }).catch(() => {});
         try { q.vecesUsada = (q.vecesUsada || 0) + 1; await q.save(); } catch { /* da igual */ }
         const cerrado = EmbedBuilder.from(embed).addFields({ name: t(cfg, '✔️ Respuesta correcta', '✔️ Correct answer'), value: `**${opciones[q.correcta] ?? '—'}**` });
         if (aciertos.length) cerrado.addFields({ name: t(cfg, `Acertaron (${aciertos.length})`, `Got it right (${aciertos.length})`), value: aciertos.slice(0, 15).map((id) => `<@${id}>`).join(', ') });
@@ -574,4 +628,4 @@ async function comprobarLogroNivel(guild, member, nivelNuevo, cfg, canalFallback
     await canal.send({ embeds: [embed] }).catch(() => {});
 }
 
-module.exports = { darRecompensa, procesarMensaje, barrerDinamicas, comprobarLogroNivel, semanaISO };
+module.exports = { darRecompensa, procesarMensaje, barrerDinamicas, comprobarLogroNivel, semanaISO, cerrarHuerfanas, manejarTriviaSinDueno, estaViva };

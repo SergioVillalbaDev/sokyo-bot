@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock, LockOpen, Loader2, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 
@@ -37,7 +38,7 @@ export default function CierreServidor({ dash, sinTitulo = false }) {
   }, [clave]);
 
   const accion = async (a) => {
-    if (a === 'cerrar' && !window.confirm(t('dashboard.verif_v.lock.confirm'))) return;
+    if (a === 'cerrar' && !await preguntar(t('dashboard.verif_v.lock.confirm'))) return;
     setOcupado(true); setAviso(null);
     const r = await cambiarCierre(a);
     setOcupado(false);

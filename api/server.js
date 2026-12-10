@@ -4008,7 +4008,18 @@ app.get('/api/stats/uso', async (req, res) => {
         if (error?.code === 50035) return 'El nombre solo puede llevar letras, números y _ (de 2 a 32).';
         if (error?.code === 50045 || error?.code === 50138) return 'La imagen pesa demasiado: un emoji puede tener 256 KB como mucho.';
         if (error?.code === 10014) return 'Ese emoji ya no existe (puede que lo hayan borrado).';
-        return error?.message || 'Discord no ha aceptado el cambio.';
+        // PRB-0119: nunca el texto técnico (de Discord, en inglés, o de JavaScript): ese va al registro.
+        return 'Discord no ha aceptado el cambio. Inténtalo de nuevo en un momento.';
+    };
+    // Lo mismo con los stickers (CAL-0094: antes salían en inglés tal cual).
+    const maxStickers = (guild) => [5, 15, 30, 60][guild.premiumTier] ?? 5;
+    const errorSticker = (error, guild) => {
+        if (error?.code === 30039) return `El servidor ya tiene los ${maxStickers(guild)} stickers que permite su nivel de mejoras. Borra alguno o sube de nivel para que quepan más.`;
+        if (error?.code === 50013) return 'Al bot le falta el permiso «Gestionar expresiones» en el servidor.';
+        if (error?.code === 50045 || error?.code === 50138) return 'La imagen pesa demasiado: un sticker puede tener 512 KB como mucho.';
+        if (error?.code === 50035) return 'Discord no ha aceptado el sticker: revisa que la imagen sea de 320 × 320 px y que el nombre tenga de 2 a 30 letras.';
+        if (error?.code === 10060) return 'Ese sticker ya no existe (puede que lo hayan borrado).';
+        return 'Discord no ha aceptado el cambio. Inténtalo de nuevo en un momento.';
     };
 
     // Cuántos emojis caben (para que el panel enseñe «48 / 50»).
@@ -4016,7 +4027,7 @@ app.get('/api/stats/uso', async (req, res) => {
         try {
             const guild = await resolverGuild(req.query.guildId, req.staff);
             if (!guild) return res.status(404).json({ error: 'Servidor no encontrado' });
-            res.json({ max: maxEmojis(guild), nivel: guild.premiumTier || 0 });
+            res.json({ max: maxEmojis(guild), stickers: maxStickers(guild), nivel: guild.premiumTier || 0 });
         } catch (error) {
             console.error('Error al leer el límite de emojis:', error);
             res.status(500).json({ error: 'Error del servidor' });
@@ -4064,7 +4075,7 @@ app.get('/api/stats/uso', async (req, res) => {
             res.json({ success: true, emoji: { id: emoji.id, nombre: emoji.name, animado: emoji.animated, codigo: `<${emoji.animated ? 'a' : ''}:${emoji.name}:${emoji.id}>`, url: emoji.imageURL({ size: 64 }), disponible: true } });
         } catch (error) {
             console.error('Error al crear emoji:', error);
-            res.status(400).json({ error: error.message || 'No se pudo crear el emoji' });
+            res.status(400).json({ error: 'No se pudo crear el emoji' });
         }
     });
 
@@ -4074,11 +4085,14 @@ app.get('/api/stats/uso', async (req, res) => {
             const guild = await resolverGuild(req.query.guildId, req.staff);
             if (!guild) return res.status(404).json({ error: 'Servidor no encontrado' });
             if (await sinArea(req, res, guild.id, 'config')) return;
-            await guild.emojis.delete(req.params.emojiId);
+            try { await guild.emojis.delete(req.params.emojiId); } catch (error) {
+                console.error('Error al eliminar emoji:', error.message);
+                return res.status(400).json({ error: errorEmoji(error, guild, false) });
+            }
             res.json({ success: true });
         } catch (error) {
             console.error('Error al eliminar emoji:', error);
-            res.status(400).json({ error: error.message || 'No se pudo eliminar' });
+            res.status(400).json({ error: 'No se pudo eliminar' });
         }
     });
 
@@ -4109,11 +4123,15 @@ app.get('/api/stats/uso', async (req, res) => {
             if (datos.buffer.length > 512 * 1024) return res.status(400).json({ error: 'El sticker supera 512 KB' });
 
             const file = new AttachmentBuilder(datos.buffer, { name: 'sticker.png' });
-            const sticker = await guild.stickers.create({ file, name: nombre, tags: req.body.tags || nombre, description: req.body.descripcion || undefined });
+            let sticker;
+            try { sticker = await guild.stickers.create({ file, name: nombre, tags: req.body.tags || nombre, description: req.body.descripcion || undefined }); } catch (error) {
+                console.error('Error al crear sticker:', error.message);
+                return res.status(400).json({ error: errorSticker(error, guild) });
+            }
             res.json({ success: true, sticker: { id: sticker.id, nombre: sticker.name, descripcion: sticker.description, tags: sticker.tags, url: sticker.url } });
         } catch (error) {
             console.error('Error al crear sticker:', error);
-            res.status(400).json({ error: error.message || 'No se pudo crear el sticker' });
+            res.status(400).json({ error: 'No se pudo crear el sticker' });
         }
     });
 
@@ -4123,11 +4141,14 @@ app.get('/api/stats/uso', async (req, res) => {
             const guild = await resolverGuild(req.query.guildId, req.staff);
             if (!guild) return res.status(404).json({ error: 'Servidor no encontrado' });
             if (await sinArea(req, res, guild.id, 'config')) return;
-            await guild.stickers.delete(req.params.stickerId);
+            try { await guild.stickers.delete(req.params.stickerId); } catch (error) {
+                console.error('Error al eliminar sticker:', error.message);
+                return res.status(400).json({ error: errorSticker(error, guild) });
+            }
             res.json({ success: true });
         } catch (error) {
             console.error('Error al eliminar sticker:', error);
-            res.status(400).json({ error: error.message || 'No se pudo eliminar' });
+            res.status(400).json({ error: 'No se pudo eliminar' });
         }
     });
 

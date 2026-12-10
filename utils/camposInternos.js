@@ -32,12 +32,17 @@ const RUTAS_INTERNAS = new Set([
     // Temporadas (CAL-0138): la que está en curso la lleva el bot. Si se deshacía o se importaba con
     // un `fin` ya pasado, el programador la cerraba al momento con premios de XP vieja.
     'temporadas.numero', 'temporadas.inicio', 'temporadas.fin', 'temporadas.campeonId',
+    // Dinámicas (CAL-0111): la gota o la trivia que están en el canal ahora mismo.
+    'dinamicas.gota.abierta', 'dinamicas.trivia.abierta',
 ]);
 
 // ruta = 'dinamicas.qotd.lastDia' (o una lista de partes)
 function esInterno(ruta) {
     const partes = Array.isArray(ruta) ? ruta : String(ruta).split('.');
-    return RAICES_INTERNAS.has(partes[0]) || HOJAS_INTERNAS.has(partes[partes.length - 1]) || RUTAS_INTERNAS.has(partes.join('.'));
+    if (RAICES_INTERNAS.has(partes[0]) || HOJAS_INTERNAS.has(partes[partes.length - 1])) return true;
+    // Lo que cuelga de una ruta interna también lo es ('dinamicas.gota.abierta.hasta').
+    for (let i = partes.length; i > 1; i -= 1) if (RUTAS_INTERNAS.has(partes.slice(0, i).join('.'))) return true;
+    return false;
 }
 
 const esObjeto = (v) => !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;

@@ -9,6 +9,7 @@ import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero,
 import { Vacio, FilaInterruptor } from './modulosShared';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
+import { preguntar } from '../../../lib/preguntar';
 
 const MAX_FORMULARIOS = 10;
 const MAX_PREGUNTAS = 5;
@@ -43,7 +44,7 @@ export default function SolicitudesView({ dash }) {
     ponerForms([...forms, { id: Math.random().toString(36).slice(2, 10), nombre: t('dashboard.solic_v.newFormName'), emoji: '📝', descripcion: '', preguntas: [t('dashboard.solic_v.q1'), t('dashboard.solic_v.q2')], rolId: null, abierto: true, esperaDias: 7, mensajeAceptado: '' }]);
     setAbierto(forms.length);
   };
-  const quitarForm = (i) => { if (window.confirm(t('dashboard.solic_v.confirmDelete', { n: forms[i].nombre }))) ponerForms(forms.filter((_, j) => j !== i)); };
+  const quitarForm = async (i) => { if (await preguntar(t('dashboard.solic_v.confirmDelete', { n: forms[i].nombre }))) ponerForms(forms.filter((_, j) => j !== i)); };
 
   const publicarPanel = async () => {
     setPublicar('enviando');

@@ -16,6 +16,7 @@ import TextareaCanales from '../TextareaCanales';
 import MarkdownDiscord from '../MarkdownDiscord';
 import { CabeceraBot, BotonesDiscord } from '../VistaDiscord';
 import { rellenarEjemplo } from '../../../lib/rellenarEjemplo';
+import { pieConMarca, textoConMarca } from '../../../lib/pieMarca';
 
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
 const label = 'mb-1.5 block text-sm font-semibold text-fg';
@@ -209,10 +210,17 @@ function conEjemplos(e, variables) {
     campos: e.campos.map((c) => ({ ...c, nombre: r(c.nombre), valor: r(c.valor) })) };
 }
 
+// ¿El embed lleva algo que se vea? (si no, el bot manda solo el texto)
+const embedConAlgo = (e) => !!(e && (e.titulo || e.descripcion || e.autorNombre || e.imagenUrl || e.imagenArchivo || e.miniaturaUrl || e.miniaturaArchivo || e.footer || (e.campos || []).some((c) => c.nombre && c.valor)));
+
 // --- Vista previa estilo Discord ---
 // `texto` (opcional): el mensaje que va encima del embed. `botones` (opcional):
 // [{ texto, estilo }] que van debajo, como en Discord (paneles con botón).
-function Preview({ e, t, texto, botones }) {
+function Preview({ e: original, t, texto: textoOriginal, botones, marca }) {
+  // CAL-0108: `marca` = esPremium; en Free la vista previa lleva «Powered by Sokyo» como el mensaje de verdad.
+  const conEmbed = embedConAlgo(original);
+  const e = marca === false && conEmbed ? { ...original, footer: pieConMarca(original.footer, marca) } : original;
+  const texto = marca === false && !conEmbed ? textoConMarca(textoOriginal, marca) : textoOriginal;
   const imgSrc = urlImagen(e.imagenArchivo, e.imagenUrl);
   const thumbSrc = urlImagen(e.miniaturaArchivo, e.miniaturaUrl);
   const autorIcono = urlImagen(e.autorIconoArchivo, e.autorIconoUrl);
@@ -259,7 +267,7 @@ function Preview({ e, t, texto, botones }) {
             {thumbSrc && <img src={thumbSrc} alt="" className="h-16 w-16 shrink-0 rounded-md object-cover" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} />}
           </div>
         )}
-        <BotonesDiscord botones={botones} />
+        <BotonesDiscord botones={botones} marca={marca} />
       </CabeceraBot>
     </div>
   );
@@ -270,7 +278,7 @@ function Preview({ e, t, texto, botones }) {
 // paneles de verificación/doble bienvenida). `texto` y `botones` (opcionales) salen en
 // la vista previa encima y debajo del embed; `variables` ({ mention: '@Alex', … }) cambia
 // los {marcadores} por ejemplos en la vista previa (lo que rellena el bot al enviar).
-export default function EmbedBuilder({ value, onChange, subirImagen, presets, onGuardarPreset, canales, texto, botones, variables }) {
+export default function EmbedBuilder({ value, onChange, subirImagen, presets, onGuardarPreset, canales, texto, botones, variables, marca }) {
   const { t } = useTranslation();
   const e = { ...EMBED_VACIO, ...value, campos: value?.campos || [] };
   const set = (k, v) => onChange({ ...e, [k]: v });
@@ -488,7 +496,7 @@ export default function EmbedBuilder({ value, onChange, subirImagen, presets, on
 
       {/* Vista previa */}
       <div className="lg:sticky lg:top-4 lg:self-start">
-        <Preview e={conEjemplos(e, variables)} t={t} texto={variables ? rellenarEjemplo(texto, variables) : texto} botones={botones} />
+        <Preview e={conEjemplos(e, variables)} t={t} texto={variables ? rellenarEjemplo(texto, variables) : texto} botones={botones} marca={marca} />
       </div>
     </div>
     </div>

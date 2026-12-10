@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CirclePlay, Loader2, Copy, Check, ExternalLink, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
+import { preguntar } from '../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const boton = 'sk-foco inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
@@ -45,7 +46,7 @@ export default function CuentaYoutube({ destacar = false }) {
     } catch { setError(t('dashboard.music_v.yt.errores.apagado')); }
     setOcupado(false);
   };
-  const desconectar = () => { if (window.confirm(t('dashboard.music_v.yt.confirmarDesconectar'))) accion('desconectar'); };
+  const desconectar = async () => { if (await preguntar(t('dashboard.music_v.yt.confirmarDesconectar'))) accion('desconectar'); };
   const copiar = async () => {
     try { await navigator.clipboard.writeText(cuenta.codigo); setCopiado(true); setTimeout(() => setCopiado(false), 2000); } catch { /* sin portapapeles */ }
   };

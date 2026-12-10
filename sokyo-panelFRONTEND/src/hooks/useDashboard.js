@@ -13,6 +13,7 @@ import { isValidTheme, isPremiumTheme } from '../lib/themes';
 import { temaEfectivo, suscribirAspecto } from '../lib/aspecto';
 import { marcarEco } from './useDesdeServidor';
 import { tabConocida } from '../components/dashboard/navConfig';
+import { preguntar } from '../lib/preguntar';
 
 // Siempre la misma lista vacía: una nueva en cada render haría que la campana se recalculara sin parar.
 const SIN_PENDIENTES = [];
@@ -1516,7 +1517,7 @@ export function useDashboard() {
 
   const handleCerrarTicket = async (canalId, e) => {
     if (e) e.stopPropagation();
-    if (!window.confirm(i18nPanel.t('dashboard.tickets_v.confirmClose'))) return;
+    if (!await preguntar(i18nPanel.t('dashboard.tickets_v.confirmClose'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/cerrar`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ autor: 'Admin' }) });
     // 409 = ya estaba cerrado (p. ej. desde Discord): igualmente se sincroniza la vista.
     if (res.ok || res.status === 409) {
@@ -1527,7 +1528,7 @@ export function useDashboard() {
 
   const handleReabrirTicket = async (canalId, e) => {
     if (e) e.stopPropagation();
-    if (!window.confirm(i18nPanel.t('dashboard.tickets_v.confirmReopen'))) return;
+    if (!await preguntar(i18nPanel.t('dashboard.tickets_v.confirmReopen'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/reabrir`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ autor: 'Admin' }) });
     // 409 = ya estaba abierto (p. ej. desde Discord): igualmente se sincroniza la vista.
     if (res.ok || res.status === 409) {
@@ -1538,7 +1539,7 @@ export function useDashboard() {
 
   const handleOcultarTicket = async (canalId, e) => {
     if (e) e.stopPropagation();
-    if (!window.confirm(i18nPanel.t('dashboard.tickets_v.confirmHide'))) return;
+    if (!await preguntar(i18nPanel.t('dashboard.tickets_v.confirmHide'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/ocultar`, { method: 'PUT' });
     if (res.ok) { setTicketsReales(ticketsReales.filter((t) => t.canalId !== canalId)); if (ticketSeleccionado?.canalId === canalId) cerrarMensajes(); }
   };
@@ -1651,6 +1652,9 @@ export function useDashboard() {
     if (activeTab === 'logs-editados') return logsRegistrados.filter((log) => log.categoria === 'Mensajes Editados');
     if (activeTab === 'logs-entradas') return logsRegistrados.filter((log) => log.categoria === 'Entradas');
     if (activeTab === 'logs-salidas') return logsRegistrados.filter((log) => log.categoria === 'Salidas');
+    if (activeTab === 'logs-seguridad') return logsRegistrados.filter((log) => log.categoria === 'Seguridad');
+    if (activeTab === 'logs-moderacion') return logsRegistrados.filter((log) => log.categoria === 'Moderación');
+    if (activeTab === 'logs-config') return logsRegistrados.filter((log) => log.categoria === 'Configuración' || log.categoria === 'General');
     return logsRegistrados;
   };
 

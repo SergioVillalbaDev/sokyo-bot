@@ -10,7 +10,12 @@ const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 
 export default function BackupView({ dash }) {
   const { t } = useTranslation();
-  const { configServidor, exportarConfig, importarConfig, servidores = [], guildId, esPremium } = dash;
+  const { configServidor, exportarConfig, importarConfig, servidores = [], guildId, esPremium, setActiveTab } = dash;
+  // PRB-0118: en Free los botones no hacen nada en silencio: explican que es de Pro y llevan a «Mi plan».
+  const esFree = esPremium === false;
+  const [avisoPro, setAvisoPro] = useState(false);
+  const refAviso = useRef(null);
+  const pedirPro = () => { setAvisoPro(true); refAviso.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); };
   const fileRef = useRef(null);
   const [estado, setEstado] = useState(''); // '', 'export-ok', 'import-ok', 'error'
   const [error, setError] = useState(''); // texto del error de la API (p. ej. «es una función Pro»)
@@ -37,12 +42,13 @@ export default function BackupView({ dash }) {
   };
 
   const exportar = async () => {
+    if (esFree) { pedirPro(); return; }
     const r = await exportarConfig();
     setError(r?.error || '');
     setEstado(r?.ok ? 'export-ok' : 'error');
   };
 
-  const elegirArchivo = () => fileRef.current && fileRef.current.click();
+  const elegirArchivo = () => { if (esFree) { pedirPro(); return; } if (fileRef.current) fileRef.current.click(); };
 
   const alSubir = async (e) => {
     const file = e.target.files && e.target.files[0];
@@ -91,10 +97,15 @@ export default function BackupView({ dash }) {
         <p className="text-xs text-muted">{t('dashboard.backup_v.note')}</p>
       </div>
 
-      {esPremium === false && (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-brand/30 bg-brand/5 px-4 py-3">
-          <Crown size={16} className="mt-0.5 shrink-0 text-amber-400" />
-          <p className="text-xs text-muted">{t('dashboard.backup_v.soloPro')}</p>
+      {esFree && (
+        <div ref={refAviso} role={avisoPro ? 'alert' : undefined} className={`flex flex-wrap items-center gap-2.5 rounded-2xl border px-4 py-3 ${avisoPro ? 'border-amber-400/60 bg-amber-400/10' : 'border-brand/30 bg-brand/5'}`}>
+          <Crown size={16} className="shrink-0 text-amber-400" />
+          <p className="min-w-0 flex-1 text-xs text-muted">{t('dashboard.backup_v.soloPro')}</p>
+          {setActiveTab && (
+            <button type="button" onClick={() => setActiveTab('cuenta-plan')} className="rounded-xl bg-gradient-brand px-3 py-1.5 text-xs font-bold text-on-brand">
+              {t('dashboard.backup_v.verPlanes')}
+            </button>
+          )}
         </div>
       )}
 
@@ -145,7 +156,7 @@ export default function BackupView({ dash }) {
               <option value="">{t('dashboard.backup_v.copyPick')}</option>
               {otros.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
             </select>
-            <button type="button" onClick={() => setPregunta({ tipo: 'copiar' })} disabled={!destino || copiando || !configServidor}
+            <button type="button" onClick={() => (esFree ? pedirPro() : setPregunta({ tipo: 'copiar' }))} disabled={!destino || copiando || !configServidor}
               className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
               {copiando ? <Loader2 size={16} className="animate-spin" /> : <Copy size={16} />} {t('dashboard.backup_v.copyBtn')}
             </button>

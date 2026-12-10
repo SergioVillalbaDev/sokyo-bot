@@ -23,6 +23,7 @@ import CrearAlVuelo from './CrearAlVuelo';
 import BuscadorSelects from './BuscadorSelects';
 import VentanaNovedades from './VentanaNovedades';
 import ConfirmacionAccion from './ConfirmacionAccion';
+import Pregunta from './Pregunta';
 import { Eye } from 'lucide-react';
 import { itemVisible, ubicacion as ubicacionTab, tabConocida } from './navConfig';
 import { apiFetch } from '../../lib/api';
@@ -532,6 +533,7 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
 
       {/* Confirmación doble de acciones peligrosas (la abre lib/api.js cuando la API la pide). */}
       <ConfirmacionAccion />
+      <Pregunta />
 
       {/* «Ver el panel como…» (1.13.0): aviso fijo mientras se ve con los permisos de otra persona. */}
       {dash.verComo && (

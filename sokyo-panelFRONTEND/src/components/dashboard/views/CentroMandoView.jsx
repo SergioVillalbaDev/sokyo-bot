@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  Search, ShieldAlert, Hammer, Clock, ListChecks, Crown, CalendarDays, UserCheck, X, Send, Upload, Loader2, Undo2, Gavel, Activity, MessageSquare, Mic,
+  Search, ShieldAlert, Hammer, Clock, ListChecks, Crown, CalendarDays, UserCheck, X, Send, Upload, Loader2, Undo2, Gavel, MessageSquare, Mic,
   Users, CheckCircle2, AlertCircle,
 } from 'lucide-react';
 import { Avatar, Badge } from '../../ui/primitives';
@@ -14,6 +14,9 @@ import { API_URL } from '../../../lib/api';
 import i18n from '../../../i18n';
 import EstadoSubida from '../EstadoSubida';
 import { useSubidaImagen, ACEPTA_SOLO_IMAGEN } from '../../../hooks/useSubidaImagen';
+import { preguntar } from '../../../lib/preguntar';
+import Plegable from '../Plegable';
+import EnVistazo from '../EnVistazo';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const srcPrueba = (p) => (/^https?:\/\//i.test(p) ? p : `${API_URL}${p}`);
@@ -38,6 +41,8 @@ export default function CentroMandoView({ dash }) {
   const [bulkAbierto, setBulkAbierto] = useState(false);
 
   const historial = usuario ? sanciones.filter((s) => s.usuarioId === usuario.id) : [];
+  // Sanciones que aún pesan (no quitadas): salen en el resumen del bloque del historial.
+  const historialActivas = historial.filter((s) => !s.revocada).length;
 
   const buscar = async (q) => {
     setBusqueda(q);
@@ -103,6 +108,7 @@ export default function CentroMandoView({ dash }) {
         <div className="space-y-5">
           {/* Buscador */}
           <div data-help="modcentro-buscar" className={card}>
+            <EnVistazo titulo={t('dashboard.mod_v.searchUser')} icono={Search} resumen={usuario ? usuario.displayName : t('dashboard.mod_v.vistazoNadie')} estado={usuario ? 'on' : 'off'} />
             <h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Search size={18} className="text-brand" /> {t('dashboard.mod_v.searchUser')}</h3>
             <div className="relative">
               <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -164,8 +170,9 @@ export default function CentroMandoView({ dash }) {
               </div>
 
               {/* Actividad del usuario (vigilancia) */}
+              <Plegable id="modcentro-actividad" emoji="📈" abierto titulo={t('dashboard.mod_v.activityTitle')} sub={t('dashboard.mod_v.activitySub')}
+                resumen={t('dashboard.mod_v.vistazoMensajes', { count: actividad?.mensajesTotal || 0 })} estado={usuario.vozCanal ? 'on' : 'off'}>
               <div className={card}>
-                <h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Activity size={18} className="text-brand" /> {t('dashboard.mod_v.activityTitle')}</h3>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-xl border border-line bg-bg px-3 py-2.5">
                     <p className="flex items-center gap-1.5 text-xs text-muted"><MessageSquare size={13} /> {t('dashboard.mod_v.lastMessage')}</p>
@@ -199,10 +206,12 @@ export default function CentroMandoView({ dash }) {
                   </div>
                 )}
               </div>
+              </Plegable>
 
               {/* Historial del usuario */}
+              <Plegable id="modcentro-historial" emoji="🕒" abierto titulo={t('dashboard.mod_v.historyTitle')} cuenta={historial.length} sub={t('dashboard.mod_v.historySub')}
+                resumen={historialActivas ? t('dashboard.mod_v.vistazoActivas', { count: historialActivas }) : t('dashboard.mod_v.vistazoLimpio')} estado={historialActivas ? 'aviso' : 'on'}>
               <div className={card}>
-                <h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Clock size={18} className="text-brand" /> {t('dashboard.mod_v.historyTitle')} <span className="text-sm font-normal text-muted">({historial.length})</span></h3>
                 {historial.length === 0 ? (
                   <p className="py-3 text-center text-sm italic text-muted">{t('dashboard.mod_v.noHistory')}</p>
                 ) : (
@@ -222,7 +231,7 @@ export default function CentroMandoView({ dash }) {
                             <span className="text-[11px] text-muted">{t('dashboard.mod_v.by')} {s.moderadorTag}</span>
                             {s.revocada ? <Badge>{t('dashboard.mod_v.revoked')}</Badge>
                               : (s.accion === 'ban' || s.accion === 'timeout') && (
-                                <button onClick={async () => { if (window.confirm(t('dashboard.mod_v.confirmRevoke'))) { await revocarSancion(s._id); refrescar(); } }} className="flex items-center gap-1 text-[11px] font-semibold text-brand hover:opacity-80"><Undo2 size={12} /> {t('dashboard.mod_v.revoke')}</button>
+                                <button onClick={async () => { if (await preguntar(t('dashboard.mod_v.confirmRevoke'))) { await revocarSancion(s._id); refrescar(); } }} className="flex items-center gap-1 text-[11px] font-semibold text-brand hover:opacity-80"><Undo2 size={12} /> {t('dashboard.mod_v.revoke')}</button>
                               )}
                           </div>
                           {s.pruebas?.length > 0 && (
@@ -236,12 +245,14 @@ export default function CentroMandoView({ dash }) {
                   </div>
                 )}
               </div>
+              </Plegable>
             </>
           )}
         </div>
 
         {/* ===== Columna derecha: botones de sanción ===== */}
         <div data-help="modcentro-aplicar" className={`${card} h-fit`}>
+          <EnVistazo titulo={t('dashboard.mod_v.applyTitle')} icono={Gavel} resumen={t('dashboard.mod_v.vistazoTipos', { count: tiposSancion.length })} estado={tiposSancion.length ? 'on' : 'aviso'} />
           <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Gavel size={18} className="text-brand" /> {t('dashboard.mod_v.applyTitle')}</h3>
           <p className="mb-4 text-xs text-muted">{usuario ? t('dashboard.mod_v.applyOn', { user: usuario.displayName }) : t('dashboard.mod_v.applyPickFirst')}</p>
 

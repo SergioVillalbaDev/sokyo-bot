@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Hash, Plus, Trash2, Loader2, Save, AlertTriangle, Volume2 } from 'lucide-react';
 import { tarjeta, campo, CabeceraTarjeta, Campo, Aviso } from './crecimientoShared';
 import { Vacio } from './modulosShared';
+import { preguntar } from '../../../lib/preguntar';
 
 // Cifras de ejemplo para la vista previa de cada tipo de contador.
 const MUESTRA = { miembros: 1280, personas: 1243, bots: 37, enVoz: 12, boosts: 14, canales: 48, roles: 23, tickets: 5 };
@@ -68,7 +69,7 @@ export default function ContadoresView({ dash }) {
     setPlantillas((p) => { const q = { ...p }; delete q[c.canalId]; return q; });
   };
   const borrar = async (c) => {
-    const borrarCanal = window.confirm(t('dashboard.contadores_v.confirmDelete'));
+    const borrarCanal = await preguntar(t('dashboard.contadores_v.confirmDelete'), { si: t('dashboard.contadores_v.borrarCanal'), no: t('dashboard.contadores_v.dejarCanal') });
     const r = await accionModulo(`contadores/${c.canalId}${borrarCanal ? '?borrarCanal=1' : ''}`, 'DELETE');
     if (!r.error) setDatos((d) => ({ ...d, contadores: r.contadores }));
   };

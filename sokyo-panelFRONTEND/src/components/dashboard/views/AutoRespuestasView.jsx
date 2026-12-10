@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Toggle } from '../../ui/primitives';
 import { MessagesSquare, Plus, Trash2, Save, Check, Info } from 'lucide-react';
 import VistaDiscord from '../VistaDiscord';
+import Plegable from '../Plegable';
+import { pieConMarca, textoConMarca } from '../../../lib/pieMarca';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -12,7 +14,7 @@ const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text
 const REGLA_VACIA = { activo: true, nombre: '', patron: '', tipo: 'contiene', respuesta: '', comoEmbed: false, eliminarMensaje: false };
 
 // Una tarjeta de regla (a nivel de módulo para cumplir react-hooks).
-function ReglaCard({ regla, onSet, onDelete, t }) {
+function ReglaCard({ regla, onSet, onDelete, t, esPremium }) {
   return (
     <div className="rounded-2xl border border-line bg-bg p-4">
       <div className="flex items-center justify-between gap-3">
@@ -49,7 +51,7 @@ function ReglaCard({ regla, onSet, onDelete, t }) {
         <textarea value={regla.respuesta} onChange={(e) => onSet('respuesta', e.target.value)} rows={2} className={input} placeholder={t('dashboard.autoresp_v.replyPh')} maxLength={2000} />
       </label>
       {regla.respuesta && (
-        <VistaDiscord className="mt-3" texto={regla.comoEmbed ? '' : regla.respuesta} embed={regla.comoEmbed ? { descripcion: regla.respuesta, color: '#5865F2' } : null} />
+        <VistaDiscord className="mt-3" texto={regla.comoEmbed ? '' : textoConMarca(regla.respuesta, esPremium)} embed={regla.comoEmbed ? { descripcion: regla.respuesta, color: '#5865F2', pie: pieConMarca('', esPremium) } : null} />
       )}
 
       <div className="mt-3 flex flex-wrap gap-4">
@@ -68,7 +70,7 @@ function ReglaCard({ regla, onSet, onDelete, t }) {
 
 export default function AutoRespuestasView({ dash }) {
   const { t } = useTranslation();
-  const { configServidor, guardarAutoRespuestas } = dash;
+  const { configServidor, guardarAutoRespuestas, esPremium } = dash;
 
   const [lista, setLista] = useState([]);
   const [guardando, setGuardando] = useState(false);
@@ -113,8 +115,20 @@ export default function AutoRespuestasView({ dash }) {
         </div>
       ) : (
         <div className="space-y-3">
+          {/* 2.6.x: una regla por bloque (resumen = qué la dispara), las nuevas abiertas. */}
           {lista.map((regla, i) => (
-            <ReglaCard key={i} regla={regla} onSet={(k, v) => setRegla(i, k, v)} onDelete={() => delRegla(i)} t={t} />
+            <Plegable
+              key={i}
+              id={`autoresp-${i}`}
+              emoji={regla.comoEmbed ? '🧾' : '💬'}
+              abierto={!regla.patron.trim() || !regla.respuesta.trim()}
+              titulo={regla.nombre.trim() || regla.patron.trim() || t('dashboard.autoresp_v.sinNombre', { n: i + 1 })}
+              sub={regla.patron.trim() ? `${t(`dashboard.autoresp_v.type.${regla.tipo}`)}: «${regla.patron.trim()}»` : t('dashboard.autoresp_v.aMedias')}
+              resumen={!regla.patron.trim() || !regla.respuesta.trim() ? t('dashboard.autoresp_v.incompleta') : regla.activo ? t('dashboard.autoresp_v.activa') : t('dashboard.autoresp_v.pausada')}
+              estado={!regla.patron.trim() || !regla.respuesta.trim() ? 'aviso' : regla.activo ? 'on' : 'off'}
+            >
+              <ReglaCard regla={regla} onSet={(k, v) => setRegla(i, k, v)} onDelete={() => delRegla(i)} t={t} esPremium={esPremium} />
+            </Plegable>
           ))}
         </div>
       )}

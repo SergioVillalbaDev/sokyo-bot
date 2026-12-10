@@ -288,8 +288,10 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
             {donde && (
               <>
                 <ChevronRight size={12} className="shrink-0 opacity-60" />
-                <span className="flex min-w-0 items-center gap-1 truncate" style={{ color: donde.group.color }}>
-                  <donde.group.icon size={12} className="shrink-0" /> <span className="truncate">{t(`dashboard.nav.groups.${donde.group.id}`)}</span>
+                {/* PRB-0121: en el móvil no cabe y salía «Ser…»: ahí solo el icono (el nombre, para lectores y al pasar el dedo). */}
+                <span className="flex min-w-0 items-center gap-1" style={{ color: donde.group.color }} title={t(`dashboard.nav.groups.${donde.group.id}`)}>
+                  <donde.group.icon size={12} className="shrink-0" aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only sm:truncate sm:whitespace-nowrap">{t(`dashboard.nav.groups.${donde.group.id}`)}</span>
                 </span>
               </>
             )}
@@ -300,7 +302,7 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
             <span className="hidden sm:block">{ayudaSeccion}</span>
             {botonVideo(false)}
           </div>
-          <p className="hidden truncate text-[13px] text-muted md:block">{subtitulo}</p>
+          <p className="line-clamp-2 text-[13px] text-muted max-md:hidden" title={typeof subtitulo === 'string' ? subtitulo : undefined}>{subtitulo}</p>
         </motion.div>
 
         {/* Servidor activo (móvil y tablet; en escritorio está en el menú) */}

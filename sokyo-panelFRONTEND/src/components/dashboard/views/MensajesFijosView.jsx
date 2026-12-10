@@ -8,6 +8,7 @@ import { Toggle } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, Aviso } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
 import VistaDiscord from '../VistaDiscord';
+import { preguntar } from '../../../lib/preguntar';
 
 const NUEVO = { canalId: '', titulo: '', texto: '', color: '#a855f7', comoEmbed: true, activo: true };
 
@@ -51,7 +52,7 @@ export default function MensajesFijosView({ dash }) {
     setEdicion(r.fijo);
   };
   const borrar = async (f) => {
-    if (!window.confirm(t('dashboard.fijos_v.confirmDelete', { canal: nombreCanal(f.canalId) }))) return;
+    if (!await preguntar(t('dashboard.fijos_v.confirmDelete', { canal: nombreCanal(f.canalId) }))) return;
     const r = await accionModulo(`fijos/${f.id}`, 'DELETE');
     if (r.error) return;
     setDatos((d) => ({ ...d, fijos: d.fijos.filter((x) => x.id !== f.id) }));

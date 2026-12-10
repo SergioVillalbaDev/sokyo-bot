@@ -7,10 +7,25 @@ const { construirMensaje } = require('./embeds.js');
 const ultimas = new Map();
 const COOLDOWN_MS = 8000;
 
+// CAL-0114: «Contiene» busca la palabra o frase ENTERA: «hola» salta con «hola, qué tal» pero no con «cholas».
+// Solo se mira el borde donde el patrón empieza o acaba en letra o número (así «?» o «:)» siguen valiendo pegados).
+const LETRA = /[\p{L}\p{N}_]/u;
+function contienePalabra(texto, patron) {
+    const bordeIni = LETRA.test(patron[0]);
+    const bordeFin = LETRA.test(patron[patron.length - 1]);
+    for (let i = texto.indexOf(patron); i !== -1; i = texto.indexOf(patron, i + 1)) {
+        const antes = i > 0 ? texto[i - 1] : '';
+        const despues = texto[i + patron.length] || '';
+        if ((!bordeIni || !antes || !LETRA.test(antes)) && (!bordeFin || !despues || !LETRA.test(despues))) return true;
+    }
+    return false;
+}
+
 function coincide(texto, patron, tipo) {
+    if (!patron) return false;
     if (tipo === 'exacto') return texto === patron;
     if (tipo === 'empieza') return texto.startsWith(patron);
-    return texto.includes(patron); // 'contiene' (por defecto)
+    return contienePalabra(texto, patron); // 'contiene' (por defecto)
 }
 
 // Devuelve true si alguna auto-respuesta coincidió (haya respondido o esté en cooldown).
@@ -42,4 +57,4 @@ async function revisarAutoRespuestas(message, cfg) {
     return false;
 }
 
-module.exports = { revisarAutoRespuestas };
+module.exports = { revisarAutoRespuestas, coincide };

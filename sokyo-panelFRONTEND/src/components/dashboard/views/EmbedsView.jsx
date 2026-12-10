@@ -10,16 +10,18 @@ import { Send, Info, LayoutTemplate, FileText, Radio, Server, Globe2, Save, Chec
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import EmbedBuilder from './EmbedBuilder';
+import Plegable from '../Plegable';
 import PresetsAnuncio from './PresetsAnuncio';
 import { EMBED_VACIO } from './embedDefaults';
 import { OpcionCrear } from '../CrearAlVuelo';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
 
 export default function EmbedsView({ dash }) {
   const { t } = useTranslation();
-  const { canales, configServidor, enviarEmbed, subirImagen, presetsAnuncio, guardarPresetAnuncio, actualizarPresetAnuncio, eliminarPresetAnuncio, esBroadcaster, servidoresBot, difundir } = dash;
+  const { canales, configServidor, enviarEmbed, subirImagen, presetsAnuncio, guardarPresetAnuncio, actualizarPresetAnuncio, eliminarPresetAnuncio, esBroadcaster, servidoresBot, difundir, esPremium } = dash;
 
   const [modo, setModo] = useState('embed');     // 'embed' | 'texto'
   const [alcance, setAlcance] = useState('canal'); // 'canal' | 'todos' (solo difusores)
@@ -35,6 +37,7 @@ export default function EmbedsView({ dash }) {
   const [avisoNombre, setAvisoNombre] = useState(''); // por qué se pide nombre (si no es el primero)
 
   const todos = esBroadcaster && alcance === 'todos';
+  const canalNombre = canales.find((c) => c.id === canalId)?.nombre;
 
   // Borrador en este dispositivo: lo que se está escribiendo vuelve tras recargar.
   // Vacío (sin texto ni embed) no hay borrador: así, al enviar, desaparece solo.
@@ -73,8 +76,8 @@ export default function EmbedsView({ dash }) {
     setNombreNuevo('');
     setGuardado('ok');
   };
-  const empezarNuevo = () => {
-    if (!vacio && !window.confirm(t('dashboard.embeds_v.newConfirm'))) return;
+  const empezarNuevo = async () => {
+    if (!vacio && !await preguntar(t('dashboard.embeds_v.newConfirm'))) return;
     setContenido(''); setEmbed(EMBED_VACIO); setPlantilla(null); setEstado(''); setGuardado('');
   };
   const renombrarGuardado = async (p, nombre) => {
@@ -100,8 +103,8 @@ export default function EmbedsView({ dash }) {
     setContenido(''); setEmbed(EMBED_VACIO); setPlantilla(null); setGuardado('');
   };
 
-  const cargarPreset = (p) => {
-    if (!vacio && plantilla?.id !== p._id && !window.confirm(t('dashboard.embeds_v.loadConfirm', { n: p.nombre }))) return;
+  const cargarPreset = async (p) => {
+    if (!vacio && plantilla?.id !== p._id && !await preguntar(t('dashboard.embeds_v.loadConfirm', { n: p.nombre }))) return;
     setEstado(''); setGuardado('');
     setPlantilla({ id: p._id, nombre: p.nombre });
     setContenido(p.contenido || '');
@@ -139,58 +142,67 @@ export default function EmbedsView({ dash }) {
         </div>
       )}
 
-      {/* Tipo de mensaje */}
-      <div data-help="embeds-tipo" className="flex gap-3">
-        <button type="button" onClick={() => { setEstado(''); setModo('embed'); }} className={cls(modo === 'embed')}>
-          <LayoutTemplate size={16} className="text-brand" /> {t('dashboard.embeds_v.modeEmbed')}
-        </button>
-        <button type="button" onClick={() => { setEstado(''); setModo('texto'); }} className={cls(modo === 'texto')}>
-          <FileText size={16} className="text-brand" /> {t('dashboard.embeds_v.modeText')}
-        </button>
-      </div>
+      {/* CAL-0056: en bloques, en el orden en que se hace: dónde y qué tipo → el embed → mensajes guardados. Enviar, siempre a la vista. */}
+      <Plegable id="embeds-destino" emoji="📍" abierto titulo={t('dashboard.embeds_v.bloqueDestino')} sub={t('dashboard.embeds_v.bloqueDestinoSub')}
+        resumen={todos ? t('dashboard.embeds_v.allTarget', { n: servidoresBot }) : (canalNombre ? `#${canalNombre}` : t('dashboard.embeds_v.sinCanal'))} estado={todos || canalId ? 'on' : 'aviso'}>
+        {/* Tipo de mensaje */}
+        <div data-help="embeds-tipo" className="flex gap-3">
+          <button type="button" onClick={() => { setEstado(''); setModo('embed'); }} className={cls(modo === 'embed')}>
+            <LayoutTemplate size={16} className="text-brand" /> {t('dashboard.embeds_v.modeEmbed')}
+          </button>
+          <button type="button" onClick={() => { setEstado(''); setModo('texto'); }} className={cls(modo === 'texto')}>
+            <FileText size={16} className="text-brand" /> {t('dashboard.embeds_v.modeText')}
+          </button>
+        </div>
 
-      {/* Destino + texto */}
-      <div data-help="embeds-destino" className={card}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {todos ? (
-            <div className="flex items-center gap-2 rounded-xl border border-line bg-elevated px-3 py-2 text-sm text-muted sm:col-span-2">
-              <Globe2 size={15} className="text-brand" /> {t('dashboard.embeds_v.allTarget', { n: servidoresBot })}
-            </div>
-          ) : (
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.embeds_v.channel')}</span>
-              <select value={canalId} onChange={(e) => { setEstado(''); setCanalId(e.target.value); }} className={input}>
-                <option value="">{t('dashboard.embeds_v.channelPh')}</option>
-                {canales.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-                <OpcionCrear tipo="canal" />
-              </select>
-            </label>
-          )}
-          {modo === 'embed' && (
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.embeds_v.content')}</span>
-              <input value={contenido} onChange={(e) => setContenido(e.target.value)} className={input} maxLength={2000} placeholder={t('dashboard.embeds_v.contentPh')} />
+        {/* Destino + texto */}
+        <div data-help="embeds-destino" className={card}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {todos ? (
+              <div className="flex items-center gap-2 rounded-xl border border-line bg-elevated px-3 py-2 text-sm text-muted sm:col-span-2">
+                <Globe2 size={15} className="text-brand" /> {t('dashboard.embeds_v.allTarget', { n: servidoresBot })}
+              </div>
+            ) : (
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.embeds_v.channel')}</span>
+                <select value={canalId} onChange={(e) => { setEstado(''); setCanalId(e.target.value); }} className={input}>
+                  <option value="">{t('dashboard.embeds_v.channelPh')}</option>
+                  {canales.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                  <OpcionCrear tipo="canal" />
+                </select>
+              </label>
+            )}
+            {modo === 'embed' && (
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.embeds_v.content')}</span>
+                <input value={contenido} onChange={(e) => setContenido(e.target.value)} className={input} maxLength={2000} placeholder={t('dashboard.embeds_v.contentPh')} />
+              </label>
+            )}
+          </div>
+          {modo === 'texto' && (
+            <label className="mt-4 block">
+              <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.embeds_v.message')}</span>
+              <textarea value={contenido} onChange={(e) => setContenido(e.target.value)} rows={5} className={input} maxLength={2000} placeholder={t('dashboard.embeds_v.messagePh')} />
             </label>
           )}
         </div>
-        {modo === 'texto' && (
-          <label className="mt-4 block">
-            <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.embeds_v.message')}</span>
-            <textarea value={contenido} onChange={(e) => setContenido(e.target.value)} rows={5} className={input} maxLength={2000} placeholder={t('dashboard.embeds_v.messagePh')} />
-          </label>
-        )}
-      </div>
+      </Plegable>
 
-      {/* Embed (solo en modo embed) */}
       {modo === 'embed' && (
-        <div data-help="embeds-builder" className={card}>
-          <EmbedBuilder value={embed} onChange={(v) => { setEstado(''); setEmbed(v); }} subirImagen={subirImagen} texto={contenido} />
-        </div>
+        <Plegable id="embeds-embed" emoji="🧩" abierto titulo={t('dashboard.embeds_v.modeEmbed')} sub={t('dashboard.embeds_v.bloqueEmbedSub')}>
+        {/* Embed (solo en modo embed) */}
+          <div data-help="embeds-builder" className={card}>
+            <EmbedBuilder value={embed} onChange={(v) => { setEstado(''); setEmbed(v); }} subirImagen={subirImagen} texto={contenido} marca={todos ? undefined : esPremium} />
+          </div>
+        </Plegable>
       )}
 
-      {/* Mensajes guardados (cargar / borrar; se guarda con «Guardar», abajo) */}
-      <PresetsAnuncio presets={presetsAnuncio} onCargar={cargarPreset} onGuardar={guardarPreset} onEliminar={eliminarGuardado} sinGuardar abierto={plantilla?.id}
-        onGuardarActual={guardarMensaje} onRenombrar={renombrarGuardado} />
+      <Plegable id="embeds-guardados" emoji="🔖" titulo={t('dashboard.embeds_v.bloqueGuardados')} sub={t('dashboard.embeds_v.bloqueGuardadosSub')}
+        resumen={t('dashboard.embeds_v.nGuardados', { count: (presetsAnuncio || []).length })} estado={plantilla ? 'on' : null}>
+        {/* Mensajes guardados (cargar / borrar; se guarda con «Guardar», abajo) */}
+        <PresetsAnuncio presets={presetsAnuncio} onCargar={cargarPreset} onGuardar={guardarPreset} onEliminar={eliminarGuardado} sinGuardar abierto={plantilla?.id}
+          onGuardarActual={guardarMensaje} onRenombrar={renombrarGuardado} />
+      </Plegable>
 
       {plantilla && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-brand/40 bg-brand/10 px-4 py-3 text-sm text-fg">

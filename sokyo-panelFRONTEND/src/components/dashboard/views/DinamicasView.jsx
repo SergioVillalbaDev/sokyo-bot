@@ -5,11 +5,11 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ChevronDown, Info, Save, Plus, Trash2, Check,
-  HelpCircle, Coins, Hash, Brain, Flame, Key, Crown, Trophy,
+  Info, Save, Plus, Trash2, Check,
 } from 'lucide-react';
 import { SubirImagen } from './comunidadShared.jsx';
 import { OpcionCrear } from '../CrearAlVuelo';
+import Plegable from '../Plegable';
 import VistaDiscord from '../VistaDiscord';
 import { API_URL } from '../../../lib/api';
 import { useAutoguardado, avisarGuardado } from '../../../hooks/useAutoguardado';
@@ -55,12 +55,8 @@ const VARS = {
   logros: { miembros: ['miembros', 'servidor'], nivel: ['user', 'nivel'] },
 };
 
-const ICONOS = {
-  qotd: HelpCircle, gota: Coins, contador: Hash, trivia: Brain,
-  reto: Flame, tesoro: Key, miembroSemana: Crown, logros: Trophy,
-};
-
 const ORDEN = ['qotd', 'gota', 'contador', 'trivia', 'reto', 'tesoro', 'miembroSemana', 'logros'];
+const EMOJI = { qotd: '❓', gota: '🪙', contador: '🔢', trivia: '🧠', reto: '⚡', tesoro: '🗝️', miembroSemana: '🌟', logros: '🏅' };
 
 // --- Campos reutilizables ---
 function Toggle({ checked, onChange, children }) {
@@ -88,7 +84,6 @@ export default function DinamicasView({ dash }) {
   const din = configServidor?.dinamicas || {};
 
   const [form, setForm] = useState({});
-  const [abierta, setAbierta] = useState('qotd');
   const [estado, setEstado] = useState({}); // por dinámica: 'saving' | 'saved' | 'error'
 
   // Inicializa/recarga el formulario cuando llega la config del servidor.
@@ -268,59 +263,40 @@ export default function DinamicasView({ dash }) {
       </div>
       {borrador === 'sin-guardar' && <EstadoAutoguardado estado={borrador} />}
 
+      {/* CAL-0056: cada dinámica en su bloque (<Plegable>), con su estado en la cabecera y en «En esta sección». */}
       <div data-help="dinamicas-lista" className="space-y-3">
         {ORDEN.map((dyn) => {
           const f = form[dyn];
-          const Icono = ICONOS[dyn];
-          const open = abierta === dyn;
           const st = estado[dyn];
           return (
-            <div key={dyn} className={card}>
-              <button
-                type="button"
-                onClick={() => setAbierta(open ? null : dyn)}
-                className="flex w-full items-center gap-3 p-4 text-left"
-              >
-                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${f.activo ? 'bg-brand/15 text-brand' : 'bg-elevated text-muted'}`}>
-                  <Icono size={18} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2">
-                    <span className="font-bold text-fg">{t(`dashboard.dinamicas_v.items.${dyn}.name`)}</span>
-                    {f.activo && <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold uppercase text-success">{t('dashboard.dinamicas_v.on')}</span>}
-                  </span>
-                  <span className="mt-0.5 block truncate text-xs text-muted">{t(`dashboard.dinamicas_v.items.${dyn}.desc`)}</span>
-                </span>
-                <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
-              </button>
-
-              {open && (
-                <div className="border-t border-line p-4 sm:p-5">
-                  <div className="mb-4">
-                    <Toggle checked={f.activo} onChange={(v) => set(dyn, 'activo', v)}>
-                      <span className="font-semibold">{t('dashboard.dinamicas_v.active')}</span>
-                    </Toggle>
-                  </div>
-
-                  {cuerpos[dyn](f)}
-
-                  <MensajesSection dyn={dyn} f={f} setMsg={setMsg} subirImagen={subirImagen} t={t} />
-
-                  <div className="mt-5 flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => guardar(dyn)}
-                      disabled={st === 'saving'}
-                      className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
-                    >
-                      <Save size={15} /> {st === 'saving' ? t('dashboard.dinamicas_v.saving') : t('dashboard.dinamicas_v.save')}
-                    </button>
-                    {st === 'saved' && <span className="flex items-center gap-1 text-sm font-semibold text-success"><Check size={14} /> {t('dashboard.dinamicas_v.saved')}</span>}
-                    {st === 'error' && <span className="text-sm font-semibold text-danger">{t('dashboard.dinamicas_v.error')}</span>}
-                  </div>
+            <Plegable key={dyn} id={`dinamica-${dyn}`} emoji={EMOJI[dyn]} abierto={dyn === 'qotd'}
+              titulo={t(`dashboard.dinamicas_v.items.${dyn}.name`)} sub={t(`dashboard.dinamicas_v.items.${dyn}.desc`)}
+              resumen={f.activo ? t('dashboard.dinamicas_v.on') : t('dashboard.dinamicas_v.off')} estado={f.activo ? 'on' : 'off'}>
+              <div className={`${card} p-4 sm:p-5`}>
+                <div className="mb-4">
+                  <Toggle checked={f.activo} onChange={(v) => set(dyn, 'activo', v)}>
+                    <span className="font-semibold">{t('dashboard.dinamicas_v.active')}</span>
+                  </Toggle>
                 </div>
-              )}
-            </div>
+
+                {cuerpos[dyn](f)}
+
+                <MensajesSection dyn={dyn} f={f} setMsg={setMsg} subirImagen={subirImagen} t={t} />
+
+                <div className="mt-5 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => guardar(dyn)}
+                    disabled={st === 'saving'}
+                    className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
+                  >
+                    <Save size={15} /> {st === 'saving' ? t('dashboard.dinamicas_v.saving') : t('dashboard.dinamicas_v.save')}
+                  </button>
+                  {st === 'saved' && <span className="flex items-center gap-1 text-sm font-semibold text-success"><Check size={14} /> {t('dashboard.dinamicas_v.saved')}</span>}
+                  {st === 'error' && <span className="text-sm font-semibold text-danger">{t('dashboard.dinamicas_v.error')}</span>}
+                </div>
+              </div>
+            </Plegable>
           );
         })}
       </div>

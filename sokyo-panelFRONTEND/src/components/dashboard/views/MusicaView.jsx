@@ -15,6 +15,7 @@ import VistaDiscord from '../VistaDiscord';
 import CuentaYoutube from '../CuentaYoutube';
 import Plegable from '../Plegable';
 import EnVistazo from '../EnVistazo';
+import { preguntar } from '../../../lib/preguntar';
 
 const VERDE = '#1db954';
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
@@ -28,12 +29,13 @@ const fmt = (ms) => {
 
 function Ajuste({ titulo, desc, children }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-3 border-b border-line/60 last:border-0">
-      <div className="min-w-0">
+    // CAL-0133: en el móvil, si no cabe al lado, el control baja debajo del texto (antes se aplastaba).
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 border-b border-line/60 last:border-0">
+      <div className="min-w-[12rem] flex-1">
         <div className="font-semibold text-fg">{titulo}</div>
         {desc && <div className="text-sm text-muted">{desc}</div>}
       </div>
-      <div className="shrink-0">{children}</div>
+      <div className="shrink-0 max-w-full [&>select]:max-w-full">{children}</div>
     </div>
   );
 }
@@ -166,13 +168,22 @@ export default function MusicaView({ dash }) {
   // Se guarda solo al dejar de tocar algo (hooks/useAutoguardado.js).
   const autoguardado = useAutoguardado(f, guardar, { listo: !!f, borrador: 'musica', restaurar: setF });
 
+  // CAL-0103: si Discord o el reproductor fallan, se dice (antes no pasaba nada y no se sabía por qué).
+  const [ctrlError, setCtrlError] = useState(null);
   const control = async (accion, valor) => {
     if (!gid) return;
-    await apiFetch(`/api/config/${gid}/musica/control`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ accion, valor }),
-    }).catch(() => {});
+    setCtrlError(null);
+    try {
+      const r = await apiFetch(`/api/config/${gid}/musica/control`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accion, valor }),
+      });
+      if (r?.error) setCtrlError(r.error);
+    } catch (e) {
+      // apiFetch no trae el texto de la API en los fallos: 409 = ya no suena nada.
+      setCtrlError(e?.status === 409 ? t('dashboard.music_v.ctrlNada') : t('dashboard.music_v.ctrlFallo'));
+    }
     cargarEstado();
   };
 
@@ -211,7 +222,7 @@ export default function MusicaView({ dash }) {
   };
 
   const borrarPlaylist = async (id) => {
-    if (!confirm(t('dashboard.music_v.confirmDeletePlaylist'))) return;
+    if (!await preguntar(t('dashboard.music_v.confirmDeletePlaylist'))) return;
     try {
       await apiFetch(`/api/portal/playlists/${id}`, { method: 'DELETE' });
       setPlaylists((prev) => prev?.filter((p) => p._id !== id) ?? []);
@@ -328,7 +339,7 @@ export default function MusicaView({ dash }) {
   };
 
   const desconectarSpotify = async () => {
-    if (!confirm(t('dashboard.music_v.confirmDisconnect'))) return;
+    if (!await preguntar(t('dashboard.music_v.confirmDisconnect'))) return;
     try {
       await apiFetch('/api/portal/spotify/disconnect', { method: 'DELETE' });
       setSpotifyStatus((s) => ({ ...s, conectado: false, spotifyUsername: null }));
@@ -493,10 +504,13 @@ export default function MusicaView({ dash }) {
               <div className="ml-auto flex items-center gap-2">
                 <Volume2 size={18} className="text-muted" />
                 <input type="range" min="0" max={f.volumenMax} defaultValue={estado.volumen ?? 60}
-                  onMouseUp={(e) => control('volume', Number(e.target.value))}
+                  onPointerUp={(e) => control('volume', Number(e.target.value))}
+                  onKeyUp={(e) => control('volume', Number(e.target.value))}
+                  aria-label={t('dashboard.music_v.volumen')}
                   style={{ accentColor: VERDE }} className="w-32" />
               </div>
             </div>
+            {ctrlError && <p role="alert" className="mt-2 text-xs font-semibold text-danger">{ctrlError}</p>}
 
             {estado.cola?.length > 0 && (
               <div className="mt-4 space-y-1.5">

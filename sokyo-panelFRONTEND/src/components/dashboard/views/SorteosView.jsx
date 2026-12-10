@@ -10,6 +10,7 @@ import { useRelativo } from '../../../hooks/useModulo';
 import { useBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import EnVistazo from '../EnVistazo';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -107,7 +108,7 @@ export default function SorteosView({ dash }) {
   // «Repetir sorteo»: pregunta antes y dice qué ha pasado (los que ya ganaron no vuelven a salir).
   const [repetido, setRepetido] = useState({ id: null, texto: '', error: false });
   const repetir = async (s) => {
-    if (!window.confirm(t('dashboard.sorteos_v.confirmReroll', { nombre: s.nombre }))) return;
+    if (!await preguntar(t('dashboard.sorteos_v.confirmReroll', { nombre: s.nombre }))) return;
     setRepetido({ id: s._id, texto: '', error: false });
     const r = await rerollSorteo(s._id);
     setRepetido(r?.error
@@ -209,7 +210,7 @@ export default function SorteosView({ dash }) {
                     <div className="flex shrink-0 gap-2">
                       <button
                         type="button"
-                        onClick={() => { if (window.confirm(t('dashboard.sorteos_v.confirmEnd', { nombre: s.nombre }))) terminarSorteo(s._id); }}
+                        onClick={async () => { if (await preguntar(t('dashboard.sorteos_v.confirmEnd', { nombre: s.nombre }))) terminarSorteo(s._id); }}
                         title={t('dashboard.sorteos_v.endNow')}
                         className="rounded-xl border border-line px-2.5 py-2 text-brand transition-colors hover:bg-brand/10"
                       >
