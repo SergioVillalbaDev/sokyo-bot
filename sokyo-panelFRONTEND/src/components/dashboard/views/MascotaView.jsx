@@ -17,6 +17,7 @@ import {
   ESPECIES, FORMAS, FASES, VENTAJAS, PERSONALIDADES, STATS, COMIDAS, ACCESORIOS, HABITATS, TAM_ACCESORIO,
   LOGROS, ENERGIA_ENTRENO, svgMascota, spriteEspecie, spriteHuevo, anclaSprite, ETAPA_FASE,
 } from '../../../lib/mascota';
+import { preguntar } from '../../../lib/preguntar';
 
 const colorBarra = (v) => (v >= 60 ? '#22c55e' : v >= 30 ? '#f59e0b' : '#ef4444');
 
@@ -106,8 +107,8 @@ export default function MascotaView({ dash }) {
     setAviso(r.error ? { tipo: 'alerta', texto: r.error } : ok ? { tipo: 'info', texto: ok } : null);
     return r;
   };
-  const eclosionar = async () => { if (window.confirm(t('dashboard.mascota_v.hatchConfirm'))) await accion('mascota/eclosionar', 'POST'); };
-  const reiniciar = async () => { if (window.confirm(t('dashboard.mascota_v.resetConfirm'))) await accion('mascota/reiniciar', 'POST'); };
+  const eclosionar = async () => { if (await preguntar(t('dashboard.mascota_v.hatchConfirm'), { peligro: false })) await accion('mascota/eclosionar', 'POST'); };
+  const reiniciar = async () => { if (await preguntar(t('dashboard.mascota_v.resetConfirm'))) await accion('mascota/reiniciar', 'POST'); };
 
   // ---------- Sin mascota o en el huevo ----------
   let principal = null;
@@ -277,7 +278,7 @@ export default function MascotaView({ dash }) {
     await accion('mascota/vestir', 'PUT', { tipo: 'habitat', id }, t('dashboard.mascota_v.dressed'));
   };
   const comprar = async (id, precio) => {
-    if (!window.confirm(t('dashboard.mascota_v.buyConfirm', { n: precio }))) return;
+    if (!await preguntar(t('dashboard.mascota_v.buyConfirm', { n: precio }), { peligro: false })) return;
     setVista(null);
     await accion('mascota/comprar', 'POST', { id }, t('dashboard.mascota_v.bought'));
   };

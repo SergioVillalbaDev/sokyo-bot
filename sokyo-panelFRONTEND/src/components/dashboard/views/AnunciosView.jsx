@@ -24,7 +24,7 @@ function minLocal() {
 
 export default function AnunciosView({ dash }) {
   const { t, i18n } = useTranslation();
-  const { canales, configServidor, anuncios, crearAnuncio, eliminarAnuncio, subirImagen, presetsAnuncio, guardarPresetAnuncio, actualizarPresetAnuncio, eliminarPresetAnuncio, editarCreado } = dash;
+  const { canales, configServidor, anuncios, crearAnuncio, eliminarAnuncio, subirImagen, presetsAnuncio, guardarPresetAnuncio, actualizarPresetAnuncio, eliminarPresetAnuncio, editarCreado, esPremium } = dash;
   const [editando, setEditando] = useState(null); // id del anuncio que se está editando (1.9.12)
 
   const [embed, setEmbed] = useState(EMBED_VACIO);
@@ -168,7 +168,7 @@ export default function AnunciosView({ dash }) {
         </div>
 
         <div className="mt-4 border-t border-line pt-4">
-          <EmbedBuilder value={embed} onChange={(v) => { setEstado(''); setEmbed(v); }} subirImagen={subirImagen} texto={contenido} />
+          <EmbedBuilder value={embed} onChange={(v) => { setEstado(''); setEmbed(v); }} subirImagen={subirImagen} texto={contenido} marca={esPremium} />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">

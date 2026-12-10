@@ -16,6 +16,7 @@ import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { estadoMensaje } from '../../../lib/estadoBienvenida';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -82,8 +83,8 @@ export default function BienvenidaView({ dash }) {
     setSel(id);
     setPrueba('');
   };
-  const eliminarExtra = () => {
-    if (!extra || !window.confirm(t('dashboard.bienvenida_v.varias.confirmarEliminar', { nombre: extra.nombre }))) return;
+  const eliminarExtra = async () => {
+    if (!extra || !await preguntar(t('dashboard.bienvenida_v.varias.confirmarEliminar', { nombre: extra.nombre }))) return;
     setExtras((lista) => lista.filter((m) => m.id !== extra.id));
     setSel('principal');
   };

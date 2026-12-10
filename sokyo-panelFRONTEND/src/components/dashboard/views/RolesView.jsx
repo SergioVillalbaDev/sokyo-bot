@@ -12,6 +12,7 @@ import { Card, Badge, Avatar, Toggle } from '../../ui/primitives';
 import { ESTILOS_FUENTE, aplicarEstilo } from '../../../lib/fancyText';
 import { useModoPermisos } from '../../../lib/modoPermisos';
 import SelectorModoPermisos from '../SelectorModoPermisos';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card shadow-soft';
 const COLOR_DEFECTO = '#99AAB5';
@@ -196,7 +197,7 @@ function RolRow({ rol, index, dash, onEditar }) {
             <Pencil size={15} />
           </button>
           <button
-            onClick={async () => { if (window.confirm(t('dashboard.roles_v.confirmDelete', { name: rol.nombre }))) await eliminarRol(rol.id); }}
+            onClick={async () => { if (await preguntar(t('dashboard.roles_v.confirmDelete', { name: rol.nombre }))) await eliminarRol(rol.id); }}
             disabled={!rol.gestionable}
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
             title={t('dashboard.roles_v.delete')}

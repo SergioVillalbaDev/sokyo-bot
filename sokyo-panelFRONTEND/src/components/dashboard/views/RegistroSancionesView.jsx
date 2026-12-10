@@ -9,6 +9,7 @@ import { ACCIONES, accionMeta, textoDuracion } from '../../../lib/sanciones';
 import { API_URL } from '../../../lib/api';
 import FichaRapida from '../FichaRapida';
 import { OpcionCrear } from '../CrearAlVuelo';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-brand';
@@ -157,7 +158,7 @@ export default function RegistroSancionesView({ dash }) {
                   )}
                 </div>
                 {!s.revocada && (s.accion === 'ban' || s.accion === 'timeout') && (
-                  <button onClick={async () => { if (window.confirm(t('dashboard.mod_v.confirmRevoke'))) { await revocarSancion(s._id); cargarSanciones(); } }} className="flex h-9 shrink-0 items-center gap-1.5 self-start rounded-xl border border-line px-3 text-xs font-semibold text-muted transition-colors hover:border-brand/40 hover:text-fg" title={t('dashboard.mod_v.revoke')}>
+                  <button onClick={async () => { if (await preguntar(t('dashboard.mod_v.confirmRevoke'))) { await revocarSancion(s._id); cargarSanciones(); } }} className="flex h-9 shrink-0 items-center gap-1.5 self-start rounded-xl border border-line px-3 text-xs font-semibold text-muted transition-colors hover:border-brand/40 hover:text-fg" title={t('dashboard.mod_v.revoke')}>
                     <Undo2 size={14} /> {t('dashboard.mod_v.revoke')}
                   </button>
                 )}

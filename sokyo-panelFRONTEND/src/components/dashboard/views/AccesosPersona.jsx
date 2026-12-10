@@ -10,6 +10,7 @@ import { apiFetch, procesarRespuesta } from '../../../lib/api';
 import { AREAS } from '../../../lib/accesoPanel';
 import { navGroups } from '../navConfig';
 import { useRelativo } from '../../../hooks/useModulo';
+import { preguntar, avisar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const DIAS = [0, 1, 3, 7, 14, 30, 90];
@@ -63,9 +64,9 @@ export default function AccesosPersona({ guildId, onCambio }) {
     cargar(); onCambio?.();
   };
   const quitar = async (c) => {
-    if (!window.confirm(t('dashboard.acceso_v.personas.confirmRemove', { nombre: c.nombre }))) return;
+    if (!await preguntar(t('dashboard.acceso_v.personas.confirmRemove', { nombre: c.nombre }))) return;
     const res = await apiFetch(`/api/config/${guildId}/acceso/personas/${c.userId}`, { method: 'DELETE' });
-    if (!res.ok) { const d = await res.json().catch(() => ({})); window.alert(res.status === 403 ? t('dashboard.acceso_v.personas.onlyAdmin') : (d.error || t('dashboard.acceso_v.personas.error'))); return; }
+    if (!res.ok) { const d = await res.json().catch(() => ({})); await avisar(res.status === 403 ? t('dashboard.acceso_v.personas.onlyAdmin') : (d.error || t('dashboard.acceso_v.personas.error'))); return; }
     cargar(); onCambio?.();
   };
   const alternarArea = (a) => setAreas((l) => (l.includes(a) ? l.filter((x) => x !== a) : [...l, a]));

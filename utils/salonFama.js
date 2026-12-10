@@ -35,9 +35,11 @@ function construir(message, n, emoji, idioma) {
         .setTimestamp(message.createdAt || new Date())
         .setFooter({ text: `#${message.channel?.name || ''}`.slice(0, 2048) });
     if (message.content) embed.setDescription(message.content.slice(0, 4000));
-    const imagen = message.attachments.find((a) => (a.contentType || '').startsWith('image/'))
-        || message.embeds.find((e) => e.image || e.thumbnail);
-    if (imagen) embed.setImage(imagen.url || imagen.image?.url || imagen.thumbnail?.url);
+    // CAL-0106: de un embed, su imagen (o miniatura); su `url` es el enlace de la vista previa, no una imagen.
+    const adjunto = message.attachments.find((a) => (a.contentType || '').startsWith('image/'));
+    const deEmbed = message.embeds.find((e) => e.image?.url || e.thumbnail?.url);
+    const imagen = adjunto ? adjunto.url : (deEmbed ? (deEmbed.image?.url || deEmbed.thumbnail?.url) : null);
+    if (imagen) embed.setImage(imagen);
     else if (!message.content && message.attachments.size) embed.setDescription(t(idioma, `📎 ${message.attachments.first().name}`, `📎 ${message.attachments.first().name}`));
     const boton = new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(message.url).setLabel(t(idioma, 'Ir al mensaje', 'Go to the message'));
     return {

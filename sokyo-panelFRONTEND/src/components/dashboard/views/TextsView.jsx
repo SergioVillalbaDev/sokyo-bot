@@ -61,16 +61,9 @@ export default function TextsView({ dash }) {
     <div className="flex flex-col gap-6">
       {/* Prefijo de comandos */}
       <Card data-help="texts-prefijo" className="flex flex-col gap-5 p-6 shadow-soft">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-fg"><Terminal size={18} className="text-brand" /> {t('dashboard.commands_v.prefixTitle')}</h2>
-            <p className="mt-1 text-sm text-muted">{t('dashboard.commands_v.prefixDesc')}</p>
-          </div>
-          <div className="flex flex-col items-start gap-1 sm:items-end">
-            <BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar>
-            {/* CAL-0090: avisar de lo que aún no se ha guardado (aquí no hay autoguardado) */}
-            {sinGuardar && <span role="status" className="text-xs font-semibold text-warning">{t('dashboard.autoguardado.sinGuardar')}</span>}
-          </div>
+        <div>
+          <h2 className="flex items-center gap-2 text-xl font-bold text-fg"><Terminal size={18} className="text-brand" /> {t('dashboard.commands_v.prefixTitle')}</h2>
+          <p className="mt-1 text-sm text-muted">{t('dashboard.commands_v.prefixDesc')}</p>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="max-w-xs">
@@ -86,6 +79,12 @@ export default function TextsView({ dash }) {
             </select>
             <p className="mt-1 text-xs text-muted">{t('dashboard.texts_v.botLanguageHint')}</p>
           </div>
+        </div>
+        {/* PRB-0120: el botón va debajo de lo que guarda (prefijo e idioma). */}
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar>
+          {/* CAL-0090: avisar de lo que aún no se ha guardado (aquí no hay autoguardado) */}
+          {sinGuardar && <span role="status" className="text-xs font-semibold text-warning">{t('dashboard.autoguardado.sinGuardar')}</span>}
         </div>
       </Card>
 

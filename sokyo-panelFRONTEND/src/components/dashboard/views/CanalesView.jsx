@@ -13,6 +13,7 @@ import { Toggle, Avatar } from '../../ui/primitives';
 import { ESTILOS_FUENTE, aplicarEstilo } from '../../../lib/fancyText';
 import { useModoPermisos } from '../../../lib/modoPermisos';
 import SelectorModoPermisos from '../SelectorModoPermisos';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card shadow-soft';
 const ICONO_TIPO = { texto: Hash, voz: Volume2, anuncios: Megaphone, foro: MessagesSquare, escenario: Radio };
@@ -158,10 +159,10 @@ export default function CanalesView({ dash }) {
               abierto={!plegadas.has(cat.id)} onAlternar={() => alternarPlegada(cat.id)}
               onMover={() => setOrdenando({ foco: cat.id, compacto: true })}
               onEditar={() => setEditandoCategoria(cat)}
-              onEliminar={async () => { if (window.confirm(t('dashboard.canales_v.confirmDeleteCategory', { name: cat.nombre }))) await eliminarCategoriaCanal(cat.id); }}
+              onEliminar={async () => { if (await preguntar(t('dashboard.canales_v.confirmDeleteCategory', { name: cat.nombre }))) await eliminarCategoriaCanal(cat.id); }}
               onAddCanal={() => setEditandoCanal({ categoriaId: cat.id })}
               onEditarCanal={(canal) => setEditandoCanal({ canal })}
-              onEliminarCanal={async (canal) => { if (window.confirm(t('dashboard.canales_v.confirmDeleteChannel', { name: canal.nombre }))) await eliminarCanalServidor(canal.id); }}
+              onEliminarCanal={async (canal) => { if (await preguntar(t('dashboard.canales_v.confirmDeleteChannel', { name: canal.nombre }))) await eliminarCanalServidor(canal.id); }}
             />
           ))}
 
@@ -176,7 +177,7 @@ export default function CanalesView({ dash }) {
                   <CanalRow
                     key={canal.id} canal={canal}
                     onEditar={() => setEditandoCanal({ canal })}
-                    onEliminar={async () => { if (window.confirm(t('dashboard.canales_v.confirmDeleteChannel', { name: canal.nombre }))) await eliminarCanalServidor(canal.id); }}
+                    onEliminar={async () => { if (await preguntar(t('dashboard.canales_v.confirmDeleteChannel', { name: canal.nombre }))) await eliminarCanalServidor(canal.id); }}
                   />
                 ))}
               </div>

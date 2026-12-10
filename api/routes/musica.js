@@ -10,7 +10,7 @@ const express = require('express');
 const ServidorConfig = require('../../models/ServidorConfig.js');
 const {
     getMusicaConfig, encontrarContextoVoz, puedeControlar, serializarEstado, trackJSON, buscarMusica, estadoServidorMusica,
-    fuenteDe, limitarEncolado, nodoMusica,
+    fuenteDe, limitarEncolado, nodoMusica, es247,
 } = require('../../utils/musica.js');
 
 module.exports = ({ portalAuth, client, tieneAreaAcceso }) => {
@@ -297,7 +297,11 @@ module.exports = ({ portalAuth, client, tieneAreaAcceso }) => {
     async function aplicarControl(player, accion, valor, cfg) {
         switch (accion) {
             case 'skip':
-                if (!player.queue.tracks.length) { await player.destroy(); return { mensaje: 'Cola terminada, salí del canal.' }; }
+                if (!player.queue.tracks.length) {
+                    // CAL-0103: en 24/7 (Pro) se para la última canción pero el bot se queda en el canal, como /saltar.
+                    if (await es247(player.guildId)) { await player.stopPlaying().catch(() => {}); return { mensaje: 'Cola terminada. Sigo en el canal (24/7).' }; }
+                    await player.destroy(); return { mensaje: 'Cola terminada, salí del canal.' };
+                }
                 await player.skip();
                 return { mensaje: 'Saltada.' };
             case 'pause':

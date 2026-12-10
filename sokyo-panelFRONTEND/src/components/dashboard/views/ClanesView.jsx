@@ -9,6 +9,7 @@ import { tarjeta, CabeceraTarjeta, Campo, SelectCanal, Numero, Aviso, BotonGuard
 import { Vacio } from './modulosShared';
 import { useModulo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
+import { preguntar } from '../../../lib/preguntar';
 
 const MEDALLAS = ['🥇', '🥈', '🥉'];
 
@@ -22,7 +23,7 @@ export default function ClanesView({ dash }) {
   if (!form) return null;
 
   const borrar = async (c) => {
-    if (!window.confirm(t('dashboard.clanes_v.confirmDelete', { n: c.nombre }))) return;
+    if (!await preguntar(t('dashboard.clanes_v.confirmDelete', { n: c.nombre }))) return;
     const r = await accionModulo(`clanes/${c.id}`, 'DELETE');
     if (!r.error) setDatos((d) => ({ ...d, clanes: d.clanes.filter((x) => x.id !== c.id) }));
   };

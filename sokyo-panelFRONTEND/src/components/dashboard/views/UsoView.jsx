@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, BarChart3, EyeOff, HelpCircle, Footprints } from 'lucide-react';
 import { apiFetch, procesarRespuesta } from '../../../lib/api';
+import Plegable from '../Plegable';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 function Barras({ filas, vacio }) {
@@ -35,32 +36,41 @@ export default function UsoView({ dash }) {
   if (!d) return <div className="grid place-items-center py-16 text-muted"><Loader2 className="animate-spin" /></div>;
   const poco = d.modulos.filter((m) => m.n < 5);
   const fecha = (f) => new Date(f).toLocaleDateString(i18n.language?.startsWith('es') ? 'es-ES' : 'en-US', { day: 'numeric', month: 'short' });
+  const filasPasos = [...d.menu.map((x) => ({ clave: `m:${x.clave}`, etiqueta: `🏠 ${t(`dashboard.uso_v.menu.${x.clave}`, { defaultValue: x.clave })}`, n: x.n })), ...d.pasos.map((x) => ({ clave: `p:${x.clave}`, etiqueta: `👋 ${t(`dashboard.uso_v.paso.${x.clave}`, { defaultValue: x.clave })}`, n: x.n }))];
+  // CAL-0056: en bloques, en el orden en que se mira (lo más usado → lo que nadie usa → por dónde va la gente → dudas).
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted">{t('dashboard.uso_v.intro')}</p>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <Plegable id="uso-mas" emoji="📊" abierto titulo={t('dashboard.uso_v.masUsado')} sub={t('dashboard.uso_v.masUsadoSub')}
+        resumen={d.comandos.length ? t('dashboard.uso_v.nComandos', { count: d.comandos.length }) : t('dashboard.uso_v.sinDatosCorto')} estado={d.comandos.length ? 'on' : 'off'}>
         <div className={card}>
           <h3 className="flex items-center gap-2 font-bold text-fg"><BarChart3 size={16} /> {t('dashboard.uso_v.masUsado')}</h3>
-          <Barras filas={d.comandos.map((c) => ({ clave: c.clave, etiqueta: `/${c.clave}`, n: c.n }))} vacio={t('dashboard.uso_v.sinDatos')} />
+          <Barras filas={d.comandos.map((c) => ({ clave: c.clave, etiqueta: c.nombre || `/${c.clave}`, n: c.n }))} vacio={t('dashboard.uso_v.sinDatos')} />
         </div>
+      </Plegable>
+      <Plegable id="uso-poco" emoji="🙈" abierto={poco.length > 0} titulo={t('dashboard.uso_v.pocoUsado')} sub={t('dashboard.uso_v.pocoUsadoHint')}
+        resumen={poco.length ? t('dashboard.uso_v.nFunciones', { count: poco.length }) : t('dashboard.uso_v.todoUsadoCorto')} estado={poco.length ? 'aviso' : 'on'}>
         <div className={card}>
           <h3 className="flex items-center gap-2 font-bold text-fg"><EyeOff size={16} /> {t('dashboard.uso_v.pocoUsado')}</h3>
-          <p className="mt-1 text-xs text-muted">{t('dashboard.uso_v.pocoUsadoHint')}</p>
           {poco.length ? <ul className="mt-3 flex flex-wrap gap-2">{poco.map((m) => <li key={m.id} className="rounded-full border border-line bg-elevated/50 px-3 py-1 text-sm text-fg">{m.emoji} {m.nombre} <span className="text-muted">· {m.n}</span></li>)}</ul>
             : <p className="mt-3 text-sm text-muted">{t('dashboard.uso_v.todoUsado')}</p>}
         </div>
+      </Plegable>
+      <Plegable id="uso-pasos" emoji="👣" titulo={t('dashboard.uso_v.pasos')} sub={t('dashboard.uso_v.pasosHint')}
+        resumen={filasPasos.length ? t('dashboard.uso_v.nVeces', { count: filasPasos.reduce((a, f) => a + f.n, 0) }) : t('dashboard.uso_v.sinDatosCorto')} estado={filasPasos.length ? 'on' : 'off'}>
         <div className={card}>
           <h3 className="flex items-center gap-2 font-bold text-fg"><Footprints size={16} /> {t('dashboard.uso_v.pasos')}</h3>
-          <p className="mt-1 text-xs text-muted">{t('dashboard.uso_v.pasosHint')}</p>
-          <Barras filas={[...d.menu.map((x) => ({ clave: `m:${x.clave}`, etiqueta: `🏠 ${t(`dashboard.uso_v.menu.${x.clave}`, { defaultValue: x.clave })}`, n: x.n })), ...d.pasos.map((x) => ({ clave: `p:${x.clave}`, etiqueta: `👋 ${x.clave}`, n: x.n }))]} vacio={t('dashboard.uso_v.sinDatos')} />
+          <Barras filas={filasPasos} vacio={t('dashboard.uso_v.sinDatos')} />
         </div>
+      </Plegable>
+      <Plegable id="uso-dudas" emoji="🤔" abierto={d.comentarios.length > 0} titulo={t('dashboard.uso_v.noEntiende')} sub={t('dashboard.uso_v.noEntiendeHint')}
+        resumen={d.comentarios.length ? t('dashboard.uso_v.nDudas', { count: d.comentarios.length }) : t('dashboard.uso_v.sinDudasCorto')} estado={d.comentarios.length ? 'aviso' : 'on'}>
         <div className={card}>
           <h3 className="flex items-center gap-2 font-bold text-fg"><HelpCircle size={16} /> {t('dashboard.uso_v.noEntiende')}</h3>
-          <p className="mt-1 text-xs text-muted">{t('dashboard.uso_v.noEntiendeHint')}</p>
           {d.comentarios.length ? <ul className="mt-3 space-y-2">{d.comentarios.map((c, i) => <li key={i} className="rounded-xl bg-elevated/50 px-3 py-2 text-sm"><span className="font-semibold text-fg">{c.tema}</span> <span className="text-xs text-muted">· {fecha(c.fecha)}</span>{c.texto ? <p className="mt-0.5 text-muted">«{c.texto}»</p> : null}</li>)}</ul>
             : <p className="mt-3 text-sm text-muted">{t('dashboard.uso_v.sinComentarios')}</p>}
         </div>
-      </div>
+      </Plegable>
     </div>
   );
 }

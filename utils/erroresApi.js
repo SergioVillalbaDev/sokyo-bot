@@ -4,6 +4,19 @@
 // test/erroresApi.test.js comprueba que TODOS los errores fijos del código tienen aquí su
 // traducción: si añades un `error: '…'` nuevo, añádelo también aquí.
 const EN = {
+    // Tanda 5: emojis y stickers (PRB-0119, CAL-0094), sin textos técnicos
+    'Discord no ha aceptado el cambio. Inténtalo de nuevo en un momento.': 'Discord didn’t accept the change. Try again in a moment.',
+    'Al bot le falta el permiso «Gestionar expresiones» en el servidor.': 'The bot is missing the “Manage Expressions” permission on the server.',
+    'El nombre solo puede llevar letras, números y _ (de 2 a 32).': 'The name can only have letters, numbers and _ (2 to 32).',
+    'La imagen pesa demasiado: un emoji puede tener 256 KB como mucho.': 'The image is too big: an emoji can be 256 KB at most.',
+    'La imagen pesa demasiado: un sticker puede tener 512 KB como mucho.': 'The image is too big: a sticker can be 512 KB at most.',
+    'Ese emoji ya no existe (puede que lo hayan borrado).': 'That emoji no longer exists (someone may have deleted it).',
+    'Ese sticker ya no existe (puede que lo hayan borrado).': 'That sticker no longer exists (someone may have deleted it).',
+    'Discord no ha aceptado el sticker: revisa que la imagen sea de 320 × 320 px y que el nombre tenga de 2 a 30 letras.': 'Discord didn’t accept the sticker: check the image is 320 × 320 px and the name has 2 to 30 characters.',
+    'No se pudo crear el emoji': 'Couldn’t create the emoji',
+    'No se pudo crear el sticker': 'Couldn’t create the sticker',
+    'No se pudo eliminar': 'Couldn’t delete it',
+    'No se pudo renombrar': 'Couldn’t rename it',
     // Revisión de Comunidad (CAL-0041/0042/0043/0046/0047)
     'El bot no ha podido publicarlo en ese canal: comprueba que puede verlo, escribir y mandar enlaces/imágenes ahí. No se ha creado nada.': 'The bot couldn’t post it in that channel: check it can see it, write and send links/images there. Nothing has been created.',
     'El emoji de un formulario no vale: elige uno de la lista (por ejemplo 📝) o uno del servidor': 'A form’s emoji isn’t valid: pick one from the list (e.g. 📝) or one of the server’s',
@@ -415,6 +428,12 @@ const PATRONES = [
     [/^(Twitch|YouTube|YouTube API|Kick) respondió (\d+)$/, '$1 answered $2'],
     [/^La web respondió (\d+)$/, 'The website answered $1'],
     [/^Como mucho (\d+) fuentes por servidor$/, 'At most $1 sources per server'],
+    [/^El servidor ya tiene los (\d+) emojis (animados|estáticos) que permite su nivel de mejoras\. Borra alguno o sube de nivel para que quepan más\.$/,
+        (m, n, tipo) => `The server already has the ${n} ${tipo === 'animados' ? 'animated' : 'static'} emojis its boost level allows. Delete one or boost the server to fit more.`],
+    [/^El servidor ya tiene los (\d+) stickers que permite su nivel de mejoras\. Borra alguno o sube de nivel para que quepan más\.$/,
+        'The server already has the $1 stickers its boost level allows. Delete one or boost the server to fit more.'],
+    [/^Discord tiene este emoji desactivado: el servidor ya no tiene hueco para él \(caben (\d+) (animados|estáticos) con su nivel de mejoras\)\..*$/s,
+        (m, n, tipo) => `Discord has disabled this emoji: the server has no room for it any more (${n} ${tipo === 'animados' ? 'animated' : 'static'} fit with its boost level). Until there’s room it can’t be used or renamed: delete another emoji or boost the server.`],
 ];
 
 // Códigos internos (el panel los interpreta) y mensajes que ya están en inglés: no se tocan.

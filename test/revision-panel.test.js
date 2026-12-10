@@ -76,7 +76,7 @@ describe('Panel: plan cargando (CAL-0026)', () => {
 
 describe('Panel: stickers (CAL-0024)', () => {
     it('borrar un sticker pide confirmación', () => {
-        assert.match(leer('components', 'dashboard', 'views', 'ExpresionesView.jsx'), /window\.confirm\(t\('dashboard\.expr_v\.confirmDeleteSticker'/);
+        assert.match(leer('components', 'dashboard', 'views', 'ExpresionesView.jsx'), /preguntar\(t\('dashboard\.expr_v\.confirmDeleteSticker'/);
     });
 });
 

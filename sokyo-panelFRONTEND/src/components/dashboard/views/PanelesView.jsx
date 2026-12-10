@@ -15,6 +15,8 @@ import EstadoSubida from '../EstadoSubida';
 import { useSubidaImagen, resolverEnlaceImagen, ACEPTA_IMAGEN } from '../../../hooks/useSubidaImagen';
 import { useAutoguardado, borrarBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
+import { preguntar, avisar } from '../../../lib/preguntar';
+import Plegable from '../Plegable';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-brand';
@@ -36,33 +38,9 @@ export default function PanelesView({ dash }) {
   const nombreCanal = (id) => canales.find((c) => c.id === id)?.nombre;
   const hayBloqueados = rolesDetalle.some((r) => !r.gestionable);
 
-  return (
-    <div className="space-y-5">
-      <div data-help="paneles-crear" className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">{t('dashboard.paneles_v.intro')}</p>
-        <button
-          onClick={() => setEditando({})}
-          className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90"
-        >
-          <Plus size={16} /> {t('dashboard.paneles_v.create')}
-        </button>
-      </div>
-
-      {hayBloqueados && (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-elevated px-4 py-3">
-          <Info size={16} className="mt-0.5 shrink-0 text-brand" />
-          <p className="text-xs text-muted">{t('dashboard.roles_v.hierarchyHint')}</p>
-        </div>
-      )}
-
-      {paneles.length === 0 ? (
-        <div className={`${card} flex flex-col items-center gap-2 py-12 text-center`}>
-          <MousePointerClick size={32} className="text-muted" />
-          <p className="text-sm italic text-muted">{t('dashboard.paneles_v.empty')}</p>
-        </div>
-      ) : (
-        <div data-help="paneles-lista" className="space-y-3">
-          {paneles.map((p) => {
+  // Una ficha por panel (con publicar, editar y borrar).
+  const fichas = (lista) => (
+    <div className="space-y-3">{lista.map((p) => {
             const TipoIcon = (TIPOS.find((x) => x.id === p.tipo) || TIPOS[0]).icon;
             return (
               <div key={p._id} className={`${card} flex items-center gap-4`}>
@@ -82,11 +60,52 @@ export default function PanelesView({ dash }) {
                     <Send size={14} /> {p.messageId ? t('dashboard.paneles_v.republish') : t('dashboard.paneles_v.publish')}
                   </button>
                   <button onClick={() => setEditando(p)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.paneles_v.edit')}><Pencil size={15} /></button>
-                  <button onClick={async () => { if (window.confirm(t('dashboard.paneles_v.confirmDelete'))) await eliminarPanel(p._id); }} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger" title={t('dashboard.paneles_v.delete')}><Trash2 size={15} /></button>
+                  <button onClick={async () => { if (await preguntar(t('dashboard.paneles_v.confirmDelete'))) await eliminarPanel(p._id); }} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger" title={t('dashboard.paneles_v.delete')}><Trash2 size={15} /></button>
                 </div>
               </div>
             );
-          })}
+    })}</div>
+  );
+  const publicados = paneles.filter((p) => p.messageId);
+  const borradores = paneles.filter((p) => !p.messageId);
+
+  return (
+    <div className="space-y-5">
+      <div data-help="paneles-crear" className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted">{t('dashboard.paneles_v.intro')}</p>
+        <button
+          onClick={() => setEditando({})}
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90"
+        >
+          <Plus size={16} /> {t('dashboard.paneles_v.create')}
+        </button>
+      </div>
+
+      {hayBloqueados && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-elevated px-4 py-3">
+          <Info size={16} className="mt-0.5 shrink-0 text-brand" />
+          <p className="text-xs text-muted">{t('dashboard.roles_v.hierarchyHint')}</p>
+        </div>
+      )}
+
+      {/* CAL-0056: los paneles en bloques: primero los que ya están en Discord y luego los borradores. */}
+      {paneles.length === 0 ? (
+        <div className={`${card} flex flex-col items-center gap-2 py-12 text-center`}>
+          <MousePointerClick size={32} className="text-muted" />
+          <p className="text-sm italic text-muted">{t('dashboard.paneles_v.empty')}</p>
+        </div>
+      ) : (
+        <div data-help="paneles-lista" className="space-y-5">
+          <Plegable id="paneles-publicados" emoji="📌" abierto titulo={t('dashboard.paneles_v.bloquePublicados')} sub={t('dashboard.paneles_v.bloquePublicadosSub')}
+            resumen={t('dashboard.paneles_v.nPaneles', { count: publicados.length })} estado={publicados.length ? 'on' : 'off'}>
+            {publicados.length ? fichas(publicados) : <p className="text-sm text-muted">{t('dashboard.paneles_v.ningunoPublicado')}</p>}
+          </Plegable>
+          {borradores.length > 0 && (
+            <Plegable id="paneles-borradores" emoji="📝" abierto titulo={t('dashboard.paneles_v.bloqueBorradores')} sub={t('dashboard.paneles_v.bloqueBorradoresSub')}
+              resumen={t('dashboard.paneles_v.nPaneles', { count: borradores.length })} estado="aviso">
+              {fichas(borradores)}
+            </Plegable>
+          )}
         </div>
       )}
 
@@ -101,7 +120,7 @@ export default function PanelesView({ dash }) {
             onClose={() => setEditando(null)}
             onGuardar={async (datos) => {
               const res = editando._id ? await editarPanel(editando._id, datos) : await crearPanel(datos);
-              if (res?.aviso) alert(res.aviso);
+              if (res?.aviso) await avisar(res.aviso);
               if (res) { borrarBorrador(`paneles:${editando._id || 'nuevo'}`); setEditando(null); }
             }}
           />
@@ -147,8 +166,8 @@ function PanelModal({ panel, canales, emojis, subirImagen, roles, onClose, onGua
   // Cerrar (X, fuera o «Cancelar») descarta: si hay cambios sin guardar se pregunta antes,
   // y el borrador se quita (si no, al volver a abrirlo volvían los cambios descartados).
   // El borrador queda solo para una recarga o un cierre del navegador sin querer.
-  const cerrar = () => {
-    if (borrador === 'borrador' && !window.confirm(t('dashboard.paneles_v.discardConfirm'))) return;
+  const cerrar = async () => {
+    if (borrador === 'borrador' && !await preguntar(t('dashboard.paneles_v.discardConfirm'))) return;
     borrarBorrador(`paneles:${panel._id || 'nuevo'}`);
     onClose();
   };

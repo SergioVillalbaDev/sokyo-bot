@@ -13,6 +13,7 @@ import { useModulo } from '../../../hooks/useModulo';
 import { RAREZAS, COMPANEROS, INTERACCIONES, PODERES, GRANJA, PASE, VUELTA_MAX } from '../../../lib/casino';
 import { svgMascota, spriteCompanero } from '../../../lib/mascota';
 import { API_URL } from '../../../lib/api';
+import { preguntar } from '../../../lib/preguntar';
 
 const ORDEN_R = ['comun', 'rara', 'epica', 'legendaria', 'mitica', 'divina'];
 const RAREZAS_PROPIAS = ['comun', 'rara', 'epica', 'legendaria', 'mitica'];
@@ -233,7 +234,7 @@ export default function CompisView({ dash }) {
     recargar();
   };
   const borrar = async (c) => {
-    if (!window.confirm(t('dashboard.compis_v.confirmBorrar', { n: c.nombre }))) return;
+    if (!await preguntar(t('dashboard.compis_v.confirmBorrar', { n: c.nombre }))) return;
     const r = await accionModulo(`compis/${c.cid}`, 'DELETE');
     if (r.error) { setError(r.error); return; }
     if (r.retirado) setError(t('dashboard.compis_v.retirado', { n: c.nombre }));

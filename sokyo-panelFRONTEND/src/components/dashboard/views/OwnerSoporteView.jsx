@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LifeBuoy, Copy, Check, KeyRound, Eye, PencilLine, Trash2, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../../../lib/api';
+import { preguntar } from '../../../lib/preguntar';
 
 async function llamar(ruta, opciones) {
   try {
@@ -102,7 +103,7 @@ export default function OwnerSoporteView() {
               ))}
             </div>
             <div className="mt-4 flex flex-wrap justify-end gap-2">
-              <button type="button" disabled={ocupado} onClick={() => { if (window.confirm(t('dashboard.owner_soporte.confirmRevocar'))) hacer('/api/owner/soporte', { method: 'DELETE' }, () => setClave('')); }}
+              <button type="button" disabled={ocupado} onClick={async () => { if (await preguntar(t('dashboard.owner_soporte.confirmRevocar'))) hacer('/api/owner/soporte', { method: 'DELETE' }, () => setClave('')); }}
                 className="sk-foco flex items-center gap-1.5 rounded-xl border border-red-500/40 px-3 py-2 text-sm font-bold text-red-300 hover:bg-red-500/10"><Trash2 size={15} /> {t('dashboard.owner_soporte.revocar')}</button>
               <button type="button" disabled={ocupado} onClick={() => hacer('/api/owner/soporte', json('POST', { modo: acceso.modo, dias }), (d) => setClave(d.clave))}
                 className="sk-foco flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm font-bold text-fg hover:border-brand"><KeyRound size={15} /> {t('dashboard.owner_soporte.otra')}</button>

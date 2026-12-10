@@ -8,6 +8,7 @@ import { Hammer, Plus, Pencil, Trash2, X } from 'lucide-react';
 import { EmojiPicker } from '../../ui/EmojiPicker';
 import { ACCIONES, accionMeta, aUnidad, aMinutos, textoDuracion } from '../../../lib/sanciones';
 import VistaDiscord from '../VistaDiscord';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-brand';
@@ -50,7 +51,7 @@ export default function TiposSancionView({ dash }) {
                 {tipo.descripcion && <p className="mt-3 text-xs text-muted">{tipo.descripcion}</p>}
                 <div className="mt-4 flex justify-end gap-2">
                   <button onClick={() => setEditando(tipo)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:text-fg"><Pencil size={14} /></button>
-                  <button onClick={async () => { if (window.confirm(t('dashboard.mod_v.confirmDeleteType', { name: tipo.nombre }))) await eliminarTipoSancion(tipo._id); }} className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger"><Trash2 size={14} /></button>
+                  <button onClick={async () => { if (await preguntar(t('dashboard.mod_v.confirmDeleteType', { name: tipo.nombre }))) await eliminarTipoSancion(tipo._id); }} className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger"><Trash2 size={14} /></button>
                 </div>
               </motion.div>
             );

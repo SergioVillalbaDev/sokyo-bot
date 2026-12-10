@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Smile, Sticker, UploadCloud, Trash2, Loader2, X, Check, AlertTriangle } from 'lucide-react';
 import { prepararImagen, aDataUrl, textoErrorImagen } from '../../../lib/imagenes';
 import { ACEPTA_IMAGEN, ACEPTA_SOLO_IMAGEN } from '../../../hooks/useSubidaImagen';
+import { preguntar } from '../../../lib/preguntar';
 
 // Lo que admite Discord: emoji ≤ 256 KB (PNG, JPG o GIF), sticker PNG ≤ 512 KB.
 const OPC_EMOJI = { max: 256 * 1024, sinWebp: true };
@@ -16,7 +17,12 @@ const OPC_STICKER = { max: 512 * 1024, sinWebp: true, video: false };
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 
 // Nombre limpio a partir del archivo (sin extensión, solo letras/números/_).
-const nombreDeArchivo = (file) => file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 32) || 'nuevo';
+// Discord pide de 2 a 32 letras: un archivo «e.png» sale como «e_emoji» (luego se puede renombrar en su ficha).
+const nombreDeArchivo = (file) => {
+  const base = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 32);
+  if (!base) return 'nuevo';
+  return base.length < 2 ? `${base}_emoji` : base;
+};
 
 // Zona de arrastrar y soltar + selector de archivos.
 function Dropzone({ onArchivos, accept, hint, subiendo }) {
@@ -59,7 +65,7 @@ function FichaEmoji({ emoji, onRenombrar, onBorrar, onCerrar }) {
     if (!r?.error) setNombre(limpio);
   };
   const borrar = async () => {
-    if (!window.confirm(t('dashboard.expr_v.confirmDelete', { n: emoji.nombre }))) return;
+    if (!await preguntar(t('dashboard.expr_v.confirmDelete', { n: emoji.nombre }))) return;
     if (await onBorrar(emoji.id)) onCerrar(); else setEstado(`error:${t('dashboard.expr_v.deleteFail')}`);
   };
   return (
@@ -102,7 +108,7 @@ export default function ExpresionesView({ dash }) {
   const [subiendoS, setSubiendoS] = useState(false);
   const [error, setError] = useState('');
   const [elegido, setElegido] = useState(null); // id del emoji con la ficha abierta
-  const [limite, setLimite] = useState(null);   // { max, nivel }
+  const [limite, setLimite] = useState(null);   // { max, stickers, nivel }
   // Una vez al abrir (la vista se vuelve a montar al cambiar de servidor).
   const [cargarLimite] = useState(() => cargarLimiteEmojis);
   useEffect(() => { cargarLimite?.().then((l) => { if (l && l.max) setLimite(l); }); }, [cargarLimite]);
@@ -179,7 +185,7 @@ export default function ExpresionesView({ dash }) {
 
       {/* ===== STICKERS ===== */}
       <div data-help="expr-stickers" className={card}>
-        <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Sticker size={18} className="text-brand" /> {t('dashboard.expr_v.stickers')} <span className="text-sm font-normal text-muted">({stickers.length})</span></h3>
+        <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Sticker size={18} className="text-brand" /> {t('dashboard.expr_v.stickers')} <span className={`text-sm font-normal ${limite?.stickers && stickers.length >= limite.stickers ? 'text-warning' : 'text-muted'}`}>({limite?.stickers ? `${stickers.length} / ${limite.stickers}` : stickers.length})</span></h3>
         <p className="mb-4 text-xs text-muted">{t('dashboard.expr_v.stickersHint')}</p>
 
         <Dropzone onArchivos={(a) => subir(a, crearSticker, setSubiendoS, OPC_STICKER, true)} accept={ACEPTA_SOLO_IMAGEN} hint={t('dashboard.expr_v.stickerLimits')} subiendo={subiendoS} />
@@ -190,7 +196,7 @@ export default function ExpresionesView({ dash }) {
               <div key={s.id} className="group relative flex flex-col items-center gap-1 rounded-xl border border-line bg-bg p-2.5" title={s.nombre}>
                 <img src={s.url} alt={s.nombre} className="h-20 w-20 object-contain" />
                 <span className="max-w-[88px] truncate text-[11px] text-muted">{s.nombre}</span>
-                <button onClick={() => { if (window.confirm(t('dashboard.expr_v.confirmDeleteSticker', { n: s.nombre }))) eliminarSticker(s.id); }} aria-label={`${t('dashboard.expr_v.delete')} · ${s.nombre}`} className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 pointer-coarse:opacity-100" title={t('dashboard.expr_v.delete')}><Trash2 size={11} /></button>
+                <button onClick={async () => { if (await preguntar(t('dashboard.expr_v.confirmDeleteSticker', { n: s.nombre }))) eliminarSticker(s.id); }} aria-label={`${t('dashboard.expr_v.delete')} · ${s.nombre}`} className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 pointer-coarse:opacity-100" title={t('dashboard.expr_v.delete')}><Trash2 size={11} /></button>
               </div>
             ))}
           </div>
