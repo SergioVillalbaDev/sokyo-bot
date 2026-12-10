@@ -18,7 +18,7 @@ export default function Hero({ onEnterDashboard }) {
     <section id="top" className="relative">
       <div className="relative mx-auto grid max-w-3xl grid-cols-1 items-center gap-14 px-5 pb-16 pt-10 sm:px-6">
         <div className="text-center">
-          <a href="#panel" style={{ '--i': 0 }} className="lx-etiqueta sk-entra transition-colors hover:border-violet-300/50">
+          <a href="#app" style={{ '--i': 0 }} className="lx-etiqueta sk-entra transition-colors hover:border-violet-300/50">
             <span className="flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px] shadow-emerald-400" />
             {t('landing.hero.badge')} <ArrowRight size={13} />
           </a>

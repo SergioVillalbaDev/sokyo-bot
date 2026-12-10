@@ -5,7 +5,16 @@
 // mensajes a 2000 caracteres: unas 10-12 líneas como mucho.
 // Cada novedad: un texto (solo en español) o { es, en, tab } — `tab` es la
 // sección del panel donde está (navConfig.js), para el botón «Ver».
+// `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
+// aviso «Bot actualizado» (llega al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
+// `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
+// aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.6.3': [
+        { tab: 'inicio', es: '🌐 **El panel, entero en tu idioma**: los avisos de error, las confirmaciones de los tickets, las fechas, el estado de cada ticket y las plantillas (paneles de roles, salas de voz) ya salen en el idioma del panel. Antes algunos salían siempre en inglés o en español.', en: '🌐 **The panel, fully in your language**: error messages, ticket confirmations, dates, each ticket’s status and templates (role panels, voice rooms) now follow the panel’s language. Some used to be always in English or Spanish.' },
+        { tab: 'cuenta-plan', es: '⭐ La lista de lo que trae Pro (en la web, en `/premium` y en «Mi plan») ya solo nombra lo que de verdad incluye.', en: '⭐ The list of what Pro includes (on the website, in `/premium` and in “My plan”) now only names what it really includes.' },
+        { tab: 'inicio', es: '📰 **La web, más clara**: la página de novedades se lee limpia, el mapa del panel enseña el nombre de cada sección, y la ayuda («cómo funciona cada cosa») está a un clic en la barra y en el pie.', en: '📰 **A clearer website**: the what’s-new page reads cleanly, the panel map shows every section’s name, and the help pages (“how everything works”) are one click away in the top bar and the footer.' },
+    ],
     '2.6.2': [
         { tab: 'com-presentaciones', es: '👋 **Presentaciones ordenadas**: canales, formato, preguntas, el mensaje con botón, cómo lo verá la gente, filtros y aprobación, en ese orden.', en: '👋 **Introductions reordered**: channels, format, questions, the button message, how people will see it, filters and approval, in that order.' },
         { tab: 'mod-automod', es: '🛡️ **Automod y Casino más claros**: el interruptor general del automod va antes que los presets y la guía «Cómo se juega» del casino va junto al resto, antes de las estadísticas.', en: '🛡️ **Clearer Automod and Casino**: the automod master switch comes before the presets, and the casino “How to play” guide sits with the rest, before the stats.' },
@@ -22,33 +31,33 @@ const NOVEDADES = {
         { tab: 'seg-verificacion', es: '🧭 **Verificación más clara**: en «Al verificarse» ahora se ve el rol de acceso junto a los demás roles que se dan, y la cabecera dice cuántos roles da en vez de «Apagado».', en: '🧭 **Clearer verification**: “When they verify” now shows the access role next to the other roles given, and the header says how many roles it gives instead of “Off”.' },
     ],
     '2.5.10': [
-        { tab: 'config-perfil-bot', es: '🖼️ **Perfil general del bot**: los propietarios de Sokyo cambian desde el panel la foto y el banner del bot en todos los servidores a la vez (además del perfil de cada servidor). Panel → Configuración → Perfil del bot.', en: '🖼️ **Bot’s main profile**: Sokyo’s owners change the bot’s picture and banner in every server at once from the panel (on top of each server’s own profile). Panel → Settings → Bot profile.' },
+        { interna: true, tab: 'config-perfil-bot', es: '🖼️ **Perfil general del bot**: los propietarios de Sokyo cambian desde el panel la foto y el banner del bot en todos los servidores a la vez (además del perfil de cada servidor). Panel → Configuración → Perfil del bot.', en: '🖼️ **Bot’s main profile**: Sokyo’s owners change the bot’s picture and banner in every server at once from the panel (on top of each server’s own profile). Panel → Settings → Bot profile.' },
     ],
     '2.5.9': [
-        { tab: 'config-perfil-bot', es: '🛠️ El equipo de Sokyo puede comprobar al momento cómo tiene Discord el perfil del bot en tu servidor (apodo, foto y banner), para resolver antes cualquier problema con ellos.', en: '🛠️ The Sokyo team can instantly check how Discord has the bot’s profile in your server (nickname, picture and banner), to fix any problem with them faster.' },
+        { interna: true, tab: 'config-perfil-bot', es: '🛠️ El equipo de Sokyo puede comprobar al momento cómo tiene Discord el perfil del bot en tu servidor (apodo, foto y banner), para resolver antes cualquier problema con ellos.', en: '🛠️ The Sokyo team can instantly check how Discord has the bot’s profile in your server (nickname, picture and banner), to fix any problem with them faster.' },
     ],
     '2.5.8': [
         { tab: 'roles-colores', es: '🎨 **Colores de nombre**: publica un mensaje con un botón por color y cada miembro elige de qué color sale su nombre, gratis y cuando quiera (uno a la vez; «Quitar color» para volver al de siempre). Sokyo crea los roles solo y los pone debajo del staff. Panel → Roles → Colores de nombre.', en: '🎨 **Name colours**: post a message with one button per colour and each member picks the colour of their name, for free and whenever they like (one at a time; “Remove colour” to go back to normal). Sokyo creates the roles by itself and puts them below the staff. Panel → Roles → Name colours.' },
     ],
     '2.5.7': [
-        { tab: 'config-perfil-bot', es: '🎨 Perfil del bot: tras guardar, el panel enseña el banner y la foto que tiene de verdad el bot (antes podía enseñar «sin banner» aunque se hubiera puesto), y si Discord no acepta la imagen, lo dice.', en: '🎨 Bot profile: after saving, the panel shows the banner and picture the bot really has (it could show “no banner” even when it was set), and if Discord rejects the image, it says so.' },
+        { interna: true, tab: 'config-perfil-bot', es: '🎨 Perfil del bot: tras guardar, el panel enseña el banner y la foto que tiene de verdad el bot (antes podía enseñar «sin banner» aunque se hubiera puesto), y si Discord no acepta la imagen, lo dice.', en: '🎨 Bot profile: after saving, the panel shows the banner and picture the bot really has (it could show “no banner” even when it was set), and if Discord rejects the image, it says so.' },
         { tab: 'inicio', es: '🏠 El botón «Menú» y «Carta gratis» de `/menu` ya no dan «Algo ha fallado» cuando dos avisos llevaban el mismo botón.', en: '🏠 The “Menu” and “Free card” buttons in `/menu` no longer say “Something went wrong” when two notices had the same button.' },
     ],
     '2.5.6': [
-        { tab: 'com-casino', es: '🧪 El servidor de pruebas del equipo de Sokyo tiene oro ilimitado, Pro y sin esperas para probar todo antes de que llegue a vuestros servidores (no compite en la Liga). En los demás servidores no cambia nada.', en: '🧪 The Sokyo team’s test server has unlimited gold, Pro and no waits to try everything before it reaches your servers (it doesn’t compete in the League). Nothing changes on other servers.' },
+        { interna: true, tab: 'com-casino', es: '🧪 El servidor de pruebas del equipo de Sokyo tiene oro ilimitado, Pro y sin esperas para probar todo antes de que llegue a vuestros servidores (no compite en la Liga). En los demás servidores no cambia nada.', en: '🧪 The Sokyo team’s test server has unlimited gold, Pro and no waits to try everything before it reaches your servers (it doesn’t compete in the League). Nothing changes on other servers.' },
     ],
     '2.5.5': [
         { tab: 'logs-todos', es: '🖼️ **Las imágenes borradas se ven en el registro**: si alguien borra un mensaje con una foto, el registro la enseña (antes solo quedaba un enlace roto). En el canal de registro va adjunta; en el panel se guarda en pequeño 7 días (30 con Pro).', en: '🖼️ **Deleted images show in the logs**: if someone deletes a message with a picture, the logs show it (before, only a broken link was left). In the log channel it’s attached; in the panel a small copy is kept for 7 days (30 with Pro).' },
     ],
     '2.5.4': [
-        { tab: 'config-perfil-bot', es: '🎞️ **Banner y foto del bot animados**: en «Perfil del bot» puedes subir un GIF (se mueve en Discord) o un vídeo corto, que se pasa a GIF solo.', en: '🎞️ **Animated bot banner and picture**: in “Bot profile” you can upload a GIF (it moves in Discord) or a short video, which is turned into a GIF for you.' },
+        { interna: true, tab: 'config-perfil-bot', es: '🎞️ **Banner y foto del bot animados**: en «Perfil del bot» puedes subir un GIF (se mueve en Discord) o un vídeo corto, que se pasa a GIF solo.', en: '🎞️ **Animated bot banner and picture**: in “Bot profile” you can upload a GIF (it moves in Discord) or a short video, which is turned into a GIF for you.' },
     ],
     '2.5.3': [
         { tab: 'com-compis', es: '🃏 **Las cartas se ven nítidas**: la carta gratis sale más grande y la última imagen del sobre (la que se queda) va con todos sus colores, sin el grano ni lo borroso de antes. `/carta ver` también, a más resolución.', en: '🃏 **Cards look sharp**: the free card is bigger and the last frame of the pack (the one that stays) keeps all its colours, without the old grain and blur. `/card view` too, at a higher resolution.' },
         { tab: 'com-casino', es: '🎰 Ya no sale «😵 Algo ha fallado» debajo de una partida que sí se ha jugado bien (pasaba cuando Discord daba la pulsación por contestada).', en: '🎰 No more “😵 Something went wrong” under a game that actually played fine (it happened when Discord treated the tap as already answered).' },
         { tab: 'com-presentaciones', es: '🔔 **La campana del panel avisa de todo lo pendiente**: además de tickets, reportes y sugerencias, ahora también presentaciones por aprobar, entradas por aprobar de la verificación, solicitudes y confesiones por revisar.', en: '🔔 **The panel bell tells you about everything pending**: besides tickets, reports and suggestions, now also introductions to approve, verification joins to approve, applications and confessions to review.' },
         { tab: 'com-sugerencias', es: '💡 El mensaje con el botón «Nueva sugerencia» se personaliza en «Solo formulario» (el panel ahora lo dice). Si en el canal quedó uno antiguo, se aprovecha ese en vez de poner otro, y ya no quedan botones repetidos.', en: '💡 The message with the “New suggestion” button is customized in “Form only” (the panel now says so). If an old one is still in the channel, it’s reused instead of posting another, and no duplicate buttons are left.' },
-        { tab: 'config-perfil-bot', es: '🎨 Cambiar el banner del perfil del bot ya no da «Fallo interno», y esa sección ahora es solo para los propietarios de Sokyo.', en: '🎨 Changing the bot’s profile banner no longer says “Internal error”, and that section is now only for Sokyo’s owners.' },
+        { interna: true, tab: 'config-perfil-bot', es: '🎨 Cambiar el banner del perfil del bot ya no da «Fallo interno», y esa sección ahora es solo para los propietarios de Sokyo.', en: '🎨 Changing the bot’s profile banner no longer says “Internal error”, and that section is now only for Sokyo’s owners.' },
     ],
     '2.5.2': [
         { tab: 'mod-automod', es: '🛡️ **El automod revisa también lo que se edita** (antes se escribía «hola» y luego se cambiaba por un enlace) y la lista de webs permitidas mira el enlace de verdad: «youtube.com» en el texto ya no deja pasar otro enlace.', en: '🛡️ **The automod also checks edited messages** (people used to write “hi” and then edit in a link) and the allowed-sites list checks the real link: “youtube.com” in the text no longer lets another link through.' },
@@ -74,7 +83,7 @@ const NOVEDADES = {
         { tab: 'com-compis', es: '🎁 «Abrir otro» en cofres y sobres de cartas, y tu «Otra vez» en una partida que ya era tuya, salen en ese mismo mensaje. La tienda vuelve a la lista después de comprar (o de decir «Ahora no»).', en: '🎁 “Open another” on chests and card packs, and your “Again” on a game that was already yours, show in that same message. The shop goes back to the list after you buy (or say “Not now”).' },
     ],
     '2.4.0': [
-        { tab: 'config-perfil-bot', es: '🎨 **El bot con tu marca** (Pro): cambia la foto, el banner y la descripción de Sokyo solo en tu servidor, con vista previa como en Discord. El nombre se puede cambiar gratis. Panel → Configuración → Perfil del bot.', en: '🎨 **The bot with your brand** (Pro): change Sokyo’s picture, banner and description on your server only, with a Discord-style preview. The name can be changed for free. Panel → Settings → Bot profile.' },
+        { interna: true, tab: 'config-perfil-bot', es: '🎨 **El bot con tu marca** (Pro): cambia la foto, el banner y la descripción de Sokyo solo en tu servidor, con vista previa como en Discord. El nombre se puede cambiar gratis. Panel → Configuración → Perfil del bot.', en: '🎨 **The bot with your brand** (Pro): change Sokyo’s picture, banner and description on your server only, with a Discord-style preview. The name can be changed for free. Panel → Settings → Bot profile.' },
         { tab: 'cuenta-plan', es: '⭐ **`/premium`**: qué plan tiene el servidor, qué es gratis y qué añade Pro, en Discord. Y nuestra promesa, ahora escrita en todas partes: **nada de pagar para ganar**. Pro es del servidor; en los juegos todos juegan con las mismas reglas.', en: '⭐ **`/premium`**: what plan the server has, what’s free and what Pro adds, right in Discord. And our promise, now written everywhere: **no pay-to-win**. Pro belongs to the server; in the games everyone plays by the same rules.' },
         { tab: 'inicio', es: '💾 **Copia de seguridad diaria automática** de todos los datos del bot, para que nada se pierda aunque falle el servidor.', en: '💾 **Automatic daily backup** of all the bot’s data, so nothing is lost even if the server fails.' },
         { tab: 'inicio', es: '🧪 Repaso completo antes de abrir al público: 62 comandos y casi 600 botones probados sin un solo fallo, y los servidores reales revisados uno a uno.', en: '🧪 Full review before opening to the public: 62 commands and almost 600 buttons tested without a single error, and the real servers checked one by one.' },
@@ -453,9 +462,9 @@ function partesNovedades(version) {
     return partes;
 }
 
-// Para el panel y la página pública /novedades: [{ texto, tab }] en el idioma pedido.
+// Para el panel y la página pública /novedades: [{ texto, tab }] en el idioma pedido, sin las internas.
 function novedadesDe(version, idioma = 'es') {
-    return (NOVEDADES[version] || []).map((n) => ({ texto: textoDe(n, idioma), tab: typeof n === 'string' ? null : n.tab || null }));
+    return (NOVEDADES[version] || []).filter((n) => typeof n === 'string' || !n.interna).map((n) => ({ texto: textoDe(n, idioma), tab: typeof n === 'string' ? null : n.tab || null }));
 }
 
 module.exports = { NOVEDADES, mensajeNovedades, partesNovedades, novedadesDe };

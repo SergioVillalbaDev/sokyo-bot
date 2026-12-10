@@ -51,7 +51,7 @@ export default {
       cta: 'Add to Discord',
       ctaShort: 'Add',
       menu: 'Menu',
-      links: { panel: 'The panel', features: 'Features', account: 'How members get in', app: 'Mobile app', pricing: 'Pricing', faq: 'FAQ', servers: 'Servers' },
+      links: { panel: 'The panel', features: 'Features', account: 'How members get in', app: 'Mobile app', pricing: 'Pricing', faq: 'FAQ', servers: 'Servers', help: 'Help' },
     },
     hero: {
       badge: 'New · The panel, now as an Android app',
@@ -187,7 +187,7 @@ export default {
         'tickets-gestion': 'Ticket inbox', 'tickets-usuarios': 'Users & ratings', 'tickets-config': 'Ticket settings',
         'mod-miembros': 'Members & bans', 'mod-centro': 'Command center', 'mod-automod': 'Automod', 'mod-reportes': 'Reports', 'mod-registro': 'Sanction history', 'mod-tipos': 'Sanction types',
         'seg-verificacion': 'Verification', 'prod-bienvenidas': 'Welcome & farewell', 'roles-autorol': 'Roles on join',
-        'roles-gestion': 'Roles & permissions', 'roles-paneles': 'Role panels',
+        'roles-gestion': 'Roles & permissions', 'roles-paneles': 'Role panels', 'roles-colores': 'Name colours', 'com-tienda': 'Server shop', 'com-economia': 'Games & economy', 'datos-uso': 'Feature usage',
         'com-micuenta': 'Members’ My account', 'config-niveles': 'Levels & XP', 'com-sorteos': 'Giveaways', 'com-eventos': 'Events', 'com-encuestas': 'Polls', 'com-sugerencias': 'Suggestions', 'com-presentaciones': 'Introductions', 'com-cumpleanos': 'Birthdays', 'com-solicitudes': 'Staff applications',
         'com-dinamicas': 'Games & challenges', 'com-grupos': 'Looking for group', 'com-clanes': 'Clans', 'com-salon': 'Hall of fame', 'com-confesiones': 'Confessions', 'com-temporadas': 'Seasons',
         'crec-invitaciones': 'Invites', 'crec-bump': 'DISBOARD bump', 'crec-pagina': 'Public page', 'crec-directos': 'Streams & videos', 'crec-contadores': 'Channel counters', 'crec-votos': 'top.gg votes', 'com-mascota': 'Server pet', 'com-casino': 'Casino & chests', 'com-compis': 'Pets & cards', 'com-bromas': 'Pranks', 'crec-liga': 'Sokyo League', 'crec-red': 'Sokyo Network', 'datos-staff': 'Staff activity',
@@ -348,7 +348,7 @@ export default {
           name: 'Sokyo Pro', price: '€7', period: '/mo',
           desc: 'For servers that mean business.',
           cta: 'Upgrade to Pro',
-          features: ['Everything in Free', '🎨 The bot with your brand: its picture, banner & description on your server', 'AI moderation & full security', 'No Sokyo branding (white-label)', 'Shop with 25 products & 100 custom pets', '24/7 music & filters', 'Unlimited panels, FAQs & announcements', 'Stats, daily report & transcripts', 'Animated cards, premium themes & priority support'],
+          features: ['Everything in Free', 'AI moderation & full security', 'No Sokyo branding (white-label)', 'Shop with 25 products & 100 custom pets', '24/7 music & filters', 'Unlimited panels, FAQs & announcements', 'Stats, daily report & transcripts', 'Animated cards, premium themes & priority support'],
         },
         agency: {
           name: 'Sokyo Agency', price: '€25', period: '/mo',
@@ -425,6 +425,7 @@ export default {
           { label: 'Server directory', href: '/servidores' },
         ] },
         { title: 'Legal & help', links: [
+          { label: 'Help: how everything works', href: '/ayuda?lang=en' },
           { label: 'Bot status', href: '/estado?lang=en' },
           { label: 'What’s new', href: '/novedades?lang=en' },
           { label: 'Terms of service', href: '#legal/terminos' },

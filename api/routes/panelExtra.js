@@ -39,8 +39,10 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso, idiomaPanel }) => {
         const { NOVEDADES, novedadesDe } = require('../../utils/novedades.js');
         const idioma = idiomaPanel(req, null);
         // Las últimas versiones con novedades, de la más nueva a la más vieja.
-        const versiones = Object.keys(NOVEDADES).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })).slice(0, 4);
-        res.json({ version, versiones: versiones.map((v) => ({ version: v, novedades: novedadesDe(v, idioma) })) });
+        // Las internas (perfil del bot, servidor de pruebas) no salen: una versión sin nada más se salta.
+        const versiones = Object.keys(NOVEDADES).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+            .map((v) => ({ version: v, novedades: novedadesDe(v, idioma) })).filter((v) => v.novedades.length).slice(0, 4);
+        res.json({ version, versiones });
     });
 
     // --- Diagnóstico ---

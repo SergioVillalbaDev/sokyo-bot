@@ -22,7 +22,7 @@ function minLocal() {
 }
 
 export default function AnunciosView({ dash }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { canales, configServidor, anuncios, crearAnuncio, eliminarAnuncio, subirImagen, presetsAnuncio, guardarPresetAnuncio, actualizarPresetAnuncio, eliminarPresetAnuncio, editarCreado } = dash;
   const [editando, setEditando] = useState(null); // id del anuncio que se está editando (1.9.12)
 
@@ -64,7 +64,7 @@ export default function AnunciosView({ dash }) {
   const guardarPreset = (nombre) => guardarPresetAnuncio({ nombre, contenido, embed });
 
   const nombreCanal = (id) => (canales.find((c) => c.id === id) || {}).nombre || id;
-  const fecha = (d) => new Date(d).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
+  const fecha = (d) => new Date(d).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
     <div className="space-y-5">

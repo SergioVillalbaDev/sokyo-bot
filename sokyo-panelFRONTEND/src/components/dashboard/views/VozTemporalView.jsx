@@ -61,11 +61,12 @@ const MAX_GENERADORES = 3; // tope global de canales generadores por servidor
 
 // Plantillas de generador (función Pro): rellenan los ajustes de un generador nuevo.
 const PLANTILLAS = [
-  { id: 'gaming', label: '🎮 Gaming', nombre: '🎮 {user}’s room', limite: 5, bitrate: 96 },
-  { id: 'estudio', label: '📚 Estudio', nombre: '📚 {user} studying', limite: 4, bitrate: 64 },
-  { id: 'musica', label: '🎵 Música', nombre: '🎵 {user}', limite: 0, bitrate: 128 },
-  { id: 'privada', label: '🔒 Privada', nombre: '🔒 {user}’s room', limite: 2, bitrate: 64, bloqueadoPorDefecto: true, ocultoPorDefecto: true },
-  { id: 'chill', label: '🛋️ Chill', nombre: '🛋️ {user}', limite: 0, bitrate: 64 },
+  // El nombre de la sala sale del idioma del panel (dashboard.voztemporal_v.templateNames.<id>).
+  { id: 'gaming', limite: 5, bitrate: 96 },
+  { id: 'estudio', limite: 4, bitrate: 64 },
+  { id: 'musica', limite: 0, bitrate: 128 },
+  { id: 'privada', limite: 2, bitrate: 64, bloqueadoPorDefecto: true, ocultoPorDefecto: true },
+  { id: 'chill', limite: 0, bitrate: 64 },
 ];
 
 // Etiqueta "Pro" reutilizable.
@@ -131,7 +132,8 @@ export default function VozTemporalView({ dash }) {
   const addGenPlantilla = (id) => {
     const p = PLANTILLAS.find((x) => x.id === id);
     if (!p) return;
-    const { nombre, limite, bitrate, bloqueadoPorDefecto, ocultoPorDefecto } = p;
+    const nombre = t(`dashboard.voztemporal_v.templateNames.${p.id}`);
+    const { limite, bitrate, bloqueadoPorDefecto, ocultoPorDefecto } = p;
     const campos = { nombre, limite, bitrate, bloqueadoPorDefecto: !!bloqueadoPorDefecto, ocultoPorDefecto: !!ocultoPorDefecto };
     setGuardado(false);
     setF((s) => (s.generadores.length >= MAX_GENERADORES ? s : { ...s, generadores: [...s.generadores, { ...GEN_DEF, ...campos }] }));
@@ -356,7 +358,7 @@ export default function VozTemporalView({ dash }) {
               </div>
               <EstadoSubida sub={sub} className="mt-1.5" />
               {f.panelImagen && (
-                <img src={f.panelImagen.startsWith('/uploads/') ? `${API_URL}${f.panelImagen}` : f.panelImagen} alt="preview"
+                <img src={f.panelImagen.startsWith('/uploads/') ? `${API_URL}${f.panelImagen}` : f.panelImagen} alt={t('dashboard.comun.vistaPrevia')}
                   className="mt-2 max-h-40 w-auto rounded-xl border border-line object-contain"
                   onError={(ev) => { ev.currentTarget.style.display = 'none'; }} />
               )}

@@ -20,7 +20,7 @@ const ESTADO_META = {
 };
 
 export default function ReportesView({ dash }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { canales, roles = [], configServidor, guardarReportes, reportes, actualizarReporte, abrirTicketReporte } = dash;
 
   const [cfg, setCfg] = useState({ activo: false, canalId: null, ocultarAutor: true, rolesVerAutor: [] });
@@ -45,7 +45,7 @@ export default function ReportesView({ dash }) {
   const autoguardado = useAutoguardado(cfg, guardar, { listo: !!configServidor, borrador: 'reportes', restaurar: setCfg });
 
   const lista = (reportes || []).filter((r) => filtro === 'todos' || r.estado === filtro);
-  const fecha = (d) => new Date(d).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+  const fecha = (d) => new Date(d).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' });
 
   return (
     <div className="space-y-5">

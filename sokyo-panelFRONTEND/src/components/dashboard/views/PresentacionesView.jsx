@@ -419,9 +419,9 @@ export default function PresentacionesView({ dash }) {
                         >
                           <option value="descartar">{t('dashboard.presentaciones_v.acciones.descartar')}</option>
                           <option value="marcar">{t('dashboard.presentaciones_v.acciones.marcar')}</option>
-                          <option value="aislar">🔇 Aislar (timeout 1h)</option>
-                          <option value="expulsar">👢 Expulsar</option>
-                          <option value="banear">🔨 Banear</option>
+                          <option value="aislar">{t('dashboard.presentaciones_v.acciones.aislar')}</option>
+                          <option value="expulsar">{t('dashboard.presentaciones_v.acciones.expulsar')}</option>
+                          <option value="banear">{t('dashboard.presentaciones_v.acciones.banear')}</option>
                         </select>
                       </div>
 

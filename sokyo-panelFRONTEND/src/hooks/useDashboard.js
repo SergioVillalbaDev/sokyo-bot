@@ -204,7 +204,9 @@ export function useDashboard() {
       setErrorConexion(err.message);
       return;
     }
-    setErrorConexion(`Couldn’t connect to the API at ${API_URL} — ${err.message}`);
+    // La dirección y el código, solo en la consola (con el error de arriba); en el panel, un texto normal.
+    console.error(`API: ${API_URL} — ${err?.message}`);
+    setErrorConexion(i18nPanel.t('dashboard.errorConexion'));
   };
 
   const cargarUso = () => apiFetch(`/api/stats/uso${gp()}`).then(procesarRespuesta).then((datos) => {
@@ -1495,7 +1497,7 @@ export function useDashboard() {
 
   const handleCerrarTicket = async (canalId, e) => {
     if (e) e.stopPropagation();
-    if (!window.confirm('Close ticket in Discord?')) return;
+    if (!window.confirm(i18nPanel.t('dashboard.tickets_v.confirmClose'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/cerrar`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ autor: 'Admin' }) });
     // 409 = ya estaba cerrado (p. ej. desde Discord): igualmente se sincroniza la vista.
     if (res.ok || res.status === 409) {
@@ -1506,7 +1508,7 @@ export function useDashboard() {
 
   const handleReabrirTicket = async (canalId, e) => {
     if (e) e.stopPropagation();
-    if (!window.confirm('Reopen this ticket in Discord?')) return;
+    if (!window.confirm(i18nPanel.t('dashboard.tickets_v.confirmReopen'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/reabrir`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ autor: 'Admin' }) });
     // 409 = ya estaba abierto (p. ej. desde Discord): igualmente se sincroniza la vista.
     if (res.ok || res.status === 409) {
@@ -1517,7 +1519,7 @@ export function useDashboard() {
 
   const handleOcultarTicket = async (canalId, e) => {
     if (e) e.stopPropagation();
-    if (!window.confirm('Hide from the web panel?')) return;
+    if (!window.confirm(i18nPanel.t('dashboard.tickets_v.confirmHide'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/ocultar`, { method: 'PUT' });
     if (res.ok) { setTicketsReales(ticketsReales.filter((t) => t.canalId !== canalId)); if (ticketSeleccionado?.canalId === canalId) cerrarMensajes(); }
   };

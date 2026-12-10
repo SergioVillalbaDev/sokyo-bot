@@ -47,7 +47,7 @@ function CuentaAtras({ expiraEn }) {
 }
 
 export default function RegistroSancionesView({ dash }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { sanciones, canales, configServidor, guardarModLog, revocarSancion, cargarSanciones } = dash;
 
   // Ajustes de moderación (canal de registro + aviso por MD).
@@ -145,7 +145,7 @@ export default function RegistroSancionesView({ dash }) {
                     {s.duracionMin > 0 && <span className="text-xs text-muted">{textoDuracion(s.duracionMin, t)}</span>}
                     {!s.revocada && s.expiraEn && <CuentaAtras expiraEn={s.expiraEn} />}
                     {s.revocada && <Badge>{t('dashboard.mod_v.revoked')}</Badge>}
-                    <span className="ml-auto text-xs text-muted">{new Date(s.fecha).toLocaleString('es-ES')}</span>
+                    <span className="ml-auto text-xs text-muted">{new Date(s.fecha).toLocaleString(i18n.language)}</span>
                   </div>
                   <p className="mt-1 text-sm text-fg"><FichaRapida userId={s.usuarioId} guildId={dash.guildId}><span>{s.usuarioTag}</span></FichaRapida> <span className="font-mono text-xs text-muted">({s.usuarioId})</span></p>
                   {s.motivo && <p className="mt-1 text-sm text-muted">{s.motivo}</p>}

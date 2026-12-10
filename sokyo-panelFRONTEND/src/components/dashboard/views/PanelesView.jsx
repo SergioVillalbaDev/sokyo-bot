@@ -117,8 +117,8 @@ function PanelModal({ panel, canales, emojis, subirImagen, roles, onClose, onGua
   const editando = !!panel._id;
 
   const [tipo, setTipo] = useState(panel.tipo || 'boton');
-  const [titulo, setTitulo] = useState(panel.titulo ?? '🎭 Choose your roles');
-  const [descripcion, setDescripcion] = useState(panel.descripcion ?? 'Click to assign or remove a role.');
+  const [titulo, setTitulo] = useState(() => panel.titulo ?? t('dashboard.paneles_v.defTitulo'));
+  const [descripcion, setDescripcion] = useState(() => panel.descripcion ?? t('dashboard.paneles_v.defDescripcion'));
   const [color, setColor] = useState(panel.color || COLOR_DEFECTO);
   const [imagen, setImagen] = useState(panel.imagen || '');
   const [imagenArchivo, setImagenArchivo] = useState(panel.imagenArchivo || '');

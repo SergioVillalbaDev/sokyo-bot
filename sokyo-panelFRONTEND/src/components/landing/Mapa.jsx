@@ -30,7 +30,7 @@ function Bloque({ sec }) {
                   {t(`landing.map.groups.${id}`)}
                 </h3>
                 <ul className="mt-2.5 flex flex-wrap gap-1.5">
-                  {g.items.map((it) => (
+                  {g.items.filter((it) => !it.soloOwner).map((it) => (
                     <li key={it.tab} className="lx-chip text-[12px] font-medium text-fg/90">
                       {t(`landing.map.items.${it.tab}`)}
                       {it.premium && <Crown size={11} className="text-amber-300" aria-label="Pro" />}
