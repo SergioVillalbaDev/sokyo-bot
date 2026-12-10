@@ -126,8 +126,15 @@ async function sumarDiasPremium(guildId, dias) {
     const activo = billing.premiumActivo(cfg);
     if (activo && (cfg.stripeSubscriptionId || !cfg.premiumHasta)) return false;
     const desde = activo && cfg.premiumHasta ? cfg.premiumHasta.getTime() : Date.now();
-    await billing.activarPlan(guildId, { plan: activo && cfg.plan !== 'free' ? cfg.plan : 'pro', premiumHasta: new Date(desde + dias * DIA) });
-    return true;
+    // De una vez y solo si nada cambió mientras tanto (p. ej. un pago que llega a la vez): si no, se da oro. Sin
+    // suscripción guardada: si no, el aviso tardío de una ya cancelada le quitaría estos días.
+    const hecho = await billing.activarPlan(guildId, {
+        plan: activo && cfg.plan !== 'free' ? cfg.plan : 'pro',
+        premiumHasta: new Date(desde + dias * DIA),
+        stripeSubscriptionId: null,
+        ...(cfg ? { soloSi: { plan: cfg.plan, premiumHasta: cfg.premiumHasta || null, stripeSubscriptionId: cfg.stripeSubscriptionId || null } } : {}),
+    });
+    return hecho !== false;
 }
 
 async function avisar(client, userId, es, en) {

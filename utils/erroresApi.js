@@ -20,6 +20,7 @@ const EN = {
     'Este servidor ya tiene un plan para siempre: no hace falta pagar otro.': 'This server already has a lifetime plan: there’s no need to pay for another.',
     'Este servidor no tiene una suscripción que cambiar.': 'This server has no subscription to change.',
     'Ya tienes ese plan.': 'You already have that plan.',
+    'Los días tienen que ser 0 (para siempre) o más.': 'Days must be 0 (forever) or more.',
     'Solo quien paga la suscripción, el dueño del servidor o un propietario del bot pueden cambiar el plan.': 'Only whoever pays for the subscription, the server owner or a bot owner can change the plan.',
     'Este cambio hay que confirmarlo en Stripe y su portal de facturación aún no deja cambiar de plan. Hazlo desde «Gestionar mi suscripción» o pide que se activen los cambios de plan en el portal de Stripe.': 'This change has to be confirmed in Stripe, and its billing portal doesn’t allow plan changes yet. Do it from “Manage my subscription” or ask for plan changes to be enabled in the Stripe portal.',
     'Tu suscripción está cancelada para el final del periodo: reactívala en «Gestionar mi suscripción» antes de cambiar de plan.': 'Your subscription is set to cancel at the end of the period: reactivate it in “Manage my subscription” before changing plan.',

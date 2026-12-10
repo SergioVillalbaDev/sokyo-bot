@@ -385,6 +385,40 @@ describe('Cobros', () => {
         });
     });
 
+    describe('2.6.5 · revisión de cobros', () => {
+        it('de por vida pagado a la vez que una mensual de hoy: la mensual se cancela y se devuelve', async () => {
+            conPro(); nuevaSub('sub_A', 'price_pro_m', { created: ahoraS() - 600 });
+            facturas.sub_A = [{ id: 'in_1', payment_intent: 'pi_1' }];
+            await evento('checkout.session.completed', { mode: 'payment', payment_status: 'paid', customer: 'cus_1', metadata: { guildId: 'G1', plan: 'pro' } });
+            assert.strictEqual(subs.sub_A.status, 'canceled');
+            assert.strictEqual(devoluciones.length, 1);
+            assert.strictEqual(docs.G1.premiumHasta, null);
+        });
+
+        it('si no se puede cancelar la repetida, no se devuelve nada y el aviso falla (Stripe lo reintenta)', async () => {
+            nuevaSub('sub_B', 'price_pro_m', { created: ahoraS() - 600 });
+            facturas.sub_B = [{ id: 'in_2', payment_intent: 'pi_2' }];
+            falla.cancelar = true;
+            await assert.rejects(billing.devolverRepetida('G1', 'sub_B', {}));
+            assert.strictEqual(devoluciones.length, 0);
+        });
+
+        it('días negativos al dar un plan a mano: error, sin tocar nada', async () => {
+            conPro(); nuevaSub('sub_A', 'price_pro_m');
+            assert.strictEqual(await codigoDe(billing.darPlanAMano('G1', { plan: 'pro', dias: -30 })), 'dias_invalidos');
+            assert.strictEqual(subs.sub_A.cancel_at_period_end, false);
+            assert.strictEqual(docs.G1.premiumHasta.getTime(), fin * 1000);
+        });
+
+        it('dar días a mano deja el servidor sin suscripción guardada (su aviso tardío ya no los borra)', async () => {
+            docs.G1 = { guildId: 'G1', esPremium: false, plan: 'free', premiumHasta: null, stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_X' };
+            await billing.darPlanAMano('G1', { plan: 'pro', dias: 30 });
+            assert.strictEqual(docs.G1.stripeSubscriptionId, null);
+            await evento('customer.subscription.deleted', { id: 'sub_X', status: 'canceled', customer: 'cus_1', metadata: { guildId: 'G1' } });
+            assert.strictEqual(docs.G1.plan, 'pro');
+        });
+    });
+
     describe('CAL-0027 · quitar o dar un plan a mano', () => {
         it('quitar sin confirmar: no toca nada y avisa (409)', async () => {
             conPro(); nuevaSub('sub_A', 'price_pro_m');

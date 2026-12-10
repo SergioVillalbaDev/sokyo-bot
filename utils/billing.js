@@ -132,8 +132,8 @@ async function activarPlan(guildId, datos) {
     if (datos.stripeSubscriptionId !== undefined) set.stripeSubscriptionId = datos.stripeSubscriptionId;
     if (datos.cancelaAlFinal !== undefined) set.premiumCancelaAlFinal = datos.cancelaAlFinal;
     if (datos.compradorId) set.soporteCompradorId = datos.compradorId;
-    if (datos.respetarDePorVida || datos.soloSuscripcion) {
-        const filtro = { guildId };
+    if (datos.respetarDePorVida || datos.soloSuscripcion || datos.soloSi) {
+        const filtro = { guildId, ...(datos.soloSi || {}) };
         if (datos.respetarDePorVida) filtro.$nor = [DE_POR_VIDA];
         if (datos.soloSuscripcion) filtro.$or = [{ stripeSubscriptionId: null }, { stripeSubscriptionId: datos.soloSuscripcion }];
         const hecho = await ServidorConfig.findOneAndUpdate(filtro, { $set: set });
@@ -155,7 +155,7 @@ async function activarPlan(guildId, datos) {
 // también.
 async function desactivarPlan(guildId, client = null, subId = undefined) {
     const filtro = subId === undefined ? { guildId }
-        : { guildId, $or: [{ stripeSubscriptionId: subId }, { stripeSubscriptionId: null, premiumHasta: { $ne: null } }] };
+        : { guildId, stripeSubscriptionId: subId };
     const cfg = await ServidorConfig.findOneAndUpdate(
         filtro,
         { $set: { esPremium: false, plan: 'free', premiumCancelaAlFinal: false, stripeSubscriptionId: null } },
@@ -202,6 +202,7 @@ const MENSAJES = {
     de_por_vida: 'Este servidor ya tiene un plan para siempre: no hace falta pagar otro.',
     sin_suscripcion: 'Este servidor no tiene una suscripción que cambiar.',
     mismo_plan: 'Ya tienes ese plan.',
+    dias_invalidos: 'Los días tienen que ser 0 (para siempre) o más.',
     pago_unico: 'El pago único no se puede hacer desde una suscripción: cancélala primero en «Gestionar mi suscripción».',
     cancela_al_final: 'Tu suscripción está cancelada para el final del periodo: reactívala en «Gestionar mi suscripción» antes de cambiar de plan.',
     no_disponible: 'Ese plan o periodo no está disponible todavía',
@@ -479,7 +480,11 @@ async function devolverRepetida(guildId, subId, { factura = null, compradorId = 
     try {
         const s = await stripe.subscriptions.retrieve(subId);
         if (!['canceled', 'incomplete_expired'].includes(s.status)) await anular(s, { extra: { sokyoRepetida: '1' } });
-    } catch (e) { if (!noExiste(e)) fallos.push(`cancelar: ${e.message}`); }
+    } catch (e) {
+        // Sin cancelarla no se devuelve nada: si no, seguiría cobrando con el dinero ya devuelto. El webhook responde 500
+        // y Stripe lo reintenta (las devoluciones llevan clave de idempotencia: repetirlas no devuelve dos veces).
+        if (!noExiste(e)) throw e;
+    }
 
     // Pagos de sus facturas pagadas (la del checkout y las que haya).
     const facturas = new Map();
@@ -527,9 +532,16 @@ async function devolverRepetida(guildId, subId, { factura = null, compradorId = 
 
 // El servidor pasa a un plan de por vida: sus suscripciones vivas dejan de renovarse (se cancelan al final del periodo
 // ya pagado: sin más cobros y sin quitar nada de lo pagado) y quedan anuladas. Devuelve cuántas. Lanza si Stripe falla.
-async function anularSuscripcionesAlFinal(guildId, cfg, client = null) {
+async function anularSuscripcionesAlFinal(guildId, cfg, client = null, { devolverRecientes = false } = {}) {
     if (!getStripe() || !cfg) return 0;
-    const vivas = await suscripcionesVivas(guildId, cfg, { buscar: true });
+    let vivas = await suscripcionesVivas(guildId, cfg, { buscar: true });
+    if (devolverRecientes) {
+        // Pagada a la vez que el de por vida (otra pestaña): se cancela y se devuelve, como una repetida. Así no depende
+        // del orden en que lleguen los avisos de Stripe.
+        const recientes = vivas.filter((v) => !v.created || Date.now() - v.created * 1000 < UN_DIA);
+        for (const v of recientes) await devolverRepetida(guildId, v.id, { client });
+        vivas = vivas.filter((v) => !recientes.includes(v));
+    }
     for (const v of vivas) await anular(v, { ahora: false });
     cacheEstado.delete(guildId);
     if (vivas.length) {
@@ -580,6 +592,8 @@ async function quitarPlanAMano(guildId, client = null, { cancelarStripe = false 
 //     `cancelarStripe` lanza `suscripcion_stripe_dias` (409); con él la cancela ya y da los días.
 // Si una cancelación falla, no cambia nada (`cancelar_fallo`). Si Stripe no responde, lo da igual y lo avisa.
 async function darPlanAMano(guildId, { plan, dias = 0 }, client = null, { cancelarStripe = false } = {}) {
+    if (!Number.isFinite(Number(dias)) || Number(dias) < 0) throw errorCobro('dias_invalidos', 400);
+    dias = Number(dias);
     const premiumHasta = (Number.isFinite(dias) && dias > 0) ? new Date(Date.now() + dias * UN_DIA) : null;
     let aviso = null;
     let vivas = [];
@@ -601,7 +615,8 @@ async function darPlanAMano(guildId, { plan, dias = 0 }, client = null, { cancel
     // De por vida o con la suscripción cancelada: sin suscripción guardada (si no, su cancelación le quitaría el plan).
     await activarPlan(guildId, {
         plan, premiumHasta, cancelaAlFinal: false,
-        ...(premiumHasta === null || vivas.length ? { stripeSubscriptionId: null } : {}),
+        // Siempre sin suscripción guardada: si no, el aviso tardío de una ya cancelada le quitaría estos días.
+        stripeSubscriptionId: null,
     });
     return aviso ? { aviso } : { ok: true };
 }
@@ -677,7 +692,7 @@ async function procesarEvento(event, client = null) {
                     plan, premiumHasta: null, stripeCustomerId: idDe(obj.customer),
                     stripeSubscriptionId: null, cancelaAlFinal: false, compradorId,
                 });
-                await anularSuscripcionesAlFinal(guildId, antes || { stripeCustomerId: idDe(obj.customer) }, client);
+                await anularSuscripcionesAlFinal(guildId, antes || { stripeCustomerId: idDe(obj.customer) }, client, { devolverRecientes: true });
             } else {
                 let hasta;
                 let planSub = plan;

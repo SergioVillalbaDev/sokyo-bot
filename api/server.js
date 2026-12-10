@@ -4633,7 +4633,10 @@ app.get('/api/stats/uso', async (req, res) => {
             const sesion = await billing.crearSesionCheckout({
                 guildId, plan, intervalo: intv, precio,
                 compradorId: req.staff && req.staff.id,
-                clienteExistenteId: cfg && cfg.stripeCustomerId,
+                // Solo el cliente de Stripe de quien pagó la última vez: si paga otra persona, cliente nuevo (si no, sus
+                // recibos y su portal serían los de la anterior).
+                clienteExistenteId: cfg && cfg.stripeCustomerId && req.staff && cfg.soporteCompradorId === req.staff.id
+                    ? cfg.stripeCustomerId : null,
                 exitoUrl: `${FRONTEND_URL}/?pago=ok`,
                 cancelUrl: `${FRONTEND_URL}/?pago=cancelado`,
             });

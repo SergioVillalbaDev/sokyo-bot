@@ -88,8 +88,8 @@ describe('pagos con Stripe', () => {
         ServidorConfig.findOneAndUpdate = async (f, upd) => { filtro = f; guardado = { ...(guardado || {}), ...upd.$set }; return null; };
         try {
             await billing.procesarEvento({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_vieja', metadata: { guildId: 'G1' } } } });
-            assert.deepStrictEqual(filtro.$or[0], { stripeSubscriptionId: 'sub_vieja' });
-            assert.deepStrictEqual(filtro.$or[1], { stripeSubscriptionId: null, premiumHasta: { $ne: null } }, 'de por vida (sin fecha) queda fuera');
+            // 2.6.5: solo la suscripción guardada (los días dados a mano o por referidos ya no tienen ninguna y no se tocan).
+            assert.deepStrictEqual(filtro, { guildId: 'G1', stripeSubscriptionId: 'sub_vieja' });
         } finally { ServidorConfig.findOneAndUpdate = antes; }
     });
 
