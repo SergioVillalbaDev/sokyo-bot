@@ -108,6 +108,15 @@ function rolSinVerificar(cfg) {
     return id && !rolesAcceso(cfg).includes(String(id)) ? id : null;
 }
 
+// CAL-0018: con una verificación encendida, el autorol no puede dar un rol de acceso (se saltaría la verificación).
+// Devuelve { dar, quitados } con los roles del autorol que sí se pueden dar al entrar.
+function autoRolesSinAcceso(cfg, roles) {
+    const lista = (roles || []).map(String);
+    if (!rolAccesoActivo(cfg)) return { dar: lista, quitados: [] };
+    const accesos = rolesAcceso(cfg);
+    return { dar: lista.filter((id) => !accesos.includes(id)), quitados: lista.filter((id) => accesos.includes(id)) };
+}
+
 // Rol de acceso de la puerta que está encendida (verificación normal o doble bienvenida).
 function rolAccesoActivo(cfg) {
     if (cfg && cfg.verificacion && cfg.verificacion.activo && cfg.verificacion.rolVerificadoId) return cfg.verificacion.rolVerificadoId;
@@ -419,7 +428,7 @@ function iniciarBarrido(client) {
 }
 
 module.exports = {
-    DEF, opciones, sanearOpciones, rellenar, rolDable, rolAccesoActivo, rolesAcceso, rolSinVerificar,
+    DEF, opciones, sanearOpciones, rellenar, rolDable, rolAccesoActivo, rolesAcceso, rolSinVerificar, autoRolesSinAcceso,
     requisitoQueFalla, modoAprobacion, motivosRevision, textoMotivos, MODOS_APROBACION,
     hayNormas, yaAceptoNormas, aceptarNormas, pantallaNormas,
     captchaEsperaHasta, contarFalloCaptcha, accionCaptcha, castigarCaptcha, limpiarCaptcha, registrarBloqueo,

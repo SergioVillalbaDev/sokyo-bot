@@ -76,26 +76,42 @@ async function aplicarSancion(client, { guildId, usuarioId, tipo, motivo = '', p
 
     const expiraEn = tipo.duracionMin > 0 ? new Date(Date.now() + tipo.duracionMin * 60000) : null;
 
-    // Aviso por DM (configurable). ANTES de expulsar/banear, que después ya no se puede contactar.
-    if (cfg?.dmSancion !== false) {
-        await enviarDM(guild, usuario, tipo, motivo, cfg).catch(() => {});
+    // CAL-0017: antes de avisarle por privado se mira que el bot PUEDE hacerlo (permiso y jerarquía); si no, el
+    // aviso llegaba y la sanción fallaba después.
+    if ((tipo.accion === 'timeout' || tipo.accion === 'expulsion') && !member) {
+        throw new Error(t(cfg, 'El usuario no está en el servidor', 'The user is not in the server'));
+    }
+    const falta = permisoQueFalta(guild, member, tipo.accion, cfg);
+    if (falta) throw new Error(falta);
+
+    const avisar = cfg?.dmSancion !== false;
+    // Expulsar o banear: el privado va ANTES (después ya no se le puede escribir). Si aun así Discord la rechaza, se
+    // le manda una corrección para que no crea que está sancionado.
+    const avisoAntes = tipo.accion === 'expulsion' || tipo.accion === 'ban';
+    let avisado = false;
+    if (avisar && avisoAntes) {
+        avisado = await enviarDM(guild, usuario, tipo, motivo, cfg).then(() => true, () => false);
     }
 
     // Acción en Discord.
-    if (tipo.accion === 'timeout') {
-        if (!member) throw new Error(t(cfg, 'El usuario no está en el servidor', 'The user is not in the server'));
-        const ms = Math.min((tipo.duracionMin || 0) * 60000 || 60000, MAX_TIMEOUT_MS);
-        await member.timeout(ms, razonDiscord(motivo || tipo.nombre));
-    } else if (tipo.accion === 'expulsion') {
-        if (!member) throw new Error(t(cfg, 'El usuario no está en el servidor', 'The user is not in the server'));
-        await member.kick(razonDiscord(motivo || tipo.nombre));
-    } else if (tipo.accion === 'ban') {
-        await guild.members.ban(usuarioId, {
-            reason: razonDiscord(motivo || tipo.nombre),
-            deleteMessageSeconds: Math.min((tipo.borrarMensajesHoras || 0) * 3600, 604800),
-        });
+    try {
+        if (tipo.accion === 'timeout') {
+            const ms = Math.min((tipo.duracionMin || 0) * 60000 || 60000, MAX_TIMEOUT_MS);
+            await member.timeout(ms, razonDiscord(motivo || tipo.nombre));
+        } else if (tipo.accion === 'expulsion') {
+            await member.kick(razonDiscord(motivo || tipo.nombre));
+        } else if (tipo.accion === 'ban') {
+            await guild.members.ban(usuarioId, {
+                reason: razonDiscord(motivo || tipo.nombre),
+                deleteMessageSeconds: Math.min((tipo.borrarMensajesHoras || 0) * 3600, 604800),
+            });
+        }
+    } catch (e) {
+        if (avisado) await enviarCorreccionDM(guild, usuario, cfg).catch(() => {});
+        throw e;
     }
-    // 'aviso' no hace nada en Discord: solo registro + DM.
+    // 'aviso' no hace nada en Discord: solo registro + DM. El aviso y el aislamiento se avisan cuando ya están puestos.
+    if (avisar && !avisoAntes) await enviarDM(guild, usuario, tipo, motivo, cfg).catch(() => {});
 
     try { require('./mascota.js').registrarIncidente(guildId); } catch { /* opcional */ }
     const sancion = await Sancion.create({
@@ -155,13 +171,28 @@ async function revocarSancion(client, sancionId, moderador = null) {
     const cfg = await ServidorConfig.findOne({ guildId: s.guildId });
     if (s.revocada) throw new Error(t(cfg, 'Esta sanción ya había sido revocada', 'This sanction was already revoked'));
 
+    // Primero en Discord: si no deja quitarla (falta el permiso, jerarquía…), se dice y el registro no se toca
+    // (antes se ignoraba el fallo y «Revocar»/«Deshacer» decían que estaba hecho con la persona aún baneada).
+    // Solo cuenta como hecho si ya no estaba (10026: sin ban; 10007: ya no está en el servidor).
     const guild = client.guilds.cache.get(s.guildId);
     if (guild) {
-        if (s.accion === 'ban') {
-            await guild.members.unban(s.usuarioId, `Revoked by ${moderador?.tag || 'Web Panel'}`).catch(() => {});
-        } else if (s.accion === 'timeout') {
-            const m = await guild.members.fetch(s.usuarioId).catch(() => null);
-            if (m) await m.timeout(null).catch(() => {});
+        try {
+            if (s.accion === 'ban') {
+                await guild.members.unban(s.usuarioId, `Revoked by ${moderador?.tag || 'Web Panel'}`);
+            } else if (s.accion === 'timeout') {
+                const m = await guild.members.fetch(s.usuarioId).catch(() => null);
+                if (m) await m.timeout(null);
+            }
+        } catch (e) {
+            if (e?.code !== 10026 && e?.code !== 10007) {
+                const err = new Error(e?.code === 50013
+                    ? (s.accion === 'ban'
+                        ? t(cfg, 'Discord no ha dejado quitar el ban: el bot necesita el permiso «Banear miembros».', 'Discord didn’t let the bot remove the ban: it needs the “Ban Members” permission.')
+                        : t(cfg, 'Discord no ha dejado quitar el aislamiento: el bot necesita «Aislar temporalmente a miembros» y estar por encima de su rol.', 'Discord didn’t let the bot remove the timeout: it needs “Timeout Members” and to be above their role.'))
+                    : t(cfg, `Discord no ha dejado quitarla, así que sigue puesta. Inténtalo otra vez en un momento. (${e?.message || 'error'})`, `Discord didn’t let the bot remove it, so it’s still in place. Try again in a moment. (${e?.message || 'error'})`));
+                err.code = e?.code;
+                throw err;
+            }
         }
     }
 
@@ -196,6 +227,34 @@ async function barrerSancionesVencidas(client) {
 }
 
 // --- Helpers ---
+
+// Lo que le falta al bot para hacer esa acción con esa persona (texto para enseñar) o null si puede.
+function permisoQueFalta(guild, member, accion, cfg) {
+    const yo = guild.members?.me;
+    if (!yo || accion === 'aviso') return null;
+    const { PermissionsBitField } = require('discord.js');
+    const F = PermissionsBitField.Flags;
+    if (accion === 'timeout') {
+        if (!yo.permissions.has(F.ModerateMembers)) return t(cfg, 'Al bot le falta el permiso «Aislar temporalmente a miembros»', 'The bot is missing the “Timeout Members” permission');
+        if (member && member.moderatable === false) return t(cfg, 'El bot no puede aislar a este usuario (es administrador o tiene un rol por encima del bot)', 'The bot can’t time out this user (they’re an admin or have a role above the bot)');
+    } else if (accion === 'expulsion') {
+        if (!yo.permissions.has(F.KickMembers)) return t(cfg, 'Al bot le falta el permiso «Expulsar miembros»', 'The bot is missing the “Kick Members” permission');
+        if (member && member.kickable === false) return t(cfg, 'El bot no puede expulsar a este usuario (jerarquía de roles)', 'The bot can’t kick this user (role hierarchy)');
+    } else if (accion === 'ban') {
+        if (!yo.permissions.has(F.BanMembers)) return t(cfg, 'Al bot le falta el permiso «Banear miembros»', 'The bot is missing the “Ban Members” permission');
+        if (member && member.bannable === false) return t(cfg, 'El bot no puede banear a este usuario (jerarquía de roles)', 'The bot can’t ban this user (role hierarchy)');
+    }
+    return null;
+}
+
+// Si el aviso salió antes y luego Discord no dejó sancionar: que la persona sepa que no va en serio.
+async function enviarCorreccionDM(guild, usuario, cfg) {
+    await usuario.send({
+        content: t(cfg,
+            `↩️ Ignora el aviso anterior de **${guild.name}**: la sanción no se ha podido aplicar.`,
+            `↩️ Please ignore the previous notice from **${guild.name}**: the sanction couldn’t be applied.`),
+    });
+}
 
 async function enviarDM(guild, usuario, tipo, motivo, cfg) {
     const meta = metaFor(cfg)[tipo.accion] || metaFor(cfg).aviso;
@@ -244,4 +303,4 @@ async function registrarEnCanal(client, guild, sancion) {
     await canal.send({ embeds: [embed] }).catch(() => {});
 }
 
-module.exports = { aplicarSancion, aplicarSancionMasiva, revocarSancion, barrerSancionesVencidas, duracionTexto, metaFor };
+module.exports = { aplicarSancion, aplicarSancionMasiva, revocarSancion, barrerSancionesVencidas, duracionTexto, metaFor, permisoQueFalta };

@@ -59,6 +59,8 @@ export default function PresentacionesView({ dash }) {
   const preguntas = preguntasPropias ?? preguntasDefecto(t);
   const setPreguntas = (v) => setPreguntasPropias((prev) => (typeof v === 'function' ? v(prev ?? preguntasDefecto(t)) : v));
   const [filtros, setFiltros] = useState([]);
+  // CAL-0043: interruptor de verdad (antes guardar las encendía siempre).
+  const [activo, setActivo] = useState(true);
   // Aprobación del staff (1.9.12)
   const [aprobacion, setAprobacion] = useState(true);
   const [canalPublico, setCanalPublico] = useState('');
@@ -75,6 +77,7 @@ export default function PresentacionesView({ dash }) {
   useDesdeServidor(configServidor, () => {
     if (configServidor?.presentaciones) {
       const p = configServidor.presentaciones;
+      setActivo(p.activo !== false);
       if (p.canalIntro) setCanalIntro(p.canalIntro);
       if (p.canalStaff) setCanalStaff(p.canalStaff);
       if (p.modo) setModo(p.modo);
@@ -137,17 +140,17 @@ export default function PresentacionesView({ dash }) {
 
   const guardar = async () => {
     setGuardando(true);
-    const ok = await guardarConfigPresentaciones({ canalIntro, canalStaff, modo, plantilla, preguntas, filtros, aprobacion, canalPublico, mensajeRechazo, mensajeAceptada, rolAceptadaId, panel });
+    const ok = await guardarConfigPresentaciones({ activo, canalIntro, canalStaff, modo, plantilla, preguntas, filtros, aprobacion, canalPublico, mensajeRechazo, mensajeAceptada, rolAceptadaId, panel });
     setGuardadoOk(!!ok);
     setGuardando(false);
     if (ok) setTimeout(() => setGuardadoOk(false), 2500);
     return ok; // el autoguardado reintenta si falla
   };
   // Se guarda solo al dejar de tocar algo (hooks/useAutoguardado.js).
-  const autoguardado = useAutoguardado([canalIntro, canalStaff, modo, plantilla, preguntasPropias, filtros, aprobacion, canalPublico, mensajeRechazo, mensajeAceptada, rolAceptadaId, panel], guardar, {
+  const autoguardado = useAutoguardado([canalIntro, canalStaff, modo, plantilla, preguntasPropias, filtros, aprobacion, canalPublico, mensajeRechazo, mensajeAceptada, rolAceptadaId, panel, activo], guardar, {
     listo: !!configServidor, borrador: 'presentaciones',
-    restaurar: ([ci, cs, m, p, q, fl, ap = true, cp = '', mr = '', ma = '', ra = '', pn = PANEL_VACIO]) => {
-      setCanalIntro(ci); setCanalStaff(cs); setModo(m); setPlantilla(p); setPreguntas(q); setFiltros(fl);
+    restaurar: ([ci, cs, m, p, q, fl, ap = true, cp = '', mr = '', ma = '', ra = '', pn = PANEL_VACIO, ac = true]) => {
+      setActivo(ac !== false); setCanalIntro(ci); setCanalStaff(cs); setModo(m); setPlantilla(p); setPreguntas(q); setFiltros(fl);
       setAprobacion(ap !== false); setCanalPublico(cp || ''); setMensajeRechazo(mr || ''); setMensajeAceptada(ma || ''); setRolAceptadaId(ra || '');
       setPanel(panelDesde(pn));
     },
@@ -187,7 +190,14 @@ export default function PresentacionesView({ dash }) {
           cómo lo ve la gente → filtros → aprobación del staff → guardar → las recibidas. */}
       {/* Canales */}
       <div data-help="presentaciones-canales" className={card}>
-        <EnVistazo titulo={t('dashboard.presentaciones_v.channels')} emoji="#️⃣" resumen={canalIntro ? `#${canales.find((c) => c.id === canalIntro)?.nombre || '?'}` : t('dashboard.verif_v.b.sinCanal')} estado={canalIntro ? 'on' : 'aviso'} />
+        <EnVistazo titulo={t('dashboard.presentaciones_v.channels')} emoji="#️⃣" resumen={!activo ? t('dashboard.presentaciones_v.offShort') : canalIntro ? `#${canales.find((c) => c.id === canalIntro)?.nombre || '?'}` : t('dashboard.verif_v.b.sinCanal')} estado={!activo ? 'off' : canalIntro ? 'on' : 'aviso'} />
+        <div className="mb-4 flex items-start justify-between gap-3 rounded-2xl border border-line bg-bg p-3">
+          <div>
+            <p className="text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.onTitle')}</p>
+            <p className="mt-0.5 text-xs text-muted">{activo ? t('dashboard.presentaciones_v.onDesc') : t('dashboard.presentaciones_v.offDesc')}</p>
+          </div>
+          <Toggle checked={activo} onChange={setActivo} />
+        </div>
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.presentaciones_v.channels')}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">

@@ -56,6 +56,12 @@ async function quitarAusente(guild, userId) {
 }
 
 // «hace 2 h», como texto relativo de Discord.
+// Lo que se puede enseñar del motivo de una ausencia (o '' si no se debe).
+function motivoVisible(motivo, cfg) {
+    if (!motivo) return '';
+    if (require('./confesiones.js').palabraProhibida(String(motivo), cfg)) return '';
+    return require('./bromas.js').sinEnlaces(motivo).trim();
+}
 const relativo = (fecha) => `<t:${Math.floor(new Date(fecha).getTime() / 1000)}:R>`;
 
 // Para cada mensaje de un servidor: quita el modo ausente a quien escribe y avisa
@@ -90,8 +96,10 @@ async function alMensaje(message, cfg) {
         avisados.set(k, Date.now());
         if (avisados.size > 5000) avisados.clear();
         const nombre = message.guild.members.cache.get(u.id)?.displayName || u.username;
-        lineas.push(a.motivo
-            ? t(cfg, `💤 **${nombre}** está ausente desde ${relativo(a.desde)}: ${a.motivo}`, `💤 **${nombre}** has been away since ${relativo(a.desde)}: ${a.motivo}`)
+        // CAL-0073: el motivo sale sin enlaces ni invitaciones, y no sale si lleva palabras prohibidas.
+        const motivo = motivoVisible(a.motivo, cfg);
+        lineas.push(motivo
+            ? t(cfg, `💤 **${nombre}** está ausente desde ${relativo(a.desde)}: ${motivo}`, `💤 **${nombre}** has been away since ${relativo(a.desde)}: ${motivo}`)
             : t(cfg, `💤 **${nombre}** está ausente desde ${relativo(a.desde)}.`, `💤 **${nombre}** has been away since ${relativo(a.desde)}.`));
     }
     if (lineas.length) {
@@ -105,4 +113,4 @@ async function ausentesDe(guildId) {
     return [...cache.values()].filter((a) => a.guildId === guildId).sort((a, b) => new Date(b.desde) - new Date(a.desde));
 }
 
-module.exports = { ponerAusente, quitarAusente, estaAusente, alMensaje, ausentesDe, cargar, PREFIJO };
+module.exports = { ponerAusente, quitarAusente, estaAusente, alMensaje, ausentesDe, cargar, motivoVisible, PREFIJO };

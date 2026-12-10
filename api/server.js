@@ -2927,7 +2927,7 @@ app.get('/api/stats/uso', async (req, res) => {
             if (!guild.channels.cache.get(canalId)) return res.status(400).json({ error: 'Canal no válido' });
             const cfgAnuncio = await ServidorConfig.findOne({ guildId });
             const topeAnuncio = limite(cfgAnuncio, 'anunciosProgramados');
-            if (await AnuncioProgramado.countDocuments({ guildId, enviado: false }) >= topeAnuncio) {
+            if (await AnuncioProgramado.countDocuments({ guildId, enviado: false, fallido: { $ne: true } }) >= topeAnuncio) {
                 return res.status(402).json({ error: `El plan Free permite ${topeAnuncio} anuncios programados. Sube a Pro para tener ilimitados.` });
             }
             const fecha = new Date(b.fechaEnvio);
@@ -2963,6 +2963,16 @@ app.get('/api/stats/uso', async (req, res) => {
             if (await sinArea(req, res, doc.guildId, 'mensajes')) return;
             if (doc.enviado) return res.status(400).json({ error: 'Ya se ha enviado: no se puede editar' });
             const b = req.body || {};
+            // CAL-0047: editar uno que no pudo salir lo vuelve a programar (con la fecha nueva, que tiene que ser futura).
+            if (doc.fallido) {
+                if (b.fechaEnvio === undefined) return res.status(400).json({ error: 'La fecha debe ser futura' });
+                const cfgA = await ServidorConfig.findOne({ guildId: doc.guildId });
+                if (await AnuncioProgramado.countDocuments({ guildId: doc.guildId, enviado: false, fallido: { $ne: true } }) >= limite(cfgA, 'anunciosProgramados')) {
+                    return res.status(402).json({ error: 'Has llegado al máximo de anuncios programados de tu plan: borra alguno o sube a Pro.' });
+                }
+                doc.fallido = false;
+                doc.error = null;
+            }
             const guild = client.guilds.cache.get(doc.guildId);
             if (b.canalId !== undefined) {
                 if (!guild || !guild.channels.cache.get(String(b.canalId))) return res.status(400).json({ error: 'Canal no válido' });

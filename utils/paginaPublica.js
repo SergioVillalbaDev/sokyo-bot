@@ -127,6 +127,7 @@ async function datosServidor(client, slug) {
     return {
         cfg,
         guildId: guild.id,
+        adultos: esParaAdultos(guild), // su página sigue abriéndose por enlace, pero no se indexa
         slug: p.slug,
         nombre: guild.name,
         icono: guild.iconURL({ size: 256, extension: 'png' }),
@@ -176,6 +177,9 @@ async function vitrinaDe(guild, cfg, conNombres) {
     return v;
 }
 
+// Discord marca un servidor para adultos con nsfwLevel 1 (explícito) o 3 (con restricción de edad).
+const esParaAdultos = (guild) => !!guild && [1, 3].includes(guild.nsfwLevel);
+
 // Servidores del directorio (publicados y listados), de más a menos miembros.
 let cacheDirectorio = null;
 async function datosDirectorio(client) {
@@ -188,6 +192,8 @@ async function datosDirectorio(client) {
     for (const cfg of cfgs) {
         const guild = client.guilds.cache.get(cfg.guildId);
         if (!guild) continue;
+        // CAL-0048: los servidores que Discord marca para adultos no salen en el directorio (como en la Red Sokyo).
+        if (esParaAdultos(guild)) continue;
         const p = cfg.crecimiento.pagina;
         lista.push({
             liga: podio.get(cfg.guildId) || null,
@@ -500,7 +506,7 @@ ${pie(L)}
   });
 })();
 </script>`;
-    return documento({ lang: d.idioma, titulo: `${d.nombre} · Discord`, descripcion: resumen, url, imagen: d.icono, cuerpo });
+    return documento({ lang: d.idioma, titulo: `${d.nombre} · Discord`, descripcion: resumen, url, imagen: d.icono, cuerpo, indexar: !d.adultos });
 }
 
 function paginaDirectorio(lista, { lang, base, q = '', etiqueta = '' }) {
@@ -549,7 +555,7 @@ ${pie(L)}`;
 
 module.exports = {
     SLUG_RE, MAX_ETIQUETAS, slugDe, slugValido, limpiarEtiquetas, esc, urlBase,
-    asegurarInvitacion, canalParaInvitar, datosServidor, datosDirectorio, olvidarDirectorio, filtrarDirectorio, contarVisita,
+    esParaAdultos, asegurarInvitacion, canalParaInvitar, datosServidor, datosDirectorio, olvidarDirectorio, filtrarDirectorio, contarVisita,
     paginaServidor, paginaDirectorio, paginaNoEncontrada,
     // para otras páginas públicas con el mismo aspecto (utils/paginasEstado.js)
     documento, cabecera, pie, TEXTO,

@@ -14,6 +14,13 @@ const MAX_FORMULARIOS = 10;
 const MAX_PREGUNTAS = 5;
 const COLOR = { pendiente: 'bg-warning/15 text-warning', aceptada: 'bg-success/15 text-success', rechazada: 'bg-danger/15 text-danger' };
 
+// Lo mismo que acepta el bot (utils/embeds.js → esEmojiValido): un emoji normal o uno del servidor <:nombre:id>.
+// Vacío vale (se pone 📝).
+const emojiValido = (e) => {
+  const x = String(e || '').trim();
+  return !x || /^<a?:\w{2,32}:\d{15,22}>$/.test(x) || /^\p{RGI_Emoji}$/v.test(x);
+};
+
 export default function SolicitudesView({ dash }) {
   const { t } = useTranslation();
   const { canales, roles, accionModulo } = dash;
@@ -112,7 +119,10 @@ export default function SolicitudesView({ dash }) {
               {abierto === i && (
                 <div className="space-y-4 border-t border-line px-4 py-4">
                   <div className="grid gap-3 sm:grid-cols-[80px_1fr]">
-                    <Campo etiqueta={t('dashboard.solic_v.emoji')}><input maxLength={64} value={f.emoji || ''} onChange={(e) => cambiarForm(i, 'emoji', e.target.value)} className={campo} /></Campo>
+                    <Campo etiqueta={t('dashboard.solic_v.emoji')}>
+                      <input maxLength={64} value={f.emoji || ''} onChange={(e) => cambiarForm(i, 'emoji', e.target.value)} className={campo} aria-invalid={!emojiValido(f.emoji)} />
+                      {!emojiValido(f.emoji) && <span role="alert" className="mt-1 block text-xs font-semibold text-danger">{t('dashboard.solic_v.emojiNoVale')}</span>}
+                    </Campo>
                     <Campo etiqueta={t('dashboard.solic_v.name')}><input maxLength={80} value={f.nombre || ''} onChange={(e) => cambiarForm(i, 'nombre', e.target.value)} className={campo} /></Campo>
                   </div>
                   <Campo etiqueta={t('dashboard.solic_v.desc')}><input maxLength={200} value={f.descripcion || ''} onChange={(e) => cambiarForm(i, 'descripcion', e.target.value)} className={campo} placeholder={t('dashboard.solic_v.descPh')} /></Campo>

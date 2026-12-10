@@ -172,4 +172,12 @@ const ESTILOS_BOTON = { verde: ButtonStyle.Success, azul: ButtonStyle.Primary, g
 const sanearEstiloBoton = (nombre) => (Object.prototype.hasOwnProperty.call(ESTILOS_BOTON, nombre) ? nombre : 'verde');
 const estiloBoton = (nombre) => ESTILOS_BOTON[sanearEstiloBoton(nombre)];
 
-module.exports = { construirEmbed, construirMensaje, sanearEmbed, embedTieneContenido, embedTieneAlgo, camposCompletos, normalizarColor, estiloBoton, sanearEstiloBoton, nombreArchivoSeguro, rutaSubida };
+// CAL-0046: ¿Es un emoji que Discord acepta en un botón o una reacción? Uno normal (RGI, como ⭐) o uno del servidor
+// escrito como <:nombre:id>. Un texto cualquiera («hola») hace que Discord rechace el mensaje entero.
+function esEmojiValido(e) {
+    const x = String(e || '').trim();
+    if (!x) return false;
+    return /^<a?:\w{2,32}:\d{15,22}>$/.test(x) || /^\p{RGI_Emoji}$/v.test(x);
+}
+
+module.exports = { esEmojiValido, construirEmbed, construirMensaje, sanearEmbed, embedTieneContenido, embedTieneAlgo, camposCompletos, normalizarColor, estiloBoton, sanearEstiloBoton, nombreArchivoSeguro, rutaSubida };
