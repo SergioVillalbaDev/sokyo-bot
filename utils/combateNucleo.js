@@ -410,6 +410,15 @@ function elo(ea = ELO_INICIO, eb = ELO_INICIO, gana = 'a') {
 const ELO_MISMA_PAREJA_DIA = 3; // contra la misma persona, solo 3 combates al día cuentan para la clasificación
 const PREMIO_VICTORIA = 120;     // oro por victoria (las 3 primeras del día)
 const VICTORIAS_PREMIADAS = 3;
+// 2.6.5 (CAL-0038): rendirse antes de la ronda 3 (o que nadie juegue) no da la victoria con premios: si no, dos amigos
+// se turnaban rindiéndose para cobrar oro, ELO, XP del pase y puntos de guerra. La apuesta, si la hay, sí se paga.
+const RONDAS_MIN_PREMIO = 3;
+function victoriaPremiada(c) {
+    const motivo = c?.fin?.motivo;
+    if (motivo === 'abandono') return false;
+    if (motivo === 'rendicion' && (c.ronda || 0) < RONDAS_MIN_PREMIO) return false;
+    return true;
+}
 const COMISION_APUESTA = 0.05;   // de una apuesta entre dos, la casa se queda un 5 %
 
 // ---------------------------------------------------------------------------
@@ -509,7 +518,7 @@ module.exports = {
     BASE, MULT_RAREZA, ESTILO, stats, poder,
     textoTecnica, ENERGIA_MAX, ENERGIA_INICIO, ENERGIA_ESPECIAL, ESPECIALES, TECNICAS, MAZO_MAX, SINERGIA_MAZO, fuerzaCarta, tecnicaDe, prepararMazo,
     luchador, nuevoCombate, opciones, valida, eleccionIA, ronda, simular, MAX_RONDAS, danio,
-    ELO_INICIO, ELO_K, RANGOS, rangoDe, elo, ELO_MISMA_PAREJA_DIA, PREMIO_VICTORIA, VICTORIAS_PREMIADAS, COMISION_APUESTA,
+    ELO_INICIO, ELO_K, RANGOS, rangoDe, elo, ELO_MISMA_PAREJA_DIA, PREMIO_VICTORIA, VICTORIAS_PREMIADAS, COMISION_APUESTA, RONDAS_MIN_PREMIO, victoriaPremiada,
     TORRE_INTENTOS_DIA, enemigoTorre, premioPiso, semillaNum,
     JEFES, ATAQUES_JEFE_DIA, semanaDe, jefeDeSemana, atacarJefe, premiosJefe,
 };

@@ -52,6 +52,8 @@ const ColeccionMascotasSchema = new mongoose.Schema({
     // 1.25.0: series del Pack anime completadas (ya premiadas) y regalos de cartas de hoy.
     seriesCompletas: { type: [String], default: [] },
     regalosHoy: { dia: String, n: Number },
+    // 2.6.5 (CAL-0039, utils/mercado.js): compras de hoy en el mercado por vendedor ({ dia, por: { vendedorId: n } }).
+    mercadoHoy: { type: Object, default: null },
     // 1.32.0 (utils/cartas.js, utils/combate.js): polvo de cartas (desencantar/crear), las holográficas,
     // el mazo de combate (hasta 3 cartas) y los intercambios de hoy.
     polvo: { type: Number, default: 0 },

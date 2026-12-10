@@ -59,7 +59,8 @@ function comprobar({ cfg, tipo, autorId, objetivoId, objetivoBot, perfilAutor, p
     if (autorId === objetivoId) return 'tuyo';
     if (objetivoBot) return 'bot';
     if (perfilAutor?.fuera) return 'autorFuera';
-    if (perfilObjetivo?.fuera) return 'objetivoFuera';
+    // 2.6.5 (CAL-0033): quien gasta una broma y luego se sale no se libra de que se la devuelvan.
+    if (perfilObjetivo?.fuera && !devolucion) return 'objetivoFuera';
     if ((b.inmunes || []).some((r) => rolesObjetivo.includes(r))) return 'inmune';
     if (!devolucion && perfilObjetivo?.escudoHasta && new Date(perfilObjetivo.escudoHasta) > ahora) return 'escudo';
     if (activaObjetivo) return 'yaTiene';

@@ -71,7 +71,8 @@ const MascotaSchema = new mongoose.Schema({
         canalId: { type: String, default: null },
         mensajeId: { type: String, default: null },
         especies: { type: [{ userId: String, especie: String, _id: false }], default: [] },
-        nombres: { type: [{ userId: String, nombre: String, votos: [String], _id: false }], default: [] },
+        // `clave`: el nombre en minúsculas (2.6.5: se vota por nombre, no por posición).
+        nombres: { type: [{ userId: String, nombre: String, clave: String, votos: [String], _id: false }], default: [] },
     },
 });
 
