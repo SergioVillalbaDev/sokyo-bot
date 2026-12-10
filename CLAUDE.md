@@ -50,7 +50,7 @@ despliega). Si trabajas en el código durante la revisión, mira `principal/esta
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.6.6.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.6.7.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -371,6 +371,10 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.6.7 **Revisión total, tanda 5** (test `test/revision-tanda5.test.js`): sin `window.confirm`/`alert` en el panel: `lib/preguntar.js` +
+  `Pregunta.jsx` (un test lo vigila); «Pro» en vez de «Premium»; Registros por categorías; bloques en 10 secciones más; música
+  (errores, volumen táctil, 24/7 al saltar); auto-respuestas por palabra entera; dinámicas a medias cerradas tras un reinicio
+  (estado interno); «Mi cuenta» sin mensaje repetido al cambiar de canal; actividad del staff sin invitados.
 - 2.6.6 **Revisión total, tanda 4** (test `test/revision-tanda4.test.js`): CSP propia (helmet; `'unsafe-inline'` solo en las
   páginas del servidor de `CON_SCRIPT_PROPIO`; imágenes, medios y conexiones a cualquier https), copia de seguridad solo Pro
   (`exigeProBackup`, sin datos de cobros), `utils/textosConfig.js` (largos de Discord al guardar textos), Guía de comandos desde el
