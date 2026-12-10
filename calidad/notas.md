@@ -4,7 +4,7 @@ Escala y reglas: `revision/README.md` → «Notas». Lista de secciones: `seccio
 grave o medio abierto no puede tener 9. Los fallos que tocan a todo el panel (tema oscuro, autoguardado, móvil) se
 apuntan en **P36** y en las secciones donde se ven.
 
-Pasada 1 · 2026-12-10 · informe `2026-12-10_1330.md`.
+Pasada 1 · 2026-12-10 · informe `2026-12-10_1233.md`.
 
 | Sección | Nota | Antes | Qué falta para el 9 | Fecha |
 |---|---|---|---|---|
