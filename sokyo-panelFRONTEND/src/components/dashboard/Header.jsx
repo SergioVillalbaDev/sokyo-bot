@@ -258,7 +258,9 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
     </button>
   ) : null;
 
-  const titulo = enInicio ? t('dashboard.header.greeting', { name: servidorInfo?.nombre || 'servidor' }) : t(`dashboard.meta.${mk}.title`);
+  const titulo = enInicio
+    ? (servidorInfo?.nombre ? t('dashboard.header.greeting', { name: servidorInfo.nombre }) : t('dashboard.header.greetingSinNombre'))
+    : t(`dashboard.meta.${mk}.title`);
   const subtitulo = enInicio ? t('dashboard.header.greetingSub') : t(`dashboard.meta.${mk}.subtitle`);
 
   return (
@@ -388,7 +390,7 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
                               icon={TicketIcon}
                               color="brand"
                               titulo={tk.titulo || tk.creadorNombre || tk.canalId}
-                              meta={tk.estado}
+                              meta={t(`dashboard.tickets_v.estado.${tk.estado === 'Cerrado' ? 'cerrado' : 'abierto'}`)}
                               fecha={tk.fechaCreacion}
                               onClick={() => { setActiveTab('tickets-gestion'); verMensajes(tk); cerrarNotif(); }}
                               onDismiss={(e) => descartarNotif('tickets', tk.canalId, e)}

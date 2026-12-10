@@ -27,7 +27,7 @@ function rutas() {
     return { ok, grupos };
 }
 const archivos = () => [
-    ...['utils', 'slash', 'comandos', 'events', 'api'].flatMap((d) => fs.readdirSync(path.join(raiz, d), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => path.join(d, f))),
+    ...['utils', 'slash', 'comandos', 'events', 'api'].flatMap((d) => fs.readdirSync(path.join(raiz, d), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => path.join(d, f).replace(/\\/g, '/'))), // en Windows, con / para que la exclusión de abajo case
     'sokyo-panelFRONTEND/src/i18n/locales/es.panel.js', 'sokyo-panelFRONTEND/src/i18n/locales/en.panel.js', 'sokyo-panelFRONTEND/src/i18n/locales/es.js', 'sokyo-panelFRONTEND/src/i18n/locales/en.js',
 ].filter((f) => !['utils/novedades.js'].includes(f));
 

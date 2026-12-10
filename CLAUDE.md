@@ -50,7 +50,7 @@ despliega). Si trabajas en el código durante la revisión, mira `principal/esta
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.6.2.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.6.3.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -371,6 +371,17 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.6.3 **Revisión total, tanda 1** (informes en la rama `revision-informes`; tests en `test/revision-web.test.js`):
+  - `scripts/demo-panel/demo.js`: la API y el panel de verdad con el Discord simulado, MongoDB local y sesiones de staff de
+    prueba (dueño, propietario del bot, moderador). Servidor de ejemplo Pro lleno de datos. Ver su `README.md`.
+  - Pro ya no promete «el bot con tu marca» (web, `/premium`, «Mi plan»): el perfil del bot es solo de propietarios (2.5.3).
+  - **Novedades internas**: `{ interna: true, … }` en `utils/novedades.js` (perfil del bot, servidor de pruebas): salen en el
+    aviso a Tokyto pero no en `/novedades` ni en la ventana del panel (`novedadesDe` las quita; versiones vacías se saltan).
+    `/novedades` convierte `**negrita**` y `` `código` `` (`markdownLigero` en `utils/paginasEstado.js`).
+  - Landing: `landing.map.items` tiene todas las secciones (un test lo compara con `navConfig`) y el mapa no enseña `soloOwner`;
+    «Ayuda» (`/ayuda`, `?lang=en`) en la barra y el pie; «Servidores» solo en el menú desplegable.
+  - Panel en su idioma: error de conexión (`dashboard.errorConexion`), confirmaciones de tickets, fechas con `i18n.language`,
+    estado del ticket (`tickets_v.estado`), plantillas de paneles de roles y voz temporal, etiquetas (`dashboard.comun`).
 - 2.6.0 **Orden en todo el panel** (lo pidió el dueño: «que se vea de un vistazo todo lo que ofrece cada función»):
   - **«En esta sección»** (`DeUnVistazo.jsx`, montado en `Dashboard.jsx` encima de la vista): fichas con TODAS las partes de
     la sección y su estado; pulsar una la abre y baja hasta ella. Sale de los `<Plegable>` de la vista (se apuntan en

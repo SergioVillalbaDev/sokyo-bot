@@ -284,7 +284,7 @@ export default {
     header: {
       breadcrumb: 'Where you are', prefs: 'Help, language and theme', language: 'Language',
       back: 'Back', backHint: 'Go back to the previous screen (also with the browser’s back button or Alt + ←)',
-      greeting: 'Hi, {{name}}! 👋',
+      greeting: 'Hi, {{name}}! 👋', greetingSinNombre: 'Hi! 👋',
       greetingSub: 'Here’s how your server is doing today.',
       search: 'Search...',
       searchEmpty: 'No results',
@@ -1173,6 +1173,8 @@ export default {
     error: {
       detail: 'The bot may be restarting (it takes less than a minute) or your connection may be failing. Wait a moment and reload the page.',
     },
+    errorConexion: 'The panel data couldn’t be loaded.',
+    comun: { cerrar: 'Close', quitar: 'Remove', eliminar: 'Delete', adjunto: 'Attachment', vistaPrevia: 'Preview' },
     perfilBot_v: {
       enServidor: 'Only in this server',
       general: {
@@ -1222,7 +1224,7 @@ export default {
         },
         pro: {
           name: 'Sokyo Pro', desc: 'For servers that mean business.',
-          features: ['Everything in Free', '🎨 The bot with your brand: its picture, banner & description on your server', 'AI moderation & full security', 'No Sokyo branding', 'Shop with 25 products & 100 custom pets', '24/7 music, transcripts & analytics', 'Animated cards, premium themes & priority support'],
+          features: ['Everything in Free', 'AI moderation & full security', 'No Sokyo branding', 'Shop with 25 products & 100 custom pets', '24/7 music, transcripts & analytics', 'Animated cards, premium themes & priority support'],
         },
         agency: {
           name: 'Sokyo Agency', desc: 'For those managing several servers.',
@@ -1344,6 +1346,8 @@ export default {
       prevBtn: { renombrar: 'Rename', limite: 'Limit', bloquear: 'Lock/Unlock', ocultar: 'Hide/Show', bitrate: 'Quality', invitar: 'Invite', expulsar: 'Kick', reclamar: 'Claim', transferir: 'Transfer', eliminar: 'Delete' },
       controls: { renombrar: 'Rename', limite: 'User limit', bloquear: 'Lock / Unlock', ocultar: 'Hide / Show', bitrate: 'Quality (bitrate)', invitar: 'Invite someone', expulsar: 'Kick and ban', reclamar: 'Claim the channel', transferir: 'Transfer the channel', eliminar: 'Delete the channel' },
       templates: { gaming: '🎮 Gaming', estudio: '📚 Study', musica: '🎵 Music', privada: '🔒 Private', chill: '🛋️ Chill' },
+      // Room name for each template ({user} is replaced by the bot with the creator's name).
+      templateNames: { gaming: '🎮 {user}’s room', estudio: '📚 {user} studying', musica: '🎵 {user}', privada: '🔒 {user}’s room', chill: '🛋️ {user}' },
       enableTitle: 'Enable temporary voice channels',
       enableDesc: 'When someone joins a generator channel, the bot creates their own room and deletes it when empty.',
       maxRooms: 'Maximum rooms per person', maxRoomsDesc: 'Prevents one person from creating many rooms at once.',
@@ -2114,6 +2118,7 @@ export default {
       save: 'Save auto-role', saving: 'Saving…', saved: 'Saved',
     },
     paneles_v: {
+      defTitulo: '🎭 Choose your roles', defDescripcion: 'Click to assign or remove a role.',
       discardConfirm: 'Close without saving? The changes to this panel will be lost.',
       prevTitle: 'How it will look in Discord', prevMenuPh: 'Select your roles...', prevRole: 'Role', prevVerify: '✅ Verify me',
       intro: 'Create messages where users assign roles to themselves.',
@@ -2186,6 +2191,8 @@ export default {
       dmTitle: 'Notify the user by DM', dmHint: 'They get a private message with the type, duration and reason of the sanction.',
     },
     tickets_v: {
+      estado: { abierto: 'Open', cerrado: 'Closed' },
+      confirmClose: 'Close the ticket in Discord?', confirmReopen: 'Reopen this ticket in Discord?', confirmHide: 'Hide it from the web panel? Nothing changes in Discord.',
       untitled: 'Untitled ticket',
       openedOn: 'Opened {{fecha}}', closedOn: 'closed {{fecha}}',
       sinResponder_one: '{{count}} ticket is waiting for a staff reply', sinResponder_other: '{{count}} tickets are waiting for a staff reply', verSolo: 'Show only those', verTodos: 'Show all', esperando: 'Waiting for a reply · {{cuando}}',
@@ -2700,6 +2707,9 @@ export default {
       acciones: {
         descartar: 'discard introduction',
         marcar: 'flag for manual review',
+        aislar: '🔇 Timeout (1 hour)',
+        expulsar: '👢 Kick',
+        banear: '🔨 Ban',
       },
       notifyUser: 'Notify user by DM',
       notifyMsgPh: 'Message the user receives (e.g. "You must be at least 18 to join")',

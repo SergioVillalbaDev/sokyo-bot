@@ -34,7 +34,6 @@ function mensajePremium(idioma, cfg, admin) {
                 'Tickets, moderación, bienvenidas, verificación y roles · niveles, música y panel web · **todos los juegos enteros**: mascotas, cartas, combates, casino, pase y tienda (3 productos).',
                 'Tickets, moderation, welcomes, verification and roles · levels, music and web panel · **every game in full**: pets, cards, battles, casino, pass and shop (3 products).') },
             { name: t(idioma, '⭐ Con Pro (7 €/mes o 70 €/año)', '⭐ With Pro (€7/month or €70/year)'), value: t(idioma, [
-                '🎨 **El bot con tu marca**: su foto, banner y descripción solo en tu servidor',
                 '🏷️ Sin «Powered by Sokyo» en los mensajes',
                 '🧠 Moderación con IA y seguridad al completo',
                 '🛒 Tienda con 25 productos y 100 mascotas con vuestras fotos',
@@ -43,7 +42,6 @@ function mensajePremium(idioma, cfg, admin) {
                 '♾️ Paneles de roles, FAQs y anuncios sin límite',
                 '✨ Tarjetas de nivel animadas, temas premium y soporte prioritario',
             ].join('\n'), [
-                '🎨 **The bot with your brand**: its picture, banner and description only on your server',
                 '🏷️ No “Powered by Sokyo” on messages',
                 '🧠 AI moderation and full security',
                 '🛒 Shop with 25 products and 100 pets with your own pictures',

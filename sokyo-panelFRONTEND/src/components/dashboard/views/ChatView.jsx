@@ -216,7 +216,7 @@ export default function ChatView({ dash }) {
               <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-brand">
                 {tag}
                 {!cerrado && (
-                  <button onClick={() => removeTag(tag)} className="transition-opacity hover:opacity-70" aria-label="Quitar"><X size={12} /></button>
+                  <button onClick={() => removeTag(tag)} className="transition-opacity hover:opacity-70" aria-label={t('dashboard.comun.quitar')}><X size={12} /></button>
                 )}
               </span>
             ))}
@@ -263,7 +263,7 @@ export default function ChatView({ dash }) {
             <Card className="mb-4 p-4" style={{ borderLeft: '4px solid var(--accent-color)' }}>
               <div className="mb-1.5 flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-sm font-bold text-brand"><Sparkles size={14} /> {t('dashboard.chat_v.aiSummaryTitle')}</p>
-                <button type="button" onClick={() => setIaResumen('')} className="text-muted transition-opacity hover:opacity-70" aria-label="Cerrar"><X size={15} /></button>
+                <button type="button" onClick={() => setIaResumen('')} className="text-muted transition-opacity hover:opacity-70" aria-label={t('dashboard.comun.cerrar')}><X size={15} /></button>
               </div>
               <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg">{iaResumen}</p>
             </Card>
@@ -296,7 +296,7 @@ export default function ChatView({ dash }) {
                         </p>
                         {msg.contenido && <p className="whitespace-pre-wrap break-words leading-relaxed">{msg.contenido}</p>}
                         {msg.imagenes && msg.imagenes.map((url, j) => (
-                          <img key={j} src={url} alt="adjunto" className="mt-2 max-w-full rounded-lg" />
+                          <img key={j} src={url} alt={t('dashboard.comun.adjunto')} className="mt-2 max-w-full rounded-lg" />
                         ))}
                       </div>
                     </motion.div>

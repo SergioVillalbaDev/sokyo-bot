@@ -416,7 +416,7 @@ export default function TicketsAjustesView({ dash }) {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button onClick={() => editarMacro(i)} className="text-muted transition-colors hover:text-brand" aria-label={t('dashboard.editar.edit')} title={t('dashboard.editar.edit')}><Pencil size={16} /></button>
-                    <button onClick={() => eliminarMacro(i)} className="text-muted transition-colors hover:text-danger" aria-label="Eliminar"><X size={18} /></button>
+                    <button onClick={() => eliminarMacro(i)} className="text-muted transition-colors hover:text-danger" aria-label={t('dashboard.comun.eliminar')}><X size={18} /></button>
                   </div>
                 </div>
               ))}

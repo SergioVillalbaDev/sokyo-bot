@@ -87,7 +87,7 @@ export default function EventosView({ dash }) {
   };
 
   const nombreCanal = (id) => (canales.find((c) => c.id === id) || {}).nombre || id;
-  const fecha = (d) => new Date(d).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
+  const fecha = (d) => new Date(d).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
     <div className="space-y-5">

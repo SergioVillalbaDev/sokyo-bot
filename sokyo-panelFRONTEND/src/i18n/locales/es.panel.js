@@ -284,7 +284,7 @@ export default {
     header: {
       breadcrumb: 'Dónde estás', prefs: 'Ayuda, idioma y tema', language: 'Idioma',
       back: 'Atrás', backHint: 'Volver a lo anterior (también con el botón atrás del navegador o Alt + ←)',
-      greeting: '¡Hola, {{name}}! 👋',
+      greeting: '¡Hola, {{name}}! 👋', greetingSinNombre: '¡Hola! 👋',
       greetingSub: 'Así está tu servidor hoy.',
       search: 'Búsqueda...',
       searchEmpty: 'Sin resultados',
@@ -1173,6 +1173,8 @@ export default {
     error: {
       detail: 'Puede que el bot se esté reiniciando (tarda menos de un minuto) o que falle tu conexión. Espera un momento y recarga la página.',
     },
+    errorConexion: 'No se han podido cargar los datos del panel.',
+    comun: { cerrar: 'Cerrar', quitar: 'Quitar', eliminar: 'Eliminar', adjunto: 'Archivo adjunto', vistaPrevia: 'Vista previa' },
     perfilBot_v: {
       enServidor: 'Solo en este servidor',
       general: {
@@ -1222,7 +1224,7 @@ export default {
         },
         pro: {
           name: 'Sokyo Pro', desc: 'Para servidores que van en serio.',
-          features: ['Todo lo del plan Free', '🎨 El bot con tu marca: su foto, banner y descripción en tu servidor', 'Moderación con IA y seguridad al completo', 'Sin la marca Sokyo', 'Tienda con 25 productos y 100 mascotas propias', 'Música 24/7, transcripciones y estadísticas', 'Tarjetas animadas, temas premium y soporte prioritario'],
+          features: ['Todo lo del plan Free', 'Moderación con IA y seguridad al completo', 'Sin la marca Sokyo', 'Tienda con 25 productos y 100 mascotas propias', 'Música 24/7, transcripciones y estadísticas', 'Tarjetas animadas, temas premium y soporte prioritario'],
         },
         agency: {
           name: 'Sokyo Agencia', desc: 'Para quien gestiona varios servidores.',
@@ -1344,6 +1346,8 @@ export default {
       prevBtn: { renombrar: 'Renombrar', limite: 'Límite', bloquear: 'Bloquear/Desbloquear', ocultar: 'Ocultar/Mostrar', bitrate: 'Calidad', invitar: 'Invitar', expulsar: 'Expulsar', reclamar: 'Reclamar', transferir: 'Transferir', eliminar: 'Eliminar' },
       controls: { renombrar: 'Renombrar', limite: 'Límite de usuarios', bloquear: 'Bloquear / Abrir', ocultar: 'Ocultar / Mostrar', bitrate: 'Calidad (bitrate)', invitar: 'Invitar a alguien', expulsar: 'Expulsar y vetar', reclamar: 'Reclamar el canal', transferir: 'Transferir el canal', eliminar: 'Eliminar el canal' },
       templates: { gaming: '🎮 Gaming', estudio: '📚 Estudio', musica: '🎵 Música', privada: '🔒 Privada', chill: '🛋️ Chill' },
+      // Nombre de la sala de cada plantilla ({user} lo cambia el bot por el nombre de quien la crea).
+      templateNames: { gaming: '🎮 Sala de {user}', estudio: '📚 {user} estudiando', musica: '🎵 {user}', privada: '🔒 Sala de {user}', chill: '🛋️ {user}' },
       enableTitle: 'Activar canales de voz temporales',
       enableDesc: 'Cuando alguien entra a un canal generador, el bot le crea su propia sala y la borra al quedarse vacía.',
       maxRooms: 'Máximo de salas por persona', maxRoomsDesc: 'Evita que una misma persona cree muchas salas a la vez.',
@@ -2120,6 +2124,7 @@ export default {
       create: 'Crear panel', createTitle: 'Crear panel', editTitle: 'Editar panel',
       empty: 'Aún no has creado ningún panel.',
       untitled: 'Panel sin título',
+      defTitulo: '🎭 Elige tus roles', defDescripcion: 'Pulsa para asignarte o quitarte un rol.',
       roleCount: '{{count}} rol(es)', exclusiveTag: 'exclusivo',
       published: 'Publicado', draft: 'Sin publicar',
       publish: 'Publicar', republish: 'Republicar', edit: 'Editar', delete: 'Eliminar',
@@ -2192,6 +2197,8 @@ export default {
     },
     tickets_v: {
       untitled: 'Ticket sin título',
+      estado: { abierto: 'Abierto', cerrado: 'Cerrado' },
+      confirmClose: '¿Cerrar el ticket en Discord?', confirmReopen: '¿Reabrir este ticket en Discord?', confirmHide: '¿Ocultarlo del panel web? En Discord no cambia nada.',
       openedOn: 'Abierto el {{fecha}}', closedOn: 'cerrado el {{fecha}}',
       sinResponder_one: '{{count}} ticket espera respuesta del staff', sinResponder_other: '{{count}} tickets esperan respuesta del staff', verSolo: 'Ver solo esos', verTodos: 'Ver todos', esperando: 'Esperando respuesta · {{cuando}}',
       empty: 'No hay tickets activos', emptyDesc: 'Cuando un usuario abra un ticket en Discord, aparecerá aquí.',
@@ -2705,6 +2712,9 @@ export default {
       acciones: {
         descartar: 'descartar presentación',
         marcar: 'marcar para revisión manual',
+        aislar: '🔇 Aislar (1 hora)',
+        expulsar: '👢 Expulsar',
+        banear: '🔨 Banear',
       },
       notifyUser: 'Avisar al usuario por DM',
       notifyMsgPh: 'Mensaje que recibirá el usuario (ej. «Debes tener al menos 18 años para unirte»)',

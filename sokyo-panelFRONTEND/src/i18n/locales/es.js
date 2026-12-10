@@ -51,7 +51,7 @@ export default {
       cta: 'Añadir a Discord',
       ctaShort: 'Añadir',
       menu: 'Menú',
-      links: { panel: 'El panel', features: 'Funciones', account: 'Cómo entran tus miembros', app: 'App móvil', pricing: 'Precios', faq: 'Preguntas', servers: 'Servidores' },
+      links: { panel: 'El panel', features: 'Funciones', account: 'Cómo entran tus miembros', app: 'App móvil', pricing: 'Precios', faq: 'Preguntas', servers: 'Servidores', help: 'Ayuda' },
     },
     hero: {
       badge: 'Nuevo · El panel, también en app para Android',
@@ -187,7 +187,7 @@ export default {
         'tickets-gestion': 'Bandeja de tickets', 'tickets-usuarios': 'Usuarios y valoraciones', 'tickets-config': 'Ajustes de tickets',
         'mod-miembros': 'Miembros y baneos', 'mod-centro': 'Centro de mando', 'mod-automod': 'Automoderador', 'mod-reportes': 'Reportes', 'mod-registro': 'Historial de sanciones', 'mod-tipos': 'Tipos de sanción',
         'seg-verificacion': 'Verificación', 'prod-bienvenidas': 'Bienvenida y despedida', 'roles-autorol': 'Roles al entrar',
-        'roles-gestion': 'Roles y permisos', 'roles-paneles': 'Paneles de roles',
+        'roles-gestion': 'Roles y permisos', 'roles-paneles': 'Paneles de roles', 'roles-colores': 'Colores de nombre', 'com-tienda': 'Tienda del servidor', 'com-economia': 'Juegos y economía', 'datos-uso': 'Uso de las funciones',
         'com-micuenta': 'Mi cuenta de los miembros', 'config-niveles': 'Niveles y XP', 'com-sorteos': 'Sorteos', 'com-eventos': 'Eventos', 'com-encuestas': 'Encuestas', 'com-sugerencias': 'Sugerencias', 'com-presentaciones': 'Presentaciones', 'com-cumpleanos': 'Cumpleaños', 'com-solicitudes': 'Solicitudes al staff',
         'com-dinamicas': 'Juegos y retos', 'com-grupos': 'Buscar grupo', 'com-clanes': 'Clanes', 'com-salon': 'Salón de la fama', 'com-confesiones': 'Confesiones', 'com-temporadas': 'Temporadas',
         'crec-invitaciones': 'Invitaciones', 'crec-bump': 'Bump de DISBOARD', 'crec-pagina': 'Página pública', 'crec-directos': 'Directos y vídeos', 'crec-contadores': 'Contadores en canales', 'crec-votos': 'Votos en top.gg', 'com-mascota': 'Mascota', 'com-casino': 'Casino y cofres', 'com-compis': 'Mascotas y cartas', 'com-bromas': 'Bromas', 'crec-liga': 'Liga Sokyo', 'crec-red': 'Red Sokyo', 'datos-staff': 'Actividad del staff',
@@ -348,7 +348,7 @@ export default {
           name: 'Sokyo Pro', price: '7€', period: '/mes',
           desc: 'Para servidores que van en serio.',
           cta: 'Subir a Pro',
-          features: ['Todo lo del plan Free', '🎨 El bot con tu marca: su foto, banner y descripción en tu servidor', 'Moderación con IA y seguridad al completo', 'Sin la marca Sokyo (marca blanca)', 'Tienda con 25 productos y 100 mascotas propias', 'Música 24/7 y filtros', 'Paneles, FAQs y anuncios ilimitados', 'Estadísticas, parte diario y transcripciones', 'Tarjetas animadas, temas premium y soporte prioritario'],
+          features: ['Todo lo del plan Free', 'Moderación con IA y seguridad al completo', 'Sin la marca Sokyo (marca blanca)', 'Tienda con 25 productos y 100 mascotas propias', 'Música 24/7 y filtros', 'Paneles, FAQs y anuncios ilimitados', 'Estadísticas, parte diario y transcripciones', 'Tarjetas animadas, temas premium y soporte prioritario'],
         },
         agency: {
           name: 'Sokyo Agencia', price: '25€', period: '/mes',
@@ -425,6 +425,7 @@ export default {
           { label: 'Directorio de servidores', href: '/servidores' },
         ] },
         { title: 'Legal y ayuda', links: [
+          { label: 'Ayuda: cómo funciona cada cosa', href: '/ayuda' },
           { label: 'Estado del bot', href: '/estado' },
           { label: 'Novedades', href: '/novedades' },
           { label: 'Términos de servicio', href: '#legal/terminos' },

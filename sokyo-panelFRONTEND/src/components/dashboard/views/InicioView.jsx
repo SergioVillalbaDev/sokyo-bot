@@ -308,7 +308,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade }) {
                         <p className="truncate text-sm font-semibold text-fg">{tk.titulo || tk.motivo || 'Ticket'}</p>
                         <p className="truncate text-xs text-muted">{tk.creadorNombre} · {tk.motivo}</p>
                       </div>
-                      <Badge color={tk.estado === 'Cerrado' ? 'var(--danger)' : 'var(--success)'}>{tk.estado}</Badge>
+                      <Badge color={tk.estado === 'Cerrado' ? 'var(--danger)' : 'var(--success)'}>{t(`dashboard.tickets_v.estado.${tk.estado === 'Cerrado' ? 'cerrado' : 'abierto'}`)}</Badge>
                     </button>
                   );
                 })}

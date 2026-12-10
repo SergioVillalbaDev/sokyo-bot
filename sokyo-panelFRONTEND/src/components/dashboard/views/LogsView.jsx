@@ -119,7 +119,7 @@ function ImagenLog({ url, t }) {
 }
 
 export default function LogsView({ dash }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { obtenerLogsFiltrados, logsRegistrados, limiteLogs, esPremium, activeTab, setActiveTab } = dash;
   const logs = obtenerLogsFiltrados();
   const pct = Math.min(100, Math.round((logsRegistrados.length / limiteLogs) * 100));
@@ -200,7 +200,7 @@ export default function LogsView({ dash }) {
               <div className="rounded-xl border border-line bg-bg p-4" style={{ borderLeft: `3px solid ${log.color || '#3498db'}` }}>
                 <div className="flex items-start justify-between gap-3">
                   <strong className="text-[0.95rem]" style={{ color: log.color || 'var(--text-primary)' }}>{log.accion}</strong>
-                  <span className="shrink-0 text-xs text-muted">{new Date(log.fecha).toLocaleString('es-ES')}</span>
+                  <span className="shrink-0 text-xs text-muted">{new Date(log.fecha).toLocaleString(i18n.language)}</span>
                 </div>
                 <div className="mt-1 text-sm text-fg">👤 {t('dashboard.logs_v.involvedUser')} <strong>{log.usuario}</strong></div>
                 {log.detalles && (

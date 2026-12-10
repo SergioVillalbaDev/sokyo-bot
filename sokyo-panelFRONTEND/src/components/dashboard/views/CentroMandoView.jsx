@@ -11,13 +11,14 @@ import {
 import { Avatar, Badge } from '../../ui/primitives';
 import { ACCIONES, accionMeta, textoDuracion, aUnidad, aMinutos } from '../../../lib/sanciones';
 import { API_URL } from '../../../lib/api';
+import i18n from '../../../i18n';
 import EstadoSubida from '../EstadoSubida';
 import { useSubidaImagen, ACEPTA_SOLO_IMAGEN } from '../../../hooks/useSubidaImagen';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const srcPrueba = (p) => (/^https?:\/\//i.test(p) ? p : `${API_URL}${p}`);
-const fecha = (ts) => (ts ? new Date(ts).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
-const fechaHora = (ts) => (ts ? new Date(ts).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
+const fecha = (ts) => (ts ? new Date(ts).toLocaleDateString(i18n.language, { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
+const fechaHora = (ts) => (ts ? new Date(ts).toLocaleString(i18n.language, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
 
 export default function CentroMandoView({ dash }) {
   const { t } = useTranslation();
@@ -214,7 +215,7 @@ export default function CentroMandoView({ dash }) {
                             <meta.icon size={14} style={{ color: meta.color }} />
                             <span className="text-sm font-semibold text-fg">{s.tipoNombre || t(`dashboard.mod_v.actions.${s.accion}`)}</span>
                             {s.duracionMin > 0 && <span className="text-xs text-muted">· {textoDuracion(s.duracionMin, t)}</span>}
-                            <span className="ml-auto text-[11px] text-muted">{new Date(s.fecha).toLocaleDateString('es-ES')}</span>
+                            <span className="ml-auto text-[11px] text-muted">{new Date(s.fecha).toLocaleDateString(i18n.language)}</span>
                           </div>
                           {s.motivo && <p className="mt-1 text-xs text-muted">{s.motivo}</p>}
                           <div className="mt-1.5 flex items-center justify-between">

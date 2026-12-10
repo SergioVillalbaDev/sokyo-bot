@@ -206,7 +206,7 @@ export default function AnaliticaView({ dash }) {
         <div className={`${card} border-brand/40`}>
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-2 font-bold text-brand"><Sparkles size={18} /> {t('dashboard.analitica_v.aiReportTitle')}</h3>
-            <button type="button" onClick={() => setInforme('')} className="text-muted transition-opacity hover:opacity-70" aria-label="Cerrar"><X size={16} /></button>
+            <button type="button" onClick={() => setInforme('')} className="text-muted transition-opacity hover:opacity-70" aria-label={t('dashboard.comun.cerrar')}><X size={16} /></button>
           </div>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg">{informe}</p>
         </div>
