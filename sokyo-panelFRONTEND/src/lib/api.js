@@ -91,8 +91,19 @@ export const procesarRespuesta = async (res) => {
     throw new Error(msg || '401 No autorizado.');
   }
   if (!res.ok) {
-    const err = new Error(`HTTP ${res.status}`);
+    // La API explica casi siempre el motivo en `error` (ya en el idioma del panel): se enseña ese
+    // texto en vez de «HTTP 400». `codigo`/`code` y el cuerpo entero quedan en el error por si la
+    // vista quiere explicarlo a su manera.
+    let cuerpo = null;
+    try { cuerpo = await res.json(); } catch { /* sin cuerpo JSON */ }
+    const texto = cuerpo && typeof cuerpo.error === 'string' && cuerpo.error.trim() ? cuerpo.error.trim() : '';
+    const err = new Error(texto || `HTTP ${res.status}`);
     err.status = res.status; // 403 = esa parte del panel no es de esta persona (no es un fallo de conexión)
+    if (cuerpo && typeof cuerpo === 'object') {
+      err.cuerpo = cuerpo;
+      if (cuerpo.codigo) err.codigo = cuerpo.codigo;
+      if (cuerpo.code) err.code = cuerpo.code;
+    }
     throw err;
   }
   return res.json();

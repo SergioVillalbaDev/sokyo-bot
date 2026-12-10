@@ -77,16 +77,25 @@ function montar(app) {
     const lim = rateLimit({ keyGenerator: require('./ipCliente.js').claveLimite, windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false });
     const lang = (req) => (['es', 'en'].includes(req.query.lang) ? req.query.lang : (req.acceptsLanguages('es', 'en') || 'es'));
     const base2 = (req) => require('./paginaPublica.js').urlBase(req);
-    app.get('/ayuda', lim, (req, res) => res.set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'public, max-age=300').send(paginaIndice({ lang: lang(req), url: `${base2(req)}/ayuda` })));
+    // Revisión (CAL-0118): sin `?lang` la página sale en el idioma del navegador, así que una caché compartida
+    // (Cloudflare) podría dar a todos la primera que guardó. Entonces solo la guarda el navegador de cada uno.
+    const cache = (req, res) => {
+        if (['es', 'en'].includes(req.query.lang)) return res.set('Cache-Control', 'public, max-age=300');
+        return res.set('Cache-Control', 'private, max-age=300').set('Vary', 'Accept-Language');
+    };
+    app.get('/ayuda', lim, (req, res) => cache(req, res).set('Content-Type', 'text/html; charset=utf-8').send(paginaIndice({ lang: lang(req), url: `${base2(req)}/ayuda` })));
     app.get('/ayuda/mapa.png', lim, (req, res) => {
         const png = require('./mapaJuego.js').dibujar(TODO, lang(req));
         if (!png) return res.status(404).end();
-        res.set('Content-Type', 'image/png').set('Cache-Control', 'public, max-age=3600').send(png);
+        cache(req, res).set('Content-Type', 'image/png');
+        if (['es', 'en'].includes(req.query.lang)) res.set('Cache-Control', 'public, max-age=3600');
+        res.send(png);
     });
     app.get('/ayuda/:id', lim, (req, res) => {
         const html = paginaModulo({ lang: lang(req), url: `${base2(req)}/ayuda/${req.params.id}`, id: String(req.params.id) });
-        if (!html) return res.redirect(302, '/ayuda');
-        res.set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'public, max-age=300').send(html);
+        // Revisión (PRB-0040): lo que no existe es un 404 de verdad (para Google), pero enseña el índice para seguir.
+        if (!html) return res.status(404).set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-store').send(paginaIndice({ lang: lang(req), url: `${base2(req)}/ayuda` }));
+        cache(req, res).set('Content-Type', 'text/html; charset=utf-8').send(html);
     });
 }
 

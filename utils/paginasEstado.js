@@ -9,7 +9,7 @@ const { version } = require('../package.json');
 const T = {
     es: {
         estadoTitulo: 'Estado de Sokyo', estadoDesc: 'Si el bot, el panel y la música funcionan ahora mismo.',
-        todoBien: 'Todo funciona', casiTodo: 'Todo funciona salvo la música', algoFalla: 'Hay algo que no va bien', comprobado: 'Comprobado', actualiza: 'Se actualiza sola cada minuto.',
+        todoBien: 'Todo funciona', casiTodo: 'Todo funciona salvo la música', algoFalla: 'Hay algo que no va bien', comprobado: 'Comprobado', actualiza: 'Recargar',
         bot: 'Bot de Discord', panel: 'Panel de control y Mi cuenta', datos: 'Base de datos', musica: 'Música',
         ok: 'Funciona', caido: 'No responde', lento: 'Lento', sinMusica: 'No conectado',
         latencia: (ms) => `${ms} ms de respuesta`, servidores: (n) => `En ${n.toLocaleString('es-ES')} servidores`,
@@ -20,7 +20,7 @@ const T = {
     },
     en: {
         estadoTitulo: 'Sokyo status', estadoDesc: 'Whether the bot, the panel and music are working right now.',
-        todoBien: 'All systems working', casiTodo: 'Everything works except music', algoFalla: 'Something isn’t working', comprobado: 'Checked', actualiza: 'Refreshes by itself every minute.',
+        todoBien: 'All systems working', casiTodo: 'Everything works except music', algoFalla: 'Something isn’t working', comprobado: 'Checked', actualiza: 'Refresh',
         bot: 'Discord bot', panel: 'Control panel & My account', datos: 'Database', musica: 'Music',
         ok: 'Working', caido: 'Not responding', lento: 'Slow', sinMusica: 'Not connected',
         latencia: (ms) => `${ms} ms response time`, servidores: (n) => `On ${n.toLocaleString('en-US')} servers`,
@@ -65,20 +65,21 @@ function paginaEstado(client, { lang, base }) {
     const cuerpo = `${cabecera(L)}
 <main>
 <div class="tarjeta estado"><span class="luz ${todo ? (musicaOk ? 'verde' : 'ambar') : 'rojo'}"></span><div><h1>${esc(!todo ? L.algoFalla : musicaOk ? L.todoBien : L.casiTodo)}</h1>
-<span class="tenue">${esc(L.comprobado)} ${esc(new Date().toLocaleTimeString(lang === 'es' ? 'es-ES' : 'en-US', { hour: '2-digit', minute: '2-digit' }))} · ${esc(L.actualiza)}</span></div></div>
+<span class="tenue">${esc(L.comprobado)} ${esc(new Date().toLocaleTimeString(lang === 'es' ? 'es-ES' : 'en-US', { hour: '2-digit', minute: '2-digit' }))} · <a href="/estado${lang === 'es' ? '' : '?lang=en'}">${esc(L.actualiza)}</a></span></div></div>
 <div class="lista seccion">
 ${servicioHtml(L.bot, discordOk ? (ping > 400 ? 'ambar' : 'verde') : 'rojo', discordOk ? (ping > 400 ? L.lento : L.ok) : L.caido, discordOk ? `${L.latencia(ping)} · ${L.servidores(servidores)}` : '')}
 ${servicioHtml(L.panel, 'verde', L.ok, `${L.version(version)} · ${L.encendido(L.horas(process.uptime()))}`)}
 ${servicioHtml(L.datos, mongoOk ? 'verde' : 'rojo', mongoOk ? L.ok : L.caido, '')}
-${servicioHtml(L.musica, musicaOk ? 'verde' : 'ambar', musicaOk ? L.ok : L.sinMusica, musica?.version ? `Lavalink ${musica.version}` : '')}
+${servicioHtml(L.musica, musicaOk ? 'verde' : 'ambar', musicaOk ? L.ok : L.sinMusica, '')}
 </div>
 <p class="aviso">${esc(L.siFalla)}</p>
 <div class="acciones"><a class="btn btn-sec" href="/novedades${lang === 'es' ? '' : '?lang=en'}">${esc(L.verNovedades)}</a></div>
 </main>
 ${pie(L)}`;
     const html = documento({ lang, titulo: `${L.estadoTitulo} · Sokyo`, descripcion: L.estadoDesc, url: `${base}/estado`, cuerpo, indexar: true });
-    // Se recarga sola cada minuto.
-    return html.replace('</head>', `<meta http-equiv="refresh" content="60">${CSS_EXTRA}</head>`);
+    // Revisión (CAL-0115): ya no se recarga sola (un refresco automático molesta a quien usa lector de pantalla);
+    // el enlace «Recargar» la pide de nuevo.
+    return html.replace('</head>', `${CSS_EXTRA}</head>`);
 }
 
 // Revisión (PRB-0029): las novedades se escriben con el formato de Discord (**negrita**, `comando`). Se escapa todo
