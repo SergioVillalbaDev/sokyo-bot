@@ -9,6 +9,7 @@ import { API_URL } from '../../../lib/api';
 import { useRelativo } from '../../../hooks/useModulo';
 import { useBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
+import EnVistazo from '../EnVistazo';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -128,6 +129,8 @@ export default function SorteosView({ dash }) {
 
       {/* Sorteos activos */}
       <div data-help="sorteos-activos" className={card}>
+        {/* CAL-0056: cada tarjeta sale en «En esta sección» */}
+        <EnVistazo titulo={t('dashboard.sorteos_v.active')} icono={Gift} estado={activos.length ? 'on' : null} resumen={t('dashboard.vistazo.lista', { count: activos.length })} />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.sorteos_v.active')}</h3>
         {activos.length === 0 ? (
           <p className="py-6 text-center text-sm italic text-muted">{t('dashboard.sorteos_v.emptyActive')}</p>
@@ -233,6 +236,7 @@ export default function SorteosView({ dash }) {
       {terminados.length > 0 && (
         <div className={card}>
           <h3 className="mb-3 font-bold text-muted">{t('dashboard.sorteos_v.finished')}</h3>
+          <EnVistazo titulo={t('dashboard.sorteos_v.finished')} icono={Trophy} resumen={t('dashboard.vistazo.lista', { count: terminados.length })} />
           <div className="space-y-3">
             {terminados.slice(0, 5).map((s) => (
               <div key={s._id} className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-bg p-4">
@@ -276,6 +280,7 @@ export default function SorteosView({ dash }) {
 
       {/* Crear sorteo */}
       <div data-help="sorteos-crear" className={card}>
+        <EnVistazo titulo={t('dashboard.sorteos_v.createTitle')} icono={Plus} resumen={t('dashboard.vistazo.nuevo')} />
         <h3 className="mb-4 font-bold text-fg">{editando ? t('dashboard.editar.edit') : t('dashboard.sorteos_v.createTitle')}</h3>
         {editando && <p className="mb-4 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.editar.editing', { n: nombre })} {t('dashboard.editar.channelLocked')}</p>}
         <div className="grid gap-4 sm:grid-cols-2">

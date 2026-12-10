@@ -6,6 +6,7 @@ import { UserPlus, Bot, Save, Lock, Check, Info } from 'lucide-react';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
+import EnVistazo from '../EnVistazo';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const colorVisible = (c) => (!c || c === '#000000' ? '#99AAB5' : c);
@@ -90,6 +91,8 @@ export default function AutoRolView({ dash }) {
 
       {/* Autorol para personas */}
       <div data-help="autorol-personas" className={card}>
+        {/* CAL-0056: cada tarjeta sale en «En esta sección» */}
+        <EnVistazo titulo={t('dashboard.autorol_v.peopleTitle')} icono={UserPlus} />
         <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><UserPlus size={18} className="text-brand" /> {t('dashboard.autorol_v.peopleTitle')}</h3>
         <p className="mb-4 text-xs text-muted">{t('dashboard.autorol_v.peopleDesc')}</p>
         <SelectorRoles roles={rolesDetalle} seleccion={autoRoles} onToggle={toggle(autoRoles, setAutoRoles)} />
@@ -102,6 +105,7 @@ export default function AutoRolView({ dash }) {
 
       {/* Autorol para bots */}
       <div data-help="autorol-bots" className={card}>
+        <EnVistazo titulo={t('dashboard.autorol_v.botsTitle')} icono={Bot} />
         <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Bot size={18} className="text-brand" /> {t('dashboard.autorol_v.botsTitle')}</h3>
         <p className="mb-4 text-xs text-muted">{t('dashboard.autorol_v.botsDesc')}</p>
         <SelectorRoles roles={rolesDetalle} seleccion={autoRolesBots} onToggle={toggle(autoRolesBots, setAutoRolesBots)} />

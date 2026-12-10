@@ -7,6 +7,7 @@ import { OpcionCrear } from '../CrearAlVuelo';
 import { useBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import VistaDiscord from '../VistaDiscord';
+import EnVistazo from '../EnVistazo';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -91,6 +92,8 @@ export default function EncuestasView({ dash }) {
 
       {/* Encuestas activas */}
       <div data-help="encuestas-activas" className={card}>
+        {/* CAL-0056: cada tarjeta sale en «En esta sección» */}
+        <EnVistazo titulo={t('dashboard.encuestas_v.active')} icono={BarChart2} estado={activas.length ? 'on' : null} resumen={t('dashboard.vistazo.lista', { count: activas.length })} />
         <div className="mb-3 flex items-center justify-between gap-2">
           <h3 className="font-bold text-fg">{t('dashboard.encuestas_v.active')}</h3>
           {hayActivas && (
@@ -180,6 +183,7 @@ export default function EncuestasView({ dash }) {
       {cerradas.length > 0 && (
         <div className={card}>
           <h3 className="mb-3 font-bold text-muted">{t('dashboard.encuestas_v.closed')}</h3>
+          <EnVistazo titulo={t('dashboard.encuestas_v.closed')} icono={CheckSquare} resumen={t('dashboard.vistazo.lista', { count: cerradas.length })} />
           <div className="space-y-2">
             {cerradas.slice(0, 5).map((enc) => (
               <div key={enc._id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-3">
@@ -202,6 +206,7 @@ export default function EncuestasView({ dash }) {
 
       {/* Crear encuesta */}
       <div data-help="encuestas-crear" className={card}>
+        <EnVistazo titulo={t('dashboard.encuestas_v.createTitle')} icono={Plus} resumen={t('dashboard.vistazo.nuevo')} />
         <h3 className="mb-4 font-bold text-fg">{editando ? t('dashboard.editar.edit') : t('dashboard.encuestas_v.createTitle')}</h3>
         {editando && <p className="mb-4 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.editar.editing', { n: pregunta })} {t('dashboard.editar.optionsLocked')}</p>}
         <div className="space-y-4">

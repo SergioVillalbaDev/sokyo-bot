@@ -1242,6 +1242,11 @@ export default {
       errImagen: { tipo: 'Eso no es una imagen.', grande: 'La imagen pesa más de {{mb}} MB.', leer: 'No se ha podido leer el archivo.', vacio: 'No has elegido ningún archivo.' },
     },
     planes_v: {
+      owner: {
+        titulo: 'Propietario · activar plan a mano', desc: 'Cambia el plan de «{{server}}» sin pasar por Stripe (para siempre).',
+        actual: 'Plan de este servidor ahora:', pro: 'Activar Pro', agency: 'Activar Agencia', quitar: 'Quitar (Free)',
+        hecho: 'Plan cambiado a {{plan}} en «{{server}}».',
+      },
       thisServer: 'este servidor',
       intro: 'Empieza gratis y sube de plan cuando tu comunidad despegue. Cancela cuando quieras.',
       promesa: '🤝 Nuestra promesa: Pro es del servidor, no de cada jugador. Nadie puede comprar oro, cofres, cartas ni ventajas: en los juegos todos juegan con las mismas reglas.',
@@ -1314,6 +1319,13 @@ export default {
       presets: { m30: '30 minutos', h1: '1 hora', h6: '6 horas', h12: '12 horas', d1: '1 día', d3: '3 días', w1: '1 semana' },
     },
     music_v: {
+      bloques: {
+        reglas: 'Qué se puede poner', reglasSub: 'Desde qué webs, listas enteras, tope de la cola y si hay que estar en el canal del bot.', reglasRes: '{{n}} fuentes',
+        anuncio: 'Mensaje de la canción', anuncioSub: 'El mensaje con botones que sale al empezar cada canción.',
+        acabar: 'Al acabar y 24/7', acabarSub: 'Salir solo, quedarse siempre (Pro) o seguir con canciones parecidas (Pro).',
+        volumen: 'Volumen', volumenSub: 'Con cuánto empieza y hasta cuánto se puede subir.', max: 'máx.',
+        nada: 'No suena nada',
+      },
       prevTitle: 'Así sale la canción que suena', prevPlaying: '▶️ Sonando ahora', prevSong: 'Lofi hip hop radio - beats to relax/study to', prevVolume: '🔊 Volumen', prevQueue: '📋 En cola', prevQueueVal: '3 canciones',
       prevSource: '🎚️ Fuente', prevBy: 'Pedido por Alex', prevLyrics: '📝 Letra', prevSave: '❤️ Guardar',
       nowPlaying: 'Sonando ahora', repeat: 'Repetir', live: 'EN DIRECTO', queue: 'En cola',
@@ -1440,12 +1452,13 @@ export default {
       title: 'Suscripciones de todos los servidores', refresh: 'Actualizar',
       servers: 'servidores', activeSubsCount: 'con suscripción activa', proCount: 'Pro', agencyCount: 'Agencia',
       searchPh: 'Buscar por nombre o ID de servidor…',
-      help: 'Pon los días de suscripción (0 = de por vida) y pulsa Aplicar. «Free» retira la suscripción.',
+      help: 'Pon los días de suscripción (o marca «Para siempre») y pulsa Aplicar. «Free» retira la suscripción.',
       noMatch: 'No hay servidores que coincidan.',
       unknownServer: '(servidor desconocido)', botLeft: 'bot fuera',
       members: 'miembros', noSubscription: 'Sin suscripción', expired: 'Caducada',
       expires: 'Caduca {{date}} ({{n}} día(s))', lifetime: 'De por vida', cancelsAtEnd: 'cancela al final',
-      agency: 'Agencia', subDays: 'Días de suscripción (0 = de por vida)', days: 'días', done: 'Hecho', apply: 'Aplicar',
+      agency: 'Agencia', subDays: 'Días de suscripción',
+      forever: 'Para siempre', diasNoValen: 'Pon entre 1 y 3650 días, o marca «Para siempre».', days: 'días', done: 'Hecho', apply: 'Aplicar',
       stripe: {
         aviso: 'Este servidor paga una suscripción en Stripe. Si solo le quitas el plan, Stripe sigue cobrando y el plan vuelve en la próxima renovación. ¿Cancelar también la suscripción en Stripe? Se corta ya, sin devolver lo pagado.',
         cancelar: 'Cancelar en Stripe y quitar el plan', no: 'No tocar nada',
@@ -2098,7 +2111,7 @@ export default {
     },
     backup_v: {
       intro: 'Guarda una copia de toda la configuración del servidor o restáurala.',
-      note: 'El backup NO incluye el estado premium ni datos de identidad. Útil para clonar ajustes a otro servidor.',
+      note: 'La copia NO incluye el plan, los datos de pago ni la clave del webhook saliente. Útil para clonar ajustes a otro servidor.',
       exportTitle: 'Exportar', exportDesc: 'Descarga un archivo .json con toda tu configuración.', exportBtn: 'Descargar copia', exported: 'Copia descargada',
       importTitle: 'Importar', importDesc: 'Sube un archivo .json exportado para restaurar la configuración.', importBtn: 'Subir archivo', imported: 'Configuración importada',
       importWarn: 'Sobrescribirá la configuración actual del servidor. Asegúrate de tener una copia.',
@@ -2108,6 +2121,9 @@ export default {
       copyPick: 'Elige el servidor de destino…', copyBtn: 'Copiar', copyConfirm: '¿Copiar estos ajustes a «{{server}}»? Se sobrescribirán los que tenga (podrás deshacerlo en su «Historial de cambios»).',
       copied: 'Copiado a «{{server}}».', copyMissing: 'En ese servidor no hay {{lista}}: esos ajustes se han quedado vacíos. Créalos allí y elígelos en su sección.',
       omitted: 'No tienes acceso a estas partes del panel, así que no se han tocado: {{lista}}.',
+      si: 'Sí, seguir', no: 'Cancelar',
+      soloPro: 'La copia de seguridad (descargar, subir y copiar a otro servidor) es de Sokyo Pro.',
+      rolesQuitados: 'Estos roles tienen permisos de staff y el bot se los daría a cualquiera, así que se han dejado vacíos: {{lista}}. Elige otro en su sección.',
     },
     autoresp_v: {
       intro: 'Si alguien escribe un texto concreto, el bot responde automáticamente. Ideal para FAQs.',
@@ -2302,9 +2318,9 @@ export default {
     },
     commands_v: {
       prefixTitle: 'Prefijo de comandos', prefixDesc: 'El símbolo que va antes de los comandos de texto del bot (por ejemplo «!ping»).',
-      guideTitle: 'Guía de comandos', guideDesc: 'Todos los comandos disponibles, agrupados por categoría. El prefijo actual es «{{prefix}}».',
-      legend: 'Los comandos con «/» son comandos de barra de Discord; los que llevan «{{prefix}}» se escriben con tu prefijo.',
-      cat: { music: 'Música', economy: 'Economía', levels: 'Niveles', moderation: 'Moderación', utility: 'Utilidades' },
+      guideTitle: 'Guía de comandos', guideDesc: 'Los comandos del bot en Discord, por zonas, con su nombre en el idioma del panel. Los que salen en gris son de funciones apagadas en este servidor (no se ven en Discord hasta encenderlas).',
+      legend: 'Escribe «/» en Discord y elige el comando de la lista. Casi todos funcionan también con tu prefijo delante («{{prefix}}»). Los que llevan 🖱️ se usan con clic derecho sobre un mensaje o una persona.',
+      apagado: 'apagado',
     },
     texts_v: {
       title: 'Marca Blanca', subtitle: 'Personaliza el panel de soporte y los textos del bot.', save: 'Guardar cambios',
@@ -3140,7 +3156,7 @@ export default {
       comoDar: 'Pégala solo en la ventana segura que te salga al pedírtela (cabecera «Authorization: Bearer» para dashboard.sokyo.studio). No la compartas en ningún chat.',
       activa: 'Activa', caducada: 'Caducada', termina: 'Clave que termina en …{{pista}}', creada: 'Creada', caduca: 'Caduca', ultimoUso: 'Último uso', usos: 'Veces usada', quepuede: 'Qué puede hacer',
     },
-    vistazo: { ninguno: 'Ninguno', titulo: 'En esta sección', ir: 'Abrir y bajar hasta aquí', on: 'Activo', off: 'Apagado', aviso: 'Falta algo' },
+    vistazo: { lista_one: '{{count}} en la lista', lista_other: '{{count}} en la lista', nuevo: 'Crear uno nuevo', pendientes_one: '{{count}} por revisar', pendientes_other: '{{count}} por revisar', ninguno: 'Ninguno', titulo: 'En esta sección', ir: 'Abrir y bajar hasta aquí', on: 'Activo', off: 'Apagado', aviso: 'Falta algo' },
     plegable: {
       areasSub: 'Opcional: qué roles pueden abrir cada parte del panel.',
       ver: 'Ver', ocultar: 'Ocultar',

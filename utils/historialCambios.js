@@ -177,6 +177,12 @@ async function deshacerCambio(id, quien, { forzar = false, comprobar = null } = 
     if (Object.keys(unset).length) op.$unset = unset;
     await ServidorConfig.updateOne({ guildId: c.guildId }, op, { strict: false });
     invalidateConfig(c.guildId);
+    // CAL-0138: si deshacer vuelve a encender las temporadas, empieza una nueva (como en su sección).
+    if (set['temporadas.activo'] === true && !actual.temporadas?.activo) {
+        const despues = await ServidorConfig.findOne({ guildId: c.guildId }).lean();
+        await require('./temporadas.js').siSeEncendieron(c.guildId, actual.temporadas, despues).catch((e) => console.error('Temporadas tras deshacer:', e.message));
+        invalidateConfig(c.guildId);
+    }
 
     const nuevo = await CambioPanel.create({
         guildId: c.guildId,

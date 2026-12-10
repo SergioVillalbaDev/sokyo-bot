@@ -1242,6 +1242,11 @@ export default {
       errImagen: { tipo: 'That’s not an image.', grande: 'The image is larger than {{mb}} MB.', leer: 'Couldn’t read the file.', vacio: 'You didn’t pick a file.' },
     },
     planes_v: {
+      owner: {
+        titulo: 'Owner · set plan by hand', desc: 'Change the plan of “{{server}}” without going through Stripe (forever).',
+        actual: 'This server’s plan now:', pro: 'Turn on Pro', agency: 'Turn on Agency', quitar: 'Remove (Free)',
+        hecho: 'Plan changed to {{plan}} on “{{server}}”.',
+      },
       thisServer: 'this server',
       intro: 'Start free and upgrade when your community takes off. Cancel anytime.',
       promesa: '🤝 Our promise: Pro belongs to the server, not to each player. Nobody can buy gold, chests, cards or advantages: in the games everyone plays by the same rules.',
@@ -1314,6 +1319,13 @@ export default {
       presets: { m30: '30 minutes', h1: '1 hour', h6: '6 hours', h12: '12 hours', d1: '1 day', d3: '3 days', w1: '1 week' },
     },
     music_v: {
+      bloques: {
+        reglas: 'What can be played', reglasSub: 'Which sites, whole playlists, queue limit and whether you must be in the bot’s channel.', reglasRes: '{{n}} sources',
+        anuncio: 'Song message', anuncioSub: 'The message with buttons posted when each song starts.',
+        acabar: 'When it ends & 24/7', acabarSub: 'Leave on its own, stay forever (Pro) or keep going with similar songs (Pro).',
+        volumen: 'Volume', volumenSub: 'What it starts at and how high it can go.', max: 'max.',
+        nada: 'Nothing playing',
+      },
       prevTitle: 'How the playing song looks', prevPlaying: '▶️ Now playing', prevSong: 'Lofi hip hop radio - beats to relax/study to', prevVolume: '🔊 Volume', prevQueue: '📋 In queue', prevQueueVal: '3 songs',
       prevSource: '🎚️ Source', prevBy: 'Requested by Alex', prevLyrics: '📝 Lyrics', prevSave: '❤️ Save',
       nowPlaying: 'Now playing', repeat: 'Repeat', live: 'LIVE', queue: 'In queue',
@@ -1440,12 +1452,12 @@ export default {
       title: 'Subscriptions across all servers', refresh: 'Refresh',
       servers: 'servers', activeSubsCount: 'with an active subscription', proCount: 'Pro', agencyCount: 'Agency',
       searchPh: 'Search by server name or ID…',
-      help: 'Set the subscription days (0 = lifetime) and click Apply. “Free” removes the subscription.',
+      help: 'Set the subscription days (or tick “Forever”) and click Apply. “Free” removes the subscription.',
       noMatch: 'No matching servers.',
       unknownServer: '(unknown server)', botLeft: 'bot left',
       members: 'members', noSubscription: 'No subscription', expired: 'Expired',
       expires: 'Expires {{date}} ({{n}} day(s))', lifetime: 'Lifetime', cancelsAtEnd: 'cancels at end',
-      agency: 'Agency', subDays: 'Subscription days (0 = lifetime)', days: 'days', done: 'Done', apply: 'Apply',
+      agency: 'Agency', subDays: 'Subscription days', forever: 'Forever', diasNoValen: 'Enter between 1 and 3650 days, or tick “Forever”.', days: 'days', done: 'Done', apply: 'Apply',
       stripe: {
         aviso: 'This server pays a Stripe subscription. If you only remove the plan, Stripe keeps charging and the plan comes back at the next renewal. Cancel the Stripe subscription too? It stops right away, with no refund.',
         cancelar: 'Cancel in Stripe and remove the plan', no: 'Leave everything as it is',
@@ -2098,7 +2110,7 @@ export default {
     },
     backup_v: {
       intro: 'Save a copy of the whole server configuration or restore it.',
-      note: 'The backup does NOT include premium status or identity data. Handy to clone settings to another server.',
+      note: 'The backup does NOT include the plan, payment details or the outgoing webhook key. Handy to clone settings to another server.',
       exportTitle: 'Export', exportDesc: 'Download a .json file with all your settings.', exportBtn: 'Download backup', exported: 'Backup downloaded',
       importTitle: 'Import', importDesc: 'Upload an exported .json file to restore the configuration.', importBtn: 'Upload file', imported: 'Configuration imported',
       importWarn: 'It will overwrite the current server configuration. Make sure you have a backup.',
@@ -2108,6 +2120,9 @@ export default {
       copyPick: 'Pick the target server…', copyBtn: 'Copy', copyConfirm: 'Copy these settings to “{{server}}”? Its current settings will be overwritten (you can undo it in its “Change history”).',
       copied: 'Copied to “{{server}}”.', copyMissing: 'That server has no {{lista}}: those settings were left empty. Create them there and pick them in their section.',
       omitted: "You don't have access to these parts of the panel, so they were left as they were: {{lista}}.",
+      si: 'Yes, go ahead', no: 'Cancel',
+      soloPro: 'Backups (download, upload and copy to another server) are part of Sokyo Pro.',
+      rolesQuitados: 'These roles have staff permissions and the bot would give them to anyone, so they were left empty: {{lista}}. Pick another one in their section.',
     },
     autoresp_v: {
       intro: 'If someone types a specific text, the bot replies automatically. Great for FAQs.',
@@ -2297,9 +2312,9 @@ export default {
     },
     commands_v: {
       prefixTitle: 'Command prefix', prefixDesc: 'The symbol that goes before the bot text commands (for example “!ping”).',
-      guideTitle: 'Command guide', guideDesc: 'Every available command, grouped by category. Your current prefix is “{{prefix}}”.',
-      legend: 'Commands with “/” are Discord slash commands; the ones with “{{prefix}}” are typed with your prefix.',
-      cat: { music: 'Music', economy: 'Economy', levels: 'Levels', moderation: 'Moderation', utility: 'Utilities' },
+      guideTitle: 'Command guide', guideDesc: 'The bot’s commands in Discord, by area, named in the panel’s language. The greyed-out ones belong to features that are off on this server (they don’t show in Discord until you turn them on).',
+      legend: 'Type “/” in Discord and pick the command from the list. Almost all of them also work with your prefix in front (“{{prefix}}”). The ones with 🖱️ are used by right-clicking a message or a person.',
+      apagado: 'off',
     },
     texts_v: {
       title: 'White-label', subtitle: 'Customize the support panel and the bot texts.', save: 'Save changes',
@@ -3135,7 +3150,7 @@ export default {
       comoDar: 'Only paste it in the secure window that appears when it’s requested (“Authorization: Bearer” header for dashboard.sokyo.studio). Don’t share it in any chat.',
       activa: 'Active', caducada: 'Expired', termina: 'Key ending in …{{pista}}', creada: 'Created', caduca: 'Expires', ultimoUso: 'Last used', usos: 'Times used', quepuede: 'What it can do',
     },
-    vistazo: { ninguno: 'None', titulo: 'In this section', ir: 'Open and scroll here', on: 'On', off: 'Off', aviso: 'Something missing' },
+    vistazo: { lista_one: '{{count}} in the list', lista_other: '{{count}} in the list', nuevo: 'Create a new one', pendientes_one: '{{count}} to review', pendientes_other: '{{count}} to review', ninguno: 'None', titulo: 'In this section', ir: 'Open and scroll here', on: 'On', off: 'Off', aviso: 'Something missing' },
     plegable: {
       areasSub: 'Optional: which roles can open each part of the panel.',
       ver: 'Show', ocultar: 'Hide',

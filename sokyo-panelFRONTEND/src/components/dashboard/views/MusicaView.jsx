@@ -13,6 +13,8 @@ import { OpcionCrear } from '../CrearAlVuelo';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
 import VistaDiscord from '../VistaDiscord';
 import CuentaYoutube from '../CuentaYoutube';
+import Plegable from '../Plegable';
+import EnVistazo from '../EnVistazo';
 
 const VERDE = '#1db954';
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
@@ -443,6 +445,7 @@ export default function MusicaView({ dash }) {
 
       {/* ── PANEL EN VIVO ── */}
       <Card data-help="musica-player" className={card}>
+        <EnVistazo titulo={t('dashboard.music_v.nowPlaying')} icono={Music} estado={estado?.actual ? 'on' : null} resumen={estado?.actual ? null : t('dashboard.music_v.bloques.nada')} />
         <div className="mb-4 flex items-center gap-2">
           <Music size={18} style={{ color: VERDE }} />
           <h3 className="text-lg font-bold text-fg">{t('dashboard.music_v.nowPlaying')}</h3>
@@ -533,8 +536,12 @@ export default function MusicaView({ dash }) {
       </div>
 
       {/* ══ TAB CONFIGURACIÓN ══ */}
+      {/* CAL-0056: la configuración en bloques, en el orden en que se usa: lo básico (abierto) → qué se puede poner →
+          el mensaje de la canción → al acabar y funciones Pro → volumen. Todo sigue en el mismo formulario (autoguardado). */}
       {tab === 'config' && (
+        <div className="space-y-4">
         <Card data-help="musica-config" className={card}>
+          <EnVistazo titulo={t('dashboard.music_v.configTitle')} icono={Music} estado={f.activo ? 'on' : 'off'} />
           <h3 className="mb-2 text-lg font-bold text-fg">{t('dashboard.music_v.configTitle')}</h3>
 
           <Ajuste titulo={t('dashboard.music_v.musicOn')} desc={t('dashboard.music_v.musicOnDesc')}>
@@ -559,105 +566,6 @@ export default function MusicaView({ dash }) {
               <OpcionCrear tipo="rol" />
             </select>
           </Ajuste>
-
-          <Ajuste titulo={t('dashboard.music_v.sameChannel')} desc={t('dashboard.music_v.sameChannelDesc')}>
-            <Toggle checked={f.soloMismoCanal} onChange={(v) => set('soloMismoCanal', v)} />
-          </Ajuste>
-
-          <Ajuste titulo={t('dashboard.music_v.allowPlaylists')} desc={t('dashboard.music_v.allowPlaylistsDesc')}>
-            <Toggle checked={f.permitirPlaylists} onChange={(v) => set('permitirPlaylists', v)} />
-          </Ajuste>
-
-          <Ajuste titulo={t('dashboard.music_v.announce')} desc={t('dashboard.music_v.announceDesc')}>
-            <Toggle checked={f.anunciarAhora} onChange={(v) => set('anunciarAhora', v)} />
-          </Ajuste>
-          {/* Cómo sale el panel de la canción (utils/musica.js: construirPanel) */}
-          {f.anunciarAhora && (
-            <div className="py-3">
-              <p className="mb-1.5 text-xs font-semibold text-muted">{t('dashboard.music_v.prevTitle')}</p>
-              <VistaDiscord
-                embed={{
-                  autor: t('dashboard.music_v.prevPlaying'), titulo: t('dashboard.music_v.prevSong'), color: '#1db954',
-                  descripcion: `**Lofi Girl**\n\n\`1:12\`  ${'▬'.repeat(4)}🔘${'▬'.repeat(12)}  \`3:45\``,
-                  campos: [
-                    { nombre: t('dashboard.music_v.prevVolume'), valor: `${f.volumenDefecto ?? 60}%`, inline: true },
-                    { nombre: t('dashboard.music_v.prevQueue'), valor: t('dashboard.music_v.prevQueueVal'), inline: true },
-                    { nombre: t('dashboard.music_v.prevSource'), valor: '▶️ YouTube', inline: true },
-                  ],
-                  pie: t('dashboard.music_v.prevBy'),
-                }}
-                botones={[{ texto: '⏸️', estilo: 'verde' }, { texto: '⏭️', estilo: 'gris' }, { texto: '⏹️', estilo: 'rojo' }, { texto: '🔀', estilo: 'gris' },
-                  { texto: '🔉', estilo: 'gris' }, { texto: '🔊', estilo: 'gris' }, { texto: '🎲 Autoplay', estilo: 'gris' }, { texto: t('dashboard.music_v.prevLyrics'), estilo: 'gris' }, { texto: t('dashboard.music_v.prevSave'), estilo: 'gris' }]} />
-            </div>
-          )}
-
-          <Ajuste titulo={t('dashboard.music_v.autoLeave')} desc={t('dashboard.music_v.autoLeaveDesc')}>
-            <Toggle checked={f.autoSalir} onChange={(v) => set('autoSalir', v)} />
-          </Ajuste>
-
-          <Ajuste
-            titulo={(
-              <span className="flex items-center gap-1.5">
-                {t('dashboard.music_v.mode247')}
-                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-brand px-2 py-0.5 text-[10px] font-bold text-on-brand">
-                  <Crown size={10} /> Pro
-                </span>
-              </span>
-            )}
-            desc={esPremium
-              ? t('dashboard.music_v.mode247DescPremium')
-              : t('dashboard.music_v.mode247DescFree')}>
-            <Toggle checked={f.modo247} onChange={(v) => set('modo247', v)} />
-          </Ajuste>
-
-          <Ajuste
-            titulo={(
-              <span className="flex items-center gap-1.5">
-                {t('dashboard.music_v.autoplayLabel')}
-                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-brand px-2 py-0.5 text-[10px] font-bold text-on-brand">
-                  <Crown size={10} /> Pro
-                </span>
-              </span>
-            )}
-            desc={t('dashboard.music_v.autoplayDesc')}>
-            <select value={f.autoplay} onChange={(e) => set('autoplay', e.target.value)}
-              className="rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg">
-              <option value="off">{t('dashboard.music_v.autoplayOff')}</option>
-              <option value="aleatorio">{t('dashboard.music_v.autoplayRandom')}</option>
-              <option value="repetir">{t('dashboard.music_v.autoplayRepeat')}</option>
-            </select>
-          </Ajuste>
-
-          <Ajuste titulo={t('dashboard.music_v.defaultVolume')} desc={t('dashboard.music_v.defaultVolumeDesc', { v: f.volumenDefecto })}>
-            <input type="range" min="0" max={f.volumenMax} value={f.volumenDefecto}
-              onChange={(e) => set('volumenDefecto', Number(e.target.value))}
-              style={{ accentColor: VERDE }} className="w-40" />
-          </Ajuste>
-
-          <Ajuste titulo={t('dashboard.music_v.maxVolume')} desc={t('dashboard.music_v.maxVolumeDesc', { v: f.volumenMax })}>
-            <input type="range" min="50" max="300" value={f.volumenMax}
-              onChange={(e) => set('volumenMax', Number(e.target.value))}
-              style={{ accentColor: VERDE }} className="w-40" />
-          </Ajuste>
-
-          <Ajuste titulo={t('dashboard.music_v.maxQueue')} desc={t('dashboard.music_v.maxQueueDesc')}>
-            <input type="number" min="0" max="1000" value={f.maxCola}
-              onChange={(e) => set('maxCola', Number(e.target.value))}
-              className="w-24 rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg" />
-          </Ajuste>
-
-          <div className="pt-4">
-            <div className="mb-2 font-semibold text-fg">{t('dashboard.music_v.sources')}</div>
-            <div className="flex flex-wrap gap-2">
-              {[['youtube', 'YouTube'], ['spotify', 'Spotify'], ['soundcloud', 'SoundCloud']].map(([k, label]) => (
-                <button key={k} onClick={() => setFuente(k, !f.fuentes[k])}
-                  className={`flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${f.fuentes[k] ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>
-                  {f.fuentes[k] && <Check size={14} style={{ color: VERDE }} />} {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div className="mt-5 flex items-center gap-3">
             <button onClick={guardar} disabled={guardando}
               className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
@@ -671,6 +579,123 @@ export default function MusicaView({ dash }) {
             )}
           </div>
         </Card>
+
+        <Plegable id="musica-reglas" emoji="🎚️" titulo={t('dashboard.music_v.bloques.reglas')} sub={t('dashboard.music_v.bloques.reglasSub')}
+          resumen={t('dashboard.music_v.bloques.reglasRes', { n: Object.values(f.fuentes || {}).filter(Boolean).length })} estado={Object.values(f.fuentes || {}).some(Boolean) ? 'on' : 'aviso'}>
+          <div className={card}>
+            <Ajuste titulo={t('dashboard.music_v.sameChannel')} desc={t('dashboard.music_v.sameChannelDesc')}>
+              <Toggle checked={f.soloMismoCanal} onChange={(v) => set('soloMismoCanal', v)} />
+            </Ajuste>
+
+            <Ajuste titulo={t('dashboard.music_v.allowPlaylists')} desc={t('dashboard.music_v.allowPlaylistsDesc')}>
+              <Toggle checked={f.permitirPlaylists} onChange={(v) => set('permitirPlaylists', v)} />
+            </Ajuste>
+            <Ajuste titulo={t('dashboard.music_v.maxQueue')} desc={t('dashboard.music_v.maxQueueDesc')}>
+              <input type="number" min="0" max="1000" value={f.maxCola}
+                onChange={(e) => set('maxCola', Number(e.target.value))}
+                className="w-24 rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg" />
+            </Ajuste>
+            <div className="pt-4">
+              <div className="mb-2 font-semibold text-fg">{t('dashboard.music_v.sources')}</div>
+              <div className="flex flex-wrap gap-2">
+                {[['youtube', 'YouTube'], ['spotify', 'Spotify'], ['soundcloud', 'SoundCloud']].map(([k, label]) => (
+                  <button key={k} onClick={() => setFuente(k, !f.fuentes[k])}
+                    className={`flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${f.fuentes[k] ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>
+                    {f.fuentes[k] && <Check size={14} style={{ color: VERDE }} />} {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Plegable>
+
+        <Plegable id="musica-anuncio" emoji="💬" titulo={t('dashboard.music_v.bloques.anuncio')} sub={t('dashboard.music_v.bloques.anuncioSub')}
+          resumen={f.anunciarAhora ? t('dashboard.vistazo.on') : t('dashboard.vistazo.off')} estado={f.anunciarAhora ? 'on' : 'off'}>
+          <div className={card}>
+            <Ajuste titulo={t('dashboard.music_v.announce')} desc={t('dashboard.music_v.announceDesc')}>
+              <Toggle checked={f.anunciarAhora} onChange={(v) => set('anunciarAhora', v)} />
+            </Ajuste>
+            {/* Cómo sale el panel de la canción (utils/musica.js: construirPanel) */}
+            {f.anunciarAhora && (
+              <div className="py-3">
+                <p className="mb-1.5 text-xs font-semibold text-muted">{t('dashboard.music_v.prevTitle')}</p>
+                <VistaDiscord
+                  embed={{
+                    autor: t('dashboard.music_v.prevPlaying'), titulo: t('dashboard.music_v.prevSong'), color: '#1db954',
+                    descripcion: `**Lofi Girl**\n\n\`1:12\`  ${'▬'.repeat(4)}🔘${'▬'.repeat(12)}  \`3:45\``,
+                    campos: [
+                      { nombre: t('dashboard.music_v.prevVolume'), valor: `${f.volumenDefecto ?? 60}%`, inline: true },
+                      { nombre: t('dashboard.music_v.prevQueue'), valor: t('dashboard.music_v.prevQueueVal'), inline: true },
+                      { nombre: t('dashboard.music_v.prevSource'), valor: '▶️ YouTube', inline: true },
+                    ],
+                    pie: t('dashboard.music_v.prevBy'),
+                  }}
+                  botones={[{ texto: '⏸️', estilo: 'verde' }, { texto: '⏭️', estilo: 'gris' }, { texto: '⏹️', estilo: 'rojo' }, { texto: '🔀', estilo: 'gris' },
+                    { texto: '🔉', estilo: 'gris' }, { texto: '🔊', estilo: 'gris' }, { texto: '🎲 Autoplay', estilo: 'gris' }, { texto: t('dashboard.music_v.prevLyrics'), estilo: 'gris' }, { texto: t('dashboard.music_v.prevSave'), estilo: 'gris' }]} />
+              </div>
+            )}
+          </div>
+        </Plegable>
+
+        <Plegable id="musica-acabar" emoji="⏱️" titulo={t('dashboard.music_v.bloques.acabar')} sub={t('dashboard.music_v.bloques.acabarSub')}
+          resumen={f.modo247 ? t('dashboard.music_v.mode247') : f.autoSalir ? t('dashboard.music_v.autoLeave') : null} estado={f.modo247 || f.autoSalir ? 'on' : 'off'}>
+          <div className={card}>
+            <Ajuste titulo={t('dashboard.music_v.autoLeave')} desc={t('dashboard.music_v.autoLeaveDesc')}>
+              <Toggle checked={f.autoSalir} onChange={(v) => set('autoSalir', v)} />
+            </Ajuste>
+
+            <Ajuste
+              titulo={(
+                <span className="flex items-center gap-1.5">
+                  {t('dashboard.music_v.mode247')}
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-brand px-2 py-0.5 text-[10px] font-bold text-on-brand">
+                    <Crown size={10} /> Pro
+                  </span>
+                </span>
+              )}
+              desc={esPremium
+                ? t('dashboard.music_v.mode247DescPremium')
+                : t('dashboard.music_v.mode247DescFree')}>
+              <Toggle checked={f.modo247} onChange={(v) => set('modo247', v)} />
+            </Ajuste>
+
+            <Ajuste
+              titulo={(
+                <span className="flex items-center gap-1.5">
+                  {t('dashboard.music_v.autoplayLabel')}
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-brand px-2 py-0.5 text-[10px] font-bold text-on-brand">
+                    <Crown size={10} /> Pro
+                  </span>
+                </span>
+              )}
+              desc={t('dashboard.music_v.autoplayDesc')}>
+              <select value={f.autoplay} onChange={(e) => set('autoplay', e.target.value)}
+                className="rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg">
+                <option value="off">{t('dashboard.music_v.autoplayOff')}</option>
+                <option value="aleatorio">{t('dashboard.music_v.autoplayRandom')}</option>
+                <option value="repetir">{t('dashboard.music_v.autoplayRepeat')}</option>
+              </select>
+            </Ajuste>
+          </div>
+        </Plegable>
+
+        <Plegable id="musica-volumen" emoji="🔊" titulo={t('dashboard.music_v.bloques.volumen')} sub={t('dashboard.music_v.bloques.volumenSub')}
+          resumen={`${f.volumenDefecto ?? 60}% · ${t('dashboard.music_v.bloques.max')} ${f.volumenMax ?? 100}%`}>
+          <div className={card}>
+            <Ajuste titulo={t('dashboard.music_v.defaultVolume')} desc={t('dashboard.music_v.defaultVolumeDesc', { v: f.volumenDefecto })}>
+              <input type="range" min="0" max={f.volumenMax} value={f.volumenDefecto}
+                onChange={(e) => set('volumenDefecto', Number(e.target.value))}
+                style={{ accentColor: VERDE }} className="w-40" />
+            </Ajuste>
+
+            <Ajuste titulo={t('dashboard.music_v.maxVolume')} desc={t('dashboard.music_v.maxVolumeDesc', { v: f.volumenMax })}>
+              <input type="range" min="50" max="300" value={f.volumenMax}
+                onChange={(e) => set('volumenMax', Number(e.target.value))}
+                style={{ accentColor: VERDE }} className="w-40" />
+            </Ajuste>
+          </div>
+        </Plegable>
+        </div>
       )}
 
       {/* ══ TAB MIS PLAYLISTS ══ */}

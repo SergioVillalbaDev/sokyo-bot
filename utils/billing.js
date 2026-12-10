@@ -183,6 +183,7 @@ const RANGO = { free: 0, pro: 1, agency: 2 };
 const noExiste = (e) => e?.code === 'resource_missing' || e?.statusCode === 404;
 const idDe = (x) => (typeof x === 'string' ? x : x?.id || null);
 const UN_DIA = 24 * 3600 * 1000;
+const MAX_DIAS_MANO = 3650; // tope de días al dar un plan a mano (CAL-0141)
 
 // Suscripción que Sokyo ha dado por terminada (repetida, quitada a mano o sustituida por un plan de por vida): lleva
 // `sokyoAnulada: '1'` en sus metadatos y sus avisos de Stripe ya no cambian el plan del servidor (ni para darlo ni
@@ -202,7 +203,7 @@ const MENSAJES = {
     de_por_vida: 'Este servidor ya tiene un plan para siempre: no hace falta pagar otro.',
     sin_suscripcion: 'Este servidor no tiene una suscripción que cambiar.',
     mismo_plan: 'Ya tienes ese plan.',
-    dias_invalidos: 'Los días tienen que ser 0 (para siempre) o más.',
+    dias_invalidos: 'Los días tienen que ser un número entero entre 1 y 3650 (o 0 para siempre).',
     pago_unico: 'El pago único no se puede hacer desde una suscripción: cancélala primero en «Gestionar mi suscripción».',
     cancela_al_final: 'Tu suscripción está cancelada para el final del periodo: reactívala en «Gestionar mi suscripción» antes de cambiar de plan.',
     no_disponible: 'Ese plan o periodo no está disponible todavía',
@@ -592,7 +593,8 @@ async function quitarPlanAMano(guildId, client = null, { cancelarStripe = false 
 //     `cancelarStripe` lanza `suscripcion_stripe_dias` (409); con él la cancela ya y da los días.
 // Si una cancelación falla, no cambia nada (`cancelar_fallo`). Si Stripe no responde, lo da igual y lo avisa.
 async function darPlanAMano(guildId, { plan, dias = 0 }, client = null, { cancelarStripe = false } = {}) {
-    if (!Number.isFinite(Number(dias)) || Number(dias) < 0) throw errorCobro('dias_invalidos', 400);
+    // CAL-0141: un número entero de 0 a 3650 (10 años); más días daban una fecha que no vale y un error 500.
+    if (!Number.isInteger(Number(dias)) || Number(dias) < 0 || Number(dias) > MAX_DIAS_MANO) throw errorCobro('dias_invalidos', 400);
     dias = Number(dias);
     const premiumHasta = (Number.isFinite(dias) && dias > 0) ? new Date(Date.now() + dias * UN_DIA) : null;
     let aviso = null;

@@ -9,6 +9,7 @@ import { EMBED_VACIO } from './embedDefaults';
 import { OpcionCrear } from '../CrearAlVuelo';
 import { useBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
+import EnVistazo from '../EnVistazo';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -106,6 +107,8 @@ export default function AnunciosView({ dash }) {
 
       {/* Programados */}
       <div data-help="anuncios-lista" className={card}>
+        {/* CAL-0056: cada tarjeta sale en «En esta sección» */}
+        <EnVistazo titulo={t('dashboard.anuncios_v.scheduled')} icono={CalendarClock} estado={pendientes.length ? 'on' : null} resumen={t('dashboard.vistazo.lista', { count: pendientes.length })} />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.anuncios_v.scheduled')}</h3>
         {pendientes.length === 0 ? (
           <p className="py-6 text-center text-sm italic text-muted">{t('dashboard.anuncios_v.empty')}</p>
@@ -119,6 +122,7 @@ export default function AnunciosView({ dash }) {
       {/* CAL-0047: los que ya salieron y los que no pudieron salir, aparte (sin «Editar» los enviados). */}
       {hechos.length > 0 && (
         <div data-help="anuncios-hechos" className={card}>
+          <EnVistazo titulo={t('dashboard.anuncios_v.done')} icono={Repeat} estado={hechos.some((a) => a.fallido) ? 'aviso' : null} resumen={t('dashboard.vistazo.lista', { count: hechos.length })} />
           <h3 className="mb-3 font-bold text-muted">{t('dashboard.anuncios_v.done')}</h3>
           <div className="space-y-3">
             {hechos.slice(0, 20).map((a) => fichaAnuncio(a, !!a.fallido))}
@@ -132,6 +136,7 @@ export default function AnunciosView({ dash }) {
 
       {/* Crear */}
       <div data-help="anuncios-crear" className={card}>
+        <EnVistazo titulo={t('dashboard.anuncios_v.createTitle')} icono={Pencil} resumen={t('dashboard.vistazo.nuevo')} />
         <h3 className="mb-4 font-bold text-fg">{editando ? t('dashboard.editar.edit') : t('dashboard.anuncios_v.createTitle')}</h3>
         {editando && <p className="mb-4 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.editar.editing', { n: fechaEnvio ? fecha(fechaEnvio) : '' })}</p>}
         <div className="grid gap-4 sm:grid-cols-2">

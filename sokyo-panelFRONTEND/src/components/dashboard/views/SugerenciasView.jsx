@@ -10,6 +10,7 @@ import VistaDiscord from '../VistaDiscord';
 import VentanaDiscord from '../VentanaDiscord';
 import EditorMensajePanel from '../EditorMensajePanel';
 import { PANEL_VACIO, panelDesde } from '../../../lib/panelMensaje';
+import EnVistazo from '../EnVistazo';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -85,6 +86,8 @@ export default function SugerenciasView({ dash }) {
 
       {/* Config canal */}
       <div data-help="sugerencias-config" className={card}>
+        {/* CAL-0056: cada tarjeta sale en «En esta sección» */}
+        <EnVistazo titulo={t('dashboard.sugerencias_v.config')} emoji="⚙️" />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.sugerencias_v.config')}</h3>
         <p className="mb-3 text-xs text-muted">{t('dashboard.sugerencias_v.configNote')}</p>
         <select value={canalSugs} onChange={(e) => setCanalSugs(e.target.value)} className={`${input} mb-3`}>
@@ -151,6 +154,7 @@ export default function SugerenciasView({ dash }) {
 
       {/* Cómo lo ve la gente en Discord (utils/comunidad.js: abrirModalSugerencia, construirEmbedSugerencia) */}
       <div data-help="sugerencias-previa" className={card}>
+        <EnVistazo titulo={t('dashboard.sugerencias_v.prevTitle')} icono={Eye} />
         <h3 className="font-bold text-fg">{t('dashboard.sugerencias_v.prevTitle')}</h3>
         <p className="mb-3 mt-0.5 text-xs text-muted">{t('dashboard.sugerencias_v.prevHint')}</p>
         <div className="space-y-4">
@@ -200,6 +204,7 @@ export default function SugerenciasView({ dash }) {
 
       {/* Lista */}
       <div data-help="sugerencias-lista" className={card}>
+        <EnVistazo titulo={t('dashboard.sugerencias_v.list')} icono={ThumbsUp} />
         <h3 className="mb-3 font-bold text-fg">
           {t('dashboard.sugerencias_v.list')}
           <span className="ml-2 text-sm font-normal text-muted">({filtradas.length})</span>

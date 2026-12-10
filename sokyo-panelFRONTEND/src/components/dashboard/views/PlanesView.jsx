@@ -84,7 +84,7 @@ function TierCard({ id, destacado, t, intervalo, planActual, dePorVida, pagosAct
 
 export default function PlanesView({ dash }) {
   const { t } = useTranslation();
-  const { billing, abrirPortalPago, ownerCambiarPlan, cargarEstadoBilling, configServidor, servidores, guildId } = dash;
+  const { billing, abrirPortalPago, ownerCambiarPlan, cargarEstadoBilling, servidores, guildId } = dash;
 
   const [intervalo, setIntervalo] = useState('month'); // 'month' | 'year'
   const [cargandoId, setCargandoId] = useState(''); // qué botón está en marcha
@@ -94,7 +94,8 @@ export default function PlanesView({ dash }) {
   const esOwner = !!getStaffSession()?.owner;
   const [ownerCargando, setOwnerCargando] = useState('');
   const [ownerMsg, setOwnerMsg] = useState(null);
-  const planServidor = configServidor?.plan || 'free';
+  // CAL-0095: el plan del servidor sale del estado de cobros (el que vale ahora); mientras carga, «…» (no «Free»).
+  const planServidor = billing ? ((billing.esPremium && billing.plan) || 'free') : null;
   const nombreServidor = servidores?.find((s) => s.id === guildId)?.nombre || guildId || t('dashboard.planes_v.thisServer');
 
   // CAL-0027: quitar el plan con una suscripción viva en Stripe pide confirmar que se cancele allí también (409
@@ -111,7 +112,7 @@ export default function PlanesView({ dash }) {
     setOwnerMsg(!r.ok ? { tipo: 'err', texto: r.error || t('dashboard.ownersubs_v.stripe.error') }
       : r.aviso === 'stripe_sin_respuesta' ? { tipo: 'err', texto: t('dashboard.ownersubs_v.stripe.sinRespuesta') }
         : r.aviso === 'renovacion_cancelada' ? { tipo: 'ok', texto: t('dashboard.ownersubs_v.stripe.renovacionCancelada') }
-          : { tipo: 'ok', texto: `Plan cambiado a ${plan.toUpperCase()} en ${nombreServidor}.` });
+          : { tipo: 'ok', texto: t('dashboard.planes_v.owner.hecho', { plan: t(`dashboard.planes_v.tiers.${plan}.name`), server: nombreServidor }) });
     setTimeout(() => setOwnerMsg(null), r.aviso ? 12000 : 4000);
   };
 
@@ -247,24 +248,24 @@ export default function PlanesView({ dash }) {
       {esOwner && (
         <div className="rounded-3xl border border-brand/40 bg-card p-5 shadow-soft">
           <div className="mb-1 flex items-center gap-2 font-bold text-fg">
-            <ShieldCheck size={18} className="text-brand" /> Propietario · activar plan a mano
+            <ShieldCheck size={18} className="text-brand" /> {t('dashboard.planes_v.owner.titulo')}
           </div>
           <p className="mb-3 text-sm text-muted">
-            Cambia el plan de <strong>{nombreServidor}</strong> sin pasar por Stripe (de por vida).
-            Plan actual de este servidor: <strong>{planServidor.toUpperCase()}</strong>.
+            {t('dashboard.planes_v.owner.desc', { server: nombreServidor })}{' '}
+            {t('dashboard.planes_v.owner.actual')} <strong>{planServidor ? t(`dashboard.planes_v.tiers.${planServidor}.name`) : '…'}</strong>.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={() => ownerAccion('pro')} disabled={!!ownerCargando}
               className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-50">
-              {ownerCargando === 'pro' ? <Loader2 size={15} className="animate-spin" /> : <Crown size={15} />} Activar Pro
+              {ownerCargando === 'pro' ? <Loader2 size={15} className="animate-spin" /> : <Crown size={15} />} {t('dashboard.planes_v.owner.pro')}
             </button>
             <button onClick={() => ownerAccion('agency')} disabled={!!ownerCargando}
               className="flex items-center gap-2 rounded-xl border border-line bg-bg px-4 py-2 text-sm font-semibold text-fg hover:bg-elevated disabled:opacity-50">
-              {ownerCargando === 'agency' ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />} Activar Agencia
+              {ownerCargando === 'agency' ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />} {t('dashboard.planes_v.owner.agency')}
             </button>
             <button onClick={() => ownerAccion('free')} disabled={!!ownerCargando}
               className="flex items-center gap-2 rounded-xl border border-line bg-bg px-4 py-2 text-sm font-semibold text-red-400 hover:bg-red-500/10 disabled:opacity-50">
-              Quitar (Free)
+              {t('dashboard.planes_v.owner.quitar')}
             </button>
             {ownerMsg && (
               <span className={`text-sm font-semibold ${ownerMsg.tipo === 'ok' ? 'text-green-400' : 'text-red-400'}`}>{ownerMsg.texto}</span>

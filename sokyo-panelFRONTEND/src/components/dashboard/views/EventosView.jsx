@@ -10,6 +10,7 @@ import { API_URL } from '../../../lib/api';
 import { useRelativo } from '../../../hooks/useModulo';
 import { useBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
+import EnVistazo from '../EnVistazo';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -100,6 +101,8 @@ export default function EventosView({ dash }) {
 
       {/* Próximos eventos */}
       <div data-help="eventos-proximos" className={card}>
+        {/* CAL-0056: cada tarjeta sale en «En esta sección» */}
+        <EnVistazo titulo={t('dashboard.eventos_v.upcoming')} icono={CalendarDays} estado={proximos.length ? 'on' : null} resumen={t('dashboard.vistazo.lista', { count: proximos.length })} />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.eventos_v.upcoming')}</h3>
         {proximos.length === 0 ? (
           <p className="py-6 text-center text-sm italic text-muted">{t('dashboard.eventos_v.emptyUpcoming')}</p>
@@ -163,6 +166,7 @@ export default function EventosView({ dash }) {
       {pasados.length > 0 && (
         <div className={card}>
           <h3 className="mb-3 font-bold text-muted">{t('dashboard.eventos_v.past')}</h3>
+          <EnVistazo titulo={t('dashboard.eventos_v.past')} icono={CalendarCheck} resumen={t('dashboard.vistazo.lista', { count: pasados.length })} />
           <div className="space-y-2">
             {pasados.slice(0, 5).map((e) => (
               <div key={e._id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-2.5">
@@ -185,6 +189,7 @@ export default function EventosView({ dash }) {
 
       {/* Crear evento */}
       <div data-help="eventos-crear" className={card}>
+        <EnVistazo titulo={t('dashboard.eventos_v.createTitle')} icono={Clock} resumen={t('dashboard.vistazo.nuevo')} />
         <h3 className="mb-4 font-bold text-fg">{editando ? t('dashboard.editar.edit') : t('dashboard.eventos_v.createTitle')}</h3>
         {editando && <p className="mb-4 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.editar.editing', { n: titulo })} {t('dashboard.editar.channelLocked')}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
