@@ -145,6 +145,9 @@ El dueño da **permiso expreso** para todo esto: usadlo siempre que ayude a hace
 - **Nada de datos reales**: los agentes no tienen el `.env` de la Pi ni deben pedirlo. Todo se prueba
   con el simulador (`scripts/simulador/`), MongoDB en Docker y la web pública
   (`https://dashboard.sokyo.studio`: landing, `/servidores`, `/estado`, `/novedades`, `/ayuda`).
+- **MongoDB de pruebas**: está en Docker (`sokyo-mongo`) o, si el PC no tiene Docker, en
+  `C:\sokyo\mongo` (`node mongo.js`, en una pestaña aparte). Si no responde en 127.0.0.1:27017,
+  arráncalo tú: `docker start sokyo-mongo`, o `node C:\sokyo\mongo\mongo.js` en segundo plano.
 - **Cada agente usa su propia base de datos** en el MongoDB de Docker, para no pisarse:
   `MONGO_URI=mongodb://127.0.0.1:27017/sokyo_sim_<agente>?replicaSet=rs0&directConnection=true`.
 - Si un agente puede abrir el Discord real (por ejemplo, con la extensión de Chrome), **solo en el
