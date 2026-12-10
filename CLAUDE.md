@@ -371,7 +371,7 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
-- 2.6.4 **Revisión total, tanda 2: los graves de Calidad** (tests `test/revision-{seguridad,canales,juegos,autoguardado,cobros}.test.js`):
+- 2.6.4 **Revisión total, tanda 2: los graves de Calidad** (tests `test/revision-{seguridad,canales,juegos,autoguardado}.test.js`):
   - **Rutas sensibles a mayúsculas**: `app.set('case sensitive routing', true)`, `{ caseSensitive: true }` en TODO `express.Router()` (un
     test lo exige) y 404 si el primer tramo tras `/api` lleva mayúsculas (`mayusculasEnRuta`). Archivos subidos: `rutaSubida` (utils/embeds.js).
   - `rolStaffId` (rol de soporte, da entrada al panel): solo admins, sin @everyone/gestionados, alerta, no se deshace ni se importa.
@@ -381,10 +381,7 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   - Casino: `topeVuelta`/`vueltaDe`/`VUELTA_MAX` (utils/casinoNucleo.js; copia `VUELTA_MAX` en lib/casino.js): RTP con vuelta ≤ 99 %,
     0 en juegos de grupo. Cuidados sin efecto («espera», «contento», «lleno») no cuentan nada. Granja: XP del pase solo con ≥1 h (`HORAS_PASE`).
   - Autoguardado: `lib/origenCambio.js` (`esCambioDelServidor`) decide si un cambio es de la persona o del servidor.
-  - Cobros: `billing.cambiarPlan` + `POST /api/billing/cambiar-plan` (solo quien pagó, el dueño o un propietario; subir SOLO por el
-    portal de Stripe, por API solo bajadas; repetidas que se cuelan → canceladas y reembolsadas); checkout
-    con suscripción viva → 409 `ya_suscrito`; eventos de otra suscripción no cambian el plan (`soloSuscripcion`); `quitarPlanAMano` pide
-    confirmar y cancela en Stripe. Referidos: solo humanos con cuenta ≥30 días, dueño ≥30 días, 2 premios de Pro cada 30 días (luego oro).
+  - Cobros y referidos (CAL-0008/0009/0027): a medias, guardados aparte (commit `cddef5b` de la rama `revision-total`), sin desplegar.
 - 2.6.3 **Revisión total, tanda 1** (informes en la rama `revision-informes`; tests en `test/revision-web.test.js`):
   - `scripts/demo-panel/demo.js`: la API y el panel de verdad con el Discord simulado, MongoDB local y sesiones de staff de
     prueba (dueño, propietario del bot, moderador). Servidor de ejemplo Pro lleno de datos. Ver su `README.md`.

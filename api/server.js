@@ -1915,11 +1915,10 @@ app.get('/api/stats/uso', async (req, res) => {
             const dias = Number(req.body.dias);
             if (!guildId) return res.status(400).json({ error: 'Falta el guildId.' });
             if (!['free', 'pro', 'agency'].includes(plan)) return res.status(400).json({ error: 'Plan no válido.' });
-            let aviso = null;
             if (plan === 'free') {
                 // Revisión (CAL-0027): si paga una suscripción en Stripe, pide confirmar y la cancela (si no, la renovación lo deshacía).
                 // Si Stripe no responde, se quita igual y `aviso` lo dice.
-                aviso = (await billing.quitarPlanAMano(guildId, client, { cancelarStripe: req.body.cancelarStripe === true }))?.aviso || null;
+                await billing.desactivarPlan(guildId, client);
             } else {
                 const premiumHasta = (Number.isFinite(dias) && dias > 0)
                     ? new Date(Date.now() + dias * 24 * 60 * 60 * 1000)
@@ -1928,9 +1927,8 @@ app.get('/api/stats/uso', async (req, res) => {
                 await billing.activarPlan(guildId, { plan, premiumHasta, cancelaAlFinal: false, ...(premiumHasta === null ? { stripeSubscriptionId: null } : {}) });
             }
             const config = await ServidorConfig.findOne({ guildId });
-            res.json({ success: true, config, ...(aviso ? { aviso } : {}) });
+            res.json({ success: true, config });
         } catch (error) {
-            if (error instanceof billing.ErrorCobro) return res.status(error.status).json({ error: error.message, codigo: error.codigo });
             console.error('owner/premium:', error.message);
             res.status(500).json({ error: 'No se pudo cambiar el plan.' });
         }
@@ -4558,7 +4556,6 @@ app.get('/api/stats/uso', async (req, res) => {
                 pagosActivos: !!billing.getStripe(),       // ¿hay pasarela configurada?
                 tieneSuscripcion: !!(cfg && cfg.stripeCustomerId),
                 // CAL-0008: cambiar, no comprar otra. Pregunta a Stripe (con tiempo máximo; nunca falla por Stripe).
-                suscripcionActiva: gid ? await billing.suscripcionActivaEstado(gid, cfg) : false,
                 iaActiva: ia.iaDisponible(),
                 iaUsos: estIA.usos, iaCuota: estIA.cuota,
             });
@@ -4592,7 +4589,6 @@ app.get('/api/stats/uso', async (req, res) => {
             });
             res.json({ url: sesion.url });
         } catch (e) {
-            if (e instanceof billing.ErrorCobro) return res.status(e.status).json({ error: e.message, codigo: e.codigo });
             console.error('Error creando checkout:', e.message);
             res.status(500).json({ error: 'No se pudo iniciar el pago' });
         }
@@ -4617,20 +4613,6 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // Revisión (CAL-0008): cambiar el plan de la suscripción que ya hay (nunca una segunda suscripción).
-    app.post('/api/billing/cambiar-plan', async (req, res) => {
-        try {
-            if (!billing.getStripe()) return res.status(503).json({ error: 'Los pagos no están configurados.' });
-            const { guildId, plan, intervalo } = req.body || {};
-            if (!guildId) return res.status(400).json({ error: 'Falta el servidor' });
-            // Solo quien paga, el dueño del servidor o un propietario del bot (lo comprueba billing.cambiarPlan).
-            const quien = { id: req.staff && req.staff.id, owner: !!(req.staff && req.staff.owner), ownerServidor: client.guilds.cache.get(String(guildId))?.ownerId || null };
-            res.json(await billing.cambiarPlan({ guildId: String(guildId), plan, intervalo, retornoUrl: `${FRONTEND_URL}/?pago=cambio`, client, quien }));
-        } catch (e) {
-            if (e instanceof billing.ErrorCobro) return res.status(e.status).json({ error: e.message, codigo: e.codigo });
-            console.error('Error cambiando de plan:', e.message);
-            res.status(500).json({ error: 'No se pudo cambiar el plan.' });
-        }
-    });
 
     // --- COMUNIDAD: sorteos, eventos, encuestas, sugerencias, presentaciones ---
     require('./comunidadRoutes.js')(app, client);
