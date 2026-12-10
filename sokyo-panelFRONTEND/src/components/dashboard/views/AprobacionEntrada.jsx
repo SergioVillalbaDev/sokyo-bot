@@ -13,6 +13,7 @@ import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import VistaDiscord from '../VistaDiscord';
+import i18nPanel from '../../../i18n';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -117,7 +118,7 @@ export default function AprobacionEntrada({ dash, rolAccesoId, sinTitulo = false
     rechazo: <VistaDiscord texto={form.mensajeRechazo.trim() || RECHAZO_FABRICA[idiomaBot]} variables={variables} />,
     aceptada: <VistaDiscord texto={form.mensajeAceptada.trim() || ACEPTADA_FABRICA[idiomaBot]} variables={variables} />,
   };
-  const fecha = (d) => new Date(d).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+  const fecha = (d) => new Date(d).toLocaleString(i18nPanel.language, { dateStyle: 'short', timeStyle: 'short' });
   const pendientes = lista?.pendientes || [];
   // Las ya revisadas aquí siguen a la vista con su resultado (al recargar dejan de
   // estar pendientes y, si no, el «✅ Aceptada» se iba con ellas).

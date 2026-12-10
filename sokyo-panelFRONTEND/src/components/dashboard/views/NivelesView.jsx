@@ -278,7 +278,7 @@ export default function NivelesView({ dash }) {
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={guardar} disabled={guardando} className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
+          <button onClick={guardar} disabled={guardando} className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
             <Save size={16} /> {guardando ? t('dashboard.niveles_v.saving') : t('dashboard.niveles_v.save')}
           </button>
           <EstadoAutoguardado estado={autoguardado} />
@@ -348,7 +348,7 @@ export default function NivelesView({ dash }) {
           )}
 
           <div className="mt-4 flex items-center gap-3">
-            <button onClick={guardarCatalogo} disabled={guardandoCat} className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
+            <button onClick={guardarCatalogo} disabled={guardandoCat} className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
               <Save size={16} /> {guardandoCat ? t('dashboard.niveles_v.catSaving') : t('dashboard.niveles_v.catSave')}
             </button>
             {guardadoCat && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.niveles_v.catSaved')}</span>}

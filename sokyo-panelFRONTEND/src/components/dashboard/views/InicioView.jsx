@@ -17,6 +17,7 @@ import AsistenteInicio from '../AsistenteInicio';
 import InstalacionGuiada, { TarjetaInstalacion } from '../InstalacionGuiada';
 import AvisoIdiomaBot from '../AvisoIdiomaBot';
 import { cn } from '../../../lib/cn';
+import i18nPanel from '../../../i18n';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const esOwner = !!getStaffSession()?.owner;
@@ -139,7 +140,8 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade }) {
       <AvisoIdiomaBot key={guildId} dash={dash} ocultable />
 
       {/* Setup rápido (1.11.0): deja el bot funcionando con unas preguntas */}
-      <TarjetaInstalacion onAbrir={() => { dash.cargarCanales?.(); dash.cargarRoles?.(); setSetupAbierto(true); }} />
+      {/* Solo administradores (la API lo exige): antes quien no lo era hacía los 7 pasos para fallar al final. */}
+      {dash.esAdmin !== false && <TarjetaInstalacion onAbrir={() => { dash.cargarCanales?.(); dash.cargarRoles?.(); setSetupAbierto(true); }} />}
       {/* Centro de funciones (1.26.0): todo lo que hace Sokyo, en tarjetas */}
       <button type="button" onClick={() => setActiveTab('funciones')}
         className="sk-foco group flex w-full items-center gap-4 rounded-3xl border border-line bg-card p-4 text-left shadow-soft transition-colors hover:border-brand/50">
@@ -158,7 +160,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade }) {
       <AsistenteInicio
         guildId={guildId} estadoModulos={estadoModulos} configServidor={configServidor} setActiveTab={setActiveTab}
         permitido={(tab) => { const u = ubicacion(tab); return !!u && itemVisible(u.item, misPermisos) && !bloqueadoPorPlan(u.item, esPremium, esOwner); }}
-        onActivado={() => dash.recargarSeccion?.({ soloDatos: true })}
+        onActivado={() => dash.recargarSeccion?.({ soloDatos: true })} puedeActivar={dash.esAdmin !== false}
       />
 
       {/* 1 · Cifras */}
@@ -187,7 +189,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade }) {
           nota={ping == null ? t('dashboard.inicio_v.latencyUnknown') : ping < 200 ? t('dashboard.inicio_v.latencyGood') : t('dashboard.inicio_v.latencySlow')} />
         <MiniDato icono={HardDrive} color="#a78bfa" titulo={t('dashboard.inicio_v.memory')} valor={`${memoria.porcentaje}%`} barra={memoria.porcentaje}
           nota={t('dashboard.inicio_v.memoryOf', { used: memoria.usadoMB, quota: memoria.cuotaMB })}
-          extra={<span className="hidden sm:inline-flex"><Badge color={esPremium ? 'var(--warning)' : undefined}>{esPremium ? t('dashboard.plan.premiumShort') : t('dashboard.plan.freeShort')}</Badge></span>} />
+          extra={esPremium === null ? null : <span className="hidden sm:inline-flex"><Badge color={esPremium ? 'var(--warning)' : undefined}>{esPremium ? t('dashboard.plan.premiumShort') : t('dashboard.plan.freeShort')}</Badge></span>} />
         <MiniDato icono={ScrollText} color="#34d399" titulo={t('dashboard.inicio_v.logsCap')} valor={logsRegistrados.length} barra={logsPct}
           nota={`${t('dashboard.inicio_v.of', { limit: limiteLogs })} · ${t('dashboard.inicio_v.logsStored')}`} />
         <MiniDato icono={Smile} color="#fbbf24" titulo={t('dashboard.inicio_v.satisfaction')} valor={csatMedio ? `${csatMedio.toFixed(1)} / 5` : '–'} barra={csatPct}
@@ -327,7 +329,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade }) {
                 <div key={i} className="flex items-center gap-3 rounded-xl px-2 py-2">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: log.color || '#888', boxShadow: `0 0 8px ${log.color || '#888'}` }} />
                   <span className="min-w-0 flex-1 truncate text-sm text-fg">{log.accion} · <span className="text-muted">{log.usuario}</span></span>
-                  <span className="shrink-0 text-xs text-muted">{new Date(log.fecha).toLocaleDateString()}</span>
+                  <span className="shrink-0 text-xs text-muted">{new Date(log.fecha).toLocaleDateString(i18nPanel.language)}</span>
                 </div>
               ))}
             </div>

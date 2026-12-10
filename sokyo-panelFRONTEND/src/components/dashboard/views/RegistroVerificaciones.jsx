@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NotebookPen, RefreshCw, UserPlus, Loader2, Check, AlertTriangle } from 'lucide-react';
+import i18nPanel from '../../../i18n';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -60,7 +61,7 @@ export default function RegistroVerificaciones({ dash, sinTitulo = false }) {
   };
 
   const semana = datos?.semana || {};
-  const fecha = (d) => new Date(d).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+  const fecha = (d) => new Date(d).toLocaleString(i18nPanel.language, { dateStyle: 'short', timeStyle: 'short' });
   const detalle = (e) => (DETALLES.includes(e.detalle) ? t(`dashboard.verif_v.reg.det_${e.detalle}`) : e.detalle);
 
   return (

@@ -21,10 +21,11 @@ export function CabeceraTarjeta({ icono: Icono, titulo, activo, onActivo, extra,
       <div className="flex items-center gap-3">
         {extra}
         {onActivo && (
-          <label className="flex items-center gap-2 text-sm font-semibold text-muted">
-            {t('dashboard.crec_v.enable')}
-            <Toggle checked={!!activo} onChange={onActivo} />
-          </label>
+          <span className="flex items-center gap-2 text-sm font-semibold text-muted">
+            {/* El texto dice cómo está AHORA (antes ponía «Activado» también apagado). */}
+            <span aria-hidden="true" className={activo ? 'text-success' : ''}>{t(activo ? 'dashboard.crec_v.encendido' : 'dashboard.crec_v.apagado')}</span>
+            <Toggle checked={!!activo} onChange={onActivo} etiqueta={typeof titulo === 'string' ? titulo : undefined} />
+          </span>
         )}
       </div>
     </div>

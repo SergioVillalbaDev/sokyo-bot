@@ -16,7 +16,8 @@ import { PANEL_VACIO, panelDesde } from '../../../lib/panelMensaje';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
-const miniSelect = 'rounded-xl border border-line bg-bg px-2 py-1.5 text-xs text-fg focus:border-brand focus:outline-none';
+// max-w-full + min-w-0 del contenedor: en el móvil, una pregunta larga estiraba el desplegable fuera de la tarjeta (PRB-0109).
+const miniSelect = 'max-w-full truncate rounded-xl border border-line bg-bg px-2 py-1.5 text-xs text-fg focus:border-brand focus:outline-none';
 
 const TIPOS = ['texto', 'numero', 'seleccion'];
 
@@ -388,7 +389,7 @@ export default function PresentacionesView({ dash }) {
                 <div key={f.id} className="rounded-2xl border border-warning/30 bg-warning/5 p-4">
                   <div className="flex items-start gap-2">
                     <AlertTriangle size={15} className="mt-0.5 shrink-0 text-warning" />
-                    <div className="flex-1 space-y-3">
+                    <div className="min-w-0 flex-1 space-y-3">
 
                       {/* Condición: Si [campo] [operador] [valor] */}
                       <div className="flex flex-wrap items-center gap-2">
@@ -543,7 +544,7 @@ export default function PresentacionesView({ dash }) {
           type="button"
           onClick={guardar}
           disabled={guardando}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           <Check size={16} />
           {guardando ? t('dashboard.presentaciones_v.saving') : t('dashboard.presentaciones_v.save')}

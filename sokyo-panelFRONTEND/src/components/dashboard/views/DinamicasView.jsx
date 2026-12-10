@@ -311,7 +311,7 @@ export default function DinamicasView({ dash }) {
                       type="button"
                       onClick={() => guardar(dyn)}
                       disabled={st === 'saving'}
-                      className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
+                      className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
                     >
                       <Save size={15} /> {st === 'saving' ? t('dashboard.dinamicas_v.saving') : t('dashboard.dinamicas_v.save')}
                     </button>
@@ -469,7 +469,7 @@ function TriviaBanco({ dash }) {
             type="button"
             onClick={crear}
             disabled={estado === 'saving' || !pregunta.trim() || opciones.filter((o) => o.trim()).length < 2}
-            className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-on-brand disabled:opacity-50"
           >
             <Plus size={13} /> {t('dashboard.dinamicas_v.triviaAdd')}
           </button>

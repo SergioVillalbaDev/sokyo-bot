@@ -72,7 +72,7 @@ export default function BackupView({ dash }) {
             type="button"
             onClick={exportar}
             disabled={!configServidor}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download size={16} /> {t('dashboard.backup_v.exportBtn')}
           </button>
@@ -110,7 +110,7 @@ export default function BackupView({ dash }) {
               {otros.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
             </select>
             <button type="button" onClick={copiar} disabled={!destino || copiando || !configServidor}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+              className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
               {copiando ? <Loader2 size={16} className="animate-spin" /> : <Copy size={16} />} {t('dashboard.backup_v.copyBtn')}
             </button>
           </div>

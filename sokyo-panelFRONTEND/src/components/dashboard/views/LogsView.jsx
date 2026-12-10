@@ -84,7 +84,7 @@ function AjustesLogs({ dash }) {
           <VistaDiscord embed={{ autor: `${t('dashboard.logs_v.prevAction')} · ${t('dashboard.logs_v.prevCategory')}`, descripcion: t('dashboard.logs_v.prevDetails'), color: '#3498db', campos: [{ nombre: 'User', valor: 'alex' }] }} />
         </div>
         <div className="mt-3 flex items-center gap-3">
-          <button onClick={guardarCanal} className="flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90">
+          <button onClick={guardarCanal} className="flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand transition-opacity hover:opacity-90">
             <Save size={15} /> {t('dashboard.mod_v.save')}
           </button>
           {guardado && <span className="flex items-center gap-1.5 text-xs font-semibold text-success"><Check size={14} /> {t('dashboard.mod_v.saved')}</span>}
@@ -138,7 +138,7 @@ export default function LogsView({ dash }) {
         <div className="w-full sm:w-64">
           <div className="mb-1.5 flex items-center justify-between text-xs">
             <span className="text-muted">{t('dashboard.logs_v.capacity')} <strong className="text-fg">{logsRegistrados.length} / {limiteLogs}</strong></span>
-            {esPremium ? (
+            {esPremium === null ? null : esPremium ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-400">
                 <Crown size={12} /> {t('dashboard.plan.premiumShort')}
               </span>

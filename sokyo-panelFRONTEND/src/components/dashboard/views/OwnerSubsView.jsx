@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Crown, RefreshCw, Search, Check, Loader2, Infinity as InfinityIcon, ShieldCheck } from 'lucide-react';
 import { Card } from '../../ui/primitives';
 import { getStaffSession } from '../../../lib/api';
+import i18nPanel from '../../../i18n';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/50';
@@ -66,7 +67,7 @@ function FilaServidor({ s, onAplicar }) {
             : !s.activo
               ? <span className="text-red-400">{t('dashboard.ownersubs_v.expired')}</span>
               : caduca
-                ? <span className={restantes <= 7 ? 'text-amber-400' : 'text-green-400'}>{t('dashboard.ownersubs_v.expires', { date: caduca.toLocaleDateString(), n: restantes })}</span>
+                ? <span className={restantes <= 7 ? 'text-amber-400' : 'text-green-400'}>{t('dashboard.ownersubs_v.expires', { date: caduca.toLocaleDateString(i18nPanel.language), n: restantes })}</span>
                 : <span className="inline-flex items-center gap-1 text-green-400"><InfinityIcon size={12} /> {t('dashboard.ownersubs_v.lifetime')}</span>}
           {s.cancelaAlFinal && <span className="text-amber-400"> · {t('dashboard.ownersubs_v.cancelsAtEnd')}</span>}
         </div>
@@ -88,7 +89,7 @@ function FilaServidor({ s, onAplicar }) {
           </div>
         )}
         <button onClick={aplicar} disabled={cargando}
-          className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+          className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-50">
           {cargando ? <Loader2 size={14} className="animate-spin" /> : ok ? <Check size={14} /> : null}
           {ok ? t('dashboard.ownersubs_v.done') : t('dashboard.ownersubs_v.apply')}
         </button>

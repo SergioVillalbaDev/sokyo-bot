@@ -305,7 +305,7 @@ export default function EventosView({ dash }) {
             type="button"
             onClick={crear}
             disabled={estado === 'creando' || !titulo || !canalId || !fechaInicio}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CalendarDays size={16} />
             {estado === 'creando' ? t('dashboard.eventos_v.creating') : editando ? t('dashboard.editar.save') : t('dashboard.eventos_v.create')}

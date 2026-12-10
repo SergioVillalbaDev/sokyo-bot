@@ -200,13 +200,18 @@ export function ubicacion(tab) {
   return null;
 }
 
+// ¿Existe esta sección? (PRB-0071: una dirección con una sección inventada enseñaba las claves de
+// los textos en crudo.) Inicio y el Centro de funciones no están en el menú.
+export const tabConocida = (tab) => tab === 'inicio' || tab === 'funciones' || !!ubicacion(tab);
+
 // ¿Puede ver este ítem? Propietario: todo. Si no, según su área de permisos.
 // `soloOwner` (2.5.3): solo para los propietarios del bot (p. ej. el perfil del bot), aunque estén en otro grupo.
 export const itemVisible = (item, permisos) => (!item.soloOwner || !!getStaffSession()?.owner)
   && (!item.area || !permisos || permisos[item.area] !== false);
 
 // ¿Está bloqueado por el plan? (función de pago en un servidor Free; el propietario lo ve todo).
-export const bloqueadoPorPlan = (item, esPremium, esOwner) => !!item.premium && !esPremium && !esOwner;
+// `esPremium === null` = aún cargando: no se bloquea (nunca tratar «cargando» como Free).
+export const bloqueadoPorPlan = (item, esPremium, esOwner) => !!item.premium && esPremium === false && !esOwner;
 
 // Modo sencillo (1.26.0): el menú enseña solo lo que usa casi todo el mundo. Lo demás sigue
 // en «Ver todas las secciones», en el buscador (Ctrl K) y en el Centro de funciones.

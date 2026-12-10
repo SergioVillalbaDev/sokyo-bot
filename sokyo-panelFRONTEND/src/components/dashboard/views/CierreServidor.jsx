@@ -88,7 +88,7 @@ export default function CierreServidor({ dash, sinTitulo = false }) {
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" disabled={ocupado || !estado.rolAccesoExiste || !estado.canalVerificacionExiste} onClick={() => accion('cerrar')}
-              className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+              className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
               {ocupado ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} />} {estado.cerrado ? t('dashboard.verif_v.lock.reapply') : t('dashboard.verif_v.lock.close')}
             </button>
             {estado.cerrado && (

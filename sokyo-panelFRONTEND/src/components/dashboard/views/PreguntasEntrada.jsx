@@ -83,7 +83,7 @@ export default function PreguntasEntrada({ dash, rolAccesoId, sinTitulo = false 
           {preguntas.length === 0 && (
             <div className="rounded-2xl border border-dashed border-line p-4 text-center">
               <p className="text-sm text-muted">{t('dashboard.verif_v.q.empty')}</p>
-              <button type="button" onClick={usarEjemplo} className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-gradient-brand px-3 py-2 text-xs font-bold text-white">
+              <button type="button" onClick={usarEjemplo} className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-gradient-brand px-3 py-2 text-xs font-bold text-on-brand">
                 <Sparkles size={14} /> {t('dashboard.verif_v.q.useExample')}
               </button>
             </div>

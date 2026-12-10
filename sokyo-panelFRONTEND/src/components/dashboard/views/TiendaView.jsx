@@ -52,7 +52,7 @@ export default function TiendaView({ dash }) {
 
       <div data-help="tienda-productos" className={tarjeta}>
         <CabeceraTarjeta icono={ShoppingBag} titulo={t('dashboard.tienda_v.products')} extra={
-          <button type="button" onClick={anadir} disabled={productos.length >= tope} className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"><Plus size={15} /> {t('dashboard.tienda_v.add')}</button>
+          <button type="button" onClick={anadir} disabled={productos.length >= tope} className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-1.5 text-sm font-semibold text-on-brand disabled:opacity-50"><Plus size={15} /> {t('dashboard.tienda_v.add')}</button>
         } />
         {esPremium === false && productos.length >= tope && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-fg">
