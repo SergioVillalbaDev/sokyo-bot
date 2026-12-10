@@ -81,7 +81,9 @@ async function reclamarDaily(guildId, discordId) {
     total += extraCompa;
     // 1.32.0: evento de temporada (más oro) y regalos por racha (tickets de sobres/cofres gratis).
     // 2.0.0: el clan campeón de la semana pasada cobra un 15 % más.
-    const campeon = await require('../models/Clan.js').exists({ guildId, miembros: discordId, campeonHasta: { $gt: ahora } }).catch(() => null);
+    // 2.6.5 (CAL-0032): solo quien ya estaba en el clan cuando ganó (con la antigüedad mínima), no quien entra después.
+    const clanCampeon = await require('../models/Clan.js').findOne({ guildId, miembros: discordId, campeonHasta: { $gt: ahora } }).select('campeonHasta entradas').lean().catch(() => null);
+    const campeon = clanCampeon && require('./clanes.js').cobraPremio(clanCampeon, discordId, new Date(new Date(clanCampeon.campeonHasta).getTime() - 7 * 86400000));
     const extraClan = campeon ? Math.round((base + bonus + jackpot) * 0.15) : 0;
     total += extraClan;
     const evento = require('./eventos.js').eventoActivo(ahora.getTime());
@@ -94,7 +96,7 @@ async function reclamarDaily(guildId, discordId) {
     const bienvenida = !u.ultimoDaily && !regalo && cfgS?.casino?.activo && cfgS?.casino?.cofres !== false;
     if (bienvenida) regalo = 'cofre_basico';
     // Sin cartas de anime en el servidor, un sobre no sirve: va un cofre.
-    if (regalo && regalo.startsWith('sobre') && !cfgS?.compis?.anime) regalo = regalo === 'sobre_brillante' ? 'cofre_epico' : 'cofre_basico';
+    if (regalo) regalo = require('./paseNucleo.js').ticketParaServidor(regalo, cfgS);
 
     // Puerta atómica: solo se aplica si `ultimoDaily` sigue siendo el mismo que
     // acabamos de leer. Si dos /daily llegan a la vez (doble clic, reintento de
@@ -129,4 +131,4 @@ function en(guildId) {
     };
 }
 
-module.exports = { en, HORAS_DAILY, HORAS_RACHA, Monedero: Usuario };
+module.exports = { en, HORAS_DAILY, HORAS_RACHA, REGALOS_RACHA, Monedero: Usuario };

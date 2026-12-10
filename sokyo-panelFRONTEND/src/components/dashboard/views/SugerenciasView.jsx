@@ -134,7 +134,7 @@ export default function SugerenciasView({ dash }) {
           type="button"
           onClick={guardar}
           disabled={guardando}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {guardando ? '...' : t('dashboard.sugerencias_v.save')}
         </button>

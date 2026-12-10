@@ -318,7 +318,7 @@ export default function EncuestasView({ dash }) {
             type="button"
             onClick={crear}
             disabled={estado === 'creando' || !pregunta || opciones.filter((o) => o.trim()).length < 2 || !canalId || !fechaFin}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <BarChart2 size={16} />
             {estado === 'creando' ? t('dashboard.encuestas_v.creating') : editando ? t('dashboard.editar.save') : t('dashboard.encuestas_v.create')}

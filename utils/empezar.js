@@ -8,6 +8,11 @@ const P = require('./compisNucleo.js');
 const G = require('./granjaNucleo.js');
 const { t } = require('./i18n.js');
 
+// Los días de racha con regalo (de economia.REGALOS_RACHA: 3, 7, 14, 21 y 30), en palabras.
+function diasRegalo(idioma) {
+    const d = Object.keys(require('./economia.js').REGALOS_RACHA || {}).map(Number).sort((a, b) => a - b);
+    return d.length > 1 ? `${d.slice(0, -1).join(', ')} ${t(idioma, 'y', 'and')} ${d.at(-1)}` : String(d[0] || '');
+}
 const fmt = (n, idioma) => Math.floor(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
 const HORA = 3600000;
 
@@ -19,7 +24,8 @@ function siguientePaso({ usuario = {}, col = null, cfg = null, ahora = Date.now(
     const mascotas = col?.mascotas || [];
     const cofres = cfg?.casino?.activo && cfg?.casino?.cofres !== false;
     const cartas = !!cfg?.compis?.anime;
-    const tickets = Object.entries(col?.tickets || {}).filter(([, v]) => v > 0);
+    // 2.6.5 (CAL-0037): solo los tickets que se pueden abrir aquí (un sobre sin cartas de anime dejaba el paso atascado).
+    const tickets = Object.entries(col?.tickets || {}).filter(([k, v]) => v > 0 && require('./paseNucleo.js').ticketUsable(k, cfg));
     if (diarioListo) return { id: 'diario' };
     // 2.0.1: sin mascotas pero con un cofre gratis (bienvenida, voto, racha): lo primero es abrirlo.
     const cofreGratis = tickets.find(([k]) => k.startsWith('cofre_'));
@@ -135,7 +141,7 @@ function textoTema(tema, idioma, cfg) {
         rutina: [
             '⏱️ **Si solo tienes 5 minutos al día:**',
             '',
-            '1️⃣ `/diario` → oro gratis (y un regalo a los 3, 7, 14 y 30 días seguidos).',
+            `1️⃣ \`/diario\` → oro gratis (y un regalo a los ${diasRegalo('es')} días seguidos).`,
             '2️⃣ `/mascotas granja` → **Recoger**.',
             '3️⃣ `/compi` → 🍖 🎾 🤗 a tu mascota, un minijuego 🎮 y mándala de **expedición** 🧭.',
             '4️⃣ Tus 3 ataques al **jefe de la semana** (`/jugar combate jefe`) y un piso de la **torre**.',
@@ -224,7 +230,7 @@ function textoTema(tema, idioma, cfg) {
         rutina: [
             '⏱️ **If you only have 5 minutes a day:**',
             '',
-            '1️⃣ `/daily` → free gold (and a gift at 3, 7, 14 and 30 days in a row).',
+            `1️⃣ \`/daily\` → free gold (and a gift at ${diasRegalo('en')} days in a row).`,
             '2️⃣ `/pets farm` → **Collect**.',
             '3️⃣ `/companion` → 🍖 🎾 🤗 your pet, a minigame 🎮 and send it on an **expedition** 🧭.',
             '4️⃣ Your 3 attacks on the **weekly boss** (`/games fight boss`) and a **tower** floor.',
@@ -243,7 +249,10 @@ function pasoUI(paso, userId, idioma) {
     switch (paso.id) {
     case 'diario': return { texto: t(idioma, '🪙 **Reclama tu oro gratis de hoy.** Es lo primero cada día.', '🪙 **Claim today’s free gold.** It’s the first thing every day.'), boton: b(`emp:diario:${userId}`, '🪙', 'Reclamar oro gratis', 'Claim free gold') };
     case 'primerCofre': return { texto: t(idioma, `🎁 **Consigue tu primera mascota.** Un cofre básico cuesta 🪙 ${fmt(K.COFRES.basico.precio, idioma)} y ya los tienes.`, `🎁 **Get your first pet.** A basic chest costs 🪙 ${fmt(K.COFRES.basico.precio, idioma)} and you have it.`), boton: b('cof_otro:basico', '📦', 'Abrir mi primer cofre', 'Open my first chest') };
-    case 'ahorrar': return { texto: t(idioma, `🪙 **Te faltan 🪙 ${fmt(paso.falta, idioma)} para tu primer cofre de mascota.** El atajo: **/votar** te da un cofre básico gratis (y oro) hoy mismo. Si no, el /diario de mañana o la tirada gratis del casino.`, `🪙 **You need 🪙 ${fmt(paso.falta, idioma)} more for your first pet chest.** The shortcut: **/vote** gives you a free basic chest (and gold) today. Otherwise, tomorrow’s /daily or the casino’s free spin.`), boton: b(`emp:tema:casino:${userId}`, '🎰', 'Ver la tirada gratis', 'See the free spin', ButtonStyle.Primary) };
+    // CAL-0040: el atajo de votar solo si top.gg está configurado (si no, votar no da nada).
+    case 'ahorrar': return { texto: require('./votos.js').webhookConfigurado()
+        ? t(idioma, `🪙 **Te faltan 🪙 ${fmt(paso.falta, idioma)} para tu primer cofre de mascota.** El atajo: **/votar** te da un cofre básico gratis (y oro) hoy mismo. Si no, el /diario de mañana o la tirada gratis del casino.`, `🪙 **You need 🪙 ${fmt(paso.falta, idioma)} more for your first pet chest.** The shortcut: **/vote** gives you a free basic chest (and gold) today. Otherwise, tomorrow’s /daily or the casino’s free spin.`)
+        : t(idioma, `🪙 **Te faltan 🪙 ${fmt(paso.falta, idioma)} para tu primer cofre de mascota.** Consíguelo con el /diario de mañana o la tirada gratis del casino.`, `🪙 **You need 🪙 ${fmt(paso.falta, idioma)} more for your first pet chest.** Get it with tomorrow’s /daily or the casino’s free spin.`), boton: b(`emp:tema:casino:${userId}`, '🎰', 'Ver la tirada gratis', 'See the free spin', ButtonStyle.Primary) };
     case 'sinCofres': return { texto: t(idioma, '🐾 Aquí los cofres de mascotas están apagados. Pide a un admin que active el casino y los cofres en el panel.', '🐾 Pet chests are off here. Ask an admin to turn on the casino and chests in the panel.'), boton: null };
     case 'cofreGratis': return { texto: t(idioma, '🎁 **¡Tienes un cofre gratis!** Ábrelo y conoce a tu primera mascota.', '🎁 **You have a free chest!** Open it and meet your first pet.'), boton: b(`pse:tk:${paso.clave}:${userId}`, '📦', 'Abrir mi cofre gratis', 'Open my free chest', ButtonStyle.Success) };
     case 'tickets': return { texto: t(idioma, '🎫 **¡Tienes tickets gratis del pase!** Ábrelos: no cuestan nada.', '🎫 **You have free pass tickets!** Open them: they cost nothing.'), boton: b(`pse:abrir:${userId}`, '🎟️', 'Ver mis tickets', 'See my tickets') };

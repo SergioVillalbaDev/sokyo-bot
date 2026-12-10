@@ -119,7 +119,7 @@ export default function FuncionesView({ dash, onRequestUpgrade }) {
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {items.map((it) => {
                 const bloqueado = bloqueadoPorPlan(it, esPremium, esOwner);
-                const puedeActivar = it.estado === false && ACTIVABLE[it.tab] && !bloqueado;
+                const puedeActivar = it.estado === false && ACTIVABLE[it.tab] && !bloqueado && dash.esAdmin !== false;
                 return (
                   <div key={it.tab} className={`flex flex-col rounded-2xl border bg-card p-4 transition-colors ${it.estado ? 'border-success/40' : 'border-line'}`}>
                     <div className="flex items-start gap-3">

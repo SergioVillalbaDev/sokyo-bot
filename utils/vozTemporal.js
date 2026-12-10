@@ -442,6 +442,24 @@ async function reclamar(interaction) {
     return reply(interaction, t(cfg, '👑 ¡Ahora eres el dueño de este canal!', '👑 You’re now the owner of this channel!'));
 }
 
+// Renombres de cada sala en los últimos 10 min (Discord deja 2; CAL-0045).
+const VENTANA_RENOMBRE = 10 * 60 * 1000;
+const renombres = new Map();
+function recientes(canalId, ahora = Date.now()) {
+    const lista = (renombres.get(canalId) || []).filter((x) => ahora - x < VENTANA_RENOMBRE);
+    if (lista.length) renombres.set(canalId, lista); else renombres.delete(canalId);
+    return lista;
+}
+// null si se puede renombrar ya; si no, cuándo (ms).
+function renombreLibreEn(canalId, ahora = Date.now()) {
+    const lista = recientes(canalId, ahora);
+    return lista.length >= 2 ? lista[lista.length - 2] + VENTANA_RENOMBRE : null;
+}
+function apuntarRenombre(canalId, ahora = Date.now()) {
+    renombres.set(canalId, [...recientes(canalId, ahora), ahora]);
+    if (renombres.size > 5000) renombres.clear();
+}
+
 // Abre un modal para renombrar / límite / bitrate.
 function abrirModal(interaction, accion, titulo, placeholder, estilo) {
     const modal = new ModalBuilder().setCustomId(`vt_modal:${accion}`).setTitle(titulo);
@@ -463,10 +481,27 @@ async function manejarModal(interaction) {
     if (accion === 'renombrar') {
         const nombre = valor.slice(0, 100);
         if (!nombre) return reply(interaction, t(cfg, '⚠️ El nombre no puede estar vacío.', '⚠️ The name can’t be empty.'));
-        await ctx.canal.setName(nombre).catch(() => {});
+        if (nombre === ctx.canal.name) return reply(interaction, t(cfg, `✏️ El canal ya se llama **${nombre}**.`, `✏️ The channel is already called **${nombre}**.`));
+        // CAL-0045: Discord solo deja renombrar un canal 2 veces cada 10 min y retiene el 3.º (pasaban los 3 s y salía
+        // «La interacción ha fallado»). Se lleva la cuenta y se explica cuándo se podrá.
+        const libre = renombreLibreEn(ctx.canal.id);
+        if (libre) {
+            return reply(interaction, t(cfg,
+                `⏳ Discord solo deja cambiar el nombre de un canal 2 veces cada 10 minutos. Podrás volver a cambiarlo <t:${Math.ceil(libre / 1000)}:R>.`,
+                `⏳ Discord only lets a channel be renamed 2 times every 10 minutes. You can rename it again <t:${Math.ceil(libre / 1000)}:R>.`));
+        }
+        apuntarRenombre(ctx.canal.id);
+        await interaction.deferReply({ flags: 64 }).catch(() => {});
+        const cambio = ctx.canal.setName(nombre).then(() => 'ok', (e) => e);
+        const r = await Promise.race([cambio, new Promise((ok) => setTimeout(() => ok('espera'), 4000).unref?.())]);
+        if (r !== 'ok' && r !== 'espera') {
+            return interaction.editReply({ content: t(cfg, '❌ Discord no ha dejado cambiar el nombre (¿un nombre no permitido o falta el permiso «Gestionar canales»?).', '❌ Discord didn’t allow the rename (a name that isn’t allowed, or the bot is missing “Manage Channels”?).') }).catch(() => {});
+        }
         ctx.doc.nombre = nombre; await ctx.doc.save();
         await guardarPref(interaction.guild.id, ctx.doc.ownerId, { nombre });
-        return reply(interaction, t(cfg, `✏️ Canal renombrado a **${nombre}**.`, `✏️ Channel renamed to **${nombre}**.`));
+        return interaction.editReply({ content: r === 'ok'
+            ? t(cfg, `✏️ Canal renombrado a **${nombre}**.`, `✏️ Channel renamed to **${nombre}**.`)
+            : t(cfg, `✏️ Discord cambiará el nombre a **${nombre}** en cuanto lo deje (tiene un límite de cambios seguidos).`, `✏️ Discord will rename it to **${nombre}** as soon as it allows (it limits renames in a row).`) }).catch(() => {});
     }
     if (accion === 'limite') {
         const n = Math.max(0, Math.min(99, parseInt(valor, 10) || 0));
@@ -542,5 +577,5 @@ async function manejarSelectUsuario(interaction) {
 module.exports = {
     manejarVoz, crearCanalTemporal, borrarSiVacio, barrerCanales,
     construirPanel, publicarPanel,
-    manejarBoton, manejarModal, manejarSelectUsuario,
+    manejarBoton, manejarModal, manejarSelectUsuario, renombreLibreEn, apuntarRenombre,
 };

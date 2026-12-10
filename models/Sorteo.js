@@ -29,6 +29,8 @@ const SorteoSchema = new mongoose.Schema({
     maxEntradasExtra: { type: Number, default: 10 },
     participantes: { type: [String], default: [] },   // userIds que se han apuntado
     ganadoresSeleccionados: { type: [GanadorSchema], default: [] },
+    // CAL-0041: quienes ya ganaron en un sorteo anterior de este mismo sorteo («Repetir» no los vuelve a sacar).
+    ganadoresAnteriores: { type: [String], default: [] },
     activo: { type: Boolean, default: true },
     avisoFinalEnviado: { type: Boolean, default: false }, // «queda 1 hora» en el canal
     fechaFin: { type: Date, required: true, index: true },

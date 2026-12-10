@@ -51,7 +51,8 @@ export default function AnunciosView({ dash }) {
   const editar = (a) => {
     setEstado(''); setEditando(a._id);
     setCanalId(a.canalId); setContenido(a.contenido || ''); setEmbed(a.embed ? { ...EMBED_VACIO, ...a.embed } : EMBED_VACIO);
-    setFechaEnvio(aLocal(a.fechaEnvio)); setRepetir(a.repetir || 'no');
+    // Uno que no pudo salir tiene la fecha pasada: hay que elegir otra.
+    setFechaEnvio(a.fallido ? '' : aLocal(a.fechaEnvio)); setRepetir(a.repetir || 'no');
     document.querySelector('[data-help="anuncios-crear"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -64,6 +65,34 @@ export default function AnunciosView({ dash }) {
   const guardarPreset = (nombre) => guardarPresetAnuncio({ nombre, contenido, embed });
 
   const nombreCanal = (id) => (canales.find((c) => c.id === id) || {}).nombre || id;
+  const lista = Array.isArray(anuncios) ? anuncios : [];
+  const pendientes = lista.filter((a) => !a.enviado && !a.fallido);
+  const hechos = lista.filter((a) => a.enviado || a.fallido).sort((x, y) => new Date(y.errorFecha || y.ultimoEnvio || y.fechaEnvio) - new Date(x.errorFecha || x.ultimoEnvio || x.fechaEnvio));
+  const motivo = (e) => t(`dashboard.anuncios_v.fallos.${['canal', 'permisos', 'contenido', 'vacio'].includes(e) ? e : 'otro'}`);
+  // Una ficha de la lista. `editable`: pendientes y fallidos (editar un fallido lo vuelve a programar).
+  const fichaAnuncio = (a, editable) => (
+    <div key={a._id} className={`flex items-start justify-between gap-3 rounded-2xl border bg-bg p-4 ${a.fallido ? 'border-danger/50' : 'border-line'}`}>
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-fg">
+          <CalendarClock size={15} className="text-brand" /> {fecha(a.fechaEnvio)}
+          {a.repetir !== 'no' && <span className="flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand"><Repeat size={11} /> {t(`dashboard.anuncios_v.repeat.${a.repetir}`)}</span>}
+          {a.enviado && <span className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">{t('dashboard.anuncios_v.sent')}</span>}
+          {a.fallido && <span className="rounded-full bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger">{t('dashboard.anuncios_v.failed')}</span>}
+        </p>
+        <p className="mt-1 text-xs text-muted">#{nombreCanal(a.canalId)}</p>
+        <p className="mt-1 truncate text-sm text-muted">{a.contenido || (a.embed && (a.embed.titulo || a.embed.descripcion)) || t('dashboard.anuncios_v.embedOnly')}</p>
+        {a.error && (
+          <p role="status" className="mt-1 text-xs font-semibold text-danger">
+            ⚠️ {a.fallido ? t('dashboard.anuncios_v.failedWhy', { motivo: motivo(a.error) }) : t('dashboard.anuncios_v.lastFailed', { motivo: motivo(a.error), fecha: a.errorFecha ? fecha(a.errorFecha) : '' })}
+          </p>
+        )}
+      </div>
+      <div className="flex shrink-0 gap-2">
+        {editable && <button type="button" onClick={() => editar(a)} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand" aria-label={t('dashboard.editar.edit')} title={a.fallido ? t('dashboard.anuncios_v.retry') : t('dashboard.editar.edit')}><Pencil size={15} /></button>}
+        <button type="button" onClick={() => { if (editando === a._id) vaciar(); eliminarAnuncio(a._id); }} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-danger" aria-label={t('dashboard.anuncios_v.delete')}><Trash2 size={15} /></button>
+      </div>
+    </div>
+  );
   const fecha = (d) => new Date(d).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
@@ -78,29 +107,24 @@ export default function AnunciosView({ dash }) {
       {/* Programados */}
       <div data-help="anuncios-lista" className={card}>
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.anuncios_v.scheduled')}</h3>
-        {(!anuncios || anuncios.length === 0) ? (
+        {pendientes.length === 0 ? (
           <p className="py-6 text-center text-sm italic text-muted">{t('dashboard.anuncios_v.empty')}</p>
         ) : (
           <div className="space-y-3">
-            {anuncios.map((a) => (
-              <div key={a._id} className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-bg p-4">
-                <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-fg">
-                    <CalendarClock size={15} className="text-brand" /> {fecha(a.fechaEnvio)}
-                    {a.repetir !== 'no' && <span className="flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand"><Repeat size={11} /> {t(`dashboard.anuncios_v.repeat.${a.repetir}`)}</span>}
-                  </p>
-                  <p className="mt-1 text-xs text-muted">#{nombreCanal(a.canalId)}</p>
-                  <p className="mt-1 truncate text-sm text-muted">{a.contenido || (a.embed && (a.embed.titulo || a.embed.descripcion)) || t('dashboard.anuncios_v.embedOnly')}</p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <button type="button" onClick={() => editar(a)} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand" aria-label={t('dashboard.editar.edit')} title={t('dashboard.editar.edit')}><Pencil size={15} /></button>
-                  <button type="button" onClick={() => { if (editando === a._id) vaciar(); eliminarAnuncio(a._id); }} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-danger"><Trash2 size={15} /></button>
-                </div>
-              </div>
-            ))}
+            {pendientes.map((a) => fichaAnuncio(a, true))}
           </div>
         )}
       </div>
+
+      {/* CAL-0047: los que ya salieron y los que no pudieron salir, aparte (sin «Editar» los enviados). */}
+      {hechos.length > 0 && (
+        <div data-help="anuncios-hechos" className={card}>
+          <h3 className="mb-3 font-bold text-muted">{t('dashboard.anuncios_v.done')}</h3>
+          <div className="space-y-3">
+            {hechos.slice(0, 20).map((a) => fichaAnuncio(a, !!a.fallido))}
+          </div>
+        </div>
+      )}
 
       {/* Presets */}
       <PresetsAnuncio presets={presetsAnuncio} onCargar={cargarPreset} onGuardar={guardarPreset} onEliminar={eliminarPresetAnuncio}
@@ -147,7 +171,7 @@ export default function AnunciosView({ dash }) {
             type="button"
             onClick={programar}
             disabled={estado === 'creando' || !configServidor || !canalId || !fechaEnvio}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CalendarClock size={16} /> {estado === 'creando' ? t('dashboard.anuncios_v.scheduling') : editando ? t('dashboard.editar.save') : t('dashboard.anuncios_v.schedule')}
           </button>

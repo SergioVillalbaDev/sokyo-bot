@@ -116,7 +116,8 @@ async function aplicarXp(guild, member, ganada, cfg, canalFallback) {
     // vez se pisaban y se perdía una). xpTemporada: lo mismo, para el ranking de la temporada (utils/temporadas.js).
     const doc = await ActividadUsuario.findOneAndUpdate(
         { guildId: guild.id, userId: member.id },
-        { $inc: { xp: ganada, xpTemporada: ganada }, $set: { usuarioTag: member.user.username } },
+        // 2.6.5 (CAL-0034): la de temporada solo cuenta con las temporadas encendidas.
+        { $inc: { xp: ganada, ...(cfg.temporadas?.activo ? { xpTemporada: ganada } : {}) }, $set: { usuarioTag: member.user.username } },
         { upsert: true, returnDocument: 'after', projection: { xp: 1, nivel: 1 } },
     );
     const xpNueva = doc?.xp || ganada;

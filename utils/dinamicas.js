@@ -359,7 +359,8 @@ async function tickGota(client, guild, cfg, g, ahora) {
 
     const canal = await client.channels.fetch(g.canalId).catch(() => null);
     if (!canal?.isTextBased()) return;
-    const emoji = g.emoji || '🪙';
+    // Un emoji que Discord no reconoce no se puede poner como reacción (y nadie podría cogerla).
+    const emoji = g.emoji && require('./embeds.js').esEmojiValido(g.emoji) ? g.emoji : '🪙';
     const color = cfg.colorEmbed || COLOR;
     const dropEmbed = new EmbedBuilder()
         .setColor(color)

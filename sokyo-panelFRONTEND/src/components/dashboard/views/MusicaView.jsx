@@ -660,7 +660,7 @@ export default function MusicaView({ dash }) {
 
           <div className="mt-5 flex items-center gap-3">
             <button onClick={guardar} disabled={guardando}
-              className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
+              className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
               <Save size={16} /> {guardando ? t('dashboard.music_v.saving') : t('dashboard.music_v.saveChanges')}
             </button>
             <EstadoAutoguardado estado={autoguardado} />

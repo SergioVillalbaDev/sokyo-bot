@@ -12,19 +12,40 @@ const { t } = require('./i18n.js');
 const COMISION = 0.07;
 const MAX_OFERTAS = 10;
 const CADUCA_DIAS = 7;
-const PRECIO_MIN = 10; const PRECIO_MAX = 1000000;
+const PRECIO_MIN = 10;
+// 2.6.5 (CAL-0039): el mercado no sirve para pasar oro entre cuentas (una común a 1.000.000 que compra tu otra cuenta).
+// Precio máximo según la rareza (×2 si es holográfica) y, entre las mismas dos personas, pocas ventas al día.
+const PRECIO_MAX_RAREZA = { comun: 300, rara: 1000, epica: 3000, legendaria: 10000, mitica: 30000, divina: 100000 };
+const VENTAS_PAREJA_DIA = 3;
+const precioMax = (carta, holo = false) => (PRECIO_MAX_RAREZA[K.def(carta)?.rareza] || PRECIO_MAX_RAREZA.comun) * (holo ? 2 : 1);
+const diaDe = (ahora = Date.now()) => new Date(ahora).toISOString().slice(0, 10);
+// Reserva una compra a ese vendedor hoy (de una vez: dos compras a la vez no pasan del tope). false si ya no quedan.
+async function reservarPareja(guildId, comprador, vendedor, ahora = Date.now()) {
+    const dia = diaDe(ahora);
+    await ColeccionMascotas.updateOne({ guildId, userId: comprador }, { $setOnInsert: { guildId, userId: comprador } }, { upsert: true }).catch(() => {});
+    await ColeccionMascotas.updateOne({ guildId, userId: comprador, 'mercadoHoy.dia': { $ne: dia } }, { $set: { mercadoHoy: { dia, por: {} } } });
+    const campo = `mercadoHoy.por.${vendedor}`;
+    const r = await ColeccionMascotas.updateOne({ guildId, userId: comprador, 'mercadoHoy.dia': dia, [campo]: { $not: { $gte: VENTAS_PAREJA_DIA } } }, { $inc: { [campo]: 1 } });
+    return r.modifiedCount > 0;
+}
+const soltarPareja = (guildId, comprador, vendedor, ahora = Date.now()) =>
+    ColeccionMascotas.updateOne({ guildId, userId: comprador, 'mercadoHoy.dia': diaDe(ahora), [`mercadoHoy.por.${vendedor}`]: { $gte: 1 } }, { $inc: { [`mercadoHoy.por.${vendedor}`]: -1 } }).catch(() => {});
 const fmt = (n, idioma) => Math.round(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
 const rz = (id) => K.RAREZAS[K.def(id).rareza];
+const nombreCarta = (id, idioma) => { const d = K.def(id); return t(idioma, d.es, d.en || d.es); };
 
 // Pone una copia de una carta a la venta.
 async function vender(guildId, userId, carta, precio, idioma) {
     precio = Math.floor(Number(precio) || 0);
-    if (precio < PRECIO_MIN || precio > PRECIO_MAX) return { error: t(idioma, `El precio va de 🪙 ${fmt(PRECIO_MIN, idioma)} a 🪙 ${fmt(PRECIO_MAX, idioma)}.`, `Price must be between 🪙 ${fmt(PRECIO_MIN, idioma)} and 🪙 ${fmt(PRECIO_MAX, idioma)}.`) };
+    if (precio < PRECIO_MIN) return { error: t(idioma, `El precio mínimo es 🪙 ${fmt(PRECIO_MIN, idioma)}.`, `The minimum price is 🪙 ${fmt(PRECIO_MIN, idioma)}.`) };
     const activas = await OfertaMercado.countDocuments({ guildId, vendedor: userId, estado: 'activa' });
     if (activas >= MAX_OFERTAS) return { error: t(idioma, `Como mucho ${MAX_OFERTAS} cartas a la venta a la vez.`, `At most ${MAX_OFERTAS} cards on sale at once.`) };
     const col = await ColeccionMascotas.findOne({ guildId, userId }).lean();
     const c = (col?.cartas || []).find((x) => x.id === carta);
     if (!c) return { error: t(idioma, 'No tienes esa carta.', 'You don’t have that card.') };
+    const holoAntes = (c.estrellas || 1) <= 1 && (col.holos || []).includes(carta);
+    const max = precioMax(carta, holoAntes);
+    if (precio > max) return { error: t(idioma, `Una carta ${rz(carta).es.toLowerCase()}${holoAntes ? ' holográfica' : ''} se vende como mucho por 🪙 ${fmt(max, idioma)}.`, `A ${rz(carta).en.toLowerCase()}${holoAntes ? ' holo' : ''} card sells for at most 🪙 ${fmt(max, idioma)}.`) };
     // La copia sale del álbum (como al desencantar, pero sin polvo). Solo si el álbum no ha cambiado a la vez.
     const r = S.desencantar(col.cartas, carta);
     const holo = r.ultima && (col.holos || []).includes(carta);
@@ -57,19 +78,29 @@ async function comprar(guildId, userId, ofertaId, idioma) {
     const o = await OfertaMercado.findOne({ _id: ofertaId, guildId }).lean().catch(() => null);
     if (!o || o.estado !== 'activa') return { error: t(idioma, '⌛ Esa carta ya no está a la venta.', '⌛ That card is no longer for sale.') };
     if (o.vendedor === userId) return { error: t(idioma, 'Es tuya: quítala con `/jugar mercado mias`.', 'It’s yours: remove it with `/games market mine`.') };
+    // Ofertas de antes del tope (2.6.5): por encima del máximo de su rareza ya no se venden.
+    if (o.precio > precioMax(o.carta, o.holo)) return { error: t(idioma, 'Esa oferta pide más de lo que vale una carta de su rareza y ya no se puede comprar.', 'That listing asks more than a card of its rarity is worth and can no longer be bought.') };
     // Se reserva (nadie más la puede comprar), se cobra y se entrega. Si no llega el oro, vuelve a estar a la venta.
     const reservada = await OfertaMercado.findOneAndUpdate({ _id: o._id, estado: 'activa' }, { $set: { estado: 'vendida', comprador: userId, cerrada: new Date() } });
     if (!reservada) return { error: t(idioma, '⌛ Alguien se te ha adelantado.', '⌛ Someone beat you to it.') };
+    const reabrir = () => OfertaMercado.updateOne({ _id: o._id, estado: 'vendida', comprador: userId }, { $set: { estado: 'activa', comprador: null, cerrada: null } });
+    // Tope de compras a la misma persona al día.
+    if (!(await reservarPareja(guildId, userId, o.vendedor))) {
+        await reabrir();
+        return { error: t(idioma, `Hoy ya le has comprado ${VENTAS_PAREJA_DIA} cartas a esta persona. Vuelve mañana.`, `You’ve already bought ${VENTAS_PAREJA_DIA} cards from this person today. Come back tomorrow.`) };
+    }
     const eco = require('./economia.js').en(guildId);
     const saldo = await eco.cobrar(userId, o.precio);
     if (saldo === null) {
-        await OfertaMercado.updateOne({ _id: o._id, estado: 'vendida', comprador: userId }, { $set: { estado: 'activa', comprador: null, cerrada: null } });
+        await reabrir();
+        await soltarPareja(guildId, userId, o.vendedor);
         return { error: t(idioma, `No tienes 🪙 ${fmt(o.precio, idioma)}.`, `You don’t have 🪙 ${fmt(o.precio, idioma)}.`) };
     }
     const r = await darCarta(guildId, userId, o.carta, o.holo);
     if (!r) { // no se pudo guardar en su álbum: se le devuelve el oro y la carta vuelve a la venta
         await eco.darOro(userId, o.precio);
-        await OfertaMercado.updateOne({ _id: o._id, estado: 'vendida', comprador: userId }, { $set: { estado: 'activa', comprador: null, cerrada: null } });
+        await reabrir();
+        await soltarPareja(guildId, userId, o.vendedor);
         return { error: t(idioma, 'Prueba otra vez.', 'Try again.') };
     }
     await eco.darOro(o.vendedor, Math.floor(o.precio * (1 - COMISION)));
@@ -89,13 +120,13 @@ async function quitar(guildId, userId, ofertaId, idioma) {
 async function vista(guildId, userId, idioma, { buscar = '' } = {}) {
     let ofertas = await OfertaMercado.find({ guildId, estado: 'activa' }).sort({ creada: -1 }).limit(200).lean();
     const q = String(buscar || '').toLowerCase();
-    if (q) ofertas = ofertas.filter((o) => `${K.def(o.carta).es} ${K.def(o.carta).serie}`.toLowerCase().includes(q));
+    if (q) ofertas = ofertas.filter((o) => `${K.def(o.carta).es} ${K.def(o.carta).en || ''} ${K.def(o.carta).serie}`.toLowerCase().includes(q));
     ofertas.sort((a, b) => rz(b.carta).orden - rz(a.carta).orden || a.precio - b.precio);
     const lista = ofertas.slice(0, 25);
     const e = new EmbedBuilder().setColor('#0ea5e9').setTitle(t(idioma, '🏪 Mercado de cartas', '🏪 Card market'))
         .setDescription(lista.length ? lista.slice(0, 15).map((o) => {
             const d = K.def(o.carta); const tec = C.tecnicaDe(o.carta);
-            return `${rz(o.carta).emoji} ${o.holo ? '🌈 ' : ''}**${d.es}** · ${d.serie} · ⚔ ${t(idioma, tec.es, tec.en)} — **🪙 ${fmt(o.precio, idioma)}** · <@${o.vendedor}>`;
+            return `${rz(o.carta).emoji} ${o.holo ? '🌈 ' : ''}**${nombreCarta(o.carta, idioma)}** · ${d.serie} · ⚔ ${t(idioma, tec.es, tec.en)} — **🪙 ${fmt(o.precio, idioma)}** · <@${o.vendedor}>`;
         }).join('\n') + (ofertas.length > 15 ? t(idioma, `\n…y ${ofertas.length - 15} más (búscalas por nombre).`, `\n…and ${ofertas.length - 15} more (search by name).`) : '')
             : t(idioma, q ? 'No hay nada con ese nombre a la venta.' : 'No hay nada a la venta. ¡Pon tú algo con `/jugar mercado vender`!', q ? 'Nothing with that name is for sale.' : 'Nothing for sale. Put something up with `/games market sell`!'))
         .setFooter({ text: t(idioma, `Comisión del ${Math.round(COMISION * 100)} % para quien vende · las ofertas caducan en ${CADUCA_DIAS} días`, `${Math.round(COMISION * 100)}% fee for the seller · listings expire in ${CADUCA_DIAS} days`) });
@@ -103,7 +134,7 @@ async function vista(guildId, userId, idioma, { buscar = '' } = {}) {
     const compr = lista.filter((o) => o.vendedor !== userId);
     if (compr.length) {
         comps.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('mkt_ver').setPlaceholder(t(idioma, '🛒 Comprar una carta…', '🛒 Buy a card…'))
-            .addOptions(compr.map((o) => ({ value: String(o._id), emoji: rz(o.carta).emoji, label: `${o.holo ? '🌈 ' : ''}${K.def(o.carta).es} · 🪙 ${fmt(o.precio, idioma)}`.slice(0, 100), description: `${K.def(o.carta).serie}`.slice(0, 100) })))));
+            .addOptions(compr.map((o) => ({ value: String(o._id), emoji: rz(o.carta).emoji, label: `${o.holo ? '🌈 ' : ''}${nombreCarta(o.carta, idioma)} · 🪙 ${fmt(o.precio, idioma)}`.slice(0, 100), description: `${K.def(o.carta).serie}`.slice(0, 100) })))));
     }
     return { embeds: [e], components: comps, allowedMentions: { parse: [] } };
 }
@@ -112,11 +143,11 @@ async function mias(guildId, userId, idioma) {
     const vendidas = await OfertaMercado.find({ guildId, vendedor: userId, estado: 'vendida' }).sort({ cerrada: -1 }).limit(5).lean();
     const e = new EmbedBuilder().setColor('#0ea5e9').setTitle(t(idioma, '🏷️ Tus cartas a la venta', '🏷️ Your cards for sale'))
         .setDescription([
-            ofertas.length ? ofertas.map((o) => `${rz(o.carta).emoji} **${K.def(o.carta).es}** · 🪙 ${fmt(o.precio, idioma)} · ${t(idioma, 'caduca', 'expires')} <t:${Math.floor((new Date(o.creada).getTime() + CADUCA_DIAS * 86400000) / 1000)}:R>`).join('\n') : t(idioma, 'No tienes nada a la venta.', 'You have nothing for sale.'),
-            vendidas.length ? `\n${t(idioma, '**Últimas vendidas:**', '**Recently sold:**')}\n${vendidas.map((o) => `✅ ${K.def(o.carta).es} → <@${o.comprador}> · 🪙 ${fmt(Math.floor(o.precio * (1 - COMISION)), idioma)}`).join('\n')}` : '',
+            ofertas.length ? ofertas.map((o) => `${rz(o.carta).emoji} **${nombreCarta(o.carta, idioma)}** · 🪙 ${fmt(o.precio, idioma)} · ${t(idioma, 'caduca', 'expires')} <t:${Math.floor((new Date(o.creada).getTime() + CADUCA_DIAS * 86400000) / 1000)}:R>`).join('\n') : t(idioma, 'No tienes nada a la venta.', 'You have nothing for sale.'),
+            vendidas.length ? `\n${t(idioma, '**Últimas vendidas:**', '**Recently sold:**')}\n${vendidas.map((o) => `✅ ${nombreCarta(o.carta, idioma)} → <@${o.comprador}> · 🪙 ${fmt(Math.floor(o.precio * (1 - COMISION)), idioma)}`).join('\n')}` : '',
         ].join('\n'));
     const comps = ofertas.length ? [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('mkt_quitar').setPlaceholder(t(idioma, '↩️ Quitar una del mercado…', '↩️ Remove one from the market…'))
-        .addOptions(ofertas.slice(0, 25).map((o) => ({ value: String(o._id), label: `${K.def(o.carta).es} · 🪙 ${fmt(o.precio, idioma)}`.slice(0, 100) }))))] : [];
+        .addOptions(ofertas.slice(0, 25).map((o) => ({ value: String(o._id), label: `${nombreCarta(o.carta, idioma)} · 🪙 ${fmt(o.precio, idioma)}`.slice(0, 100) }))))] : [];
     return { embeds: [e], components: comps, flags: 64, allowedMentions: { parse: [] } };
 }
 // Programador: las ofertas de más de CADUCA_DIAS vuelven a su dueño.
@@ -167,4 +198,4 @@ async function manejar(interaction) {
     return false;
 }
 
-module.exports = { COMISION, MAX_OFERTAS, CADUCA_DIAS, vender, comprar, quitar, vista, mias, barrerMercado, manejar, darCarta };
+module.exports = { COMISION, MAX_OFERTAS, CADUCA_DIAS, PRECIO_MAX_RAREZA, VENTAS_PAREJA_DIA, precioMax, vender, comprar, quitar, vista, mias, barrerMercado, manejar, darCarta };

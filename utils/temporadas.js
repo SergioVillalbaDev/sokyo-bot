@@ -47,10 +47,26 @@ async function ranking(guildId, limite = 10, { guild = null, excluir = [] } = {}
 }
 
 // Posición (1, 2…) de un usuario en la temporada; null si aún no tiene XP de temporada.
-async function posicion(guildId, userId) {
+// 2.6.5 (CAL-0075): con `guild`, igual que el ranking: no cuenta delante a bots, a quien se fue ni a los excluidos
+// (y si el propio usuario está excluido, `excluido: true`). Se miran como mucho 300 por delante.
+async function posicion(guildId, userId, { guild = null, excluir = [] } = {}) {
     const yo = await ActividadUsuario.findOne({ guildId, userId }).select('xpTemporada').lean();
     if (!yo || !(yo.xpTemporada > 0)) return null;
-    const delante = await ActividadUsuario.countDocuments({ guildId, xpTemporada: { $gt: yo.xpTemporada } });
+    if (!guild) {
+        const delante = await ActividadUsuario.countDocuments({ guildId, xpTemporada: { $gt: yo.xpTemporada } });
+        return { puesto: delante + 1, xp: yo.xpTemporada };
+    }
+    const fuera = new Set(excluir || []);
+    const yoMiembro = guild.members.cache.get(userId) || await guild.members.fetch(userId).catch(() => null);
+    if (fuera.size && yoMiembro?.roles?.cache?.some((r) => fuera.has(r.id))) return { excluido: true, xp: yo.xpTemporada };
+    const filas = await ActividadUsuario.find({ guildId, xpTemporada: { $gt: yo.xpTemporada } }).sort({ xpTemporada: -1 }).limit(300).select('userId').lean();
+    let delante = 0;
+    for (const f of filas) {
+        const m = guild.members.cache.get(f.userId) || await guild.members.fetch(f.userId).catch(() => null);
+        if (!m || m.user?.bot) continue;
+        if (fuera.size && m.roles?.cache?.some((r) => fuera.has(r.id))) continue;
+        delante++;
+    }
     return { puesto: delante + 1, xp: yo.xpTemporada };
 }
 
@@ -77,16 +93,29 @@ async function iniciarTemporada(guildId, duracion, numero, { guild = null } = {}
     return cfg;
 }
 
+// 2.6.5 (CAL-0034): al encenderlas (estaban apagadas) empieza SIEMPRE una temporada nueva desde cero. Antes seguía la
+// vieja: si su fin ya había pasado se cerraba al momento y repartía premios por XP de cuando estaban apagadas.
+async function alEncender(guildId, antes, duracion, { guild = null } = {}) {
+    const numero = antes?.fin ? (antes.numero || 1) + 1 : Math.max(1, antes?.numero || 1);
+    return iniciarTemporada(guildId, duracion || antes?.duracion || 'mensual', numero, { guild });
+}
+
+const loc = (cfg) => t(cfg, 'es-ES', 'en-US');
+
 function embedPodio(cfg, guild, lista, numero) {
-    const lineas = lista.map((r, i) => `${MEDALLAS[i] || `**${i + 1}.**`} <@${r.userId}> · ${r.xpTemporada.toLocaleString('es-ES')} XP`);
+    const lineas = lista.map((r, i) => `${MEDALLAS[i] || `**${i + 1}.**`} <@${r.userId}> · ${r.xpTemporada.toLocaleString(loc(cfg))} XP`);
     const oro = oroPodio(cfg.temporadas?.oro);
-    const premios = oro.map((o, i) => (o > 0 ? `${MEDALLAS[i]} ${o.toLocaleString('es-ES')} 🪙` : null)).filter(Boolean).join(' · ');
+    const premios = oro.map((o, i) => (o > 0 ? `${MEDALLAS[i]} ${o.toLocaleString(loc(cfg))} 🪙` : null)).filter(Boolean).join(' · ');
+    // CAL-0075: la vista previa del panel lo promete: se dice qué rol se lleva el 1.º.
+    const rolId = cfg.temporadas?.rolCampeonId;
+    const rol = rolId && lista[0] ? guild.roles?.cache?.get(rolId) : null;
     const embed = new EmbedBuilder()
         .setColor(0xf1c40f)
         .setTitle(t(cfg, `🏆 Fin de la temporada ${numero}`, `🏆 Season ${numero} is over`))
         .setDescription([
             lineas.length ? lineas.join('\n') : t(cfg, 'Nadie ha ganado XP esta temporada.', 'Nobody earned XP this season.'),
             premios ? `\n${t(cfg, 'Premios', 'Prizes')}: ${premios}` : '',
+            rol ? t(cfg, `El 1.º se lleva el rol <@&${rol.id}>.`, `1st place gets the <@&${rol.id}> role.`) : '',
             `\n${t(cfg, '¡Empieza la temporada', 'Season')} ${numero + 1}${t(cfg, '! Todos empezáis de cero.', ' starts now! Everyone starts from zero.')}`,
         ].join('\n'))
         .setFooter({ text: guild.name });
@@ -157,4 +186,4 @@ async function barrerTemporadas(client) {
     }
 }
 
-module.exports = { finDeTemporada, oroPodio, ranking, posicion, iniciarTemporada, cerrarTemporada, barrerTemporadas, embedPodio };
+module.exports = { finDeTemporada, oroPodio, ranking, posicion, iniciarTemporada, alEncender, cerrarTemporada, barrerTemporadas, embedPodio };

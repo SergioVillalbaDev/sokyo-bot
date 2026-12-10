@@ -13,6 +13,7 @@ const Solicitud = require('../../models/Solicitud.js');
 const MensajeFijo = require('../../models/MensajeFijo.js');
 const Log = require('../../models/Log.js');
 const { errorRolesNuevos } = require('../../utils/permisos.js');
+const { esEmojiValido } = require('../../utils/embeds.js');
 
 const MAX_FIJOS = 15;
 const MAX_CONTADORES = 6;
@@ -355,9 +356,11 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso }) => {
                     vistos.add(id);
                     const rol = rolDe(guild, f.rolId || null);
                     if (rol === false) return res.status(400).json({ error: `El rol del formulario «${nombre}» no existe o no se puede dar` });
+                    const emoji = texto(f.emoji, 64).trim();
+                    if (emoji && !esEmojiValido(emoji)) return res.status(400).json({ error: 'El emoji de un formulario no vale: elige uno de la lista (por ejemplo 📝) o uno del servidor', codigo: 'emoji', formulario: id });
                     forms.push({
                         id, nombre,
-                        emoji: texto(f.emoji, 64).trim() || '📝',
+                        emoji: emoji || '📝',
                         descripcion: texto(f.descripcion, 200),
                         preguntas: (Array.isArray(f.preguntas) ? f.preguntas : []).map((p) => texto(p, 300).trim()).filter(Boolean).slice(0, 5),
                         rolId: rol || null,
@@ -615,9 +618,9 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso }) => {
                 set['temporadas.rolCampeonId'] = rol;
             }
             let nueva = await guardar(guild.id, set);
-            // Al activarla por primera vez empieza la temporada 1 (o la siguiente).
-            if (nueva.temporadas.activo && !nueva.temporadas.fin) {
-                nueva = await require('../../utils/temporadas.js').iniciarTemporada(guild.id, nueva.temporadas.duracion, Math.max(1, nueva.temporadas.numero || 1), { guild });
+            // Al encenderla (o si aún no tenía ninguna) empieza una temporada nueva desde cero (2.6.5, CAL-0034).
+            if (nueva.temporadas.activo && (!tp.activo || !nueva.temporadas.fin)) {
+                nueva = await require('../../utils/temporadas.js').alEncender(guild.id, tp.activo ? { ...tp, fin: null } : tp, nueva.temporadas.duracion, { guild });
             }
             res.json({ success: true, ...(await datosTemporada(guild, nueva)) });
         } catch (e) { console.error('PUT temporadas:', e.message); res.status(500).json({ error: 'No se pudo guardar' }); }
@@ -772,6 +775,13 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso }) => {
     router.post(ruta('mascota/reiniciar'), exigeArea('config'), async (req, res) => {
         try {
             const guild = guildDe(req, res); if (!guild) return;
+            // 2.6.5 (CAL-0069): el «Cuidador del mes» de la mascota que se borra pierde su rol.
+            const vieja = await require('../../models/Mascota.js').findOne({ guildId: guild.id }).select('cuidadorId').lean();
+            const rolCuidador = (await cfgDe(guild.id))?.mascota?.rolCuidadorId;
+            if (vieja?.cuidadorId && rolCuidador) {
+                const quien = await guild.members.fetch(vieja.cuidadorId).catch(() => null);
+                if (quien?.roles.cache.has(rolCuidador)) await quien.roles.remove(rolCuidador, 'Mascota reiniciada').catch(() => {});
+            }
             await require('../../models/Mascota.js').deleteOne({ guildId: guild.id });
             await require('../../models/CuidadoMascota.js').deleteMany({ guildId: guild.id });
             require('../../utils/mascota.js').ponerCache({ guildId: guild.id, estado: 'huevo' });

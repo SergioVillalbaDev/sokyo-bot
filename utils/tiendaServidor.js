@@ -190,7 +190,8 @@ async function manejar(interaction) {
     if (!id.startsWith('tnd_')) return false;
     if (!interaction.guild) return true;
     const cfg = await ServidorConfig.findOne({ guildId: interaction.guildId }).lean();
-    const idioma = cfg?.idioma || 'en';
+    // CAL-0064: en el idioma de quien pulsa (sus preferencias o su Discord), no en el del servidor.
+    const idioma = await require('./preferencias.js').idiomaInteraccion(interaction, cfg).catch(() => cfg?.idioma || 'en');
     if (id === 'tnd_c' && interaction.isStringSelectMenu()) {
         const p = (cfg?.tienda?.productos || []).find((x) => x.id === interaction.values[0]);
         if (!p) { await interaction.reply({ content: t(idioma, '❌ Ese producto ya no está a la venta.', '❌ That product is no longer for sale.'), flags: 64 }); return true; }

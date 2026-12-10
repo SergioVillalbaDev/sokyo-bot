@@ -4,6 +4,14 @@
 // test/erroresApi.test.js comprueba que TODOS los errores fijos del código tienen aquí su
 // traducción: si añades un `error: '…'` nuevo, añádelo también aquí.
 const EN = {
+    // Revisión de Comunidad (CAL-0041/0042/0043/0046/0047)
+    'El bot no ha podido publicarlo en ese canal: comprueba que puede verlo, escribir y mandar enlaces/imágenes ahí. No se ha creado nada.': 'The bot couldn’t post it in that channel: check it can see it, write and send links/images there. Nothing has been created.',
+    'El emoji de un formulario no vale: elige uno de la lista (por ejemplo 📝) o uno del servidor': 'A form’s emoji isn’t valid: pick one from the list (e.g. 📝) or one of the server’s',
+    'El emoji de la gota no vale: elige uno de la lista (por ejemplo 🪙) o uno del servidor': 'The drop’s emoji isn’t valid: pick one from the list (e.g. 🪙) or one of the server’s',
+    'Discord ha rechazado el mensaje: revisa los nombres y emojis de los formularios': 'Discord rejected the message: check the forms’ names and emojis',
+    'Has llegado al máximo de anuncios programados de tu plan: borra alguno o sube a Pro.': 'You’ve reached your plan’s limit of scheduled announcements: delete one or upgrade to Pro.',
+    'El sorteo aún no ha terminado': 'The giveaway hasn’t ended yet',
+    'Ya han ganado todos los participantes: no queda nadie para un nuevo ganador': 'Every participant has already won: there’s nobody left for a new winner',
     // 2.6.3: rol de soporte de los tickets (CAL-0003, api/server.js → /reglas)
     'Solo un administrador del servidor puede cambiar el rol de soporte (también da acceso al panel)': 'Only a server admin can change the support role (it also gives access to the panel)',
     'Ese rol no se puede usar como rol de soporte (no existe, es @everyone o es de una integración)': 'That role can’t be the support role (it doesn’t exist, it’s @everyone or it belongs to an integration)',
@@ -12,11 +20,14 @@ const EN = {
     'Este servidor ya tiene un plan para siempre: no hace falta pagar otro.': 'This server already has a lifetime plan: there’s no need to pay for another.',
     'Este servidor no tiene una suscripción que cambiar.': 'This server has no subscription to change.',
     'Ya tienes ese plan.': 'You already have that plan.',
+    'Los días tienen que ser 0 (para siempre) o más.': 'Days must be 0 (forever) or more.',
     'Solo quien paga la suscripción, el dueño del servidor o un propietario del bot pueden cambiar el plan.': 'Only whoever pays for the subscription, the server owner or a bot owner can change the plan.',
-    'Para subir de plan hay que confirmar el cobro en Stripe, y su portal de facturación aún no deja cambiar de plan. Hazlo desde «Gestionar mi suscripción» o pide que se activen los cambios de plan en el portal de Stripe.': 'To upgrade, the charge has to be confirmed in Stripe, and its billing portal doesn’t allow plan changes yet. Do it from “Manage my subscription” or ask for plan changes to be enabled in the Stripe portal.',
+    'Este cambio hay que confirmarlo en Stripe y su portal de facturación aún no deja cambiar de plan. Hazlo desde «Gestionar mi suscripción» o pide que se activen los cambios de plan en el portal de Stripe.': 'This change has to be confirmed in Stripe, and its billing portal doesn’t allow plan changes yet. Do it from “Manage my subscription” or ask for plan changes to be enabled in the Stripe portal.',
+    'Tu suscripción está cancelada para el final del periodo: reactívala en «Gestionar mi suscripción» antes de cambiar de plan.': 'Your subscription is set to cancel at the end of the period: reactivate it in “Manage my subscription” before changing plan.',
+    'Este servidor paga una suscripción en Stripe: si le das días a mano sin cancelarla, sigue cobrando y la próxima renovación los pisa.': 'This server pays a Stripe subscription: if you give it days by hand without cancelling it, it keeps charging and the next renewal overwrites them.',
     'El pago único no se puede hacer desde una suscripción: cancélala primero en «Gestionar mi suscripción».': 'A one-time payment can’t be made from a subscription: cancel it first in “Manage my subscription”.',
     'Este servidor paga una suscripción en Stripe: si le quitas el plan sin cancelarla, sigue cobrando y el plan vuelve en la próxima renovación.': 'This server pays a Stripe subscription: if you remove the plan without cancelling it, it keeps charging and the plan comes back at the next renewal.',
-    'No se pudo cancelar la suscripción en Stripe: el plan no se ha quitado.': 'Couldn’t cancel the subscription in Stripe: the plan hasn’t been removed.',
+    'No se pudo cancelar la suscripción en Stripe: el plan no se ha cambiado.': 'Couldn’t cancel the subscription in Stripe: the plan hasn’t been changed.',
     // 2.6.3: permisos de canales que pone una persona (CAL-0007, api/routes/canales.js)
     'No eres miembro de ese servidor': 'You aren’t a member of that server',
     'Para cambiar los permisos de un canal necesitas «Gestionar roles»': 'To change a channel’s permissions you need “Manage Roles”',

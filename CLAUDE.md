@@ -50,7 +50,7 @@ despliega). Si trabajas en el código durante la revisión, mira `principal/esta
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.6.4.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.6.5.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -371,6 +371,26 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.6.5 **Revisión total, tanda 3** (5 ayudantes en paralelo; tests `test/revision-{areas,juegos2,comunidad,panel,cobros}.test.js`):
+  - **Áreas**: `utils/areasConfig.js` (área de cada ajuste; la usan textos/comportamiento, «Deshacer» y el historial) e
+    `utils/importarConfig.js` (`sanearImportacion`: importar/copiar exige el área de cada sección, recorta oro con `TOPES_ORO`,
+    límites Free, webhooks https públicos; lo saltado va en `omitidas`). Siempre cuenta el servidor del recurso
+    (`servidoresAComprobar`), no solo el que manda el navegador. Fondo de la tarjeta de nivel: solo `/uploads/` o https
+    pública (`fondoTarjetaValido`, descarga con `redSegura.pedirSeguro`).
+  - **Cobros** (CAL-0008/0009/0027): con suscripción viva, cambiar de plan va por `POST /api/billing/cambiar-plan` (portal de
+    Stripe; sin portal, solo bajadas en el mismo periodo); plan de por vida → la suscripción deja de renovarse; suscripción
+    repetida de <1 día → se cancela y se devuelve (idempotente); quitar/dar plan a mano cancela Stripe (`sokyoAnulada`).
+    Referidos: solo personas con cuentas de ≥30 días, 2 premios de Premium al mes (el resto, oro). **En Stripe**: activar
+    «Cambiar de plan» en el portal con los 4 precios.
+  - **Moderación**: `revocarSancion` no da por hecho lo que Discord rechaza; `permisoQueFalta` antes de sancionar; el autorol no
+    da el rol de acceso con la verificación encendida (`autoRolesSinAcceso`). Confesiones sin revisar si falla el canal de
+    revisión; en el canal se borran en bloque (`bulkDelete`) para no dejar el autor en la auditoría. Sorteos: `ganadoresAnteriores`.
+    Anuncios: `fallido`/`error` y lista aparte. Directorio sin servidores NSFW. `esEmojiValido` (utils/embeds.js).
+  - **Juegos**: `Clan.entradas` (48 h para cobrar), temporadas nuevas al encender (`alEncender`), votos de la mascota atómicos,
+    sobres del pase → cofres sin anime, rendirse antes de la ronda 3 no paga, precios máximos en el mercado y 3 compras/día
+    a la misma persona.
+  - **Panel**: `text-on-brand` en vez de `text-white` sobre `bg-brand` (un test lo vigila), interruptores con nombre,
+    `Avatar` con iniciales, plan «cargando» nunca es Free, `/api/mis-permisos` → `admin`, nombres del historial completos.
 - 2.6.4 **Revisión total, tanda 2: los graves de Calidad** (tests `test/revision-{seguridad,canales,juegos,autoguardado}.test.js`):
   - **Rutas sensibles a mayúsculas**: `app.set('case sensitive routing', true)`, `{ caseSensitive: true }` en TODO `express.Router()` (un
     test lo exige) y 404 si el primer tramo tras `/api` lleva mayúsculas (`mayusculasEnRuta`). Archivos subidos: `rutaSubida` (utils/embeds.js).
@@ -381,7 +401,6 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   - Casino: `topeVuelta`/`vueltaDe`/`VUELTA_MAX` (utils/casinoNucleo.js; copia `VUELTA_MAX` en lib/casino.js): RTP con vuelta ≤ 99 %,
     0 en juegos de grupo. Cuidados sin efecto («espera», «contento», «lleno») no cuentan nada. Granja: XP del pase solo con ≥1 h (`HORAS_PASE`).
   - Autoguardado: `lib/origenCambio.js` (`esCambioDelServidor`) decide si un cambio es de la persona o del servidor.
-  - Cobros y referidos (CAL-0008/0009/0027): a medias, guardados aparte (commit `cddef5b` de la rama `revision-total`), sin desplegar.
 - 2.6.3 **Revisión total, tanda 1** (informes en la rama `revision-informes`; tests en `test/revision-web.test.js`):
   - `scripts/demo-panel/demo.js`: la API y el panel de verdad con el Discord simulado, MongoDB local y sesiones de staff de
     prueba (dueño, propietario del bot, moderador). Servidor de ejemplo Pro lleno de datos. Ver su `README.md`.

@@ -103,7 +103,7 @@ export default function RegistroSancionesView({ dash }) {
         </div>
 
         <div className="mt-3 flex items-center gap-3">
-          <button onClick={guardarCanal} className="flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90">
+          <button onClick={guardarCanal} className="flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand transition-opacity hover:opacity-90">
             <Save size={15} /> {t('dashboard.mod_v.save')}
           </button>
           {guardado && <span className="flex items-center gap-1.5 text-xs font-semibold text-success"><Check size={14} /> {t('dashboard.mod_v.saved')}</span>}

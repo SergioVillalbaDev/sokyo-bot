@@ -41,10 +41,22 @@ const SECCION = {
     ayudaPrevia: 'tickets-config', ticketsPrivado: 'tickets-config',
     cumpleanos: 'com-cumpleanos', temporadas: 'com-temporadas', salonFama: 'com-salon', grupos: 'com-grupos', clanes: 'com-clanes',
     confesiones: 'com-confesiones', solicitudes: 'com-solicitudes', ausente: 'prod-ausente', contadoresCanal: 'crec-contadores',
+    // CAL-0020: estas salían como «Otros» en el historial.
+    bromas: 'com-bromas', casino: 'com-casino', combate: 'com-casino', compis: 'com-compis', mascota: 'com-mascota',
+    tienda: 'com-tienda', coloresNombre: 'roles-colores', liga: 'crec-liga', panelCuenta: 'com-micuenta',
+    panelTickets: 'tickets-config', perfilBot: 'config-perfil-bot',
+};
+// Crecimiento tiene una sección por cada parte ('crecimiento.bump.canalId' -> Bump).
+const SECCION_CRECIMIENTO = {
+    invitaciones: 'crec-invitaciones', bump: 'crec-bump', votos: 'crec-votos', red: 'crec-red', pagina: 'crec-pagina', directos: 'crec-directos',
 };
 // La sección se mira por la raíz de la ruta ('bienvenida.canalId' -> bienvenida).
 const raiz = (ruta) => String(ruta).split('.')[0];
-const seccionDe = (ruta) => SECCION[raiz(ruta)] || 'inicio';
+const seccionDe = (ruta) => {
+    const partes = String(ruta).split('.');
+    if (partes[0] === 'crecimiento' && SECCION_CRECIMIENTO[partes[1]]) return SECCION_CRECIMIENTO[partes[1]];
+    return SECCION[partes[0]] || 'inicio';
+};
 
 // Ajustes que no se pueden deshacer desde aquí (dar o quitar acceso al panel lo
 // decide solo un administrador, en su sección). El rol de soporte de los tickets

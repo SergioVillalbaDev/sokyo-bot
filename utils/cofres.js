@@ -292,7 +292,7 @@ async function verColeccion(interaction, idioma, usuario = null) {
 
 function embedProbabilidades(idioma, cfg = null) {
     const e = new EmbedBuilder().setColor('#a855f7').setTitle(t(idioma, '🎁 Cofres de mascotas', '🎁 Pet chests'))
-        .setDescription(t(idioma, `Tus compañeros en este servidor. Lleva uno equipado para tener sus ventajas. Los repetidos suben estrellas (hasta 5). Cada ${K.PIEDAD} cofres sin épica, el siguiente la trae segura.`, `Your companions on this server. Equip one to get its perks. Duplicates add stars (up to 5). Every ${K.PIEDAD} chests without an epic, the next one guarantees it.`));
+        .setDescription(t(idioma, `Tus compañeros en este servidor. Lleva uno equipado para tener sus ventajas. Los repetidos suben estrellas (hasta 5). Como mucho cada ${K.PIEDAD} cofres sale una épica o mejor: si llevas ${K.PIEDAD - 1} sin ninguna, el siguiente la trae segura.`, `Your companions on this server. Equip one to get its perks. Duplicates add stars (up to 5). At least one epic or better every ${K.PIEDAD} chests: after ${K.PIEDAD - 1} without one, the next one guarantees it.`));
     for (const [, c] of Object.entries(K.COFRES)) {
         e.addFields({ name: `${c.emoji} ${t(idioma, c.es, c.en)} · 🪙 ${fmt(c.precio, idioma)}`, value: Object.entries(c.prob).filter(([, p]) => p > 0).map(([r, p]) => `${rarezaTxt(r, idioma)} ${p} %`).join(' · '), inline: false });
     }

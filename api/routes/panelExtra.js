@@ -9,10 +9,10 @@ const { listarCambios, deshacerCambio, comoMapa } = require('../../utils/histori
 const { errorRolesNuevos, rolesQueDaElBot } = require('../../utils/permisos.js');
 const { leerRuta } = require('../../utils/camposInternos.js');
 
-// Área de permisos que hace falta para tocar cada ajuste (la misma que su sección),
-// por la raíz de su ruta ('automod.palabras' -> automod). Además, siempre 'config'.
-const AREA_DE = { automod: 'moderacion', canalModLogId: 'moderacion', dmSancion: 'moderacion', autoRespuestas: 'mensajes', autoRoles: 'roles', autoRolesBots: 'roles', contadoresCanal: 'crecimiento', solicitudes: 'roles' };
-const areasDe = (rutas) => new Set(['config', ...rutas.map((r) => AREA_DE[String(r).split('.')[0]]).filter(Boolean)]);
+// Área de permisos que hace falta para tocar cada ajuste: la de SU sección, por la raíz de su
+// ruta ('automod.palabras' -> moderacion), con la tabla completa de utils/areasConfig.js
+// (CAL-0019: antes solo había unas pocas y lo demás pasaba con «config»).
+const { areasDeCampos: areasDe } = require('../../utils/areasConfig.js');
 
 // Copia de la config con unos ajustes puestos o quitados (para mirar qué roles daría).
 function simular(actual, set, unset) {
@@ -97,7 +97,10 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso, idiomaPanel }) => {
             const CambioPanel = require('../../models/CambioPanel.js');
             const c = await CambioPanel.findById(req.params.id).select('guildId claves').lean().catch(() => null);
             if (!c) return res.status(404).json({ error: 'Ese cambio no existe', codigo: 'no_existe' });
-            for (const area of areasDe(c.claves)) {
+            // El área de cada ajuste que se deshace (no basta con «config»); sin claves, «config».
+            const areas = areasDe(c.claves || []);
+            if (!areas.size) areas.add('config');
+            for (const area of areas) {
                 if (!(await tieneAreaAcceso(req, c.guildId, area))) return res.status(403).json({ error: 'No tienes acceso a esta sección del panel' });
             }
             // Los roles que volvería a dar el bot siguen la regla de jerarquía de siempre:

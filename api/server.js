@@ -359,8 +359,9 @@ module.exports = (client) => {
             const enQuery = req.query.guildId;
             const enRuta = (req.path.match(/^\/config\/([^/]+)/i) || [])[1];
             const enBody = req.body && req.body.guildId; // p. ej. crear rol/panel o asignar miembro
-            const objetivo = enQuery || enRuta || enBody;
-            if (objetivo && !guildIds.includes(objetivo)) {
+            // TODOS los que vengan, no solo el primero (CAL-0015: «?guildId=<mío>» no tapa el de la ruta).
+            const objetivos = [enQuery, enRuta, enBody].filter((g) => g !== undefined && g !== null && g !== '');
+            if (objetivos.some((g) => !guildIds.includes(g))) {
                 return res.status(403).json({ error: 'No tienes acceso a ese servidor' });
             }
             return next();
@@ -414,24 +415,20 @@ module.exports = (client) => {
         const AR = require('../utils/areasRutas.js');
         const regla = AR.areaDeRuta(req.method, req.path);
         if (!regla) return next();
-        let guildId = AR.guildDeRuta(req);
-        if (!guildId && regla.modelo) {
-            const id = AR.idDeRuta(req.path);
-            if (id) {
-                const doc = await require(`../models/${regla.modelo}.js`).findById(id).select('guildId').lean().catch(() => null);
-                if (!doc) return res.status(404).json({ error: 'No encontrado' });
-                guildId = doc.guildId;
-            }
-        }
-        if (!guildId) {
-            const sf = (req.path.match(/\/(\d{17,20})(?:\/|$)/) || [])[1];
-            const canal = sf && client.channels.cache.get(sf);
-            if (canal?.guildId) guildId = canal.guildId;
-            // Ticket cuyo canal ya no existe (transcripción de uno cerrado): su servidor, del propio ticket.
-            else if (sf && regla.area === 'tickets') guildId = (await Ticket.findOne({ canalId: sf }).select('guildId').lean().catch(() => null))?.guildId || null;
-        }
+        // El del recurso cuenta SIEMPRE, aunque el cliente mande otro guildId (CAL-0015).
+        const r = await AR.servidoresAComprobar(req, regla, {
+            buscarDoc: (modelo, id) => require(`../models/${modelo}.js`).findById(id).select('guildId').lean().catch(() => null),
+            guildDeCanal: async (sf, area) => {
+                const canal = client.channels.cache.get(sf);
+                if (canal?.guildId) return canal.guildId;
+                // Ticket cuyo canal ya no existe (transcripción de uno cerrado): su servidor, del propio ticket.
+                if (area === 'tickets') return (await Ticket.findOne({ canalId: sf }).select('guildId').lean().catch(() => null))?.guildId || null;
+                return null;
+            },
+        });
+        if (r.noEncontrado) return res.status(404).json({ error: 'No encontrado' });
         // Sin servidor concreto (listas de todos los suyos): solo si tiene esa área en todos.
-        const servidores = guildId ? [guildId] : (req.staff.guilds || []);
+        const servidores = r.servidores.length ? r.servidores : (req.staff.guilds || []);
         for (const g of servidores) {
             if (!(await tieneAreaAcceso(req, g, regla.area))) return res.status(403).json({ error: 'No tienes acceso a esta sección del panel', codigo: 'area', area: regla.area });
         }
@@ -593,6 +590,26 @@ module.exports = (client) => {
         res.status(403).json({ error: 'No tienes acceso a esta sección del panel' });
         return true;
     }
+
+    // Para rutas que guardan ajustes de varias secciones a la vez (CAL-0013): pide el área de
+    // cada ajuste que CAMBIA (utils/areasConfig.js), no la de toda la ruta. Responde 403 y
+    // devuelve true si le falta alguna. `cambios` = { 'ruta.con.puntos': valor }.
+    async function faltaAreaDeCambios(req, res, guildId, cambios) {
+        if (!req.staff || req.staff.owner) return false;
+        // Con los valores de fábrica del modelo (toObject): un campo que nunca se guardó no cuenta como cambio.
+        const actual = (await ServidorConfig.findOne({ guildId }))?.toObject() || {};
+        for (const area of require('../utils/areasConfig.js').areasQueCambian(cambios, actual)) {
+            if (await sinArea(req, res, guildId, area)) return true;
+        }
+        return false;
+    }
+    // Solo comprueba que el servidor de la ruta es de los suyos; el área la mira la propia ruta
+    // con faltaAreaDeCambios (depende de lo que cambie).
+    const exigeStaffDe = (req, res, next) => {
+        if (!req.staff || req.staff.owner) return next();
+        if ((req.staff.guilds || []).includes(req.params.guildId)) return next();
+        return res.status(403).json({ error: 'No tienes acceso a ese servidor' });
+    };
 
     // Middleware: exige acceso al ÁREA indicada para escribir en la config del guild
     // (tomado de :guildId en la ruta, o de guildId en el body/query). A diferencia del
@@ -873,7 +890,8 @@ module.exports = (client) => {
             if (req.body.animado !== undefined) cambios.animado = !!req.body.animado;
             if (req.body.fondoImagen !== undefined) {
                 const v = req.body.fondoImagen;
-                cambios.fondoImagen = (v && (/^https?:\/\//i.test(v) || v.startsWith('/uploads/'))) ? String(v).slice(0, 500) : null;
+                // Solo un archivo subido o https (CAL-0028); la descarga pasa por redSegura (utils/rankCard.js).
+                cambios.fondoImagen = fondoTarjetaValido(v);
             }
             const t = await TarjetaPersonal.findOneAndUpdate({ userId: req.usuario.id }, { $set: cambios }, { returnDocument: 'after', upsert: true });
             res.json({ success: true, tarjeta: t });
@@ -908,6 +926,10 @@ module.exports = (client) => {
     // Previsualización REAL de la tarjeta: renderiza la misma imagen que el bot
     // (PNG, o GIF si el estilo es animado) con los ajustes ENVIADOS (sin guardar)
     // y el avatar del usuario. Devuelve la imagen binaria.
+    // Fondo propio de la tarjeta: «/uploads/<archivo>» o una dirección https (CAL-0028), si no null.
+    function fondoTarjetaValido(v) {
+        return typeof v === 'string' && (/^\/uploads\/[\w.-]+$/.test(v) || /^https:\/\/\S+$/i.test(v)) ? v.slice(0, 500) : null;
+    }
     app.post('/api/portal/tarjeta/preview', portalAuth, async (req, res) => {
         try {
             const esPremium = await usuarioEsPremium(req.usuario.id).catch(() => false);
@@ -922,7 +944,7 @@ module.exports = (client) => {
             };
             // La imagen propia solo aplica con premium (igual que en el bot).
             if (b.fondoTipo === 'imagen') {
-                if (esPremium) opc.fondoImagen = b.fondoImagen;
+                if (esPremium) opc.fondoImagen = fondoTarjetaValido(b.fondoImagen);
                 else opc.fondoTipo = b.colorSecundario ? 'degradado' : 'color';
             }
             // Un diseño del catálogo se ve como está ahora (con su imagen o GIF), igual que en el bot.
@@ -1181,7 +1203,9 @@ module.exports = (client) => {
     const AREAS = require('../utils/accesoPanel.js').AREAS;
     app.get('/api/mis-permisos', async (req, res) => {
         try {
-            const todo = () => res.json({ areas: Object.fromEntries(AREAS.map((a) => [a, true])) });
+            // `admin`: si puede usar lo que pide exigeAdmin (instalación guiada, «Activar»…). Así el
+            // panel lo explica antes en vez de dejar recorrer el asistente para fallar al final.
+            const todo = () => res.json({ areas: Object.fromEntries(AREAS.map((a) => [a, true])), admin: true });
             if (!req.staff || req.staff.owner) return todo();
 
             const guildId = req.query.guildId;
@@ -1196,7 +1220,7 @@ module.exports = (client) => {
                 const lista = (cfg && cfg.accesoAreas && cfg.accesoAreas[a]) || [];
                 areas[a] = lista.length === 0 || !!(member && lista.some((id) => member.roles.cache.has(id))) || !!(dada && (dada.areas || []).includes(a));
             }
-            res.json({ areas });
+            res.json({ areas, admin: false });
         } catch (error) {
             console.error('Error en mis-permisos:', error);
             res.status(500).json({ error: 'Error del servidor' });
@@ -1623,7 +1647,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- RESUMEN DIARIO (Pro): guardar config + enviar prueba ---
-    app.put('/api/config/:guildId/resumen', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/resumen', exigeArea('datos'), async (req, res) => {
         try {
             const b = req.body || {};
             const set = {
@@ -1642,7 +1666,7 @@ app.get('/api/stats/uso', async (req, res) => {
         }
     });
 
-    app.post('/api/resumen/:guildId/probar', exigeArea('config'), async (req, res) => {
+    app.post('/api/resumen/:guildId/probar', exigeArea('datos'), async (req, res) => {
         try {
             const r = await enviarResumen(client, req.params.guildId, { prueba: true });
             if (r.ok) return res.json({ success: true });
@@ -1653,7 +1677,7 @@ app.get('/api/stats/uso', async (req, res) => {
         }
     });
 
-    app.put('/api/config/:guildId/motivos', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/motivos', exigeArea('tickets'), async (req, res) => {
         try {
             const { guildId } = req.params;
             const { motivos } = req.body; 
@@ -1671,7 +1695,7 @@ app.get('/api/stats/uso', async (req, res) => {
         }
     });
 
-    app.put('/api/config/:guildId/urgencias', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/urgencias', exigeArea('tickets'), async (req, res) => {
         try {
             const { guildId } = req.params;
             const { urgencias } = req.body; 
@@ -1690,7 +1714,9 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- NUEVA RUTA: Actualizar textos de Marca Blanca + personalización (Fase 2) ---
-    app.put('/api/config/:guildId/textos', exigeArea('config'), async (req, res) => {
+    // Lo mandan Tickets → Ajustes (mensaje para abrir) y Ajustes → Textos (prefijo, idioma) con
+    // el mismo formulario: cada ajuste que CAMBIA pide el área de su sección (CAL-0013).
+    app.put('/api/config/:guildId/textos', exigeStaffDe, async (req, res) => {
         try {
             const { guildId } = req.params;
             const { titulo, descripcion, footer, colorEmbed, textoBoton, mensajeBienvenida, prefijo, categoriaArchivados, idioma } = req.body;
@@ -1706,6 +1732,8 @@ app.get('/api/stats/uso', async (req, res) => {
             if (prefijo !== undefined) cambios.prefijo = (prefijo || '!').trim() || '!';
             if (categoriaArchivados !== undefined) cambios.categoriaArchivados = categoriaArchivados;
             if (idioma !== undefined) cambios.idioma = idioma === 'es' ? 'es' : 'en';
+
+            if (await faltaAreaDeCambios(req, res, guildId, cambios)) return;
 
             // El panel manda el idioma en cada guardado: solo cuenta si CAMBIA.
             const previa = cambios.idioma ? await ServidorConfig.findOne({ guildId }).select('idioma') : null;
@@ -1738,7 +1766,9 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- NUEVA RUTA: Ajustes de comportamiento (Fase 1) ---
-    app.put('/api/config/:guildId/comportamiento', exigeArea('config'), async (req, res) => {
+    // Lo usan Tickets → Ajustes y Registro (canal y tipos de registro): cada ajuste pide el
+    // área de su sección (tickets o logs; CAL-0013).
+    app.put('/api/config/:guildId/comportamiento', exigeStaffDe, async (req, res) => {
         try {
             const { guildId } = req.params;
             const { ratingActivo, enviarTranscript, avisoCierreCanal, pingSoporte, rolSoporteId, logsActivos, canalLogsId } = req.body;
@@ -1765,6 +1795,7 @@ app.get('/api/stats/uso', async (req, res) => {
             if (ticketsPrivado && typeof ticketsPrivado === 'object' && ticketsPrivado.activo !== undefined) {
                 cambios['ticketsPrivado.activo'] = !!ticketsPrivado.activo;
             }
+            if (await faltaAreaDeCambios(req, res, guildId, cambios)) return;
 
             const configActualizada = await ServidorConfig.findOneAndUpdate(
                 { guildId },
@@ -1780,7 +1811,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- NUEVA RUTA: Reglas y control (Fase 3) ---
-    app.put('/api/config/:guildId/reglas', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/reglas', exigeArea('tickets'), async (req, res) => {
         try {
             const { guildId } = req.params;
             const { rolStaffId, categoriaTicketsId, categoriaArchivadosId, maxTicketsAbiertos, autoCierreDias, autoAsignar, avisoSinRespuestaHoras } = req.body;
@@ -1854,7 +1885,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // «Ordenar tickets»: abiertos a su categoría y cerrados a la de cerrados (utils/ticketManager.js).
-    app.post('/api/config/:guildId/tickets/ordenar', exigeArea('config'), async (req, res) => {
+    app.post('/api/config/:guildId/tickets/ordenar', exigeArea('tickets'), async (req, res) => {
         try {
             const r = await require('../utils/ticketManager.js').ordenarTickets(client, req.params.guildId);
             const config = await ServidorConfig.findOne({ guildId: req.params.guildId });
@@ -1915,20 +1946,18 @@ app.get('/api/stats/uso', async (req, res) => {
             const dias = Number(req.body.dias);
             if (!guildId) return res.status(400).json({ error: 'Falta el guildId.' });
             if (!['free', 'pro', 'agency'].includes(plan)) return res.status(400).json({ error: 'Plan no válido.' });
-            if (plan === 'free') {
-                // Revisión (CAL-0027): si paga una suscripción en Stripe, pide confirmar y la cancela (si no, la renovación lo deshacía).
-                // Si Stripe no responde, se quita igual y `aviso` lo dice.
-                await billing.desactivarPlan(guildId, client);
-            } else {
-                const premiumHasta = (Number.isFinite(dias) && dias > 0)
-                    ? new Date(Date.now() + dias * 24 * 60 * 60 * 1000)
-                    : null; // null = de por vida
-                // De por vida: sin suscripción guardada (si no, cancelarla en Stripe le quitaría el plan).
-                await billing.activarPlan(guildId, { plan, premiumHasta, cancelaAlFinal: false, ...(premiumHasta === null ? { stripeSubscriptionId: null } : {}) });
-            }
+            // Revisión (CAL-0027): si el servidor paga una suscripción en Stripe, quitarle el plan (o darle días) pide
+            // confirmar y la cancela allí (si no, seguía cobrando y la renovación lo deshacía); darle uno de por vida
+            // hace que deje de renovarse. `aviso`: 'stripe_sin_respuesta' | 'renovacion_cancelada'.
+            const cancelarStripe = req.body.cancelarStripe === true;
+            const r = plan === 'free'
+                ? await billing.quitarPlanAMano(guildId, client, { cancelarStripe })
+                : await billing.darPlanAMano(guildId, { plan, dias }, client, { cancelarStripe }); // 0/ausente = de por vida
+            const aviso = r?.aviso || null;
             const config = await ServidorConfig.findOne({ guildId });
-            res.json({ success: true, config });
+            res.json({ success: true, config, ...(aviso ? { aviso } : {}) });
         } catch (error) {
+            if (error instanceof billing.ErrorCobro) return res.status(error.status).json({ error: error.message, codigo: error.codigo });
             console.error('owner/premium:', error.message);
             res.status(500).json({ error: 'No se pudo cambiar el plan.' });
         }
@@ -1983,7 +2012,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- NUEVA RUTA: Respuestas rápidas / macros (productividad del staff) ---
-    app.put('/api/config/:guildId/macros', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/macros', exigeArea('tickets'), async (req, res) => {
         try {
             const { guildId } = req.params;
             const { respuestasRapidas } = req.body;
@@ -2168,7 +2197,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- SEGURIDAD: verificación de entrada ---
-    app.put('/api/config/:guildId/verificacion', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/verificacion', exigeArea('entrada'), async (req, res) => {
         try {
             const b = req.body.verificacion || req.body || {};
             const cfgVer = await ServidorConfig.findOne({ guildId: req.params.guildId }).select('idioma verificacion.rolVerificadoId');
@@ -2206,7 +2235,7 @@ app.get('/api/stats/uso', async (req, res) => {
     // Publica (o reedita) el panel de verificación en el canal configurado.
     // --- PREGUNTAS AL ENTRAR y CERRAR EL SERVIDOR (1.9.12) ---
     // utils/preguntasEntrada.js y utils/cierreServidor.js.
-    app.put('/api/seguridad/:guildId/preguntas', exigeArea('config'), async (req, res) => {
+    app.put('/api/seguridad/:guildId/preguntas', exigeArea('entrada'), async (req, res) => {
         try {
             const b = req.body || {};
             const preguntas = require('../utils/preguntasEntrada.js').sanearPreguntas(b.preguntas);
@@ -2253,7 +2282,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
     // --- OPCIONES DE LA VERIFICACIÓN (1.9.15): requisitos, normas, captcha, al
     // verificarse, quien no se verifica y registro (utils/puertaEntrada.js) ---
-    app.put('/api/seguridad/:guildId/opciones', exigeArea('config'), async (req, res) => {
+    app.put('/api/seguridad/:guildId/opciones', exigeArea('entrada'), async (req, res) => {
         try {
             const puerta = require('../utils/puertaEntrada.js');
             const actual = await ServidorConfig.findOne({ guildId: req.params.guildId }).select('opcionesEntrada').lean();
@@ -2369,14 +2398,14 @@ app.get('/api/stats/uso', async (req, res) => {
         }
     });
 
-    app.get('/api/seguridad/:guildId/cierre', exigeArea('config'), async (req, res) => {
+    app.get('/api/seguridad/:guildId/cierre', exigeArea('entrada'), async (req, res) => {
         const guild = client.guilds.cache.get(req.params.guildId);
         if (!guild) return res.status(404).json({ error: 'Servidor no encontrado' });
         const cfg = await ServidorConfig.findOne({ guildId: guild.id }).lean();
         res.json(require('../utils/cierreServidor.js').estadoCierre(guild, cfg));
     });
     // Cerrar o abrir toca los permisos de @everyone: solo administradores.
-    app.post('/api/seguridad/:guildId/cierre', exigeArea('config'), exigeAdmin, async (req, res) => {
+    app.post('/api/seguridad/:guildId/cierre', exigeArea('entrada'), exigeAdmin, async (req, res) => {
         const guild = client.guilds.cache.get(req.params.guildId);
         if (!guild) return res.status(404).json({ error: 'Servidor no encontrado' });
         const cierre = require('../utils/cierreServidor.js');
@@ -2396,7 +2425,7 @@ app.get('/api/stats/uso', async (req, res) => {
         }
     });
 
-    app.post('/api/seguridad/:guildId/verificacion/publicar', exigeArea('config'), async (req, res) => {
+    app.post('/api/seguridad/:guildId/verificacion/publicar', exigeArea('entrada'), async (req, res) => {
         try {
             const mensajeId = await publicarPanelVerificacion(client, req.params.guildId);
             res.json({ success: true, mensajeId });
@@ -2462,7 +2491,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- EMBUDO DE BIENVENIDA: Test A/B de retención ---
-    app.put('/api/config/:guildId/embudo', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/embudo', exigeArea('entrada'), async (req, res) => {
         try {
             const cfgActual = await ServidorConfig.findOne({ guildId: req.params.guildId });
             if (!billing.esPro(cfgActual)) return res.status(402).json({ error: 'El embudo de bienvenida A/B es una función Pro.' });
@@ -2516,7 +2545,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // Publica (o reedita) el panel del embudo en el canal configurado.
-    app.post('/api/embudo/:guildId/publicar', exigeArea('config'), async (req, res) => {
+    app.post('/api/embudo/:guildId/publicar', exigeArea('entrada'), async (req, res) => {
         try {
             const cfgActual = await ServidorConfig.findOne({ guildId: req.params.guildId });
             if (!billing.esPro(cfgActual)) return res.status(402).json({ error: 'El embudo de bienvenida A/B es una función Pro.' });
@@ -2529,7 +2558,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- COMUNIDAD: mensajes de bienvenida y despedida ---
-    app.put('/api/config/:guildId/bienvenidas', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/bienvenidas', exigeArea('entrada'), async (req, res) => {
         try {
             const norm = (b) => {
                 b = b || {};
@@ -2579,7 +2608,7 @@ app.get('/api/stats/uso', async (req, res) => {
 
     // Envía un mensaje de prueba (bienvenida/despedida) al canal, usando al propio
     // staff que lo solicita como miembro de ejemplo.
-    app.post('/api/bienvenidas/:guildId/probar', exigeArea('config'), async (req, res) => {
+    app.post('/api/bienvenidas/:guildId/probar', exigeArea('entrada'), async (req, res) => {
         try {
             const gid = req.params.guildId;
             const tipo = req.body.tipo === 'despedida' ? 'despedida' : 'bienvenida';
@@ -2613,7 +2642,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- SEGURIDAD: ajustes de reportes ---
-    app.put('/api/config/:guildId/reportes', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/reportes', exigeArea('moderacion'), async (req, res) => {
         try {
             const b = req.body.reportes || req.body || {};
             const config = await ServidorConfig.findOneAndUpdate(
@@ -2753,19 +2782,22 @@ app.get('/api/stats/uso', async (req, res) => {
         }
         // Ajuste a ajuste (con puntos): así no se pisa lo que el bot lleva por su cuenta
         // en este servidor (el estado de los juegos, del bump, mensajes publicados…).
-        const { aplanar, esInterno, esObjeto } = require('../utils/camposInternos.js');
-        const planos = {};
-        for (const [k, v] of Object.entries(cambios)) {
-            if (esInterno(k)) continue;
-            if (!k.includes('.') && esObjeto(v)) Object.assign(planos, aplanar(v, k));
-            else planos[k] = v;
+        // Con las reglas de guardar (CAL-0006, utils/importarConfig.js): cada sección solo con su
+        // área (lo demás se salta y se avisa en `omitidas`), oro a su tope, techos del plan Free y
+        // el webhook saliente solo hacia una dirección pública.
+        const { planos, omitidas } = await require('../utils/importarConfig.js').sanearImportacion(cambios, {
+            cfgDestino: actualCfg,
+            tieneArea: (area) => tieneAreaAcceso(req, guildId, area),
+        });
+        if (!Object.keys(planos).length && omitidas.length) {
+            return { status: 403, cuerpo: { error: 'No tienes acceso a esta sección del panel', codigo: 'area', omitidas } };
         }
         const config = await ServidorConfig.findOneAndUpdate(
             { guildId },
             { $set: planos },
             { returnDocument: 'after', upsert: true },
         );
-        return { status: 200, cuerpo: { success: true, config } };
+        return { status: 200, cuerpo: { success: true, config, omitidas } };
     }
 
     app.post('/api/config/:guildId/import', exigeArea('config'), async (req, res) => {
@@ -2795,7 +2827,7 @@ app.get('/api/stats/uso', async (req, res) => {
             const { cfg: copia, faltan } = remapearIds(cfg, origen, destino);
             const r = await aplicarImportacion(req, destino.id, copia);
             if (r.status !== 200) return res.status(r.status).json(r.cuerpo);
-            res.json({ success: true, destino: { id: destino.id, nombre: destino.name }, faltan });
+            res.json({ success: true, destino: { id: destino.id, nombre: destino.name }, faltan, omitidas: r.cuerpo.omitidas || [] });
         } catch (error) {
             console.error('Error al copiar la config:', error);
             res.status(500).json({ error: 'No se pudo copiar la configuración' });
@@ -2895,7 +2927,7 @@ app.get('/api/stats/uso', async (req, res) => {
             if (!guild.channels.cache.get(canalId)) return res.status(400).json({ error: 'Canal no válido' });
             const cfgAnuncio = await ServidorConfig.findOne({ guildId });
             const topeAnuncio = limite(cfgAnuncio, 'anunciosProgramados');
-            if (await AnuncioProgramado.countDocuments({ guildId, enviado: false }) >= topeAnuncio) {
+            if (await AnuncioProgramado.countDocuments({ guildId, enviado: false, fallido: { $ne: true } }) >= topeAnuncio) {
                 return res.status(402).json({ error: `El plan Free permite ${topeAnuncio} anuncios programados. Sube a Pro para tener ilimitados.` });
             }
             const fecha = new Date(b.fechaEnvio);
@@ -2931,6 +2963,16 @@ app.get('/api/stats/uso', async (req, res) => {
             if (await sinArea(req, res, doc.guildId, 'mensajes')) return;
             if (doc.enviado) return res.status(400).json({ error: 'Ya se ha enviado: no se puede editar' });
             const b = req.body || {};
+            // CAL-0047: editar uno que no pudo salir lo vuelve a programar (con la fecha nueva, que tiene que ser futura).
+            if (doc.fallido) {
+                if (b.fechaEnvio === undefined) return res.status(400).json({ error: 'La fecha debe ser futura' });
+                const cfgA = await ServidorConfig.findOne({ guildId: doc.guildId });
+                if (await AnuncioProgramado.countDocuments({ guildId: doc.guildId, enviado: false, fallido: { $ne: true } }) >= limite(cfgA, 'anunciosProgramados')) {
+                    return res.status(402).json({ error: 'Has llegado al máximo de anuncios programados de tu plan: borra alguno o sube a Pro.' });
+                }
+                doc.fallido = false;
+                doc.error = null;
+            }
             const guild = client.guilds.cache.get(doc.guildId);
             if (b.canalId !== undefined) {
                 if (!guild || !guild.channels.cache.get(String(b.canalId))) return res.status(400).json({ error: 'Canal no válido' });
@@ -3268,7 +3310,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- Webhooks salientes (Pro): guardar configuración ---
-    app.put('/api/config/:guildId/webhooks', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/webhooks', exigeArea('logs'), async (req, res) => {
         try {
             const b = req.body || {};
             const ev = b.eventos || {};
@@ -3297,7 +3339,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- Webhooks salientes: enviar una prueba a la URL indicada ---
-    app.post('/api/config/:guildId/webhooks/test', exigeArea('config'), async (req, res) => {
+    app.post('/api/config/:guildId/webhooks/test', exigeArea('logs'), async (req, res) => {
         try {
             const url = String(req.body.url || '').trim();
             const secret = String(req.body.secret || '').trim();
@@ -3318,7 +3360,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- SISTEMA DE ROLES: guardar autorol al entrar (personas / bots) ---
-    app.put('/api/config/:guildId/autoroles', exigeArea('roles'), async (req, res) => {
+    app.put('/api/config/:guildId/autoroles', exigeArea('entrada'), async (req, res) => {
         try {
             const { guildId } = req.params;
             const { autoRoles, autoRolesBots } = req.body;
@@ -4461,7 +4503,7 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- NIVELES: guardar configuración ---
-    app.put('/api/config/:guildId/niveles', exigeArea('config'), async (req, res) => {
+    app.put('/api/config/:guildId/niveles', exigeArea('entrada'), async (req, res) => {
         try {
             const b = req.body;
             const cambios = {};
@@ -4542,6 +4584,13 @@ app.get('/api/stats/uso', async (req, res) => {
     // protegidos por el middleware /api: solo staff/propietario del servidor.
     // ========================================================================
 
+    // Quién pide un cambio de cobro (para billing.puedeCambiarPlan).
+    const quienCobra = (req, guildId) => ({
+        id: req.staff && req.staff.id,
+        owner: !!(req.staff && req.staff.owner),
+        ownerServidor: client.guilds.cache.get(String(guildId))?.ownerId || null,
+    });
+
     // Estado del plan del servidor (para pintar el panel y los candados).
     app.get('/api/billing/estado', async (req, res) => {
         try {
@@ -4556,6 +4605,7 @@ app.get('/api/stats/uso', async (req, res) => {
                 pagosActivos: !!billing.getStripe(),       // ¿hay pasarela configurada?
                 tieneSuscripcion: !!(cfg && cfg.stripeCustomerId),
                 // CAL-0008: cambiar, no comprar otra. Pregunta a Stripe (con tiempo máximo; nunca falla por Stripe).
+                suscripcionActiva: gid ? await billing.suscripcionActivaEstado(gid, cfg) : false,
                 iaActiva: ia.iaDisponible(),
                 iaUsos: estIA.usos, iaCuota: estIA.cuota,
             });
@@ -4583,12 +4633,16 @@ app.get('/api/stats/uso', async (req, res) => {
             const sesion = await billing.crearSesionCheckout({
                 guildId, plan, intervalo: intv, precio,
                 compradorId: req.staff && req.staff.id,
-                clienteExistenteId: cfg && cfg.stripeCustomerId,
+                // Solo el cliente de Stripe de quien pagó la última vez: si paga otra persona, cliente nuevo (si no, sus
+                // recibos y su portal serían los de la anterior).
+                clienteExistenteId: cfg && cfg.stripeCustomerId && req.staff && cfg.soporteCompradorId === req.staff.id
+                    ? cfg.stripeCustomerId : null,
                 exitoUrl: `${FRONTEND_URL}/?pago=ok`,
                 cancelUrl: `${FRONTEND_URL}/?pago=cancelado`,
             });
             res.json({ url: sesion.url });
         } catch (e) {
+            if (e instanceof billing.ErrorCobro) return res.status(e.status).json({ error: e.message, codigo: e.codigo });
             console.error('Error creando checkout:', e.message);
             res.status(500).json({ error: 'No se pudo iniciar el pago' });
         }
@@ -4601,6 +4655,11 @@ app.get('/api/stats/uso', async (req, res) => {
             const { guildId } = req.body || {};
             const cfg = guildId ? await ServidorConfig.findOne({ guildId }) : null;
             if (!cfg || !cfg.stripeCustomerId) return res.status(400).json({ error: 'No hay suscripción que gestionar' });
+            // Revisión (CAL-0008): el portal deja cambiar de plan y cancelar, así que solo quien paga, el dueño del
+            // servidor o un propietario del bot (igual que /api/billing/cambiar-plan).
+            if (!billing.puedeCambiarPlan(cfg, quienCobra(req, guildId))) {
+                return res.status(403).json({ error: billing.MENSAJES_COBRO.solo_quien_paga, codigo: 'solo_quien_paga' });
+            }
             const sesion = await billing.crearSesionPortal({
                 clienteId: cfg.stripeCustomerId,
                 retornoUrl: `${FRONTEND_URL}/`,
@@ -4612,7 +4671,23 @@ app.get('/api/stats/uso', async (req, res) => {
         }
     });
 
-    // Revisión (CAL-0008): cambiar el plan de la suscripción que ya hay (nunca una segunda suscripción).
+    // Revisión (CAL-0008): cambiar el plan de la suscripción que ya hay (nunca una segunda suscripción). Todo lo que
+    // cobra (subir o cambiar de periodo) se confirma en el portal de Stripe.
+    app.post('/api/billing/cambiar-plan', async (req, res) => {
+        try {
+            if (!billing.getStripe()) return res.status(503).json({ error: 'Los pagos no están configurados.' });
+            const { guildId, plan, intervalo } = req.body || {};
+            if (!guildId) return res.status(400).json({ error: 'Falta el servidor' });
+            res.json(await billing.cambiarPlan({
+                guildId: String(guildId), plan, intervalo, retornoUrl: `${FRONTEND_URL}/?pago=cambio`, client,
+                quien: quienCobra(req, guildId), // lo comprueba billing.cambiarPlan con puedeCambiarPlan
+            }));
+        } catch (e) {
+            if (e instanceof billing.ErrorCobro) return res.status(e.status).json({ error: e.message, codigo: e.codigo });
+            console.error('Error cambiando de plan:', e.message);
+            res.status(500).json({ error: 'No se pudo cambiar el plan.' });
+        }
+    });
 
     // --- COMUNIDAD: sorteos, eventos, encuestas, sugerencias, presentaciones ---
     require('./comunidadRoutes.js')(app, client);

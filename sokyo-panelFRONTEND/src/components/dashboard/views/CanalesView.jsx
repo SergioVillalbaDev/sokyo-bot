@@ -125,7 +125,7 @@ export default function CanalesView({ dash }) {
           </button>
           <button
             onClick={() => setEditandoCategoria({})}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90"
           >
             <FolderPlus size={16} /> {t('dashboard.canales_v.createCategory')}
           </button>
@@ -222,24 +222,26 @@ function CategoriaRow({ categoria, index, abierto, onAlternar, onMover, onEditar
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, delay: index * 0.03 }}
       className={card}
     >
-      <div className="flex items-center gap-3 p-4">
-        <button onClick={onAlternar} aria-expanded={abierto} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+      {/* En el móvil, si el nombre no cabe junto a los 4 botones, los botones bajan a otra línea
+          (antes el nombre quedaba en 2-3 letras: «Tic…», «SO…»). */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
+        <button onClick={onAlternar} aria-expanded={abierto} className="flex min-w-[10rem] flex-1 items-center gap-3 text-left">
           <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${abierto ? 'rotate-180' : ''}`} />
           <FolderTree size={16} className="shrink-0 text-brand" />
           <span className="truncate font-bold text-fg">{categoria.nombre}</span>
           <span className="ml-1 shrink-0 text-xs text-muted">{categoria.canales.length}</span>
         </button>
-        <div className="flex shrink-0 gap-2">
+        <div className="ml-auto flex shrink-0 gap-2">
           <button onClick={onMover} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-brand hover:text-brand" title={t('dashboard.canales_v.moveThis')} aria-label={t('dashboard.canales_v.moveThis')}>
             <Move size={15} />
           </button>
-          <button onClick={onAddCanal} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.addChannel')}>
+          <button onClick={onAddCanal} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.addChannel')} aria-label={t('dashboard.canales_v.addChannel')}>
             <Plus size={15} />
           </button>
-          <button onClick={onEditar} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.edit')}>
+          <button onClick={onEditar} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.edit')} aria-label={t('dashboard.canales_v.edit')}>
             <Pencil size={15} />
           </button>
-          <button onClick={onEliminar} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger" title={t('dashboard.canales_v.delete')}>
+          <button onClick={onEliminar} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger" title={t('dashboard.canales_v.delete')} aria-label={t('dashboard.canales_v.delete')}>
             <Trash2 size={15} />
           </button>
         </div>
@@ -541,7 +543,7 @@ function CategoriaModal({ categoria, roles, catalogo, permisosBot, guildId, busc
         {error && <p role="alert" className="mt-5 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-2.5 text-sm text-danger">{error}</p>}
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={onClose} className="rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-fg">{t('dashboard.canales_v.cancel')}</button>
-          <button onClick={guardar} disabled={guardando || !nombre.trim()} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+          <button onClick={guardar} disabled={guardando || !nombre.trim()} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
             {guardando ? t('dashboard.canales_v.saving') : t('dashboard.canales_v.save')}
           </button>
         </div>
@@ -673,7 +675,7 @@ function CanalModal({ estado, categorias, roles, catalogo, permisosBot, comunida
         {error && <p role="alert" className="mt-5 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-2.5 text-sm text-danger">{error}</p>}
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={onClose} className="rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-fg">{t('dashboard.canales_v.cancel')}</button>
-          <button onClick={guardar} disabled={guardando || !nombre.trim() || faltaComunidad} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+          <button onClick={guardar} disabled={guardando || !nombre.trim() || faltaComunidad} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
             {guardando ? t('dashboard.canales_v.saving') : t('dashboard.canales_v.save')}
           </button>
         </div>
