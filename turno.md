@@ -25,3 +25,10 @@ Después: CALIDAD re-puntúa lo cambiado y PROBADOR prueba las zonas tocadas.
 - En curso: tanda 5 (1 ayudante: PRB-0117…0121 + secciones de 7 y 8 + CAL-0056). Se deja terminar (pararlo tiraría lo gastado).
 - Desde aquí, orden AHORRADOR: PRINCIPAL → PRINCIPAL → CALIDAD → PRINCIPAL → PRINCIPAL → PROBADOR, 20 min entre turnos,
   1 ayudante como mucho (Probador con sonnet), turnos de arreglos cortos hechos por la sesión principal.
+
+## 10-12 16:52 UTC
+- **2.6.7 desplegada** (PR #107, tanda 5). Pi bien.
+- Pendiente de la tanda 5: D17 Analítica (subtítulo en inglés, «Net growth 0»), W01 (PRB-0031, 0034, CAL-0120, 0121),
+  W03 (PRB-0033, CAL-0124), W04 (CAL-0115, 0116), W05 (PRB-0037, 0040, CAL-0117…0119), secciones de 8 (CAL-0068, 0076-0078,
+  0080-0088, 0091, 0096-0102, 0110), PRB antiguos sin revisar, y `apiFetch` sin el texto de error en 4xx.
+- **Siguiente turno: PRINCIPAL** (modo lento) → luego PRINCIPAL → CALIDAD → PRINCIPAL → PRINCIPAL → PROBADOR.
