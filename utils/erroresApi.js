@@ -4,6 +4,23 @@
 // test/erroresApi.test.js comprueba que TODOS los errores fijos del código tienen aquí su
 // traducción: si añades un `error: '…'` nuevo, añádelo también aquí.
 const EN = {
+    // 2.6.3: rol de soporte de los tickets (CAL-0003, api/server.js → /reglas)
+    'Solo un administrador del servidor puede cambiar el rol de soporte (también da acceso al panel)': 'Only a server admin can change the support role (it also gives access to the panel)',
+    'Ese rol no se puede usar como rol de soporte (no existe, es @everyone o es de una integración)': 'That role can’t be the support role (it doesn’t exist, it’s @everyone or it belongs to an integration)',
+    // 2.6.3: cobros (CAL-0008 y CAL-0027, utils/billing.js → MENSAJES)
+    'Este servidor ya tiene una suscripción. Cambia de plan desde «Mi plan» (no se cobra dos veces).': 'This server already has a subscription. Change plan from “My plan” (you won’t be charged twice).',
+    'Este servidor ya tiene un plan para siempre: no hace falta pagar otro.': 'This server already has a lifetime plan: there’s no need to pay for another.',
+    'Este servidor no tiene una suscripción que cambiar.': 'This server has no subscription to change.',
+    'Ya tienes ese plan.': 'You already have that plan.',
+    'Solo quien paga la suscripción, el dueño del servidor o un propietario del bot pueden cambiar el plan.': 'Only whoever pays for the subscription, the server owner or a bot owner can change the plan.',
+    'Para subir de plan hay que confirmar el cobro en Stripe, y su portal de facturación aún no deja cambiar de plan. Hazlo desde «Gestionar mi suscripción» o pide que se activen los cambios de plan en el portal de Stripe.': 'To upgrade, the charge has to be confirmed in Stripe, and its billing portal doesn’t allow plan changes yet. Do it from “Manage my subscription” or ask for plan changes to be enabled in the Stripe portal.',
+    'El pago único no se puede hacer desde una suscripción: cancélala primero en «Gestionar mi suscripción».': 'A one-time payment can’t be made from a subscription: cancel it first in “Manage my subscription”.',
+    'Este servidor paga una suscripción en Stripe: si le quitas el plan sin cancelarla, sigue cobrando y el plan vuelve en la próxima renovación.': 'This server pays a Stripe subscription: if you remove the plan without cancelling it, it keeps charging and the plan comes back at the next renewal.',
+    'No se pudo cancelar la suscripción en Stripe: el plan no se ha quitado.': 'Couldn’t cancel the subscription in Stripe: the plan hasn’t been removed.',
+    // 2.6.3: permisos de canales que pone una persona (CAL-0007, api/routes/canales.js)
+    'No eres miembro de ese servidor': 'You aren’t a member of that server',
+    'Para cambiar los permisos de un canal necesitas «Gestionar roles»': 'To change a channel’s permissions you need “Manage Roles”',
+    'No puedes dar permisos que tú no tienes': 'You can’t give permissions you don’t have',
     // 2.4.0: perfil del bot en el servidor
     'El bot no está en ese servidor.': 'The bot isn’t on that server.',
     'La foto, el banner y la descripción del bot son de Sokyo Pro.': 'The bot’s picture, banner and description are part of Sokyo Pro.',

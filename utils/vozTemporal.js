@@ -5,7 +5,6 @@
 //   • Un panel de botones en un chat de texto deja al dueño gestionar su sala.
 // Config en ServidorConfig.vozTemporal · estado vivo en modelo CanalVozTemporal.
 // ============================================================================
-const fs = require('fs');
 const path = require('path');
 const {
     ChannelType, PermissionsBitField, EmbedBuilder, ActionRowBuilder,
@@ -254,8 +253,9 @@ function refImagenPanel(valor, files) {
     if (!valor || typeof valor !== 'string') return null;
     if (/^https?:\/\//i.test(valor)) return valor;
     const nombre = path.basename(valor);
-    const ruta = path.join(UPLOADS_DIR, nombre);
-    if (fs.existsSync(ruta)) {
+    // Solo un archivo de verdad dentro de /uploads (nada de «..» ni archivos ocultos).
+    const ruta = require('./embeds.js').rutaSubida(UPLOADS_DIR, nombre);
+    if (ruta) {
         files.push(new AttachmentBuilder(ruta, { name: nombre }));
         return `attachment://${nombre}`;
     }

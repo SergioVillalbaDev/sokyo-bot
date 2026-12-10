@@ -135,10 +135,12 @@ function cuidar(m, accion, ahora = Date.now()) {
     if (expedicionActiva(m, ahora)) return { fallo: 'fuera' };
     const e = estado(m, ahora);
     if (c.energia && e.energia < c.energia) return { fallo: 'energia', e };
-    if (accion === 'comer' && e.hambre >= 95) return { fallo: 'lleno', e };
-    const hacia = e[c.siHaceFalta] < 90;
-    const esperaMimo = c.espera && m.ultMimo && ahora - new Date(m.ultMimo).getTime() < c.espera;
-    const gana = hacia && !esperaMimo ? Math.round(conAfinidad(m, c.afinidad) * extraPers(m, accion)) : 0;
+    // Revisión CAL-0011: un cuidado que no hace falta (o en su espera) ya no se hace. Antes daba 0 de afinidad
+    // pero contaba como cuidado, misión y XP del pase: pulsar «Mimar» 400 veces subía el pase 20 niveles.
+    if (e[c.siHaceFalta] >= 90) return { fallo: accion === 'comer' ? 'lleno' : 'contento', e };
+    const espera = c.espera && m.ultMimo ? c.espera - (ahora - new Date(m.ultMimo).getTime()) : 0;
+    if (espera > 0) return { fallo: 'espera', min: Math.ceil(espera / 60000), e };
+    const gana = Math.max(1, Math.round(conAfinidad(m, c.afinidad) * extraPers(m, accion)));
     const nuevo = { ...e };
     for (const [k, v] of Object.entries(c.sube)) nuevo[k] = lim(nuevo[k] + v);
     return { ...nuevo, afinidad: gana, antes: e, humor: humor(nuevo) };

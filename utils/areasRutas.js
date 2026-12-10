@@ -53,12 +53,13 @@ const REGLAS = [
     [ESCRIBIR, /^\/config\/[^/]+\/modulos\/organizar-canales$/, 'config'],
     [TODOS, /^\/config\/[^/]+\/perfil-bot$/, 'config'], // 2.4.0: perfil del bot en el servidor
     // ---- Plan y facturación
-    [ESCRIBIR, /^\/billing\/(checkout|portal)$/, 'cuenta'],
+    [ESCRIBIR, /^\/billing\/(checkout|portal|cambiar-plan)$/, 'cuenta'],
 ];
 
 // Devuelve { area, modelo } para esta petición, o null si la ruta no tiene área.
 function areaDeRuta(metodo, ruta) {
-    const p = String(ruta || '').replace(/^\/api(?=\/)/, '');
+    // En minúsculas (CAL-0002): si alguna ruta se colara con «/CONFIG/…», que cuente igual.
+    const p = String(ruta || '').replace(/^\/api(?=\/)/i, '').toLowerCase();
     for (const [metodos, re, area, modelo] of REGLAS) {
         if (metodos.split(',').includes(metodo) && re.test(p)) return { area, modelo: modelo || null };
     }
@@ -73,9 +74,17 @@ function idDeRuta(ruta) {
 
 // Servidor al que apunta la petición: el de la ruta (/config/:guildId), el de la query o el del cuerpo.
 function guildDeRuta(req) {
-    const p = String(req.path || '').replace(/^\/api(?=\/)/, '');
-    const m = p.match(/^\/(?:config|seguridad|bienvenidas|cuenta|embed|embudo|resumen)\/([^/]+)/);
+    const p = String(req.path || '').replace(/^\/api(?=\/)/i, '');
+    const m = p.match(/^\/(?:config|seguridad|bienvenidas|cuenta|embed|embudo|resumen)\/([^/]+)/i);
     return (m && m[1]) || req.query?.guildId || req.body?.guildId || null;
 }
 
-module.exports = { REGLAS, areaDeRuta, idDeRuta, guildDeRuta };
+// ¿El primer tramo de la ruta (lo que va tras /api) lleva mayúsculas? (CAL-0002) Ninguna
+// ruta de la API las tiene ahí («/config», «/soporte», «/portal»…), así que algo como
+// «/api/CONFIG/<id>/…» se corta con un 404 antes de los filtros de acceso.
+function mayusculasEnRuta(ruta) {
+    const p = String(ruta || '').replace(/^\/api(?=\/)/i, '');
+    return /[A-Z]/.test(p.split('/')[1] || '');
+}
+
+module.exports = { REGLAS, areaDeRuta, idDeRuta, guildDeRuta, mayusculasEnRuta };

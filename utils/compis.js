@@ -100,8 +100,9 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
         let misJuego = 0; // 1.32.0: minijuegos (XP del pase)
         let soloPresume = false; // 2.2.0: truco repetido sin premio (no cuenta como cuidado)
         if (que === 'comer' || que === 'jugar' || que === 'mimar') {
+            // CAL-0011: si no le hace falta (o está en su espera) falla y no cuenta nada: ni cuidado, ni misión, ni pase.
             const r = P.cuidar(m, que, ahora);
-            if (r.fallo) fallo = r.fallo;
+            if (r.fallo) { fallo = r.fallo; falloMin = r.min || 0; }
             else {
                 Object.assign(m, { hambre: r.hambre, alegria: r.alegria, energia: r.energia, actualizado: new Date(ahora) });
                 m.afinidad = (m.afinidad || 0) + r.afinidad;
@@ -158,7 +159,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                 efecto = r.gana ? 'juego' : 'jugar';
                 frase = P.frase(m, 'jugar', { idioma, dueno, ahora });
                 sumarMision('jugar');
-                misJuego = 1;
+                misJuego = premiado ? 1 : 0; // CAL-0011: los de «solo por diversión» no dan XP del pase
             }
         } else if (que.startsWith('acc:')) {
             // 1.32.0: ponerle (o quitarle) un accesorio del armario.
@@ -343,6 +344,7 @@ const FALLOS = {
     nivelTruco: ['Aún no sabe ese truco: lo aprende al nivel {n} de afinidad.', 'It doesn’t know that trick yet: it learns it at affinity level {n}.'],
     energia: ['Está muy cansado para eso. Deja que descanse un rato (la energía se recupera sola).', 'Too tired for that. Let it rest a while (energy comes back on its own).'],
     lleno: ['¡Está llenísimo! Prueba a jugar con él.', 'It’s completely full! Try playing with it.'],
+    contento: ['¡Ya está contentísimo! Ahora no le hace falta: vuelve cuando se aburra un poco.', 'It’s already super happy! It doesn’t need that now: come back when it gets a bit bored.'],
     tope: [`Ya ha hecho ${P.EXPEDICIONES_DIA} expediciones hoy. Mañana más.`, `It already went on ${P.EXPEDICIONES_DIA} expeditions today. More tomorrow.`],
     recoger: ['Ya ha vuelto: entra a verlo para recoger lo que trae.', 'It’s back: open it to collect what it brought.'],
     tipo: ['Esa expedición no existe.', 'That expedition doesn’t exist.'],
@@ -371,7 +373,8 @@ function ventajasAqui(v, cfg, idioma) {
     const l = [];
     if (v.xp && cfg?.niveles?.activo !== false) l.push(t(idioma, `✨ ${pct(v.xp)} de XP al hablar`, `✨ ${pct(v.xp)} XP when chatting`));
     if (v.diario) l.push(t(idioma, `🪙 ${pct(v.diario)} de oro en /diario`, `🪙 ${pct(v.diario)} gold on /daily`));
-    if (v.vuelta && cfg?.casino?.activo) l.push(t(idioma, `🎰 ${pct(v.vuelta)} de lo perdido en el casino vuelve`, `🎰 ${pct(v.vuelta)} of casino losses back`));
+    // Con tope en cada juego (ninguno pasa del 99 %) y nada en los de grupo (utils/casinoNucleo.js → topeVuelta).
+    if (v.vuelta && cfg?.casino?.activo) { const x = pct(Math.min(v.vuelta, require('./casinoNucleo.js').VUELTA_MAX)).slice(1); l.push(t(idioma, `🎰 Te vuelve hasta un ${x} de lo que pierdes en el casino (solo en los juegos para ti)`, `🎰 Up to ${x} of your casino losses back (games just for you)`)); }
     if (v.bromas && cfg?.bromas?.activo) l.push(t(idioma, `🃏 Bromas un ${Math.round(v.bromas * 100)} % más baratas`, `🃏 Pranks ${Math.round(v.bromas * 100)}% cheaper`));
     if (v.liga && cfg?.liga?.activo) l.push(t(idioma, `🏆 ${pct(v.liga)} de puntos al impulsar la Liga`, `🏆 ${pct(v.liga)} points when boosting the League`));
     if (v.expedicion) l.push(t(idioma, `🧭 ${pct(v.expedicion)} de oro en expediciones`, `🧭 ${pct(v.expedicion)} expedition gold`));

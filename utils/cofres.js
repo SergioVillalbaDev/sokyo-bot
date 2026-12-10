@@ -57,7 +57,8 @@ function textoVentajas(v, idioma) {
     const partes = [];
     if (v.xp) partes.push(t(idioma, `✨ ${pct(v.xp)} de XP`, `✨ ${pct(v.xp)} XP`));
     if (v.diario) partes.push(t(idioma, `🪙 ${pct(v.diario)} en /diario`, `🪙 ${pct(v.diario)} on /daily`));
-    if (v.vuelta) partes.push(t(idioma, `🎰 ${pct(v.vuelta)} de vuelta en el casino`, `🎰 ${pct(v.vuelta)} casino cashback`));
+    // La vuelta tiene un tope en cada juego (ninguno pasa del 99 %) y no hay en los de grupo: por eso «hasta».
+    if (v.vuelta) { const x = pct(Math.min(v.vuelta, require('./casinoNucleo.js').VUELTA_MAX)).slice(1); partes.push(t(idioma, `🎰 hasta un ${x} de vuelta en el casino`, `🎰 up to ${x} casino cashback`)); }
     if (v.bromas) partes.push(t(idioma, `🃏 bromas −${Math.round(v.bromas * 100)} %`, `🃏 pranks −${Math.round(v.bromas * 100)}%`));
     if (v.liga) partes.push(t(idioma, `🏆 ${pct(v.liga)} en la Liga`, `🏆 ${pct(v.liga)} League`));
     if (v.expedicion) partes.push(t(idioma, `🧭 ${pct(v.expedicion)} en expediciones`, `🧭 ${pct(v.expedicion)} expeditions`));

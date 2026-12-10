@@ -15,7 +15,7 @@ module.exports = ({ portalAuth, client }) => {
         if (!gid) { res.status(400).json({ error: 'Elige un servidor donde estés con Sokyo.', code: 'sin_servidor' }); return null; }
         return gid;
     };
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
 
     // SALDO del usuario logueado en ese servidor (la barra de arriba de «Mi cuenta»).
     router.get('/portal/economia', portalAuth, async (req, res) => {

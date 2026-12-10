@@ -62,9 +62,10 @@ describe('Necesidades', () => {
         const r = P.cuidar(ham, 'comer', T0);
         assert.equal(r.hambre, 65); assert.equal(r.afinidad, 5);
         assert.equal(P.cuidar({ ...ham, hambre: 96 }, 'comer', T0).fallo, 'lleno');
-        assert.equal(P.cuidar({ ...ham, hambre: 92 }, 'comer', T0).afinidad, 0);
+        // Revisión CAL-0011: si no hace falta (o está en su espera) ya no se hace (antes daba 0 de afinidad pero contaba).
+        assert.equal(P.cuidar({ ...ham, hambre: 92 }, 'comer', T0).fallo, 'lleno');
         assert.equal(P.cuidar({ ...ham, energia: 5 }, 'jugar', T0).fallo, 'energia');
-        assert.equal(P.cuidar({ ...ham, ultMimo: new Date(T0 - 60000) }, 'mimar', T0).afinidad, 0);
+        assert.equal(P.cuidar({ ...ham, ultMimo: new Date(T0 - 60000) }, 'mimar', T0).fallo, 'espera');
         assert.equal(P.cuidar(ham, 'mimar', T0).afinidad, 3);
     });
     test('nivel y extra de ventajas', () => {

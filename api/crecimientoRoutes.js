@@ -99,6 +99,11 @@ module.exports = function montarRutasCrecimiento(app, client, { exigeArea }) {
                 const antes = {};
                 for (const r of actual.recompensas || []) antes[r.rolId] = Math.min(antes[r.rolId] ?? Infinity, r.invitaciones);
                 const nuevos = recompensas.filter((r) => !(r.invitaciones >= (antes[r.rolId] ?? Infinity))).map((r) => r.rolId);
+                // Se ganan invitando gente: nunca un rol con permisos de staff (CAL-0029).
+                for (const id of nuevos) {
+                    const peligro = require('../utils/permisos.js').errorRolPeligroso(guild.roles.cache.get(id));
+                    if (peligro) return res.status(400).json({ error: peligro });
+                }
                 const err = await errorRolesNuevos(client, req.staff, guild.id, nuevos, []);
                 if (err) return res.status(403).json({ error: err });
                 set['crecimiento.invitaciones.recompensas'] = recompensas;

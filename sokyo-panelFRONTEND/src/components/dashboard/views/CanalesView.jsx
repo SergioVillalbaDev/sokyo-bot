@@ -57,6 +57,9 @@ export default function CanalesView({ dash }) {
     if (codigo === 'sin_permiso' && nombres.length) return c('errPermChannels', { lista: lista(nombres) });
     if (codigo === 'sin_permiso') return c('orderNoPerm');
     if (codigo === 'permisos_bot') return c('errPermBot', { lista: lista(permisos.map(nombrePermiso)) });
+    if (codigo === 'persona_sin_gestionar_roles') return c('errPersonaGestionarRoles');
+    if (codigo === 'permisos_persona') return c('errPermPersona', { lista: lista(permisos.map(nombrePermiso)) });
+    if (codigo === 'no_miembro') return c('errNoMiembro');
     if (codigo === 'max_canales') return c('errMax');
     if (codigo === 'limite') return c('orderRateLimit');
     if (codigo === 'discord' && detalle) return c('errDiscord', { detalle });

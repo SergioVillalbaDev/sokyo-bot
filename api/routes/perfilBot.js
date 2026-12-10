@@ -6,7 +6,7 @@
 const express = require('express');
 
 module.exports = function rutasPerfilBot({ client, exigeArea }) {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
     const P = require('../../utils/perfilBot.js');
     const cfgDe = (guildId) => require('../../models/ServidorConfig.js').findOne({ guildId }).lean();
     const soloPropietarios = (req, res, next) => (req.staff?.owner ? next() : res.status(403).json({ error: 'Solo los propietarios del bot pueden cambiar su perfil.', codigo: 'propietario' }));

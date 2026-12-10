@@ -82,6 +82,8 @@ function rolesQueDaElBot(c = {}) {
         c.mascota && c.mascota.rolCuidadorId,
         // 2.5.8: los roles de color de nombre (los crea y reparte el bot al pulsar un botón).
         ...((c.coloresNombre && c.coloresNombre.colores) || []).map((x) => x && x.rolId),
+        // 2.6.3 (CAL-0004): el rol de cuarentena del automod (se da solo a cuentas nuevas al entrar).
+        c.automod && c.automod.cuentasNuevas && c.automod.cuentasNuevas.asignarRolId,
     ].filter((x) => typeof x === 'string' && x);
 }
 

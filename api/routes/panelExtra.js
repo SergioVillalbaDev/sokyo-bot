@@ -31,7 +31,7 @@ function simular(actual, set, unset) {
 const OCULTOS = new Set(['webhooksSalientes']);
 
 module.exports = ({ client, exigeArea, tieneAreaAcceso, idiomaPanel }) => {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
 
     // --- Novedades de la versión (ventana «Novedades» del panel) ---
     router.get('/novedades', (req, res) => {

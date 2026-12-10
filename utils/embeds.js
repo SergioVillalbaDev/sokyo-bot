@@ -22,9 +22,22 @@ function normalizarColor(c) {
     return parseInt(hex, 16);
 }
 
-// Solo deja el nombre del archivo (evita rutas raras / path traversal).
+// Solo deja el nombre del archivo (evita rutas raras / path traversal): sin barras ni
+// puntos delante («..», «.env»…). Las subidas del panel nunca empiezan por punto.
 function nombreArchivoSeguro(s) {
-    return String(s || '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 120);
+    return String(s || '').replace(/[^a-zA-Z0-9._-]/g, '').replace(/^\.+/, '').slice(0, 120);
+}
+
+// Ruta de un archivo subido dentro de `dir` (la carpeta de subidas), o null si el
+// nombre no vale, se sale de la carpeta o no es un archivo. Así nunca se adjunta a
+// Discord nada de fuera de /uploads (p. ej. el .env con «../../.env»).
+function rutaSubida(dir, archivo) {
+    const nombre = nombreArchivoSeguro(archivo);
+    if (!nombre || !dir || nombre !== String(archivo || '')) return null;
+    const base = path.resolve(dir);
+    const ruta = path.resolve(base, nombre);
+    if (path.dirname(ruta) !== base) return null;
+    try { return fs.statSync(ruta).isFile() ? ruta : null; } catch { return null; }
 }
 
 const esHttp = (u) => typeof u === 'string' && /^https?:\/\//i.test(u);
@@ -83,13 +96,11 @@ function embedTieneAlgo(e) {
 // Resuelve una imagen/icono a una referencia usable (attachment:// o URL http),
 // adjuntando el archivo subido si existe. Devuelve null si no hay nada válido.
 function resolverImagenRef(archivo, url, uploadsDir, files) {
-    const nombre = nombreArchivoSeguro(archivo);
-    if (nombre && uploadsDir) {
-        const ruta = path.join(uploadsDir, nombre);
-        if (fs.existsSync(ruta)) {
-            if (!files.some((f) => f.name === nombre)) files.push(new AttachmentBuilder(ruta, { name: nombre }));
-            return `attachment://${nombre}`;
-        }
+    const ruta = rutaSubida(uploadsDir, archivo);
+    if (ruta) {
+        const nombre = path.basename(ruta);
+        if (!files.some((f) => f.name === nombre)) files.push(new AttachmentBuilder(ruta, { name: nombre }));
+        return `attachment://${nombre}`;
     }
     return esHttp(url) ? url : null;
 }
@@ -161,4 +172,4 @@ const ESTILOS_BOTON = { verde: ButtonStyle.Success, azul: ButtonStyle.Primary, g
 const sanearEstiloBoton = (nombre) => (Object.prototype.hasOwnProperty.call(ESTILOS_BOTON, nombre) ? nombre : 'verde');
 const estiloBoton = (nombre) => ESTILOS_BOTON[sanearEstiloBoton(nombre)];
 
-module.exports = { construirEmbed, construirMensaje, sanearEmbed, embedTieneContenido, embedTieneAlgo, camposCompletos, normalizarColor, estiloBoton, sanearEstiloBoton };
+module.exports = { construirEmbed, construirMensaje, sanearEmbed, embedTieneContenido, embedTieneAlgo, camposCompletos, normalizarColor, estiloBoton, sanearEstiloBoton, nombreArchivoSeguro, rutaSubida };

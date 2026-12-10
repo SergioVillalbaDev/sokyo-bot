@@ -14,7 +14,7 @@ const {
 } = require('../../utils/musica.js');
 
 module.exports = ({ portalAuth, client, tieneAreaAcceso }) => {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
 
     // --- Helpers internos ---------------------------------------------------
 

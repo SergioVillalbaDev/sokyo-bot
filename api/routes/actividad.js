@@ -12,7 +12,7 @@ const express = require('express');
 const C = require('../../utils/catalogo.js');
 
 module.exports = function rutasActividad({ client, portalAuth, firmarToken, JWT_SECRET, DURACION_SESION, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET }) {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
     const { esMiembro } = require('../../utils/servidorPortal.js');
     const idiomaDe = (req) => (String(req.get('x-sokyo-lang') || '').startsWith('en') ? 'en' : 'es');
 

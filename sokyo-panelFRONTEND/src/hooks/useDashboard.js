@@ -1404,6 +1404,8 @@ export function useDashboard() {
       });
       const data = await res.json();
       if (data.success && data.config) { setConfigServidor(marcarEco(data.config)); return true; }
+      // P. ej. el rol de soporte solo lo cambia un administrador: la vista enseña el motivo.
+      if (data.error) return { ok: false, error: data.error };
     } catch (error) { console.error('Error guardando reglas:', error); }
     return false;
   };

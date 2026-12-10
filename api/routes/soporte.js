@@ -40,7 +40,7 @@ function rutaValida(ruta) {
 }
 
 module.exports = ({ client }) => {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
     const guildDe = (req, res) => {
         const guild = client.guilds.cache.get(req.params.guildId);
         if (!guild) res.status(404).json({ error: 'El bot no está en ese servidor' });

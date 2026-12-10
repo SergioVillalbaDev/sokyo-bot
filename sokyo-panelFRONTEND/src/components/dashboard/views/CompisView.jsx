@@ -10,7 +10,7 @@ import { Heart, Sparkles, Upload, Trash2, Pencil, Plus, Crown, Users, Images, Ge
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, Aviso } from './crecimientoShared';
 import { useModulo } from '../../../hooks/useModulo';
-import { RAREZAS, COMPANEROS, INTERACCIONES, PODERES, GRANJA, PASE } from '../../../lib/casino';
+import { RAREZAS, COMPANEROS, INTERACCIONES, PODERES, GRANJA, PASE, VUELTA_MAX } from '../../../lib/casino';
 import { svgMascota, spriteCompanero } from '../../../lib/mascota';
 import { API_URL } from '../../../lib/api';
 
@@ -471,7 +471,7 @@ export default function CompisView({ dash }) {
             const R = RAREZAS[r];
             const pct = (v) => `${Math.round(v * 1000) / 10}${i18n.language.startsWith('es') ? ' %' : '%'}`;
             const pasivas = [
-              R.xp && `✨ +${pct(R.xp)} XP`, R.diario && `🪙 +${pct(R.diario)} ${t('dashboard.casino_v.inDaily')}`, R.vuelta && `🎰 ${pct(R.vuelta)} ${t('dashboard.casino_v.cashback')}`,
+              R.xp && `✨ +${pct(R.xp)} XP`, R.diario && `🪙 +${pct(R.diario)} ${t('dashboard.casino_v.inDaily')}`, R.vuelta && `🎰 ${t('dashboard.casino_v.cashbackHasta', { pct: pct(Math.min(R.vuelta, VUELTA_MAX)) })}`,
               R.bromas && `🃏 −${pct(R.bromas)} ${t('dashboard.compis_v.enBromas')}`, R.liga && `🏆 +${pct(R.liga)} ${t('dashboard.compis_v.enLiga')}`, R.expedicion && `🧭 +${pct(R.expedicion)} ${t('dashboard.compis_v.enExpediciones')}`,
             ].filter(Boolean);
             const ints = Object.entries(INTERACCIONES).filter(([, x]) => x.rareza <= R.orden);

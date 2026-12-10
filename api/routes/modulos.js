@@ -25,7 +25,7 @@ const entero = (v, min, max, defecto) => {
 const texto = (v, max) => String(v ?? '').slice(0, max);
 
 module.exports = ({ client, exigeArea, tieneAreaAcceso }) => {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
     const ruta = (r) => `/config/:guildId/modulos/${r}`;
 
     const guildDe = (req, res) => {
@@ -95,6 +95,9 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso }) => {
             if (rol !== undefined && rol !== cfg.cumpleanos.rolId) {
                 // Elegir qué rol da el bot es cosa de quien gestiona los roles.
                 if (!(await tieneAreaAcceso(req, guild.id, 'roles'))) return res.status(403).json({ error: 'Para elegir el rol hace falta acceso a la sección de roles del panel' });
+                // Se le da a cualquiera que ponga su cumpleaños: nunca uno con permisos de staff (CAL-0029).
+                const peligro = rol && require('../../utils/permisos.js').errorRolPeligroso(guild.roles.cache.get(rol));
+                if (peligro) return res.status(400).json({ error: peligro });
                 const err = await errorRolesNuevos(client, req.staff, guild.id, [rol], [cfg.cumpleanos.rolId]);
                 if (err) return res.status(403).json({ error: err });
                 set['cumpleanos.rolId'] = rol;

@@ -50,7 +50,7 @@ despliega). Si trabajas en el código durante la revisión, mira `principal/esta
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.6.3.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.6.4.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -371,6 +371,17 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.6.4 **Revisión total, tanda 2: los graves de Calidad** (tests `test/revision-{seguridad,canales,juegos,autoguardado}.test.js`):
+  - **Rutas sensibles a mayúsculas**: `app.set('case sensitive routing', true)`, `{ caseSensitive: true }` en TODO `express.Router()` (un
+    test lo exige) y 404 si el primer tramo tras `/api` lleva mayúsculas (`mayusculasEnRuta`). Archivos subidos: `rutaSubida` (utils/embeds.js).
+  - `rolStaffId` (rol de soporte, da entrada al panel): solo admins, sin @everyone/gestionados, alerta, no se deshace ni se importa.
+    `automod.cuentasNuevas.asignarRolId` en `rolesQueDaElBot` y con `errorRolPeligroso`. Reportes: `reportesParaPanel` en toda respuesta.
+  - Canales: `cambiosDePermisos` + `comprobarPersona` (api/routes/canales.js): sin «Gestionar roles» no se tocan permisos; nadie da
+    (ni deja de denegar) un permiso que no tiene en ese canal (`codigo` persona_sin_gestionar_roles / permisos_persona / no_miembro).
+  - Casino: `topeVuelta`/`vueltaDe`/`VUELTA_MAX` (utils/casinoNucleo.js; copia `VUELTA_MAX` en lib/casino.js): RTP con vuelta ≤ 99 %,
+    0 en juegos de grupo. Cuidados sin efecto («espera», «contento», «lleno») no cuentan nada. Granja: XP del pase solo con ≥1 h (`HORAS_PASE`).
+  - Autoguardado: `lib/origenCambio.js` (`esCambioDelServidor`) decide si un cambio es de la persona o del servidor.
+  - Cobros y referidos (CAL-0008/0009/0027): a medias, guardados aparte (commit `cddef5b` de la rama `revision-total`), sin desplegar.
 - 2.6.3 **Revisión total, tanda 1** (informes en la rama `revision-informes`; tests en `test/revision-web.test.js`):
   - `scripts/demo-panel/demo.js`: la API y el panel de verdad con el Discord simulado, MongoDB local y sesiones de staff de
     prueba (dueño, propietario del bot, moderador). Servidor de ejemplo Pro lleno de datos. Ver su `README.md`.

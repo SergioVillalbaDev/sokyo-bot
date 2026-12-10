@@ -27,6 +27,31 @@ function puedeVerAutor(member, cfg) {
     return roles.some((id) => member.roles?.cache?.has(id));
 }
 
+// Reportes listos para mandar al panel (CAL-0005): a quien no puede ver al autor se le
+// quita quién reportó (`reportanteId`, `reportanteTag`) y se marca `autorOculto`. TODA
+// respuesta de la API que devuelva reportes pasa por aquí (lista, cambiar estado, ticket).
+// `staff` = req.staff (sin él, o propietario del bot, lo ve todo). Devuelve objetos planos.
+async function reportesParaPanel(client, staff, docs, { cargarCfg } = {}) {
+    const lista = (docs || []).map((d) => (d && typeof d.toObject === 'function' ? d.toObject() : { ...d }));
+    if (!staff || staff.owner) return lista;
+    const leerCfg = cargarCfg || ((guildId) => ServidorConfig.findOne({ guildId }).select('reportes').lean().catch(() => null));
+    const permitido = new Map(); // guildId -> ¿puede verlo?
+    for (const d of lista) {
+        if (!permitido.has(d.guildId)) {
+            const cfgR = await leerCfg(d.guildId);
+            let ok = !autorOculto(cfgR);
+            if (!ok) {
+                const guild = client && client.guilds.cache.get(d.guildId);
+                const member = guild && await guild.members.fetch(staff.id).catch(() => null);
+                ok = puedeVerAutor(member, cfgR);
+            }
+            permitido.set(d.guildId, ok);
+        }
+        if (!permitido.get(d.guildId)) { d.reportanteId = null; d.reportanteTag = ''; d.autorOculto = true; }
+    }
+    return lista;
+}
+
 // Crea un reporte y lo publica en el canal de staff. Devuelve el documento.
 async function crearReporte(client, { guildId, reportante, reportado, canalId, mensaje, motivo }) {
     const cfg = await ServidorConfig.findOne({ guildId });
@@ -175,4 +200,4 @@ async function manejarBoton(interaction, client) {
 // Tras gestionar un reporte se quitan sus botones, salvo «Ver quién reportó».
 const filaTrasGestionar = (cfg, id) => (autorOculto(cfg) ? [new ActionRowBuilder().addComponents(botonVerAutor(cfg, id))] : []);
 
-module.exports = { crearReporte, manejarBoton, abrirTicketDesdeReporte, puedeVerAutor, autorOculto };
+module.exports = { crearReporte, manejarBoton, abrirTicketDesdeReporte, puedeVerAutor, autorOculto, reportesParaPanel };
