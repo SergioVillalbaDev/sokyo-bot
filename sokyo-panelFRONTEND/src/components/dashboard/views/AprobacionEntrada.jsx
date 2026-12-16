@@ -25,7 +25,7 @@ const RECHAZO_FABRICA = {
   en: 'Hi {user}, your verification on **{server}** wasn’t accepted.\n**Reason:** {motivo}\n\nIf you think it’s a mistake, you can try again from the verification channel.',
 };
 const ACEPTADA_FABRICA = {
-  es: '✅ ¡Hola {user}! El staff ha aceptado tu verificación en **{server}**: ya puedes entrar. ¡Bienvenido/a!',
+  es: '✅ ¡Hola {user}! El equipo del servidor ha aceptado tu verificación en **{server}**: ya puedes entrar. ¡Bienvenido/a!',
   en: '✅ Hi {user}! The staff accepted your verification on **{server}**: you can come in now. Welcome!',
 };
 // El aviso del canal del staff (utils/preguntasEntrada.js → avisarStaff y filaRevision),

@@ -300,7 +300,7 @@ async function premiosPvP(p, g, pierde) {
     await actualizar(pp, false, uG, r.b);
     if (cuenta) {
         const antes = C.rangoDe(pg.elo); const ahora = C.rangoDe(r.a);
-        lineas.push(t(idioma, `📈 <@${uG}> +${r.cambio} ELO (${r.a}) · 📉 <@${uP}> −${r.cambio} ELO (${r.b})`, `📈 <@${uG}> +${r.cambio} ELO (${r.a}) · 📉 <@${uP}> −${r.cambio} ELO (${r.b})`));
+        lineas.push(t(idioma, `📈 <@${uG}> +${r.cambio} puntos de rango (${r.a}) · 📉 <@${uP}> −${r.cambio} (${r.b})`, `📈 <@${uG}> +${r.cambio} ELO (${r.a}) · 📉 <@${uP}> −${r.cambio} ELO (${r.b})`));
         if (ahora.desde > antes.desde) lineas.push(t(idioma, `🎖️ **¡<@${uG}> sube a ${ahora.emoji} ${ahora.es}!**`, `🎖️ **<@${uG}> ranks up to ${ahora.emoji} ${ahora.en}!**`));
         // 1.33.0: si sois de clanes rivales esta semana, suma para la guerra.
         const guerra = await require('./guerraClanes.js').combate(p.guildId, uG, uP, idioma).catch(() => null);
@@ -503,9 +503,9 @@ async function verPerfil(interaction, cfg, idioma, usuario = null) {
     }).catch(() => null);
     const e = new EmbedBuilder().setColor(rango.color).setTitle(t(idioma, `📊 Combate · ${nombre}`, `📊 Battle · ${nombre}`));
     if (img) e.setImage('attachment://perfil.png');
-    else e.setDescription(`${rango.emoji} ${t(idioma, rango.es, rango.en)} · ${pf.elo} ELO\n${pf.victorias} V · ${pf.derrotas} D`);
+    else e.setDescription(`${rango.emoji} ${t(idioma, rango.es, rango.en)} · ${t(idioma, `${pf.elo} puntos de rango`, `${pf.elo} ELO`)}\n${t(idioma, `${pf.victorias} victorias · ${pf.derrotas} derrotas`, `${pf.victorias} W · ${pf.derrotas} L`)}`);
     const sig = C.RANGOS.find((r) => r.desde > pf.elo);
-    e.setFooter({ text: sig ? t(idioma, `Siguiente rango: ${sig.es} (${sig.desde} ELO) · mejor ELO ${pf.mejorElo}`, `Next rank: ${sig.en} (${sig.desde} ELO) · best ELO ${pf.mejorElo}`) : t(idioma, `Rango máximo · mejor ELO ${pf.mejorElo}`, `Top rank · best ELO ${pf.mejorElo}`) });
+    e.setFooter({ text: sig ? t(idioma, `Siguiente rango: ${sig.es} (${sig.desde} puntos) · tu mejor marca: ${pf.mejorElo}`, `Next rank: ${sig.en} (${sig.desde} ELO) · best ELO ${pf.mejorElo}`) : t(idioma, `Rango máximo · tu mejor marca: ${pf.mejorElo}`, `Top rank · best ELO ${pf.mejorElo}`) });
     return { embeds: [e], files: img ? [new AttachmentBuilder(img, { name: 'perfil.png' })] : [], allowedMentions: { parse: [] } };
 }
 async function ranking(interaction, idioma) {
@@ -519,8 +519,9 @@ async function ranking(interaction, idioma) {
 function ayudaCompleta(idioma) {
     const els = Object.entries(C.GANA_A).map(([a, bs]) => `${C.ELEMENTOS[a].emoji} > ${bs.map((b) => C.ELEMENTOS[b].emoji).join(' ')}`).join(' · ');
     return { embeds: [new EmbedBuilder().setColor('#7c3aed').setTitle(t(idioma, '⚔️ Cómo funcionan los combates', '⚔️ How battles work')).setDescription([
+        t(idioma, '👶 **¿Tu primer combate?** Empieza con una **práctica** (`/jugar combate practica`): peleas contra una criatura de tu nivel, sin arriesgar nada, y aprendes los botones.', '👶 **First battle?** Start with a **practice** (`/games fight practice`): you fight a creature at your level, with no risk, and learn the buttons.'),
         t(idioma, '**Tu luchador es la mascota que llevas contigo** (`/mascotas ver`). Pelea mejor si es más rara, tiene más estrellas y más nivel de cariño, y si está feliz (con hambre pelea peor). ¡Cuídala!', '**Your fighter is the pet you have with you** (`/pets view`). It fights better if it’s rarer, has more stars and affinity level, and if it’s happy (hungry ones fight worse). Take care of it!'),
-        t(idioma, `**Cada ronda** elegís a la vez: ⚔️ atacar (+1⚡), 🛡️ defender (recibes menos de la mitad y +1⚡), ✨ especial de tu elemento (${C.ENERGIA_ESPECIAL}⚡) o 🃏 una carta de tu mazo (cada una, una vez). Actúa primero el más rápido.`, `**Each round** you both pick at once: ⚔️ attack (+1⚡), 🛡️ defend (take less than half and +1⚡), ✨ your element’s special (${C.ENERGIA_ESPECIAL}⚡) or 🃏 a deck card (each once). The faster one acts first.`),
+        t(idioma, `**Cada turno** («ronda») los dos elegís a la vez. ⚡ es la energía: se gana atacando o defendiendo y se gasta en lo especial. ⚔️ atacar (+1⚡), 🛡️ defender (recibes menos de la mitad y +1⚡), ✨ especial de tu elemento (${C.ENERGIA_ESPECIAL}⚡) o 🃏 una carta de tu mazo (cada una, una vez). Actúa primero el más rápido.`, `**Each round** you both pick at once: ⚔️ attack (+1⚡), 🛡️ defend (take less than half and +1⚡), ✨ your element’s special (${C.ENERGIA_ESPECIAL}⚡) or 🃏 a deck card (each once). The faster one acts first.`),
         t(idioma, `**Elementos:** ${els}. Con ventaja pegas un ${Math.round((C.VENTAJA - 1) * 100)} % más.`, `**Elements:** ${els}. With the edge you hit ${Math.round((C.VENTAJA - 1) * 100)}% harder.`),
         t(idioma, '**Cartas = técnicas:** cada carta de anime tiene la suya (golpes, curas, escudos, congelar, quemar…). Prepara 3 con `/jugar combate mazo`.', '**Cards = techniques:** every anime card has one (hits, heals, shields, freeze, burn…). Pick 3 with `/games fight deck`.'),
         t(idioma, `**Qué ganas:** 🪙 ${C.PREMIO_VICTORIA} por cada una de tus ${C.VICTORIAS_PREMIADAS} primeras victorias del día, puntos de rango, XP del pase y logros (si el rival se rinde antes de la ronda ${C.RONDAS_MIN_PREMIO}, no cuenta). Con apuesta, el ganador se lleva las dos (menos un ${Math.round(C.COMISION_APUESTA * 100)} %).`, `**Rewards:** 🪙 ${C.PREMIO_VICTORIA} for each of your first ${C.VICTORIAS_PREMIADAS} wins a day, rank points, pass XP and achievements (if your opponent surrenders before round ${C.RONDAS_MIN_PREMIO}, it doesn’t count). With a bet, the winner takes both (minus ${Math.round(C.COMISION_APUESTA * 100)}%).`),

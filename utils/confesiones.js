@@ -71,7 +71,9 @@ async function publicar(client, doc, cfg) {
         const escritura = canalEscrituraDe(cfg);
         const otro = escritura && escritura !== canal.id ? guild.channels.cache.get(escritura) : null;
         const pie = pieConfesion(cfg, { aqui: escritura === canal.id, nombreCanal: otro?.name || null });
-        msg = await canal.send({ embeds: [embedConfesion(doc, cfg, pie)], allowedMentions: { parse: [] } });
+        // 2.7.5: cualquiera puede avisar al equipo si una confesión hace daño (botón conf_rep:<id>).
+        const fila = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`conf_rep:${doc._id}`).setEmoji('🚩').setLabel(t(cfg, 'Avisar al equipo', 'Report to the team')).setStyle(ButtonStyle.Secondary));
+        msg = await canal.send({ embeds: [embedConfesion(doc, cfg, pie)], components: [fila], allowedMentions: { parse: [] } });
     } catch (e) {
         doc.numero = null; // no ha salido: se queda sin número para reintentarlo
         await doc.save().catch(() => {});
@@ -113,7 +115,7 @@ async function enviar(interaction, cfg, texto, idioma) {
             doc.revisionCanalId = revision.id;
             doc.revisionMensajeId = msg.id;
             await doc.save();
-            return t(idioma, '📨 ¡Enviada! El staff la revisará antes de publicarla. Nadie sabrá que es tuya.', '📨 Sent! The staff will review it before it’s posted. Nobody will know it’s yours.');
+            return t(idioma, '📨 ¡Enviada! El equipo del servidor la revisará antes de publicarla. Nadie sabrá que es tuya.', '📨 Sent! The staff will review it before it’s posted. Nobody will know it’s yours.');
         }
     }
     // CAL-0030: con revisión elegida, NUNCA se publica sin revisar aunque el canal de revisión falle (borrado, sin
@@ -121,7 +123,7 @@ async function enviar(interaction, cfg, texto, idioma) {
     // del canal que falla.
     if (c.canalRevisionId) {
         console.warn(`🤐 Confesión en ${interaction.guildId}: el canal de revisión no responde; queda pendiente en el panel.`);
-        return t(idioma, '📨 ¡Enviada! El staff la revisará antes de publicarla (puede tardar un poco más de lo normal). Nadie sabrá que es tuya.', '📨 Sent! The staff will review it before it’s posted (it may take a bit longer than usual). Nobody will know it’s yours.');
+        return t(idioma, '📨 ¡Enviada! El equipo del servidor la revisará antes de publicarla (puede tardar un poco más de lo normal). Nadie sabrá que es tuya.', '📨 Sent! The staff will review it before it’s posted (it may take a bit longer than usual). Nobody will know it’s yours.');
     }
     await publicar(interaction.client, doc, cfg);
     return t(idioma, `✅ ¡Publicada como confesión #${doc.numero}! Nadie sabrá que es tuya.`, `✅ Posted as confession #${doc.numero}! Nobody will know it’s yours.`);
@@ -197,7 +199,7 @@ async function desdeMensaje(message, cfg, idioma) {
         borradosPorConfesion.delete(message.id);
         console.warn(`🤐 No se pudo borrar un mensaje del canal de confesar en ${message.guildId} (falta «Gestionar mensajes»): no se publica.`);
         return avisarAutor(message, t(idioma,
-            '🤐 No he podido borrar tu mensaje del canal de confesiones, así que no lo he publicado como confesión (se vería que es tuyo). Avisa al staff: me falta el permiso «Gestionar mensajes» ahí. Mientras, usa /confesar.',
+            '🤐 No he podido borrar tu mensaje del canal de confesiones, así que no lo he publicado como confesión (se vería que es tuyo). Avisa al equipo del servidor: me falta el permiso «Gestionar mensajes» ahí. Mientras, usa /confesar.',
             '🤐 I couldn’t delete your message from the confessions channel, so I didn’t post it as a confession (it would show it’s yours). Tell the staff: I’m missing the “Manage messages” permission there. Meanwhile, use /confess.'), null, { avisoEnCanal: false }); // su mensaje sigue ahí: ya lo ve
     }
     if (!original) {
@@ -245,18 +247,44 @@ async function revisar(client, id, aprobar, revisor) {
     return { ok: true, doc };
 }
 
+// 🚩 «Avisar al equipo» de una confesión publicada: va a Reportes (si están activos) o al canal de revisión.
+const avisados = new Set();
+async function avisarEquipo(interaction, client) {
+    const id = interaction.customId.split(':')[1];
+    const cfg = await getConfigCached(interaction.guildId).catch(() => ({}));
+    const idioma = await require('./preferencias.js').idiomaInteraccion(interaction, cfg).catch(() => 'es');
+    const clave = `${id}:${interaction.user.id}`;
+    if (avisados.has(clave)) return interaction.reply({ content: t(idioma, '👍 Ya habías avisado de esta confesión. ¡Gracias!', '👍 You already reported this confession. Thanks!'), flags: 64 });
+    const doc = await Confesion.findById(id).lean().catch(() => null);
+    if (!doc || doc.guildId !== interaction.guildId) return interaction.reply({ content: t(idioma, 'Esta confesión ya no está.', 'This confession is gone.'), flags: 64 });
+    let ok = false;
+    if (cfg?.reportes?.activo) {
+        ok = !!await require('./reportes.js').crearReporte(client, { guildId: interaction.guildId, reportante: interaction.user, reportado: null, canalId: interaction.channelId,
+            mensaje: { id: interaction.message?.id, content: doc.texto }, motivo: t(cfg, `Confesión #${doc.numero} (aviso desde el botón 🚩)`, `Confession #${doc.numero} (reported with the 🚩 button)`) }).catch(() => null);
+    }
+    if (!ok) {
+        const canal = cfg?.confesiones?.canalRevisionId ? interaction.guild.channels.cache.get(cfg.confesiones.canalRevisionId) : null;
+        if (canal?.isTextBased()) {
+            ok = !!await canal.send({ content: t(cfg, `🚩 Alguien ha avisado de la **confesión #${doc.numero}**: ${interaction.message?.url || ''}`, `🚩 Someone reported **confession #${doc.numero}**: ${interaction.message?.url || ''}`), allowedMentions: { parse: [] } }).catch(() => null);
+        }
+    }
+    if (!ok) return interaction.reply({ content: t(idioma, '⚠️ Este servidor no tiene dónde recibir avisos. Habla con alguien del equipo del servidor.', '⚠️ This server has nowhere to receive reports. Talk to someone on the server team.'), flags: 64 });
+    avisados.add(clave); if (avisados.size > 5000) avisados.clear();
+    return interaction.reply({ content: t(idioma, '✅ Aviso enviado al equipo del servidor. Nadie sabrá que has sido tú. ¡Gracias!', '✅ Report sent to the server team. Nobody will know it was you. Thanks!'), flags: 64 });
+}
+
 async function manejarBoton(interaction, client) {
     const [accion, id] = interaction.customId.split(':');
     const cfg = await getConfigCached(interaction.guildId).catch(() => null);
     if (!miembroPuedeModerar(interaction.member, cfg, PermissionsBitField.Flags.ManageMessages)) {
-        return interaction.reply({ content: t(cfg, '❌ Solo el staff puede revisar las confesiones.', '❌ Only the staff can review confessions.'), flags: 64 });
+        return interaction.reply({ content: t(cfg, '❌ Solo el equipo del servidor puede revisar las confesiones.', '❌ Only the staff can review confessions.'), flags: 64 });
     }
     await interaction.deferUpdate();
     const r = await revisar(client, id, accion === 'conf_ok', interaction.user.username);
-    if (!r.ok) await interaction.followUp({ content: r.error === 'ya' ? t(cfg, 'Otra persona del staff ya la ha revisado.', 'Someone else on the staff already reviewed it.') : `❌ ${r.error}`, flags: 64 }).catch(() => {});
+    if (!r.ok) await interaction.followUp({ content: r.error === 'ya' ? t(cfg, 'Otra persona del equipo del servidor ya la ha revisado.', 'Someone else on the staff already reviewed it.') : `❌ ${r.error}`, flags: 64 }).catch(() => {});
 }
 
 module.exports = {
-    enviar, publicar, revisar, manejarBoton, palabraProhibida, embedConfesion, pieConfesion,
+    enviar, publicar, revisar, manejarBoton, avisarEquipo, palabraProhibida, embedConfesion, pieConfesion,
     canalEscrituraDe, esMensajeDeConfesion, desdeMensaje, esBorradoPorConfesion, borrarSinAutor,
 };

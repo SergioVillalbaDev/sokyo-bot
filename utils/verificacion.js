@@ -35,7 +35,7 @@ async function conceder(interaction, v, cfg) {
     }
     // Al verificarse (1.9.15): roles de más, quitar «Sin verificar», privado y registro.
     const tras = await puerta.trasVerificarse(interaction.member, cfg);
-    return tras.fallo ? t(cfg, '✅ ¡Verificado! ⚠️ Algún rol de más no se ha podido dar (el rol del bot tiene que estar por encima). Avisa al staff.', '✅ Verified! ⚠️ Some extra role couldn’t be given (the bot’s role must be higher). Let the staff know.') : null;
+    return tras.fallo ? t(cfg, '✅ ¡Verificado! ⚠️ Algún rol de más no se ha podido dar (el rol del bot tiene que estar por encima). Avisa al equipo del servidor.', '✅ Verified! ⚠️ Some extra role couldn’t be given (the bot’s role must be higher). Let the staff know.') : null;
 }
 
 // Construye el contenido del panel (embed + botón). Si hay un embed personalizado

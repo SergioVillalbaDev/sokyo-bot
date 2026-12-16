@@ -132,7 +132,7 @@ function ventanaGrupo(destino, datos = {}, idioma) {
     };
     return new ModalBuilder()
         .setCustomId(`grp_ventana:${destino}`)
-        .setTitle(destino === 'nuevo' ? t(idioma, 'Buscar grupo', 'Look for a group') : t(idioma, 'Editar el grupo', 'Edit the group'))
+        .setTitle(destino === 'nuevo' ? t(idioma, '🎮 Busca gente para jugar contigo', '🎮 Find people to play with') : t(idioma, 'Editar el grupo', 'Edit the group'))
         .addComponents(
             caja('juego', t(idioma, '¿A qué vais a jugar?', 'What are you going to play?'), TextInputStyle.Short, {
                 obligatorio: true, max: MAX_JUEGO, valor: datos.juego,
@@ -212,7 +212,7 @@ async function crearGrupo(interaction, cfg, { juego, plazas, descripcion, cuando
 async function editarGrupo(interaction, cfg, id, { juego, plazas, descripcion, cuando }, idioma) {
     const g = await Grupo.findOne({ _id: id, guildId: interaction.guildId }).catch(() => null);
     if (!g) return { error: t(idioma, 'Este grupo ya no existe.', 'This group no longer exists.'), borrador: false, reintentar: false };
-    if (!puedeGestionar(interaction, g, cfg)) return { error: t(idioma, 'Solo quien creó el grupo (o el staff) puede editarlo.', 'Only whoever started the group (or the staff) can edit it.'), borrador: false, reintentar: false };
+    if (!puedeGestionar(interaction, g, cfg)) return { error: t(idioma, 'Solo quien creó el grupo (o el equipo del servidor) puede editarlo.', 'Only whoever started the group (or the staff) can edit it.'), borrador: false, reintentar: false };
     const cerrado = { error: t(idioma, 'Este grupo ya está cerrado: crea otro con /grupo.', 'This group is already closed: start another one with /group.'), borrador: false, reintentar: false };
     if (g.estado === 'cerrado') return cerrado;
     // De una vez: alguien puede apuntarse mientras se edita.
@@ -372,7 +372,7 @@ async function manejarBoton(interaction, client) {
     if (!g) { await conIdioma(); return responder(t(idioma, 'Este grupo ya no existe.', 'This group no longer exists.')); }
 
     if (accion === 'grp_editar' || accion === 'grp_reabrir') {
-        if (!puedeGestionar(interaction, g, cfg)) return responder(t(idioma, 'Solo quien creó el grupo (o el staff) puede editarlo.', 'Only whoever started the group (or the staff) can edit it.'));
+        if (!puedeGestionar(interaction, g, cfg)) return responder(t(idioma, 'Solo quien creó el grupo (o el equipo del servidor) puede editarlo.', 'Only whoever started the group (or the staff) can edit it.'));
         if (g.estado === 'cerrado') return responder(t(idioma, 'Este grupo ya está cerrado: crea otro con /grupo.', 'This group is already closed: start another one with /group.'));
         const borrador = verBorrador(interaction.guildId, uid, String(g._id));
         if (accion === 'grp_reabrir' && !borrador) return responder(t(idioma, '⌛ Ya no tengo guardado lo que escribiste (se guarda una hora). Pulsa «✏️ Editar» en el grupo.', '⌛ I no longer have what you wrote (it’s kept for an hour). Press “✏️ Edit” on the group.'));
@@ -424,7 +424,7 @@ async function manejarBoton(interaction, client) {
 
     if (accion === 'grp_cerrar') {
         if (!puedeGestionar(interaction, g, cfg)) {
-            return responder(t(idioma, 'Solo quien creó el grupo (o el staff) puede cerrarlo.', 'Only whoever started the group (or the staff) can close it.'));
+            return responder(t(idioma, 'Solo quien creó el grupo (o el equipo del servidor) puede cerrarlo.', 'Only whoever started the group (or the staff) can close it.'));
         }
         g.estado = 'cerrado';
         await g.save();

@@ -57,7 +57,7 @@ async function avisarSinRespuesta(client) {
             const mencion = cfg.rolStaffId ? `<@&${cfg.rolStaffId}> ` : '';
             await canal.send({
                 content: t(cfg,
-                    `⏰ ${mencion}Este ticket espera respuesta del staff desde ${desde}.`,
+                    `⏰ ${mencion}Este ticket espera respuesta del equipo del servidor desde ${desde}.`,
                     `⏰ ${mencion}This ticket has been waiting for a staff reply since ${desde}.`),
                 allowedMentions: { roles: cfg.rolStaffId ? [cfg.rolStaffId] : [] },
             }).catch(() => {});

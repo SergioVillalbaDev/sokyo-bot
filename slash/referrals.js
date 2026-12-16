@@ -49,21 +49,25 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setColor(0x7c5cff)
             .setTitle(t(idioma, '🤝 Recomienda Sokyo', '🤝 Recommend Sokyo'))
+            // 2.7.5: en 3 pasos, con lo que llevas ganado arriba y las reglas al final.
             .setDescription([
-                t(idioma, `Tu código: **\`${r.codigo}\`**`, `Your code: **\`${r.codigo}\`**`),
+                t(idioma, `**Gana ${referidos.DIAS_PREMIUM} días de Pro gratis por cada servidor que traigas.**`, `**Get ${referidos.DIAS_PREMIUM} free days of Pro for every server you bring.**`),
                 '',
-                t(idioma,
-                    `Cuando alguien añada Sokyo a su servidor, que use \`/referidos canjear ${r.codigo}\` allí. Si a los ${referidos.DIAS_ESPERA} días el bot sigue y el servidor tiene ${referidos.MIEMBROS_MIN}+ personas (los bots no cuentan) con cuentas de ${referidos.DIAS_CUENTA} días o más, ganas **${referidos.DIAS_PREMIUM} días de Premium**.`,
-                    `When someone adds Sokyo to their server, have them use \`/referrals redeem ${r.codigo}\` there. If after ${referidos.DIAS_ESPERA} days the bot is still there and the server has ${referidos.MIEMBROS_MIN}+ people (bots don’t count) with accounts ${referidos.DIAS_CUENTA}+ days old, you get **${referidos.DIAS_PREMIUM} days of Premium**.`),
-                t(idioma,
-                    `📏 Reglas: el dueño de ese servidor tiene que tener una cuenta de ${referidos.DIAS_CUENTA}+ días, y puedes ganar días de Premium como mucho ${referidos.MAX_PREMIUM_30D} veces al mes (las demás recomendaciones te dan ${referidos.ORO_EN_VEZ} de oro).`,
-                    `📏 Rules: that server’s owner needs an account ${referidos.DIAS_CUENTA}+ days old, and you can earn Premium days at most ${referidos.MAX_PREMIUM_30D} times a month (other referrals give you ${referidos.ORO_EN_VEZ} gold).`),
+                t(idioma, `1️⃣ Pasa tu código **\`${r.codigo}\`** a alguien que tenga un servidor (con el botón de abajo puede añadir Sokyo).`, `1️⃣ Give your code **\`${r.codigo}\`** to someone with a server (the button below adds Sokyo).`),
+                t(idioma, `2️⃣ Cuando lo añada, que escriba \`/referidos canjear ${r.codigo}\` en su servidor.`, `2️⃣ Once added, they type \`/referrals redeem ${r.codigo}\` in their server.`),
+                t(idioma, `3️⃣ A los ${referidos.DIAS_ESPERA} días, si Sokyo sigue allí y tiene ${referidos.MIEMBROS_MIN}+ personas, ganas **${referidos.DIAS_PREMIUM} días de Pro**.`, `3️⃣ After ${referidos.DIAS_ESPERA} days, if Sokyo is still there with ${referidos.MIEMBROS_MIN}+ people, you get **${referidos.DIAS_PREMIUM} days of Pro**.`),
+                '',
+                t(idioma, `📊 **Lo tuyo:** has traído ${r.pendientes + r.premiados + r.anulados} · ✅ premiados ${r.premiados} (**${r.premiados * referidos.DIAS_PREMIUM} días de Pro ganados**) · ⏳ esperando ${r.pendientes}${r.anulados ? ` · ❌ sin premio ${r.anulados}` : ''}`, `📊 **Yours:** you brought ${r.pendientes + r.premiados + r.anulados} · ✅ rewarded ${r.premiados} (**${r.premiados * referidos.DIAS_PREMIUM} Pro days earned**) · ⏳ waiting ${r.pendientes}${r.anulados ? ` · ❌ no reward ${r.anulados}` : ''}`),
                 destino
-                    ? t(idioma, `Los días van a **${destino.name}**.`, `The days go to **${destino.name}**.`)
-                    : t(idioma, `⚠️ Aún no has elegido servidor: usa \`/referidos destino\` en el tuyo (si no, te damos ${referidos.ORO_EN_VEZ} de oro).`, `⚠️ You haven’t picked a server: use \`/referrals destination\` in yours (otherwise you get ${referidos.ORO_EN_VEZ} gold).`),
+                    ? t(idioma, `🎯 Los días van a **${destino.name}**.`, `🎯 The days go to **${destino.name}**.`)
+                    : t(idioma, `⚠️ Aún no has elegido a qué servidor van los días: escribe \`/referidos destino\` en el tuyo (si no, te damos ${referidos.ORO_EN_VEZ} de oro).`, `⚠️ You haven’t picked which server gets the days: type \`/referrals destination\` in yours (otherwise you get ${referidos.ORO_EN_VEZ} gold).`),
                 '',
-                t(idioma, `⏳ Esperando: ${r.pendientes} · ✅ Premiados: ${r.premiados} · ❌ Sin premio: ${r.anulados}`, `⏳ Waiting: ${r.pendientes} · ✅ Rewarded: ${r.premiados} · ❌ No reward: ${r.anulados}`),
+                t(idioma,
+                    `-# Reglas: el dueño de ese servidor necesita una cuenta de ${referidos.DIAS_CUENTA}+ días (y las personas también, los bots no cuentan). Como mucho ${referidos.MAX_PREMIUM_30D} premios de Pro al mes; los demás dan ${referidos.ORO_EN_VEZ} de oro.`,
+                    `-# Rules: that server’s owner needs an account ${referidos.DIAS_CUENTA}+ days old (members too; bots don’t count). At most ${referidos.MAX_PREMIUM_30D} Pro rewards a month; the rest give ${referidos.ORO_EN_VEZ} gold.`),
             ].join('\n'));
-        return interaction.reply({ embeds: [embed], flags: 64 });
+        const inv = require('../utils/invitar.js').urlInvitar();
+        const filas = inv ? [{ type: 1, components: [{ type: 2, style: 5, emoji: { name: '➕' }, label: t(idioma, 'Enlace para añadir Sokyo', 'Link to add Sokyo'), url: inv }] }] : [];
+        return interaction.reply({ embeds: [embed], components: filas, flags: 64 });
     },
 };

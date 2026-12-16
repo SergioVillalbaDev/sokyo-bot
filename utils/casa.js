@@ -25,6 +25,15 @@ async function vista(guildId, ownerId, viewerId, idioma, { nombre = '', aviso = 
     const e = new EmbedBuilder().setColor('#f59e0b').setTitle(t(idioma, `🏠 Casa de ${nombre}`, `🏠 ${nombre}’s house`));
     const lineas = [];
     if (aviso) lineas.push(aviso);
+    // 2.7.5: como la guardería, lo primero es qué falta para usarla (3 mascotas). Quien ya compró algo la sigue usando.
+    const nMascotas = (col?.mascotas || []).length;
+    const yaUsada = (casa.muebles || []).length || (casa.papeles || []).length;
+    if (propia && nMascotas < 3 && !yaUsada) {
+        e.setDescription(t(idioma,
+            `🔒 **Tu casa aún está cerrada.** Se abre cuando tengas **3 mascotas distintas** (tienes ${nMascotas}). Consíguelas abriendo cofres con \`/jugar cofre abrir\`.\n\nCuando se abra podrás comprar muebles: cada mueble hace la casa más **cómoda** y eso hace que tu **granja dé más oro**.`,
+            `🔒 **Your house is still closed.** It opens when you have **3 different pets** (you have ${nMascotas}). Get them by opening chests with \`/games chest open\`.\n\nOnce open you can buy furniture: each piece makes the house **comfier**, and that makes your **farm give more gold**.`));
+        return { embeds: [e], components: [], files: [], attachments: [], allowedMentions: { parse: [] } };
+    }
     if (propia) lineas.push(t(idioma, `Compra muebles con tu oro y colócalos. Cada mueble da **comodidad**, y cada punto sube tu **granja un ${pct(H.BONUS_POR_CONFORT)} %** (hasta +${pct(H.BONUS_MAX)} %). Los demás pueden visitarla con \`/mascotas casa miembro:@tú\` y darle ❤️.`, `Buy furniture with your gold and place it. Every piece adds **comfort**, and each point boosts your **farm by ${pct(H.BONUS_POR_CONFORT)}%** (up to +${pct(H.BONUS_MAX)}%). Others can visit with \`/pets house member:@you\` and give it ❤️.`));
     if (!png) lineas.push(Object.entries(casa.puestos || {}).map(([, id]) => `${H.MUEBLES[id]?.emoji || ''} ${t(idioma, H.MUEBLES[id]?.es || id, H.MUEBLES[id]?.en || id)}`).join(' · ') || t(idioma, '*Aún sin muebles.*', '*No furniture yet.*'));
     if (!m) lineas.push(t(idioma, 'Sin mascota, la casa está muy sola: consigue una con `/jugar cofre`.', 'Without a pet the house feels empty: get one with `/games chest`.'));

@@ -13,6 +13,10 @@ async function manejar(interaction, client) {
             await require('./grupos.js').manejarVentana(interaction);
             return true;
         }
+        if (interaction.isButton() && id.startsWith('conf_rep:')) {
+            await require('./confesiones.js').avisarEquipo(interaction, client);
+            return true;
+        }
         if (interaction.isButton() && /^conf_(ok|no):/.test(id)) {
             await require('./confesiones.js').manejarBoton(interaction, client);
             return true;

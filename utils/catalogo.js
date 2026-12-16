@@ -2,7 +2,7 @@
 // De aquí salen los comandos que ve cada servidor (utils/comandosServidor.js), las puertas (/jugar, /mascotas,
 // /comunidad: utils/puertas.js), /menu, /ayuda, el botón ❔ de cada mensaje (utils/navegacion.js), la guía
 // automática del canal «📖 Cómo funciona» (utils/guiaServidor.js), /configurar, la web /ayuda, el panel (cabecera
-// de cada sección) y la Actividad. Si añades una función: apúntala aquí y todo lo demás la conoce.
+// de cada sección). Si añades una función: apúntala aquí y todo lo demás la conoce.
 //
 // Cada módulo: id, emoji, nombre {es,en}, zona, activo(cfg), comandos (comandos sueltos, por su nombre en inglés),
 // partes (subcomandos dentro de una puerta: [puerta, comando]), tab (sección del panel), campo (el ajuste que lo
@@ -17,7 +17,7 @@ const ZONAS = {
     comunidad: { emoji: '🏘️', es: 'Comunidad', en: 'Community', color: '#3b82f6', puerta: 'community' },
     musica: { emoji: '🎵', es: 'Música', en: 'Music', color: '#ec4899' },
     crecimiento: { emoji: '🚀', es: 'Crecimiento', en: 'Growth', color: '#8b5cf6' },
-    staff: { emoji: '🛡️', es: 'Staff y moderación', en: 'Staff and moderation', color: '#64748b' },
+    staff: { emoji: '🛡️', es: 'Moderación (equipo del servidor)', en: 'Staff and moderation', color: '#64748b' },
     basico: { emoji: '✨', es: 'Lo básico', en: 'The basics', color: '#a855f7' },
 };
 
@@ -59,10 +59,10 @@ const MODULOS = [
     // ---------------- 🐾 Mis mascotas ----------------
     { id: 'mascotas', emoji: '🐾', zona: 'mascotas', es: 'Mis mascotas', en: 'My pets', tab: 'com-compis', activar: 'setup:casino',
         activo: activoSi(conCofres), comandos: ['companion'],
-        partes: [['mascotas', 'companion'], ['mascotas', 'farm'], ['mascotas', 'house'], ['mascotas', 'nursery'], ['mascotas', 'expedition']],
+        partes: [['mascotas', 'petsmenu'], ['mascotas', 'companion'], ['mascotas', 'farm'], ['mascotas', 'house'], ['mascotas', 'nursery'], ['mascotas', 'expedition']],
         frase: { es: 'Tus mascotas: cuídalas, mándalas de expedición, su granja, su casa y su guardería.', en: 'Your pets: care for them, send them on expeditions, their farm, house and nursery.' },
-        pasos: { es: ['`/mascotas ver`: dale de comer, juega y mímala. Si la cuidas, sube de nivel.', '`/mascotas granja`: producen oro solas · `/mascotas casa`: decórala y produce más.', '`/mascotas guarderia`: dos de nivel 10 tienen un huevo · `/mascotas expedicion`: todo el canal junto.'],
-            en: ['`/pets view`: feed it, play and cuddle it. Care makes it level up.', '`/pets farm`: they make gold on their own · `/pets house`: decorate it and they make more.', '`/pets nursery`: two level-10 pets have an egg · `/pets expedition`: the whole channel together.'] } },
+        pasos: { es: ['`/mascotas menu`: todo lo de tus mascotas en un sitio, con botones.', '`/mascotas ver`: dale de comer, juega y mímala. Si la cuidas, sube de nivel.', '`/mascotas granja`: producen oro solas · `/mascotas casa`: decórala y produce más.', '`/mascotas guarderia`: dos de nivel 10 tienen un huevo · `/mascotas expedicion`: todo el canal junto.'],
+            en: ['`/pets menu`: everything about your pets in one place, with buttons.', '`/pets view`: feed it, play and cuddle it. Care makes it level up.', '`/pets farm`: they make gold on their own · `/pets house`: decorate it and they make more.', '`/pets nursery`: two level-10 pets have an egg · `/pets expedition`: the whole channel together.'] } },
     // ---------------- 🏘️ Comunidad ----------------
     { id: 'mascotaServidor', campo: 'mascota.activo', emoji: '🐉', zona: 'comunidad', es: 'Guardiana del servidor', en: 'Server guardian', tab: 'com-mascota', activar: 'setup:mascota',
         activo: activoSi((c) => c.mascota?.activo), partes: [['comunidad', 'pet']],
@@ -92,7 +92,7 @@ const MODULOS = [
     { id: 'niveles', campo: 'nivelesActivo', emoji: '📈', zona: 'comunidad', es: 'Niveles', en: 'Levels', tab: 'config-niveles', activar: 'setup:niveles',
         activo: activoSi((c) => c.nivelesActivo), comandos: ['level', 'ranking', 'xp'],
         frase: { es: 'Gana XP hablando y en voz, sube de nivel y consigue roles.', en: 'Earn XP by chatting and in voice, level up and get roles.' },
-        pasos: { es: ['Escribir y estar en voz da XP.', '`/nivel` para tu tarjeta y `/ranking` para el top.', 'Algunos niveles dan roles (los pone el staff en el panel).'],
+        pasos: { es: ['Escribir y estar en voz da XP.', '`/nivel` para tu tarjeta y `/ranking` para el top.', 'Algunos niveles dan roles (los pone el equipo del servidor en el panel).'],
             en: ['Chatting and being in voice gives XP.', '`/level` for your card and `/ranking` for the top.', 'Some levels give roles (set by the staff in the panel).'] } },
     { id: 'grupos', campo: 'grupos.activo', activar: 'campo', emoji: '👥', zona: 'comunidad', es: 'Buscar grupo', en: 'Find a group', tab: 'com-grupos',
         activo: activoSi((c) => !c.grupos || c.grupos.activo !== false), comandos: ['group'],
@@ -110,7 +110,7 @@ const MODULOS = [
     { id: 'ausente', campo: 'ausente.activo', activar: 'campo', emoji: '💤', zona: 'comunidad', es: 'Modo ausente', en: 'Away mode', tab: 'prod-ausente',
         activo: activoSi((c) => !c.ausente || c.ausente.activo !== false), comandos: ['afk'],
         frase: { es: 'Avisa de que no estás cuando alguien te menciona.', en: 'Let people know you’re away when they mention you.' },
-        pasos: { es: ['`/ausente` con un motivo.', 'Se quita solo cuando vuelves a escribir.'], en: ['`/afk` with a reason.', 'It turns off by itself when you write again.'] } },
+        pasos: { es: ['Ejemplo: `/ausente` y en motivo «me voy a cenar».', 'Si alguien te menciona, el bot le dice que no estás y por qué.', 'Se quita solo cuando vuelves a escribir.'], en: ['Example: `/afk` with the reason “off to dinner”.', 'If someone mentions you, the bot tells them you’re away and why.', 'It turns off by itself when you write again.'] } },
     // ---------------- 🎵 Música ----------------
     { id: 'musica', campo: 'musica.activo', activar: 'campo', emoji: '🎵', zona: 'musica', es: 'Música', en: 'Music', tab: 'musica',
         activo: activoSi((c) => !c.musica || c.musica.activo !== false), comandos: ['play', 'queue', 'nowplaying', 'skip', 'lyrics', 'pause', 'resume', 'stop', 'volume', 'filter', '247'],
@@ -137,11 +137,11 @@ const MODULOS = [
         pasos: { es: ['Clic derecho en alguien → Apps → Sancionar.', '`/historial` para ver sus sanciones.'], en: ['Right-click someone → Apps → Sanction.', '`/history` to see their sanctions.'] } },
     { id: 'reportes', campo: 'reportes.activo', emoji: '🚩', zona: 'staff', es: 'Reportes', en: 'Reports', tab: 'mod-reportes',
         activo: activoSi((c) => c.reportes?.activo), comandos: ['report', 'Report message'],
-        frase: { es: 'Avisar al staff de un mensaje o de alguien.', en: 'Tell the staff about a message or someone.' },
+        frase: { es: 'Avisar al equipo del servidor de un mensaje o de alguien.', en: 'Tell the staff about a message or someone.' },
         pasos: { es: ['Clic derecho en un mensaje → Apps → Reportar mensaje.', 'O `/reportar` a alguien.'], en: ['Right-click a message → Apps → Report message.', 'Or `/report` someone.'] } },
     { id: 'tickets', emoji: '🎫', zona: 'staff', es: 'Tickets', en: 'Tickets', tab: 'tickets-gestion',
         activo: activoSi(() => true), comandos: ['support-panel', 'user', 'account-panel', 'Open ticket about this'],
-        frase: { es: 'Pedir ayuda al staff en un canal privado.', en: 'Ask the staff for help in a private channel.' },
+        frase: { es: 'Pedir ayuda al equipo del servidor en un canal privado.', en: 'Ask the staff for help in a private channel.' },
         pasos: { es: ['Pulsa «Abrir ticket» en el panel de soporte.', 'O clic derecho en un mensaje → Apps → Pedir ayuda con esto.'], en: ['Press “Open ticket” on the support panel.', 'Or right-click a message → Apps → Open ticket about this.'] } },
     { id: 'herramientas', emoji: '🧰', zona: 'staff', es: 'Herramientas', en: 'Tools', tab: null,
         activo: activoSi(() => true), comandos: ['configure', 'ping', 'activity', 'role', 'emoji', 'sticker', 'language', 'setup', 'quicksetup', 'system'],
@@ -150,9 +150,9 @@ const MODULOS = [
     // ---------------- ✨ Lo básico ----------------
     { id: 'basico', emoji: '✨', zona: 'basico', es: 'Lo básico', en: 'The basics', tab: null,
         activo: activoSi(() => true), comandos: ['menu', 'start', 'help', 'account', 'preferences', 'remind', 'reminders', 'Translate', 'invite', 'premium'],
-        frase: { es: 'Tu menú, la guía para empezar, tu cuenta y tus preferencias.', en: 'Your menu, the getting-started guide, your account and your preferences.' },
-        pasos: { es: ['`/menu`: todo lo tuyo y a dónde ir, con botones.', '`/empezar`: si no sabes por dónde empezar.', '`/preferencias`: idioma y qué avisos quieres.'],
-            en: ['`/menu`: all your stuff and where to go, with buttons.', '`/start`: if you don’t know where to begin.', '`/preferences`: language and which notices you want.'] } },
+        frase: { es: 'Tu menú, la guía para empezar, tu cuenta, recordatorios, traducir y tus preferencias.', en: 'Your menu, the getting-started guide, your account, reminders, translate and your preferences.' },
+        pasos: { es: ['`/menu`: todo lo tuyo y a dónde ir, con botones.', '`/menu` te guía en 3 pasos la primera vez (`/empezar` y `/ayuda` también llevan ahí).', '`/preferencias`: idioma y qué avisos quieres.', 'Recordatorio: `/recordar`, en cuándo «30m» y en qué «sacar la pizza»: te aviso a esa hora.', 'Traducir: clic derecho en un mensaje → Apps → **Traducir**.'],
+            en: ['`/menu`: all your stuff and where to go, with buttons.', '`/menu` guides you in 3 steps the first time (`/start` and `/help` lead there too).', '`/preferences`: language and which notices you want.', 'Reminder: `/remind`, when “30m” and what “take out the pizza”: I’ll ping you then.', 'Translate: right-click a message → Apps → **Translate**.'] } },
 ];
 
 // Comandos que van en TODOS los sitios (también por privado): se registran globales. El resto, por servidor.

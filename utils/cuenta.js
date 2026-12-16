@@ -125,7 +125,7 @@ function embedCuentaDefecto(cfg) {
         titulo: t(cfg, '✨ Tu cuenta Sokyo: todo lo tuyo en un sitio', '✨ Your Sokyo account: all your stuff in one place'),
         descripcion: t(cfg,
             'Cada miembro tiene **su propia web** con lo suyo de este servidor:\n\n'
-            + '🎫 **Tus tickets** · habla con el staff también desde el móvil\n'
+            + '🎫 **Tus tickets** · habla con el equipo del servidor también desde el móvil\n'
             + '🛒 **Tienda del servidor** · roles especiales con tu oro\n'
             + '🎵 **Música** · pon canciones en tu canal de voz\n'
             + '🎨 **Tu tarjeta de nivel** · cámbiale el estilo a tu gusto',

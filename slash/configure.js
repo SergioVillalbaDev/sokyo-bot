@@ -15,6 +15,10 @@ module.exports = {
 
     async execute(interaction, client, cfg) {
         const idioma = await idiomaInteraccion(interaction, cfg);
+        // 2.7.5: por si Discord no aplica el permiso por defecto (lo cambian en Integraciones): solo quien gestiona el servidor.
+        if (!interaction.memberPermissions?.has?.(PermissionFlagsBits.ManageGuild)) {
+            return interaction.reply({ content: idioma === 'en' ? '❌ You need the “Manage Server” permission to set up the bot.' : '❌ Necesitas el permiso «Gestionar servidor» para configurar el bot.', flags: 64 });
+        }
         return interaction.reply({ ...require('../utils/configurar.js').vista(cfg || {}, idioma, interaction.user.id), flags: 64 });
     },
 };

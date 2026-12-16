@@ -162,7 +162,7 @@ async function manejarBoton(interaction, client) {
         return interaction.reply({ content: t(cfg, `👁️ Lo reportó <@${doc.reportanteId}> (${doc.reportanteTag || doc.reportanteId}). Solo lo ves tú.`, `👁️ Reported by <@${doc.reportanteId}> (${doc.reportanteTag || doc.reportanteId}). Only you can see this.`), flags: 64, allowedMentions: { parse: [] } });
     }
     if (!miembroPuedeModerar(interaction.member, cfg, PermissionsBitField.Flags.ModerateMembers)) {
-        return interaction.reply({ content: t(cfg, '❌ Solo el staff puede gestionar reportes.', '❌ Only staff can manage reports.'), flags: 64 });
+        return interaction.reply({ content: t(cfg, '❌ Solo el equipo del servidor puede gestionar reportes.', '❌ Only staff can manage reports.'), flags: 64 });
     }
     const doc = await Reporte.findById(id).catch(() => null);
     if (!doc) return interaction.reply({ content: t(cfg, '❌ Reporte no encontrado.', '❌ Report not found.'), flags: 64 });

@@ -261,7 +261,7 @@ async function manejar(interaction) {
         if (fuera.length) await member.roles.remove(fuera, 'Colores de nombre');
         if (!quitarSolo) await member.roles.add(elegido.rolId, 'Colores de nombre');
     } catch (e) {
-        await responder(t(idioma, '❌ No he podido cambiar tu color: avisa al staff (el rol de Sokyo tiene que estar por encima de los de color).', '❌ I couldn’t change your colour: tell the staff (Sokyo’s role must be above the colour roles).'));
+        await responder(t(idioma, '❌ No he podido cambiar tu color: avisa al equipo del servidor (el rol de Sokyo tiene que estar por encima de los de color).', '❌ I couldn’t change your colour: tell the staff (Sokyo’s role must be above the colour roles).'));
         return true;
     }
     if (quitarSolo) await responder(mios.length ? t(idioma, '✅ Listo: tu nombre vuelve a su color de siempre.', '✅ Done: your name is back to its usual colour.') : t(idioma, 'No tenías ningún color puesto.', 'You didn’t have a colour on.'));

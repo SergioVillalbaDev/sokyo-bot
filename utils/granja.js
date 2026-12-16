@@ -77,7 +77,7 @@ async function recoger(guildId, userId, idioma = 'es', ahora = Date.now()) {
 }
 
 const FALLOS = {
-    sin: ['Aún no tienes mascotas. Consigue la primera con `/jugar cofre abrir`. ¿Perdido? `/empezar` te guía.', 'You don’t have pets yet. Get your first one with `/games chest open`. Lost? `/start` guides you.'],
+    sin: ['Aún no tienes mascotas. Consigue la primera con `/jugar cofre abrir`. ¿Perdido? `/menu` te guía.', 'You don’t have pets yet. Get your first one with `/games chest open`. Lost? `/menu` guides you.'],
     vacia: ['Aún no hay nada que recoger: espera un poco.', 'Nothing to collect yet: wait a bit.'],
     ocupado: ['Prueba otra vez.', 'Try again.'],
 };

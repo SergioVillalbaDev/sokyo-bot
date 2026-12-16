@@ -8,6 +8,7 @@ const { t } = require('./i18n.js');
 const MAX = 520; // letras por paso (unas 4-6 líneas en el móvil)
 const guias = new Map();
 const registrar = (clave, fn) => guias.set(clave, fn);
+const CARGAR = { combate: './combate.js', cartas: './cartas.js' };
 
 // Junta párrafos hasta ~MAX letras por paso.
 function partir(texto) {
@@ -45,6 +46,8 @@ function paginar(payload, clave, n = 0, idioma = 'es', extra = '') {
 async function manejar(interaction) {
     if (!interaction.isButton?.() || !interaction.customId.startsWith('guia:')) return false;
     const [, clave, n, extra = ''] = interaction.customId.split(':');
+    // Tras reiniciar el bot, el archivo de la guía puede no estar cargado aún: se carga aquí.
+    if (!guias.has(clave) && CARGAR[clave]) { try { require(CARGAR[clave]); } catch { /* sin guía */ } }
     const fn = guias.get(clave);
     const { getConfigCached } = require('./config.js');
     const cfg = interaction.guildId ? await getConfigCached(interaction.guildId).catch(() => null) : null;

@@ -33,7 +33,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
   `sokyo-panelFRONTEND/public/descargas/sokyo-panel.apk`; si cambia, actualizar `versionCode`/`versionName` y
   `src/lib/appMovil.js`. Huella en `api/server.js` (`ANDROID_CERT_SHA256`).
 - **Música**: Lavalink (`lavalink/`, `scripts/lavalink.js`, pm2 `lavalink`), `utils/musica.js`, `utils/cuentaYoutube.js`.
-- Otros documentos: `README.md`, `COBRO.md` (Stripe), `DESPLIEGUE-SPRINTS.md`, `ACTIVIDAD.md`, `RESUMEN-SESION.md` (antiguo).
+- Otros documentos: `README.md`, `COBRO.md` (Stripe), `DESPLIEGUE-SPRINTS.md`, `RESUMEN-SESION.md` (antiguo).
 - **Historial y detalle de cada función**: `HISTORIAL.md` (copia del antiguo CLAUDE.md, por versiones «2.x.y …»). No lo leas
   entero: búscalo con `grep -n -i "tema" HISTORIAL.md` solo si hace falta.
 - **Plan de trabajo con agentes**: `docs/agentes/PLAN.md`.
@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.4.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.5.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.

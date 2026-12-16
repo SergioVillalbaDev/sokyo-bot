@@ -165,7 +165,7 @@ function embedListo(cfg, { conseguidos, fallo, guild, user }) {
         .setDescription([
             propio || '',
             conseguidos.length ? `${t(cfg, 'Tus roles:', 'Your roles:')} ${conseguidos.map((id) => `<@&${id}>`).join(' ')}` : '',
-            fallo ? t(cfg, '⚠️ Algún rol no se ha podido dar (el rol del bot tiene que estar por encima). Avisa al staff.', '⚠️ Some role couldn’t be given (the bot’s role must be higher). Let the staff know.') : '',
+            fallo ? t(cfg, '⚠️ Algún rol no se ha podido dar (el rol del bot tiene que estar por encima). Avisa al equipo del servidor.', '⚠️ Some role couldn’t be given (the bot’s role must be higher). Let the staff know.') : '',
         ].filter(Boolean).join('\n\n') || t(cfg, '¡Bienvenido/a! 🎉', 'Welcome! 🎉'));
 }
 
@@ -189,7 +189,7 @@ const RECHAZO_ENTRADA = {
     en: 'Hi {user}, your verification on **{server}** wasn’t accepted.\n**Reason:** {motivo}\n\nIf you think it’s a mistake, you can try again from the verification channel.',
 };
 const ACEPTADA_ENTRADA = {
-    es: '✅ ¡Hola {user}! El staff ha aceptado tu verificación en **{server}**: ya puedes entrar. ¡Bienvenido/a!',
+    es: '✅ ¡Hola {user}! El equipo del servidor ha aceptado tu verificación en **{server}**: ya puedes entrar. ¡Bienvenido/a!',
     en: '✅ Hi {user}! The staff accepted your verification on **{server}**: you can come in now. Welcome!',
 };
 const idiomaDe = (cfg) => (cfg && cfg.idioma === 'es' ? 'es' : 'en');
@@ -211,9 +211,9 @@ function resumenRespuestas(cfg, respuestas) {
 function embedEspera(cfg, r) {
     return new EmbedBuilder()
         .setColor(0xf1c40f)
-        .setTitle(r && r.ya ? t(cfg, '⏳ Tu verificación ya está en revisión', '⏳ Your verification is already under review') : t(cfg, '⏳ ¡Gracias! Ahora el staff revisa tu verificación', '⏳ Thanks! The staff is now reviewing your verification'))
+        .setTitle(r && r.ya ? t(cfg, '⏳ Tu verificación ya está en revisión', '⏳ Your verification is already under review') : t(cfg, '⏳ ¡Gracias! Ahora el equipo del servidor revisa tu verificación', '⏳ Thanks! The staff is now reviewing your verification'))
         .setDescription(r && r.ok === false
-            ? t(cfg, '⚠️ No he podido avisar al staff (falta su canal o no puedo escribir en él). Avísales tú, por favor.', '⚠️ I couldn’t notify the staff (their channel is missing or I can’t write in it). Please let them know.')
+            ? t(cfg, '⚠️ No he podido avisar al equipo del servidor (falta su canal o no puedo escribir en él). Avísales tú, por favor.', '⚠️ I couldn’t notify the staff (their channel is missing or I can’t write in it). Please let them know.')
             : t(cfg, 'Te avisaré por privado en cuanto te dejen pasar. No hace falta que hagas nada más.', 'I’ll DM you as soon as they let you in. You don’t need to do anything else.'));
 }
 
@@ -351,7 +351,7 @@ async function manejarRevision(interaction) {
     const { miembroPuedeModerar } = require('./permisos.js');
     const { PermissionsBitField, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
     if (!miembroPuedeModerar(interaction.member, cfg, PermissionsBitField.Flags.ModerateMembers)) {
-        return interaction.reply({ content: t(cfg, '❌ Solo el staff puede revisar las verificaciones.', '❌ Only staff can review verifications.'), flags: 64 });
+        return interaction.reply({ content: t(cfg, '❌ Solo el equipo del servidor puede revisar las verificaciones.', '❌ Only staff can review verifications.'), flags: 64 });
     }
     const [accion, id] = interaction.customId.split(':');
     if (accion === 'entv_no') {
@@ -422,7 +422,7 @@ function sanearPreguntas(lista) {
                 descripcion: String((o && o.descripcion) || '').slice(0, 100),
                 rolId: snowflake(o && o.rolId),
                 categoriaId: snowflake(o && o.categoriaId),
-                revisar: !!(o && o.revisar), // «solo sospechosos»: elegirla manda la verificación al staff
+                revisar: !!(o && o.revisar), // «solo sospechosos»: elegirla manda la verificación al equipo del servidor
             })),
         };
     });

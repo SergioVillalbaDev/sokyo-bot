@@ -388,7 +388,7 @@ async function avisarGanadores(client, s, ganadores, guild) {
         const user = await client.users.fetch(g.id).catch(() => null);
         if (!user) continue;
         await user.send(t(idioma,
-            `🎉 ¡Has ganado el sorteo **${s.nombre}**${guild ? ` en **${guild.name}**` : ''}!\n🎁 Premio: **${s.premio}**\nHabla con el staff del servidor para recibirlo.${enlace ? `\n${enlace}` : ''}`,
+            `🎉 ¡Has ganado el sorteo **${s.nombre}**${guild ? ` en **${guild.name}**` : ''}!\n🎁 Premio: **${s.premio}**\nHabla con el equipo del servidor para recibirlo.${enlace ? `\n${enlace}` : ''}`,
             `🎉 You won the giveaway **${s.nombre}**${guild ? ` on **${guild.name}**` : ''}!\n🎁 Prize: **${s.premio}**\nTalk to the server staff to claim it.${enlace ? `\n${enlace}` : ''}`)).catch(() => {});
     }
 }
@@ -917,10 +917,10 @@ async function procesarPresentacion(interaction) {
         const respuesta = descartada
             ? (filtro?.mensajeAviso ? t(idioma, '📩 Te hemos enviado un mensaje con más información.', '📩 We’ve sent you a message with more info.') : t(idioma, '❌ Tu presentación no cumple los requisitos del servidor.', '❌ Your intro doesn’t meet the server’s requirements.'))
             : conAprobacion
-                ? t(idioma, '✅ ¡Gracias! El staff revisará tu presentación y te avisaremos por privado.', '✅ Thanks! The staff will review your intro and we’ll let you know by DM.')
+                ? t(idioma, '✅ ¡Gracias! El equipo del servidor revisará tu presentación y te avisaremos por privado.', '✅ Thanks! The staff will review your intro and we’ll let you know by DM.')
                 : publicada
                     ? t(idioma, '✅ ¡Gracias! Tu presentación ya está publicada.', '✅ Thanks! Your intro is now published.')
-                    : t(idioma, '✅ ¡Gracias! La hemos recibido; el staff la publicará en cuanto pueda.', '✅ Thanks! We got it; the staff will publish it as soon as they can.');
+                    : t(idioma, '✅ ¡Gracias! La hemos recibido; el equipo del servidor la publicará en cuanto pueda.', '✅ Thanks! We got it; the staff will publish it as soon as they can.');
         await interaction.reply({ content: respuesta, flags: 64 }).catch(() => {});
     } catch (e) {
         console.error('Procesar presentación:', e.message);
@@ -1032,7 +1032,7 @@ async function manejarRevisionPresentacion(interaction) {
     const { miembroPuedeModerar } = require('./permisos.js');
     const { PermissionsBitField } = require('discord.js');
     if (!miembroPuedeModerar(interaction.member, cfg, PermissionsBitField.Flags.ModerateMembers)) {
-        return interaction.reply({ content: t(cfg, '❌ Solo el staff puede revisar presentaciones.', '❌ Only staff can review intros.'), flags: 64 });
+        return interaction.reply({ content: t(cfg, '❌ Solo el equipo del servidor puede revisar presentaciones.', '❌ Only staff can review intros.'), flags: 64 });
     }
     const [accion, id] = interaction.customId.split(':');
     if (accion === 'intro_no') {

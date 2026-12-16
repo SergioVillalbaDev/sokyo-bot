@@ -104,9 +104,9 @@ async function alMensajePrivado(message, client) {
     pendientes.set(userId, { texto: message.content || '', adjuntos: urlsAdjuntos(message), momento: Date.now() });
     const embed = new EmbedBuilder()
         .setColor('#5865F2')
-        .setTitle(t(idioma, '📩 ¿Abro un ticket con el staff?', '📩 Shall I open a ticket with the staff?'))
+        .setTitle(t(idioma, '📩 ¿Abro un ticket con el equipo del servidor?', '📩 Shall I open a ticket with the staff?'))
         .setDescription(t(idioma,
-            `Lo que me has escrito será el primer mensaje. Después, lo que me escribas por aquí le llegará al staff${lista.length === 1 ? ` de **${lista[0].guild.name}**` : ''} y sus respuestas te llegarán por aquí.`,
+            `Lo que me has escrito será el primer mensaje. Después, lo que me escribas por aquí le llegará al equipo del servidor${lista.length === 1 ? ` de **${lista[0].guild.name}**` : ''} y sus respuestas te llegarán por aquí.`,
             `What you wrote will be the first message. After that, whatever you write here reaches the staff${lista.length === 1 ? ` of **${lista[0].guild.name}**` : ''} and their replies come back here.`));
     await message.reply({ embeds: [embed], components: botonesServidores(lista, idioma) }).catch(() => {});
 }
@@ -131,7 +131,7 @@ async function manejarInteraccion(interaction, client) {
     if (!guild || !cfg?.ticketsPrivado?.activo || !member) {
         return interaction.update({ content: t(idioma, '❌ Ese servidor ya no permite abrir tickets por aquí.', '❌ That server no longer allows opening tickets here.'), embeds: [], components: [] });
     }
-    if (await ticketAbierto(userId)) return interaction.update({ content: t(idioma, 'Ya tienes un ticket abierto por aquí: escribe y le llegará al staff.', 'You already have a ticket open here: write and it’ll reach the staff.'), embeds: [], components: [] });
+    if (await ticketAbierto(userId)) return interaction.update({ content: t(idioma, 'Ya tienes un ticket abierto por aquí: escribe y le llegará al equipo del servidor.', 'You already have a ticket open here: write and it’ll reach the staff.'), embeds: [], components: [] });
     const max = cfg.maxTicketsAbiertos || 0;
     if (max > 0 && await Ticket.countDocuments({ guildId, creadorId: userId, estado: { $ne: 'Cerrado' } }) >= max) {
         return interaction.update({ content: t(idioma, `🎫 Ya tienes el máximo de tickets abiertos en **${guild.name}** (${max}). Sigue en el que tienes.`, `🎫 You already have the maximum open tickets on **${guild.name}** (${max}). Continue in the one you have.`), embeds: [], components: [] });
@@ -153,7 +153,7 @@ async function manejarInteraccion(interaction, client) {
     if (p.adjuntos.length) await res.canal.send({ content: t(cfg, `📎 Archivos de **${interaction.user.username}**:`, `📎 Files from **${interaction.user.username}**:`), files: p.adjuntos }).catch(() => {});
     await Mensaje.create({ ticketId: res.canal.id, usuario: interaction.user.username, usuarioId: userId, contenido: p.texto || '', imagenes: p.adjuntos }).catch(() => {});
     return interaction.editReply(t(idioma,
-        `✅ Ticket abierto en **${guild.name}**. Escríbeme por aquí lo que quieras añadir y le llegará al staff; sus respuestas te llegarán por aquí. (También puedes verlo en ${res.canal}.)`,
+        `✅ Ticket abierto en **${guild.name}**. Escríbeme por aquí lo que quieras añadir y le llegará al equipo del servidor; sus respuestas te llegarán por aquí. (También puedes verlo en ${res.canal}.)`,
         `✅ Ticket opened on **${guild.name}**. Write here anything you want to add and it’ll reach the staff; their replies will come here. (You can also see it in ${res.canal}.)`));
 }
 

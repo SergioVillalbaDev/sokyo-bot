@@ -176,10 +176,15 @@ async function cartaDiaria({ interaction, cfg, idioma, sinGif = false }) {
     return { ok: true, linea: `🎁 ${t(idioma, 'Carta gratis', 'Free card')}: ${linea}`, msg: { embeds: [e], files: gif ? [new AttachmentBuilder(gif, { name: 'carta.gif' })] : [], components: [botonesCartas(idioma, { gratis: false, sobre: true })], allowedMentions: { parse: [] } } };
 }
 // Guía: qué son, cómo se consiguen y para qué sirven (imagen + texto corto con los comandos).
-async function guia(interaction, cfg, idioma) {
+// 2.7.5: la guía va por pasos (◀ Anterior / Siguiente ▶, utils/guiasPorPasos.js) y la imagen se guarda por idioma.
+const pngGuia = new Map();
+async function guia(interaction, cfg, idioma, paso = 0) {
+    return require('./guiasPorPasos.js').paginar(await guiaCompleta(interaction, cfg, idioma), 'cartas', paso, idioma);
+}
+async function guiaCompleta(interaction, cfg, idioma) {
     const col = interaction.guildId ? await ColeccionMascotas.findOne({ guildId: interaction.guildId, userId: interaction.user.id }).select('cartaGratis cartas sinEpicaCartas').lean() : null;
     const falta = faltaGratis(col);
-    const png = await require('./cartasArte.js').guia({
+    const png = pngGuia.get(idioma) || await require('./cartasArte.js').guia({
         idioma,
         titulo: t(idioma, '🃏 Cartas de anime · cómo funcionan', '🃏 Anime cards · how they work'),
         partes: [
@@ -204,17 +209,19 @@ async function guia(interaction, cfg, idioma) {
             ['📚', t(idioma, 'Colecciones', 'Collections'), t(idioma, 'Premio y +25 % al completar', 'Reward and +25% when complete')],
         ] },
     }).catch((e) => { console.error('Guía cartas:', e.message); return null; });
+    if (png) pngGuia.set(idioma, png);
     const e = new EmbedBuilder().setColor('#8b5cf6').setTitle(t(idioma, '📖 Cartas de anime: cómo funcionan', '📖 Anime cards: how they work'))
         .setDescription([
-            t(idioma, `Son **${K.ANIME.size} personajes** de anime para coleccionar. Cada carta tiene un **poder** para tu mascota y una **técnica** para los combates.`, `**${K.ANIME.size} anime characters** to collect. Each card has a **power** for your pet and a **technique** for battles.`),
-            t(idioma, `**🎁 Gratis cada día:** \`/jugar carta diaria\` · **🃏 Sobres:** \`/jugar carta abrir\` (3 cartas; como mucho cada ${S.PIEDAD} sobres sale una épica o mejor).`, `**🎁 Free every day:** \`/games card daily\` · **🃏 Packs:** \`/games card open\` (3 cards; at least one epic or better every ${S.PIEDAD} packs).`),
-            t(idioma, '**Usarlas:** `/mascotas ver` → 🃏 Cartas, o `/jugar carta usar` · **Mazo de combate:** `/jugar combate mazo`.', '**Use them:** `/pets view` → 🃏 Cards, or `/games card use` · **Battle deck:** `/games fight deck`.'),
-            t(idioma, '**Repetidas:** suben ★. Con 5 ★ dan polvo: desencanta las que sobren (`/jugar carta desencantar`) y **crea la que quieras** (`/jugar carta crear`). También puedes `/jugar carta intercambiar`, regalar o vender en `/jugar mercado`.', '**Duplicates:** add ★. At 5 ★ they give dust: disenchant spares (`/games card disenchant`) and **craft any card** (`/games card craft`). You can also `/games card trade`, gift or sell in `/games market`.'),
+            t(idioma, `**1️⃣ Qué son.** Son **${K.ANIME.size} personajes** de anime para coleccionar. No es un juego aparte: cada carta tiene un **poder** para tu mascota y una **técnica** para los combates.`, `**1️⃣ What they are.** **${K.ANIME.size} anime characters** to collect. It’s not a separate game: each card has a **power** for your pet and a **technique** for battles.`),
+            t(idioma, `**2️⃣ Cómo se consiguen.** **🎁 Gratis cada día:** \`/jugar carta diaria\` · **🃏 Sobres:** \`/jugar carta abrir\` (3 cartas; como mucho cada ${S.PIEDAD} sobres sale una épica o mejor).`, `**2️⃣ How to get them.** **🎁 Free every day:** \`/games card daily\` · **🃏 Packs:** \`/games card open\` (3 cards; at least one epic or better every ${S.PIEDAD} packs).`),
+            t(idioma, '**3️⃣ Usarlas.** `/mascotas ver` → 🃏 Cartas, o `/jugar carta usar` · **Mazo de combate:** `/jugar combate mazo`.', '**3️⃣ Use them.** `/pets view` → 🃏 Cards, or `/games card use` · **Battle deck:** `/games fight deck`.'),
+            t(idioma, '**4️⃣ Repetidas:** suben ★. Con 5 ★ dan polvo: desencanta las que sobren (`/jugar carta desencantar`) y **crea la que quieras** (`/jugar carta crear`). También puedes `/jugar carta intercambiar`, regalar o vender en `/jugar mercado`.', '**4️⃣ Duplicates:** add ★. At 5 ★ they give dust: disenchant spares (`/games card disenchant`) and **craft any card** (`/games card craft`). You can also `/games card trade`, gift or sell in `/games market`.'),
             activas(cfg) ? (falta ? t(idioma, `🎁 Tu próxima carta gratis: en **${textoHoras(falta, idioma)}**.`, `🎁 Your next free card: in **${textoHoras(falta, idioma)}**.`) : t(idioma, '🎁 **¡Tu carta gratis de hoy te está esperando!**', '🎁 **Today’s free card is waiting for you!**')) : textoApagadas(idioma),
         ].join('\n\n'));
     if (png) e.setImage('attachment://guia-cartas.png');
-    return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'guia-cartas.png' })] : [], components: activas(cfg) ? [botonesCartas(idioma, { gratis: !falta, guia: false, sobre: true })] : [], allowedMentions: { parse: [] } };
+    return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'guia-cartas.png' })] : [], attachments: [], components: activas(cfg) ? [botonesCartas(idioma, { gratis: !falta, guia: false, sobre: true })] : [], allowedMentions: { parse: [] } };
 }
+require('./guiasPorPasos.js').registrar('cartas', (idioma, { interaction, cfg }) => guiaCompleta(interaction, cfg, idioma));
 
 async function verAlbum(interaction, idioma, usuario = null) {
     const quien = usuario || interaction.user;

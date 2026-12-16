@@ -33,8 +33,8 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null } = 
     if (!zona) {
         embed.setTitle(t(idioma, '📖 ¿Qué puedo hacer?', '📖 What can I do?'))
             .setDescription(t(idioma,
-                `👉 **/menu** — tu menú: lo tuyo, lo que tienes listo y botones para todo. Es lo más fácil.\n👋 **/empezar** — si es tu primera vez, te guía paso a paso.\n🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo.`,
-                `👉 **/menu** — your menu: your stuff, what’s ready and buttons for everything. The easiest way.\n👋 **/start** — first time? It guides you step by step.\n🎮 **/games** · 🐾 **/pets** · 🏘️ **/community** — type one and Discord shows everything inside.\n\nPick a zone in the menu below.`))
+                `🏠 **Todo empieza en /menu** (botón verde de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te guía en 3 pasos.\n🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo.`,
+                `🏠 **Everything starts at /menu** (green button below): your stuff, what’s ready and buttons for everything. First time? It guides you in 3 steps.\n🎮 **/games** · 🐾 **/pets** · 🏘️ **/community** — type one and Discord shows everything inside.\n\nPick a zone in the menu below.`))
             .addFields(ZONAS_AYUDA.map((z) => {
                 const ms = C.MODULOS.filter((m) => m.zona === z);
                 const zona = t(idioma, C.ZONAS[z].es, C.ZONAS[z].en);
@@ -62,7 +62,7 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null } = 
     const filas = [new ActionRowBuilder().addComponents(menu)];
     const tab = zona ? C.MODULOS.find((m) => m.zona === zona && m.tab)?.tab : null;
     // «Mi menú» solo en un servidor (cfg): por privado no hay menú.
-    const botones = [...(cfg ? [new ButtonBuilder().setCustomId('menu:abrir:').setEmoji('🏠').setLabel(t(idioma, 'Mi menú', 'My menu')).setStyle(ButtonStyle.Success)] : []), botonAbrirCuenta(idioma),
+    const botones = [...(cfg ? [new ButtonBuilder().setCustomId('menu:abrir:').setEmoji('🏠').setLabel(t(idioma, 'Abrir mi menú', 'Open my menu')).setStyle(ButtonStyle.Success)] : []), botonAbrirCuenta(idioma),
         botonPanel(idioma, tab || null, tab ? t(idioma, 'Configurarlo en el panel', 'Set it up in the panel') : t(idioma, 'Panel de control', 'Control panel'))];
     const web = require('./ayudaWeb.js').enlace(null, idioma);
     if (web) botones.push(new ButtonBuilder().setURL(web).setEmoji('🌐').setLabel(t(idioma, 'Guía en la web', 'Web guide')).setStyle(ButtonStyle.Link));

@@ -7,7 +7,7 @@ const { t } = require('./i18n.js');
 
 const TIPOS = {
     anuncios: ['📣', 'Anuncios del bot', 'Bot announcements', 'Novedades del bot y avisos de los servidores.', 'Bot news and server notices.'],
-    tickets: ['🎫', 'Mis tickets', 'My tickets', 'Cuando el staff responde o cierra tu ticket.', 'When the staff replies to or closes your ticket.'],
+    tickets: ['🎫', 'Mis tickets', 'My tickets', 'Cuando el equipo del servidor responde o cierra tu ticket.', 'When the staff replies to or closes your ticket.'],
     niveles: ['📈', 'Subidas de nivel', 'Level ups', 'Cuando subes de nivel (si el servidor lo avisa por privado).', 'When you level up (if the server sends it by DM).'],
     sorteos: ['🎉', 'Sorteos', 'Giveaways', 'Si ganas un sorteo.', 'If you win a giveaway.'],
 };

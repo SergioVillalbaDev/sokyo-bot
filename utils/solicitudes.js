@@ -117,7 +117,7 @@ async function procesarModal(interaction) {
         const msg = await canal.send({ embeds: [embed], components: [botonesRevision(sol._id, cfg)], allowedMentions: { parse: [] } }).catch(() => null);
         if (msg) { sol.revisionCanalId = canal.id; sol.revisionMensajeId = msg.id; await sol.save(); }
     }
-    return interaction.reply({ content: t(idioma, '✅ ¡Solicitud enviada! El staff la revisará y te avisaré por privado.', '✅ Application sent! The staff will review it and I’ll let you know by DM.'), flags: 64 });
+    return interaction.reply({ content: t(idioma, '✅ ¡Solicitud enviada! El equipo del servidor la revisará y te avisaré por privado.', '✅ Application sent! The staff will review it and I’ll let you know by DM.'), flags: 64 });
 }
 
 // Aceptar o rechazar (desde Discord o el panel). Devuelve { ok, error, aviso }.
@@ -164,7 +164,7 @@ async function manejarBoton(interaction, client) {
     if (interaction.isButton() && id.startsWith('sol_abrir:')) return abrir(interaction);
     if (interaction.isModalSubmit() && id.startsWith('sol_modal:')) return procesarModal(interaction);
     const cfg = await getConfigCached(interaction.guildId).catch(() => null);
-    if (!puedeRevisar(interaction.member, cfg)) return interaction.reply({ content: t(cfg, '❌ Solo el staff puede revisar las solicitudes.', '❌ Only the staff can review applications.'), flags: 64 });
+    if (!puedeRevisar(interaction.member, cfg)) return interaction.reply({ content: t(cfg, '❌ Solo el equipo del servidor puede revisar las solicitudes.', '❌ Only the staff can review applications.'), flags: 64 });
     const solId = id.split(':')[1];
     if (interaction.isButton() && id.startsWith('sol_no:')) {
         // Rechazar: primero una ventana para el motivo (opcional).
@@ -176,7 +176,7 @@ async function manejarBoton(interaction, client) {
     const motivo = interaction.isModalSubmit() ? interaction.fields.getTextInputValue('motivo') : '';
     await interaction.deferReply({ flags: 64 });
     const r = await resolver(client, solId, { aceptar, motivo, revisor: interaction.user.username });
-    if (!r.ok) return interaction.editReply(t(cfg, 'Otra persona del staff ya la ha revisado.', 'Someone else on the staff already reviewed it.'));
+    if (!r.ok) return interaction.editReply(t(cfg, 'Otra persona del equipo del servidor ya la ha revisado.', 'Someone else on the staff already reviewed it.'));
     const extra = r.aviso === 'rol' ? t(cfg, ' ⚠️ Pero no he podido darle el rol (¿está por encima del mío?).', ' ⚠️ But I couldn’t give them the role (is it above mine?).') : r.aviso === 'fuera' ? t(cfg, ' ⚠️ Ya no está en el servidor.', ' ⚠️ They’re no longer on the server.') : '';
     return interaction.editReply((aceptar ? t(cfg, '✅ Aceptada.', '✅ Accepted.') : t(cfg, '✖️ Rechazada.', '✖️ Rejected.')) + extra);
 }

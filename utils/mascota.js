@@ -549,7 +549,7 @@ async function susto(client, guildId) {
     const m = await viva(guildId);
     if (!m) return;
     await Mascota.updateOne({ _id: m._id }, [{ $set: { alegria: { $max: [0, { $subtract: ['$alegria', 10] }] } } }], { updatePipeline: true });
-    await enviarAlCanal(client, cfg, { content: t(cfg, `😨 **${m.nombre}** se ha escondido: está entrando muchísima gente de golpe. El staff ya está avisado.`, `😨 **${m.nombre}** is hiding: lots of people are joining at once. The staff has been alerted.`) });
+    await enviarAlCanal(client, cfg, { content: t(cfg, `😨 **${m.nombre}** se ha escondido: está entrando muchísima gente de golpe. El equipo del servidor ya está avisado.`, `😨 **${m.nombre}** is hiding: lots of people are joining at once. The staff has been alerted.`) });
 }
 
 // Saludo a quien entra (como mucho uno cada 2 minutos, para no llenar el canal).

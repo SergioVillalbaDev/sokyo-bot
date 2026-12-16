@@ -309,7 +309,7 @@ const COLORES = {
     rechazado: 0xe74c3c, captcha_fallido: 0xe67e22, bloqueado: 0x95a5a6, expulsado: 0xe74c3c,
 };
 function tituloRegistro(cfg, tipo) {
-    const es = { verificado: '✅ Se ha verificado', aceptado: '✅ El staff le ha dejado entrar', manual: '✅ Verificado a mano', pendiente: '⏳ Esperando al staff', rechazado: '❌ El staff le ha rechazado', captcha_fallido: '🧩 Ha fallado el captcha', bloqueado: '🚧 No cumple los requisitos', expulsado: '👢 Expulsado por no verificarse' };
+    const es = { verificado: '✅ Se ha verificado', aceptado: '✅ El equipo del servidor le ha dejado entrar', manual: '✅ Verificado a mano', pendiente: '⏳ Esperando al equipo del servidor', rechazado: '❌ El equipo del servidor le ha rechazado', captcha_fallido: '🧩 Ha fallado el captcha', bloqueado: '🚧 No cumple los requisitos', expulsado: '👢 Expulsado por no verificarse' };
     const en = { verificado: '✅ Verified', aceptado: '✅ Let in by the staff', manual: '✅ Verified manually', pendiente: '⏳ Waiting for the staff', rechazado: '❌ Rejected by the staff', captcha_fallido: '🧩 Failed the captcha', bloqueado: '🚧 Doesn’t meet the requirements', expulsado: '👢 Kicked for not verifying' };
     return t(cfg, es[tipo] || tipo, en[tipo] || tipo);
 }

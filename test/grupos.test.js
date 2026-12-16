@@ -50,7 +50,7 @@ describe('grupos: la ventana de /grupo', () => {
                 assert.strictEqual(cs[3].max_length, grupos.MAX_MENSAJE);
             }
         }
-        assert.match(grupos.ventanaGrupo('nuevo', {}, 'es').toJSON().title, /Buscar grupo/);
+        assert.match(grupos.ventanaGrupo('nuevo', {}, 'es').toJSON().title, /Busca gente/);
         assert.match(grupos.ventanaGrupo('abc', {}, 'es').toJSON().title, /Editar/);
     });
     it('sale con lo que ya estaba escrito (al editar o al volver del borrador)', () => {

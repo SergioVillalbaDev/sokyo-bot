@@ -9,7 +9,7 @@ const path = require('path');
 const AR = require('../utils/areasRutas.js');
 
 const RAIZ = path.join(__dirname, '..');
-const ARCHIVOS_PROTEGIDOS = new Set(['api/crecimientoRoutes.js', 'api/routes/canales.js', 'api/routes/soporte.js', 'api/routes/actividad.js']);
+const ARCHIVOS_PROTEGIDOS = new Set(['api/crecimientoRoutes.js', 'api/routes/canales.js', 'api/routes/soporte.js']);
 const SIN_AREA = {
     'POST /api/billing/webhook': 'Stripe, con firma',
     'POST /api/topgg/voto': 'top.gg, con su clave',

@@ -45,7 +45,7 @@ module.exports = {
             // Que nadie sepa quién ha reportado: con /reportar la respuesta solo la ve él
             // (puente con `efimero`); con !report se borra su mensaje YA y la confirmación
             // le llega por privado (antes salía en el canal como respuesta a su mensaje).
-            const gracias = t(cfg, '✅ Reporte enviado al staff. Nadie más sabe que has sido tú. ¡Gracias!', '✅ Report sent to the staff. Nobody else knows it was you. Thanks!');
+            const gracias = t(cfg, '✅ Reporte enviado al equipo del servidor. Nadie más sabe que has sido tú. ¡Gracias!', '✅ Report sent to the staff. Nobody else knows it was you. Thanks!');
             if (message.esSlash) {
                 await message.reply(gracias).catch(() => {});
             } else {

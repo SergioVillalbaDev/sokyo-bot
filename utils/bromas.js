@@ -91,7 +91,7 @@ function textoError(codigo, idioma, extra = {}) {
         apodo: ['Ese apodo no vale: hasta 32 letras, sin menciones, enlaces ni palabras prohibidas.', 'That nickname isn’t allowed: up to 32 characters, no mentions, links or banned words.'],
         noApodo: ['No puedo cambiarle el apodo: está por encima del bot o es el dueño del servidor.', 'I can’t change their nickname: they’re above the bot or own the server.'],
         permApodo: ['El bot necesita el permiso «Gestionar apodos».', 'The bot needs the “Manage Nicknames” permission.'],
-        rol: ['El staff no ha elegido el rol de payaso, o el bot no puede darlo.', 'The staff hasn’t picked the clown role, or the bot can’t give it.'],
+        rol: ['El equipo del servidor no ha elegido el rol de payaso, o el bot no puede darlo.', 'The staff hasn’t picked the clown role, or the bot can’t give it.'],
         emoji: ['Pon un solo emoji normal (por ejemplo 💩).', 'Use a single regular emoji (e.g. 💩).'],
     };
     const x = T[codigo] || ['No se ha podido.', 'It couldn’t be done.'];

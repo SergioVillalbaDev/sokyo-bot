@@ -10,6 +10,20 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.5': [
+        { es: '🏠 **Una sola puerta: /menu.** La primera vez te guía en 3 pasos cortos (con ✅ en lo que ya hiciste). `/empezar` y `/ayuda` ahora llevan ahí.', en: '🏠 **One front door: /menu.** The first time it guides you in 3 short steps (✅ on what you’ve done). `/start` and `/help` now lead there.' },
+        { es: '🐾 **Nuevo /mascotas menu**: todo lo de tus mascotas en un sitio (verlas y cuidarlas, granja, expediciones, huevos, combates y cartas). La casa y la guardería no salen hasta que puedes usarlas, y te dice cuánto te falta.', en: '🐾 **New /pets menu**: everything about your pets in one place (see and care, farm, expeditions, eggs, battles and cards). House and nursery stay hidden until you can use them, and it tells you how far you are.' },
+        { es: '🏠 La casa de tus mascotas ahora dice primero qué falta para abrirla (3 mascotas) y para qué sirve, como ya hacía la guardería.', en: '🏠 Your pets’ house now says first what’s missing to open it (3 pets) and what it’s for, like the nursery did.' },
+        { es: '🃏 La guía de las cartas va por pasos (◀ Anterior / Siguiente ▶) y deja claro que no son un juego aparte: dan poderes a tus mascotas y técnicas para los combates.', en: '🃏 The card guide now goes step by step (◀ Back / Next ▶) and makes clear they’re not a separate game: they power up your pets and give battle techniques.' },
+        { es: '⚔️ Combates más fáciles de entender: «puntos de rango» en vez de «ELO», qué es la ⚡ energía, y un botón para **practicar sin riesgo** antes del primer combate.', en: '⚔️ Battles are easier to follow: what ⚡ energy is, and a **no-risk practice** button before your first battle.' },
+        { es: '🎟️ En /menu, una frase explica qué es el pase a quien empieza.', en: '🎟️ /menu now explains in one line what the pass is for newcomers.' },
+        { tab: 'cuenta-plan', es: '🤝 `/referidos` en 3 pasos, con cuántos servidores has traído, los días de Pro ganados y un botón para añadir Sokyo.', en: '🤝 `/referrals` in 3 steps, with how many servers you brought, Pro days earned and a button to add Sokyo.' },
+        { tab: 'crec-liga', es: '🏆 La Liga enseña un ejemplo de cuántos puntos se sacan en un mes.', en: '🏆 The League shows an example of how many points a month gives.' },
+        { es: '🛡️ Guardiana del servidor: si aún es un huevo, un botón «Ir a votar» te lleva directo a la votación.', en: '🛡️ Server guardian: while it’s an egg, a “Go vote” button takes you straight to the vote.' },
+        { tab: 'com-confesiones', es: '🤫 Confesiones: cada una lleva un botón 🚩 «Avisar al equipo» por si alguna hace daño (anónimo).', en: '🤫 Confessions: each one has a 🚩 “Report to the team” button in case one is hurtful (anonymous).' },
+        { es: '💬 Los mensajes para los miembros dicen «equipo del servidor» en vez de «staff». /ayuda explica con ejemplos el modo ausente, los recordatorios y traducir.', en: '💬 /help now explains away mode, reminders and translate with examples.' },
+        { es: '🧹 Se quita la «Actividad de Discord» (nunca se llegó a activar y repetía /menu y Mi cuenta). No se pierde nada.', en: '🧹 The “Discord Activity” is removed (it was never switched on and repeated /menu and My account). Nothing is lost.' },
+    ],
     '2.7.4': [
         { es: '📄 Los términos de uso ya no hablan del plan Agencia (ya no se vende): ahora dicen solo Free y Pro, igual que la página de precios y el panel.', en: '📄 The terms of use no longer mention the Agency plan (it is no longer sold): they now say just Free and Pro, like the pricing page and the panel.' },
         { tab: 'cuenta-plan', es: '💳 En «Plan y facturación», la ayuda de la pantalla dice «Free y Pro» (antes citaba Agencia).', en: '💳 In “Plan and billing”, the on-screen help now says “Free and Pro” (it used to mention Agency).' },

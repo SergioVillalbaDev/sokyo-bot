@@ -128,7 +128,7 @@ async function manejar(interaction, client) {
                 guildId: interaction.guildId, reportante: interaction.user, reportado: mensaje.author,
                 canalId, mensaje, motivo: interaction.fields.getTextInputValue('motivo') || '',
             });
-            await interaction.reply({ content: t(idioma, '✅ Reporte enviado al staff. Nadie más sabe que has sido tú. ¡Gracias!', '✅ Report sent to the staff. Nobody else knows it was you. Thanks!'), flags: 64 });
+            await interaction.reply({ content: t(idioma, '✅ Reporte enviado al equipo del servidor. Nadie más sabe que has sido tú. ¡Gracias!', '✅ Report sent to the staff. Nobody else knows it was you. Thanks!'), flags: 64 });
         } catch (e) {
             await interaction.reply({ content: `❌ ${e.message}`, flags: 64 }).catch(() => {});
         }

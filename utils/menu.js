@@ -29,7 +29,7 @@ const ACCIONES = {
         ['prob', '🎲', 'Probabilidades', 'Odds', 'chest', 'odds', {}, null, 'primerDiario']],
     cartas: [['gratis', '🎁', 'Carta gratis de hoy', 'Today’s free card', 'card', 'daily', {}, null, 'dosDias'], ['sobre', '🃏', 'Abrir un sobre', 'Open a pack', 'card', 'open', { pack: 'normal' }, null, 'dosDias'], ['album', '📖', 'Mi álbum', 'My album', 'card', 'album', {}, null, 'dosDias'],
         ['mercado', '🛒', 'Ver el mercado', 'Browse the market', 'market', 'browse', {}, null, 'dosDias']],
-    combates: [['retar', '⚔️', 'Retar a alguien', 'Challenge someone', 'fight', 'challenge', {}, 'miembro', 'nivel5'], ['torre', '🗼', 'Subir la torre', 'Climb the tower', 'fight', 'tower', {}, null, 'nivel5'],
+    combates: [['practica', '🥊', 'Practicar (sin riesgo)', 'Practice (no risk)', 'fight', 'practice', {}, null, 'nivel5'], ['retar', '⚔️', 'Retar a alguien', 'Challenge someone', 'fight', 'challenge', {}, 'miembro', 'nivel5'], ['torre', '🗼', 'Subir la torre', 'Climb the tower', 'fight', 'tower', {}, null, 'nivel5'],
         ['jefe', '🐉', 'Jefe de la semana', 'Weekly boss', 'fight', 'boss', {}, null, 'conMascota'], ['mazo', '🃏', 'Mi mazo', 'My deck', 'fight', 'deck', {}, null, 'nivel5'], ['perfil', '🏅', 'Mi rango', 'My rank', 'fight', 'profile', {}, null, 'nivel5']],
     pase: [['pase', '🎟️', 'Mi pase', 'My pass', 'pass', null, {}, null, 'base'], ['perfil', '🪪', 'Mi perfil', 'My profile', 'profile', null, {}, null, 'base']],
     oro: [['diario', '🪙', 'Oro diario', 'Daily gold', 'daily', null, {}, null, 'base'], ['votar', '🗳️', 'Votar: oro y cofre gratis', 'Vote: gold and free chest', 'vote', null, {}, null, 'base'], ['tienda', '🛒', 'Tienda del servidor', 'Server shop', 'shop', null, {}, null, 'base'], ['ricos', '💰', 'Los más ricos', 'Richest', 'rich', null, {}, null, 'base']],
@@ -238,13 +238,23 @@ async function vistaMenu(interaction, cfg, idioma, { resultado = [] } = {}) {
     if (resultado.length) lineas.push(...resultado, '');
     // 2.7.0: quien acaba de llegar ve primero UN camino claro (la guía de /empezar), no diez botones a la vez.
     const novato = !e.mascotas && !resultado.length;
-    if (novato) lineas.push(t(idioma, '👋 **¿Primera vez?** Pulsa **👋 Empieza aquí** y te explico todo paso a paso (2 minutos). Este menú es tu inicio: vuelve con /menu cuando quieras.', '👋 **First time?** Press **👋 Start here** and I’ll walk you through it (2 minutes). This menu is your home: come back with /menu anytime.'), '');
+    // 2.7.5: primeros pasos cortos y numerados, con lo ya hecho tachado (✅). /menu es la única puerta: /empezar y
+    // /ayuda llevan aquí.
+    if (novato) {
+        const hecho = (ok) => (ok ? '✅' : '⬜');
+        lineas.push(t(idioma, '👋 **¿Primera vez? Son 3 pasos:**', '👋 **First time? Just 3 steps:**'),
+            t(idioma, `${hecho(!e.diarioListo)} **1.** Coge tu oro gratis de hoy (botón 🪙 de abajo).`, `${hecho(!e.diarioListo)} **1.** Grab today’s free gold (🪙 button below).`),
+            t(idioma, '⬜ **2.** Consigue tu primera mascota: pulsa **👋 Empieza aquí** y te digo cómo.', '⬜ **2.** Get your first pet: press **👋 Start here** and I’ll show you how.'),
+            t(idioma, '⬜ **3.** Vuelve cada día con /menu: aquí verás lo que tienes listo.', '⬜ **3.** Come back every day with /menu: you’ll see what’s ready here.'), '');
+    }
     // 🔓 Lo que se acaba de abrir (una vez).
     if (e.nuevas.length) {
         lineas.push(...e.nuevas.map((x) => `🔓 ${t(idioma, 'Nuevo para ti:', 'New for you:')} ${t(idioma, x.es, x.en)}`), '');
         await ColeccionMascotas.updateOne({ guildId, userId }, { $addToSet: { etapasVistas: { $each: e.nuevas.map((x) => x.id) } } }).catch(() => {});
     }
     lineas.push(t(idioma, `🪙 **${fmt(e.oro, idioma)}** · 🔥 racha ${e.racha} · 🐾 ${e.mascotas} ${e.mascotas === 1 ? 'mascota' : 'mascotas'} · 🎟️ pase nivel ${e.pase.nivel}`, `🪙 **${fmt(e.oro, idioma)}** · 🔥 streak ${e.racha} · 🐾 ${e.mascotas} pet${e.mascotas === 1 ? '' : 's'} · 🎟️ pass level ${e.pase.nivel}`));
+    // 2.7.5: quien empieza no sabe qué es «el pase»: una frase hasta que suba un par de niveles.
+    if (e.pase.nivel <= 2) lineas.push(t(idioma, '🎟️ *El pase:* todo lo que haces (diario, cuidar, jugar) suma puntos; cada nivel trae un regalo.', '🎟️ *The pass:* everything you do (daily, care, play) adds points; every level brings a gift.'));
     if (e.equipada) lineas.push(t(idioma, `${e.equipada.emoji} **${e.equipada.nombre}** (nivel ${e.equipada.nivel}) te acompaña.`, `${e.equipada.emoji} **${e.equipada.nombreEn}** (level ${e.equipada.nivel}) is with you.`));
     if (e.guerra) lineas.push(t(idioma, `⚔️ Guerra: ${e.guerra.yo.emoji} ${e.guerra.yo.nombre} **${fmt(e.guerra.yo.puntos, idioma)}** — **${fmt(e.guerra.rival.puntos, idioma)}** ${e.guerra.rival.emoji} ${e.guerra.rival.nombre}`, `⚔️ War: ${e.guerra.yo.emoji} ${e.guerra.yo.nombre} **${fmt(e.guerra.yo.puntos, idioma)}** — **${fmt(e.guerra.rival.puntos, idioma)}** ${e.guerra.rival.emoji} ${e.guerra.rival.nombre}`));
     const hoy = lineasHoy(e, idioma);
@@ -288,8 +298,56 @@ function sinRepetidos(filas) {
     }).filter(Boolean);
 }
 
+// 🐾 2.7.5: TODO lo de tus mascotas en un solo menú (/mascotas menu y el botón «Mis mascotas» de /menu): verlas y
+// cuidarlas, granja, expediciones, huevos, combates y cartas. Casa y guardería no salen hasta poder usarse; abajo,
+// «🔒 Se abre más adelante» dice qué falta (y cuánto llevas).
+async function vistaMascotas(interaction, cfg, idioma) {
+    const userId = interaction.user.id;
+    const e = await estadoJugador(interaction.guildId, userId, cfg);
+    const d = e.progreso || {};
+    const on = (id) => !!C.modulo(id)?.activo(cfg);
+    const lineas = [];
+    const b = (mod, clave, emoji, es, en, estilo = ButtonStyle.Primary) => new ButtonBuilder().setCustomId(`menu:a:${mod}:${clave}:${userId}`).setEmoji(emoji).setLabel(t(idioma, es, en).slice(0, 80)).setStyle(estilo);
+    const abiertos = []; const cerrados = [];
+    const poner = (etapaId, boton, emoji, es, en, cuanto) => {
+        if (e.abiertas.has(etapaId)) abiertos.push(boton);
+        else cerrados.push(`🔒 ${emoji} **${t(idioma, es, en)}** — ${t(idioma, PR.etapa(etapaId).pista?.es || '…', PR.etapa(etapaId).pista?.en || '…')}${cuanto ? ` (${cuanto})` : ''}`);
+    };
+    if (!e.mascotas) {
+        lineas.push(t(idioma, '🐾 **Aún no tienes mascotas.** La primera sale de un **cofre**: ábrelo con tu oro y te quedas lo que salga.', '🐾 **You don’t have pets yet.** Your first one comes from a **chest**: open it with your gold and keep what comes out.'));
+        if (on('cofres')) abiertos.push(b('cofres', 'abrir', '📦', 'Abrir un cofre', 'Open a chest', ButtonStyle.Success));
+    } else {
+        if (e.equipada) lineas.push(t(idioma, `${e.equipada.emoji} **${e.equipada.nombre}** (nivel ${e.equipada.nivel}) va contigo · tienes **${e.mascotas}** ${e.mascotas === 1 ? 'mascota' : 'mascotas'}.`, `${e.equipada.emoji} **${e.equipada.nombreEn}** (level ${e.equipada.nivel}) is with you · you have **${e.mascotas}** pet${e.mascotas === 1 ? '' : 's'}.`));
+        if (e.hoy.cuidar) lineas.push(e.hoy.cuidar.listo ? t(idioma, '💗 Hoy aún no la has cuidado: dale de comer o juega con ella para que suba de nivel.', '💗 You haven’t cared for it today: feed it or play with it so it levels up.') : t(idioma, '✅ Hoy ya la has cuidado.', '✅ You’ve cared for it today.'));
+        if (e.granja && !e.granja.nueva) lineas.push(t(idioma, `🧺 Granja: **🪙 ${fmt(e.granja.oro, idioma)}** para recoger${e.granja.lleno ? ' (¡llena!)' : ''}.`, `🧺 Farm: **🪙 ${fmt(e.granja.oro, idioma)}** to collect${e.granja.lleno ? ' (full!)' : ''}.`));
+        const listos = e.huevos.filter((h) => h.listo).length;
+        if (e.huevos.length) lineas.push(t(idioma, `🥚 Huevos: ${e.huevos.length}${listos ? ` (**${listos} listo${listos === 1 ? '' : 's'} para abrir**)` : ''}.`, `🥚 Eggs: ${e.huevos.length}${listos ? ` (**${listos} ready to open**)` : ''}.`));
+        if (e.vuelta.length) lineas.push(t(idioma, `🧭 ${e.vuelta.length} ${e.vuelta.length === 1 ? 'ha vuelto' : 'han vuelto'} de expedición: ábrela para ver lo que trae.`, `🧭 ${e.vuelta.length} back from an expedition: open it to see what it brought.`));
+        else if (e.fuera.length) lineas.push(t(idioma, `🧭 ${e.fuera.length} de expedición ahora mismo.`, `🧭 ${e.fuera.length} on an expedition right now.`));
+        abiertos.push(b('mascotas', 'ver', '🐾', 'Ver y cuidar', 'See and care', ButtonStyle.Success));
+        abiertos.push(b('mascotas', 'granja', '🧺', 'Granja', 'Farm'));
+        abiertos.push(b('mascotas', 'expedicion', '🧭', 'Expedición en grupo', 'Group expedition'));
+        if (e.huevos.length && !e.abiertas.has('nivel10')) abiertos.push(b('mascotas', 'guarderia', '🥚', 'Mis huevos', 'My eggs'));
+        if (on('cofres')) abiertos.push(b('cofres', 'abrir', '📦', 'Más mascotas (cofre)', 'More pets (chest)', ButtonStyle.Secondary));
+    }
+    if (e.mascotas) {
+        poner('tresMascotas', b('mascotas', 'casa', '🏠', 'Mi casa', 'My house'), '🏠', 'Casa (más oro en la granja)', 'House (more farm gold)', `${Math.min(d.mascotas || 0, 3)}/3`);
+        poner('nivel10', b('mascotas', 'guarderia', '🥚', 'Guardería y huevos', 'Nursery and eggs'), '🥚', 'Guardería (huevos nuevos)', 'Nursery (new eggs)', t(idioma, `nivel ${Math.min(d.nivelMax || 0, 10)}/10`, `level ${Math.min(d.nivelMax || 0, 10)}/10`));
+        if (on('combates')) poner('nivel5', b('combates', 'practica', '⚔️', 'Combates: practicar', 'Battles: practice'), '⚔️', 'Combates', 'Battles', t(idioma, `nivel ${Math.min(d.nivelMax || 0, 5)}/5`, `level ${Math.min(d.nivelMax || 0, 5)}/5`));
+        if (on('cartas')) poner('dosDias', b('cartas', 'album', '🃏', 'Cartas (poderes)', 'Cards (powers)'), '🃏', 'Cartas: dan poderes a tus mascotas', 'Cards: give your pets powers', null);
+    }
+    if (cerrados.length) lineas.push('', t(idioma, '**Se abre más adelante:**', '**Opens later:**'), ...cerrados);
+    const emb = new EmbedBuilder().setColor(C.ZONAS.mascotas?.color || '#ec4899').setTitle(t(idioma, '🐾 Mis mascotas', '🐾 My pets')).setDescription(lineas.join('\n').slice(0, 4000))
+        .setFooter({ text: t(idioma, 'Todo lo de tus mascotas está aquí. Vuelve con /mascotas menu o desde /menu.', 'Everything about your pets is here. Come back with /pets menu or from /menu.') });
+    const filas = [];
+    for (let i = 0; i < Math.min(10, abiertos.length); i += 5) filas.push(new ActionRowBuilder().addComponents(abiertos.slice(i, i + 5)));
+    filas.push(filaZonas(userId, idioma, 'mascotas'));
+    return { embeds: [emb], components: sinRepetidos(filas).slice(0, 5), files: [], attachments: [] };
+}
+
 // Una zona: sus módulos activos (lo desbloqueado primero) y «¿Qué quieres hacer?».
 async function vistaZona(interaction, cfg, idioma, zona) {
+    if (zona === 'mascotas') return vistaMascotas(interaction, cfg, idioma);
     const userId = interaction.user.id;
     const e = await estadoJugador(interaction.guildId, userId, cfg);
     const mods = C.MODULOS.filter((m) => m.zona === zona && m.activo(cfg));
@@ -460,4 +518,4 @@ async function manejar(interaction, client) {
     return false;
 }
 
-module.exports = { sinRepetidos, ACCIONES, estadoJugador, avisos, lineasHoy, botonesHoy, hacerHoy, recogibles, vistaMenu, vistaZona, vistaAyuda, simular, lanzar, manejar };
+module.exports = { sinRepetidos, ACCIONES, estadoJugador, avisos, lineasHoy, botonesHoy, hacerHoy, recogibles, vistaMenu, vistaZona, vistaMascotas, vistaAyuda, simular, lanzar, manejar };

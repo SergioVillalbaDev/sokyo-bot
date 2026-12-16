@@ -50,7 +50,7 @@ const TEXTOS_BIENVENIDA = {
 const TEXTOS_SALUDO = {
     es: {
         titulo: '👋 ¡Hola a todos! Soy Sokyo',
-        desc: 'Acabo de llegar a **{server}** para ayudar al staff y para que aquí siempre haya algo que hacer.',
+        desc: 'Acabo de llegar a **{server}** para ayudar al equipo del servidor y para que aquí siempre haya algo que hacer.',
         jugar: '🎮 **Para todos**: `/menu` es tu inicio (mascotas, casino, cartas, combates, oro…) y `/ayuda` lo explica todo.',
         staff: '🛠️ **Para los admins**: pulsad **⚡ Configurar** y en 1 minuto lo dejo todo listo.',
         cuenta: '🌐 Cada uno tiene su web, **«Mi cuenta»**: entra con `/cuenta`, sin contraseñas.',

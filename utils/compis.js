@@ -338,7 +338,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
 }
 
 const FALLOS = {
-    sin: ['Aún no tienes mascotas. Consigue la primera abriendo un cofre con `/jugar cofre abrir`. ¿Perdido? `/empezar` te guía paso a paso.', 'You don’t have pets yet. Get your first one by opening a chest with `/games chest open`. Lost? `/start` guides you step by step.'],
+    sin: ['Aún no tienes mascotas. Consigue la primera abriendo un cofre con `/jugar cofre abrir`. ¿Perdido? `/menu` te guía paso a paso.', 'You don’t have pets yet. Get your first one by opening a chest with `/games chest open`. Lost? `/menu` guides you step by step.'],
     fuera: ['Está de expedición. Vuelve cuando termine.', 'It’s on an expedition. Come back when it’s done.'],
     presumir: ['Dale un respiro: puedes volver a presumir de truco en {min}.', 'Give it a breather: you can show off a trick again in {min}.'],
     nivelTruco: ['Aún no sabe ese truco: lo aprende al nivel {n} de cariño.', 'It doesn’t know that trick yet: it learns it at affinity level {n}.'],
@@ -495,9 +495,10 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
             // 1.34.0: todo lo de tus mascotas, a mano desde aquí (lo mismo que /mascotas …).
             { value: 'trucos', emoji: '🎪', label: t(idioma, `Trucos (${P.trucosDe(m).length}/${Object.keys(P.TRUCOS).length})`, `Tricks (${P.trucosDe(m).length}/${Object.keys(P.TRUCOS).length})`), description: t(idioma, 'Que salte, baile, haga una voltereta… ¡y presuma!', 'Make it jump, dance, somersault… and show off!') },
             { value: 'ir:granja', emoji: '🧺', label: t(idioma, 'Mi granja', 'My farm'), description: t(idioma, 'Tus mascotas producen oro solas: recógelo', 'Your pets make gold on their own: collect it') },
-            { value: 'ir:casa', emoji: '🏠', label: t(idioma, 'Mi casa', 'My house'), description: t(idioma, 'Decórala: cuanto más cómoda, más produce la granja', 'Decorate it: the comfier, the more the farm makes') },
+            // 2.7.5: casa y guardería solo cuando ya se pueden usar (antes salían siempre y llevaban a un «aún no»).
+            ...((col.mascotas || []).length >= 3 || (col.casa?.muebles || []).length ? [{ value: 'ir:casa', emoji: '🏠', label: t(idioma, 'Mi casa', 'My house'), description: t(idioma, 'Decórala: cuanto más cómoda, más produce la granja', 'Decorate it: the comfier, the more the farm makes') }] : []),
             { value: 'ir:expedicion', emoji: '🗺️', label: t(idioma, 'Expedición en grupo', 'Group expedition'), description: t(idioma, 'Todo el canal junto: más gente, más oro', 'The whole channel together: more people, more gold') },
-            { value: 'guarderia', emoji: '🥚', label: t(idioma, 'Guardería: tener un huevo', 'Nursery: have an egg'), description: t(idioma, `Dos mascotas de nivel ${P.CRIA.nivel}+ tienen un huevo`, `Two level ${P.CRIA.nivel}+ pets have an egg`) },
+            ...((col.mascotas || []).filter((x) => P.nivel(x.afinidad || 0) >= P.CRIA.nivel).length >= 2 || (col.huevos || []).length ? [{ value: 'guarderia', emoji: '🥚', label: t(idioma, 'Guardería: tener un huevo', 'Nursery: have an egg'), description: t(idioma, `Dos mascotas de nivel ${P.CRIA.nivel}+ tienen un huevo`, `Two level ${P.CRIA.nivel}+ pets have an egg`) }] : []),
             ...Object.entries(P.MINIJUEGOS).map(([id, j]) => ({ value: `mj:${id}`, emoji: j.emoji, label: t(idioma, `Minijuego: ${j.es}`, `Minigame: ${j.en}`).slice(0, 100), description: t(idioma, `${j.desc.es} · ⚡${j.energia}`, `${j.desc.en} · ⚡${j.energia}`).slice(0, 100) })),
             ...Object.entries(P.COMIDAS).map(([id, cm]) => ({ value: `comida:${id}`, emoji: cm.emoji, label: t(idioma, `Darle ${cm.art}`, `Give it ${cm.en.toLowerCase()}`),
                 description: (sabe.favorita && g.favorita === id ? t(idioma, '💖 ¡Su favorita!', '💖 Its favourite!') : sabe.odiada && g.odiada === id ? t(idioma, '🙅 No le gusta', '🙅 It dislikes it') : t(idioma, '¿Le gustará?', 'Will it like it?')) })),

@@ -94,7 +94,7 @@ async function manejarNoEntiendo(interaction) {
     }
     const texto = String(interaction.fields.getTextInputValue('texto') || '').trim().slice(0, 500);
     await require('../models/ComentarioAyuda.js').create({ guildId: interaction.guildId || null, tema, texto }).catch(() => {});
-    return interaction.reply({ content: t(idioma, '🙏 ¡Gracias! Con esto mejoramos las explicaciones. Mientras, prueba `/empezar`: te dice paso a paso qué hacer.', '🙏 Thanks! This helps us improve the explanations. Meanwhile, try `/start`: it tells you step by step what to do.'), flags: 64 });
+    return interaction.reply({ content: t(idioma, '🙏 ¡Gracias! Con esto mejoramos las explicaciones. Mientras, prueba `/menu`: te dice paso a paso qué hacer.', '🙏 Thanks! This helps us improve the explanations. Meanwhile, try `/menu`: it tells you step by step what to do.'), flags: 64 });
 }
 
 module.exports = { PREFIJOS, moduloDe, decorar, filaNav, envolver, envolverCon, manejarNoEntiendo };
