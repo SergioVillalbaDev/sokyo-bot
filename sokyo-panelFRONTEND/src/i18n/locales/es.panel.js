@@ -79,6 +79,7 @@ export default {
       close: 'Cerrar',
     },
     loading: 'Cargando configuración del servidor...',
+    soloPropietario: { titulo: 'Esta sección es solo para el propietario del bot', texto: 'La has abierto con un enlace, pero tu cuenta no tiene acceso. Vuelve al inicio para seguir configurando tu servidor.', volver: 'Volver al inicio' },
     cabecera: {
       enDiscord: 'En Discord', copiar: 'Copiar', guia: 'Guía', verProblemas_one: 'Ver {{count}} problema', verProblemas_other: 'Ver {{count}} problemas',
       estado: { bien: 'Funcionando', aviso: 'Con avisos', error: 'Con problemas', apagada: 'Apagado' },

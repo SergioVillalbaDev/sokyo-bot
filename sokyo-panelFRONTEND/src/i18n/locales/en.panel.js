@@ -79,6 +79,7 @@ export default {
       close: 'Close',
     },
     loading: 'Loading server configuration...',
+    soloPropietario: { titulo: 'This section is only for the bot owner', texto: 'You opened it from a link, but your account doesn’t have access. Go back home to keep setting up your server.', volver: 'Back to home' },
     cabecera: {
       enDiscord: 'On Discord', copiar: 'Copy', guia: 'Guide', verProblemas_one: 'See {{count}} problem', verProblemas_other: 'See {{count}} problems',
       estado: { bien: 'Working', aviso: 'With warnings', error: 'With problems', apagada: 'Off' },

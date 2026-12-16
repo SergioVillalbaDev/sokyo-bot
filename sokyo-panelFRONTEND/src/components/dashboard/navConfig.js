@@ -209,6 +209,11 @@ export const tabConocida = (tab) => tab === 'inicio' || tab === 'funciones' || !
 export const itemVisible = (item, permisos) => (!item.soloOwner || !!getStaffSession()?.owner)
   && (!item.area || !permisos || permisos[item.area] !== false);
 
+// ¿Es una sección solo de los propietarios del bot? (2.6.9: abierta por enlace por un admin se pintaba
+// entera y cada petición daba 403; ahora el panel enseña «solo para el propietario».)
+export const esSoloPropietario = (tab) => { const u = ubicacion(tab); return !!u && (!!u.group.owner || !!u.item.soloOwner); };
+export const puedeVerPropietario = () => !!getStaffSession()?.owner;
+
 // ¿Está bloqueado por el plan? (función de pago en un servidor Free; el propietario lo ve todo).
 // `esPremium === null` = aún cargando: no se bloquea (nunca tratar «cargando» como Free).
 export const bloqueadoPorPlan = (item, esPremium, esOwner) => !!item.premium && esPremium === false && !esOwner;

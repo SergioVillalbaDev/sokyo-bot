@@ -21,6 +21,10 @@ module.exports = {
             const member = await reaction.message.guild.members.fetch(user.id);
             // Reaccionar = añadir (soloAñadir: no alterna al reaccionar).
             await toggleRol(member, panel, item.roleId, { soloAñadir: true });
-        } catch (e) { console.error('Error en reacción (añadir rol):', e.message); }
+        } catch (e) {
+            // 2.6.9: mensaje o miembro que ya no existe (10008 / 10007): nada que hacer, sin ensuciar el registro.
+            if (e?.code === 10008 || e?.code === 10007) return;
+            console.error('Error en reacción (añadir rol):', e.message);
+        }
     },
 };

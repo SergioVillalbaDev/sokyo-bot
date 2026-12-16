@@ -174,9 +174,39 @@ async function abrirTicketFormulario(interaction, client, { motivo, asunto, desc
     } catch (error) { console.error(error); await interaction.editReply({ content: t(cfgCrear, '❌ Algo ha ido mal.', '❌ Something went wrong.') }).catch(() => {}); }
 }
 
+// 2.6.9: botón, menú o ventana que nadie reconoce (p. ej. de un mensaje de una versión
+// antigua). Sin esto Discord enseña «La aplicación no ha respondido». Se espera un poco por si
+// lo atiende alguien sin `await` (un colector), y si sigue sin respuesta se avisa con amabilidad.
+const ESPERA_SIN_RESPUESTA_MS = 2200;
+function avisarSiSinRespuesta(interaction, espera = ESPERA_SIN_RESPUESTA_MS) {
+    const esComponente = (interaction.isMessageComponent && interaction.isMessageComponent())
+        || (interaction.isModalSubmit && interaction.isModalSubmit());
+    if (!esComponente) return null;
+    if (interaction.replied || interaction.deferred) return Promise.resolve(false);
+    return new Promise((resolve) => {
+        setTimeout(async () => {
+            if (interaction.replied || interaction.deferred) return resolve(false);
+            const cfg = await getConfigCached(interaction.guildId).catch(() => null);
+            const ok = await interaction.reply({
+                content: t(cfg, '⌛ Este botón es de una versión antigua o ya no está activo. Vuelve a abrir el menú (por ejemplo con `/menu`) y pulsa de nuevo.',
+                    '⌛ This button is from an older version or is no longer active. Open the menu again (for example with `/menu`) and try again.'),
+                flags: 64,
+            }).then(() => true).catch(() => false);
+            resolve(ok);
+        }, espera);
+    });
+}
+
 module.exports = {
     name: Events.InteractionCreate,
     async execute(interaction, client) {
+        try {
+            await module.exports.manejar(interaction, client);
+        } finally {
+            await avisarSiSinRespuesta(interaction);
+        }
+    },
+    async manejar(interaction, client) {
         // 1.34.0: fila «🏠 Menú · ❔» en los mensajes de juegos/mascotas/comunidad y contar qué se usa.
         await require('../utils/navegacion.js').envolver(interaction).catch((e) => console.warn('Navegación:', e.message));
         // 2.5.0: lo que solo ves tú cambia en su mismo mensaje (y una ventana nueva sustituye a la anterior).
@@ -671,3 +701,4 @@ module.exports = {
 };
 
 module.exports.abrirTicketFormulario = abrirTicketFormulario;
+module.exports.avisarSiSinRespuesta = avisarSiSinRespuesta;

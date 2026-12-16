@@ -25,7 +25,7 @@ import VentanaNovedades from './VentanaNovedades';
 import ConfirmacionAccion from './ConfirmacionAccion';
 import Pregunta from './Pregunta';
 import { Eye } from 'lucide-react';
-import { itemVisible, ubicacion as ubicacionTab, tabConocida } from './navConfig';
+import { itemVisible, ubicacion as ubicacionTab, tabConocida, esSoloPropietario, puedeVerPropietario } from './navConfig';
 import { apiFetch } from '../../lib/api';
 import { avisar } from '../../lib/avisosNavegador';
 import { AtajosTeclado } from './Preferencias';
@@ -341,6 +341,16 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
   useEffect(() => { marcarEnPanel(true); return () => marcarEnPanel(false); }, []);
 
   const renderView = () => {
+    if (esSoloPropietario(activeTab) && !puedeVerPropietario()) {
+      return (
+        <div className="mx-auto max-w-lg space-y-3 rounded-2xl border border-line bg-card p-6 text-center">
+          <p className="text-3xl" aria-hidden="true">🔒</p>
+          <h2 className="text-lg font-bold text-fg">{t('dashboard.soloPropietario.titulo')}</h2>
+          <p className="text-sm text-muted">{t('dashboard.soloPropietario.texto')}</p>
+          <button type="button" onClick={() => navigate('inicio')} className="inline-flex items-center gap-2 rounded-full bg-gradient-brand px-4 py-2 text-sm font-bold text-on-brand">{t('dashboard.soloPropietario.volver')}</button>
+        </div>
+      );
+    }
     if (activeTab === 'inicio') return <InicioView dash={dash} onBuscar={() => setBuscador(true)} onRequestUpgrade={setUpgradeFeature} />;
     if (activeTab === 'funciones') return <V.FuncionesView dash={dash} onRequestUpgrade={setUpgradeFeature} />;
     if (activeTab === 'tickets-gestion') return ticketSeleccionado ? <V.ChatView dash={{ ...dash, cerrarMensajes: cerrarChat }} /> : <V.TicketsView dash={dash} />;

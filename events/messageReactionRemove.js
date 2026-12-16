@@ -22,6 +22,10 @@ module.exports = {
             const member = await reaction.message.guild.members.fetch(user.id);
             await member.roles.remove(item.roleId).catch(() => {});
             await RolTemporal.deleteMany({ guildId: panel.guildId, userId: member.id, roleId: item.roleId });
-        } catch (e) { console.error('Error en reacción (quitar rol):', e.message); }
+        } catch (e) {
+            // 2.6.9: mensaje o miembro que ya no existe (10008 / 10007): nada que hacer, sin ensuciar el registro.
+            if (e?.code === 10008 || e?.code === 10007) return;
+            console.error('Error en reacción (quitar rol):', e.message);
+        }
     },
 };

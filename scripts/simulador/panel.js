@@ -45,10 +45,13 @@ const apunta = (v, tab, tipo, txt) => informe.push({ v, tab, tipo, txt: String(t
         const foto = async (tab, motivo) => { const f = `${v}-${tab}-${motivo}.png`; await p.screenshot({ path: path.join(CAPT, f) }).catch(() => {}); return f; };
         for (const tab of TABS) {
             tabActual = tab;
+            const t0 = Date.now();
             await p.evaluate((t) => { location.hash = `dashboard/${t}`; }, tab);
             await p.waitForLoadState('domcontentloaded').catch(() => {});
+            // «Lenta» = lo que tarda en dejar de poner «Cargando» (antes contaba también los clics de abajo).
+            await p.waitForFunction(() => { const m = document.querySelector('main'); return m && m.innerText.trim().length > 40 && !/Cargando|Loading/.test(m.innerText); }, null, { timeout: 15000 }).catch(() => {});
+            const tCarga = Date.now() - t0;
             await p.waitForTimeout(900);
-            const t0 = Date.now();
             const vacia = await p.evaluate(() => document.body.innerText.trim().length);
             if (vacia < 40) { apunta(v, tab, 'pantalla vacía', `solo ${vacia} letras`); await foto(tab, 'vacia'); continue; }
             // Textos y desbordes
@@ -85,7 +88,7 @@ const apunta = (v, tab, tipo, txt) => informe.push({ v, tab, tipo, txt: String(t
                 await p.keyboard.press('Escape').catch(() => {});
                 if (despues.h !== antes.h) { await p.evaluate((t) => { location.hash = `dashboard/${t}`; }, tab); await p.waitForTimeout(500); }
             }
-            if (Date.now() - t0 > 8000) apunta(v, tab, 'lenta', `${Date.now() - t0} ms`);
+            if (tCarga > 8000) apunta(v, tab, 'lenta', `${tCarga} ms en cargar`);
         }
         await ctx.close();
     }

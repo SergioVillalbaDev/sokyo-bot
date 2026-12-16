@@ -71,8 +71,8 @@ function mensajeAcceso(user, idioma, vista = 'inicio') {
         .setColor('#a855f7')
         .setAuthor({ name: t(idioma, 'Tu cuenta Sokyo', 'Your Sokyo account'), iconURL: typeof user.displayAvatarURL === 'function' ? user.displayAvatarURL() : undefined })
         .setDescription(t(idioma,
-            'Pulsa el botón y entrarás **directamente**, sin contraseñas.\n\n🏠 Tu resumen · 🎫 Tickets · 🛒 Tienda del servidor · 🎵 Música · 🎨 Tarjeta de nivel',
-            'Press the button and you’ll go in **straight away**, no passwords.\n\n🏠 Your overview · 🎫 Tickets · 🛒 Server shop · 🎵 Music · 🎨 Level card'))
+            'Pulsa el botón y entrarás **directamente en tu cuenta de la web de Sokyo**, sin contraseñas.\n\n🏠 Tu resumen · 🎫 Tickets · 🛒 Tienda del servidor · 🎵 Música · 🎨 Tarjeta de nivel',
+            'Press the button and you’ll go **straight into your account on the Sokyo website**, no passwords.\n\n🏠 Your overview · 🎫 Tickets · 🛒 Server shop · 🎵 Music · 🎨 Level card'))
         .setFooter({ text: t(idioma,
             `Solo tú ves este botón y caduca en 15 minutos · Cuando quieras: ${web}`,
             `Only you can see this button and it expires in 15 minutes · Any time: ${web}`) });

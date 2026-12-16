@@ -17,6 +17,7 @@ import { useSubidaImagen, ACEPTA_SOLO_IMAGEN } from '../../../hooks/useSubidaIma
 import { preguntar } from '../../../lib/preguntar';
 import Plegable from '../Plegable';
 import EnVistazo from '../EnVistazo';
+import { useCerrarConEscape } from '../../../hooks/useCerrarConEscape';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const srcPrueba = (p) => (/^https?:\/\//i.test(p) ? p : `${API_URL}${p}`);
@@ -361,6 +362,7 @@ function BulkModal({ dash, onClose, onDone }) {
     else setError(res?.error || t('dashboard.mod_v.bulkError'));
   };
 
+  useCerrarConEscape(onClose);
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <motion.div initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 12 }} transition={{ duration: 0.2 }} onClick={(e) => e.stopPropagation()} className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-card p-6 shadow-soft">
@@ -496,6 +498,7 @@ export function AplicarModal({ tipo, usuario, dash, onClose, onAplicado }) {
     else setError(res?.error || 'No se pudo aplicar');
   };
 
+  useCerrarConEscape(onClose);
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <motion.div initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 12 }} transition={{ duration: 0.2 }} onClick={(e) => e.stopPropagation()} className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-card p-6 shadow-soft">

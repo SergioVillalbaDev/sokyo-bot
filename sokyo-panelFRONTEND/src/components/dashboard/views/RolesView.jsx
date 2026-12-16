@@ -13,6 +13,7 @@ import { ESTILOS_FUENTE, aplicarEstilo } from '../../../lib/fancyText';
 import { useModoPermisos } from '../../../lib/modoPermisos';
 import SelectorModoPermisos from '../SelectorModoPermisos';
 import { preguntar } from '../../../lib/preguntar';
+import { useCerrarConEscape } from '../../../hooks/useCerrarConEscape';
 
 const card = 'rounded-3xl border border-line bg-card shadow-soft';
 const COLOR_DEFECTO = '#99AAB5';
@@ -436,6 +437,7 @@ function RolModal({ rol, catalogo, roles = [], funciones = {}, onClose, onGuarda
     else setError(r?.error || t('dashboard.roles_v.saveErr'));
   };
 
+  useCerrarConEscape(onClose);
   return (
     <motion.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}

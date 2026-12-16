@@ -10,6 +10,16 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.6.9': [
+        { es: '🔘 Si pulsas un botón de un mensaje antiguo, el bot ya no se queda callado: te avisa de que vuelvas a abrir el menú.', en: '🔘 If you press a button on an old message, the bot no longer stays silent: it tells you to open the menu again.' },
+        { es: '🎁 El cofre gratis de bienvenida ya no pide oro: al abrir un cofre, si tienes uno gratis de ese tipo, se usa ese primero.', en: '🎁 The free welcome chest no longer asks for gold: when you open a chest, a free one of that type is used first.' },
+        { tab: 'com-bromas', es: '😜 La sección «Bromas de oro» del panel vuelve a abrirse bien (antes salía «No se ha podido cargar»).', en: '😜 The “Gold pranks” section of the panel opens properly again (it used to say “Couldn’t load”).' },
+        { tab: 'roles-colores', es: '🎨 Colores de nombre: añadir un color y dejarlo sin nombre ya no da error al guardar; se guarda cuando lo completas.', en: '🎨 Name colours: adding a colour without a name no longer fails to save; it is saved once you complete it.' },
+        { tab: 'roles-gestion', es: '🪟 Las ventanas del panel (crear rol, acción masiva, tipos de sanción…) se cierran también con la tecla Esc.', en: '🪟 Panel pop-ups (create role, bulk action, sanction types…) also close with the Esc key.' },
+        { es: '📖 /ayuda ya no repite «Lo básico: Lo básico»: explica en una frase qué hay en esa zona. La guía de cartas y /cuenta se leen mejor.', en: '📖 /help no longer repeats “The basics: The basics”: it explains that zone in one sentence. The cards guide and /account read better.' },
+        { interna: true, es: '🔒 Las secciones del propietario abiertas con un enlace por alguien que no lo es ahora dicen «solo para el propietario del bot» en vez de cargar vacías.', en: '🔒 Owner sections opened from a link by someone else now say “only for the bot owner” instead of loading empty.' },
+        { interna: true, es: '🧪 Nueva prueba automática: cada comando que nombran los textos del bot existe con ese nombre. El probador del panel mide bien lo que tarda cada sección.', en: '🧪 New automatic check: every command mentioned in the bot’s texts exists with that name. The panel tester now measures load times correctly.' },
+    ],
     '2.6.8': [
         { tab: 'cuenta-plan', es: '💳 Los planes dicen solo lo que de verdad incluyen: el plan Agencia ya no promete «Pro en varios servidores» (no existía). Ahora pone lo que sí da: diez veces más usos de la IA (1.500 al mes), ayuda para dejarlo configurado y soporte dedicado.', en: '💳 Plans now only list what they really include: the Agency plan no longer promises “Pro on several servers” (it didn’t exist). It now lists what it does give: ten times more AI uses (1,500 a month), help getting set up and dedicated support.' },
         { tab: 'mod-automod', es: '🛡️ En la web se aclara que la moderación con IA y los filtros de sonido de la música son del plan Pro.', en: '🛡️ The website now makes clear that AI moderation and music sound filters are part of the Pro plan.' },

@@ -12,6 +12,9 @@ import VistaDiscord from '../VistaDiscord';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const nuevoId = () => Math.random().toString(36).slice(2, 8);
+// Al guardar solo se mandan los colores completos (nombre + color): una fila recién añadida y aún sin
+// nombre se queda en pantalla con su aviso, sin que el servidor la rechace (informe del probador, 2.6.9).
+const soloCompletos = (f) => (f ? { ...f, colores: (f.colores || []).filter((c) => c.nombre?.trim() && HEX.test(c.hex || '')) } : f);
 // El estilo de los campos sin su ancho completo (aquí van varios en la misma línea).
 const campoLinea = campo.replace('w-full ', '');
 // El círculo de color de Discord más parecido: el que lleva cada botón (igual que utils/coloresNombre.js → circuloDe).
@@ -26,7 +29,7 @@ function circuloDe(hex) {
 export default function ColoresNombreView({ dash }) {
   const { t } = useTranslation();
   const { canales, roles, accionModulo } = dash;
-  const { datos, setDatos, form, set, guardar, estado, autoguardado } = useModulo(dash, 'colores');
+  const { datos, setDatos, form, set, guardar, estado, autoguardado } = useModulo(dash, 'colores', { limpiar: soloCompletos });
   const [publicando, setPublicando] = useState(null); // null | 'enviando' | { tipo, texto, url, avisos }
 
   if (!datos) return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;

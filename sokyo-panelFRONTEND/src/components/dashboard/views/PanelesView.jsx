@@ -17,6 +17,7 @@ import { useAutoguardado, borrarBorrador } from '../../../hooks/useAutoguardado'
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { preguntar, avisar } from '../../../lib/preguntar';
 import Plegable from '../Plegable';
+import { useCerrarConEscape } from '../../../hooks/useCerrarConEscape';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-brand';
@@ -213,6 +214,7 @@ function PanelModal({ panel, canales, emojis, subirImagen, roles, onClose, onGua
     setGuardando(false);
   };
 
+  useCerrarConEscape(cerrar);
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={cerrar}>
       <motion.div

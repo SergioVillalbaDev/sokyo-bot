@@ -24,7 +24,7 @@ export default function BromasView({ dash }) {
   const { datos, setDatos, form, set, guardar, estado, autoguardado } = useModulo(dash, 'bromas');
   // CAL-0074: la vista previa dice «hasta las <hora>», como el bot (utils/bromas.js → anuncio).
   const [ahora] = useState(() => Date.now());
-  const horaFin = new Date(ahora + (Number(form.duracionMin) || 60) * 60000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
+  const horaFin = new Date(ahora + (Number(form?.duracionMin) || 60) * 60000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
 
   if (!datos) return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
   if (datos.error) return <Aviso tipo="alerta">{datos.error}</Aviso>;

@@ -9,6 +9,7 @@ import { EmojiPicker } from '../../ui/EmojiPicker';
 import { ACCIONES, accionMeta, aUnidad, aMinutos, textoDuracion } from '../../../lib/sanciones';
 import VistaDiscord from '../VistaDiscord';
 import { preguntar } from '../../../lib/preguntar';
+import { useCerrarConEscape } from '../../../hooks/useCerrarConEscape';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-brand';
@@ -104,6 +105,7 @@ function TipoModal({ tipo, onClose, onGuardar }) {
     setGuardando(false);
   };
 
+  useCerrarConEscape(onClose);
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <motion.div initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 12 }} transition={{ duration: 0.2 }} onClick={(e) => e.stopPropagation()} className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-line bg-card p-6 shadow-soft">

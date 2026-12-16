@@ -402,7 +402,7 @@ function embedProbabilidades(idioma) {
     const e = new EmbedBuilder().setColor('#8b5cf6').setTitle(t(idioma, '🃏 Sobres de cartas de anime', '🃏 Anime card packs'))
         .setDescription(t(idioma, `Cada sobre trae **${S.CARTAS_POR_SOBRE} cartas**. Las cartas se usan sobre tu mascota para potenciarla (hasta ${S.CARTAS_DIA} al día; cada una se recarga en ${S.ESPERA_CARTA_H} h) o como técnicas en los combates (/jugar combate mazo). Las repetidas suben estrellas y la carta es más fuerte. Como mucho cada ${S.PIEDAD} sobres sale una épica o mejor: si llevas ${S.PIEDAD - 1} sin ninguna, el siguiente la trae segura.`,
             `Each pack has **${S.CARTAS_POR_SOBRE} cards**. Cards power up your pet (up to ${S.CARTAS_DIA} a day; each recharges in ${S.ESPERA_CARTA_H} h) or work as battle techniques (/games fight deck). Duplicates add stars and make the card stronger. At least one epic or better every ${S.PIEDAD} packs: after ${S.PIEDAD - 1} without one, the next one guarantees it.`));
-    if (textoDestacada(idioma)) e.addFields({ name: '🔥', value: textoDestacada(idioma) });
+    if (textoDestacada(idioma)) e.addFields({ name: t(idioma, '📅 Esta semana', '📅 This week'), value: textoDestacada(idioma) });
     for (const [, s] of Object.entries(S.SOBRES)) {
         e.addFields({ name: `${s.emoji} ${t(idioma, s.es, s.en)} · 🪙 ${fmt(s.precio, idioma)}`, value: Object.entries(s.prob).filter(([, p]) => p > 0).map(([r, p]) => `${rz(r, idioma)} ${p} %`).join(' · ') + (s.garantia ? t(idioma, `\nLa última carta, ${K.RAREZAS[s.garantia].es.toLowerCase()} o mejor.`, `\nThe last card is ${K.RAREZAS[s.garantia].en.toLowerCase()} or better.`) : '') });
     }

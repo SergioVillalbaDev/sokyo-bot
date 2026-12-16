@@ -8,7 +8,9 @@ import { useAutoguardado } from './useAutoguardado';
 const REFRESCO_MS = 5000;
 
 // Carga /modulos/<ruta> y deja `form` con su config, que se guarda sola al dejar de tocarla.
-export function useModulo(dash, ruta) {
+// `limpiar` (opcional) quita del envío lo que está a medias (p. ej. un color sin nombre):
+// se queda en el formulario, pero no se manda hasta que esté completo.
+export function useModulo(dash, ruta, { limpiar } = {}) {
   const { cargarModulo, guardarModulo } = dash;
   // Con el idioma nuevo se vuelve a pedir (los errores de la API vienen en el idioma del panel).
   const { i18n } = useTranslation();
@@ -59,7 +61,7 @@ export function useModulo(dash, ruta) {
 
   const guardar = async () => {
     setEstado('guardando');
-    const r = await guardarModulo(ruta, form);
+    const r = await guardarModulo(ruta, limpiar ? limpiar(form) : form);
     if (r.error) { setEstado(r.error); return false; }
     setEstado('ok');
     // `form` no se pisa con la respuesta: tiene lo que se está escribiendo y lo que está a

@@ -59,7 +59,7 @@ describe('enlace de /cuenta', () => {
         assert.strictEqual(boton.style, 5); // Link
         assert.match(boton.url, /\/api\/auth\/magic\?c=/);
         assert.match(m.embeds[0].toJSON().footer.text, /15 minutos/);
-        assert.match(cuenta.mensajeAcceso(usuario, 'en').embeds[0].toJSON().description, /straight away/);
+        assert.match(cuenta.mensajeAcceso(usuario, 'en').embeds[0].toJSON().description, /straight into your account/);
     });
 });
 

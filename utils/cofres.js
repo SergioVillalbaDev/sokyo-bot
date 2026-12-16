@@ -165,6 +165,9 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
     // 1.29.0: con un ticket del pase el cofre sale gratis.
     const Pase = require('./pase.js');
     if (ticket && !(await Pase.usarTicket(guildId, userId, ticket))) return { error: t(idioma, 'Ya no tienes ese ticket. Mira los tuyos con `/jugar pase`.', 'You no longer have that ticket. See yours with `/games pass`.') };
+    // 2.6.9: si tienes un cofre gratis de ese tipo (bienvenida, voto, pase), se usa ese antes de cobrar:
+    // «/jugar cofre abrir» ya no pide 🪙 500 a quien /empezar le dijo que tenía un cofre gratis.
+    if (!ticket && await Pase.usarTicket(guildId, userId, `cofre_${cofre}`).catch(() => false)) ticket = `cofre_${cofre}`;
     const saldo = ticket ? (await economia.obtenerUsuario(userId)).balance : await economia.cobrar(userId, def.precio);
     if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${fmt(def.precio, idioma)} para el ${def.es.toLowerCase()}.`, `You don’t have 🪙 ${fmt(def.precio, idioma)} for the ${def.en.toLowerCase()}.`) };
     // Se calcula sobre la colección y se guarda solo si nadie la ha tocado a la vez.
@@ -215,7 +218,7 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
         // Lo que sale, también en texto oculto (‖…‖): sin destripar la animación y para quien tiene los GIF en pausa.
         const resumen = `||${comp.emoji} ${nombre(r.id, idioma)} · ${rarezaTxt(r.rareza, idioma)} · ${r.nuevo ? t(idioma, '🆕 ¡nueva!', '🆕 new!') : '★'.repeat(r.estrellas)}||`;
         e.setImage('attachment://cofre.gif')
-            .setDescription([ticket ? t(idioma, '🎫 Abierto con un ticket del pase: ¡gratis!', '🎫 Opened with a pass ticket: free!') : '', resumen].filter(Boolean).join('\n'));
+            .setDescription([ticket ? t(idioma, '🎁 Era un cofre gratis: no te ha costado oro.', '🎁 It was a free chest: no gold spent.') : '', resumen].filter(Boolean).join('\n'));
         await interaction.editReply({ embeds: [e], files: [new AttachmentBuilder(gif, { name: 'cofre.gif' })], components: [fila], allowedMentions: { parse: [] } });
         const extras = [
             r.devuelto ? estado : '',
@@ -239,7 +242,7 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
             K.habilidad(r.id) ? t(idioma, `🌟 Habilidad exclusiva: **${K.habilidad(r.id).es}**`, `🌟 Exclusive ability: **${K.habilidad(r.id).en}**`) : '',
             t(idioma, `Si la equipas: ${textoVentajas(v, idioma)}`, `If equipped: ${textoVentajas(v, idioma)}`),
             ...G.textoHitos(hitos, idioma),
-            ticket ? t(idioma, '🎫 Abierto con un ticket del pase: ¡gratis!', '🎫 Opened with a pass ticket: free!') : '',
+            ticket ? t(idioma, '🎁 Era un cofre gratis: no te ha costado oro.', '🎁 It was a free chest: no gold spent.') : '',
             ...delPase,
         ].filter(Boolean).join('\n'));
         await interaction.editReply({ embeds: [e], components: [fila], allowedMentions: { parse: [] } });
