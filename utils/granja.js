@@ -62,13 +62,16 @@ async function recoger(guildId, userId, idioma = 'es', ahora = Date.now()) {
             continue;
         }
         if (a.oro < 1) return { fallo: 'vacia' };
-        const sem = semanal(col, 'granja', 1, idioma, ahora);
-        const r = await ColeccionMascotas.updateOne(filtro, { $set: { granja: { desde: new Date(ahora) }, semana: sem.sem }, $inc: { oroGranja: a.oro } });
+        // CAL-0036: con menos de G.HORAS_PASE de producción se cobra el oro, pero no cuenta para el pase ni la misión semanal.
+        const cuenta = a.horas >= G.HORAS_PASE;
+        const sem = cuenta ? semanal(col, 'granja', 1, idioma, ahora) : { sem: null, oro: 0, mensajes: [] };
+        const r = await ColeccionMascotas.updateOne(filtro, { $set: { granja: { desde: new Date(ahora) }, ...(cuenta ? { semana: sem.sem } : {}) }, $inc: { oroGranja: a.oro } });
         if (!r.modifiedCount) continue; // alguien recogió a la vez: se recalcula
         const total = a.oro + sem.oro;
         await require('./economia.js').en(guildId).darOro(userId, total);
-        const delPase = await require('./pase.js').registrar(guildId, userId, [['granja', 1], ['misionSemanal', sem.oro ? 1 : 0]], { idioma }).catch(() => []);
-        return { oro: a.oro, mensajes: [...delPase, t(idioma, `🧺 Recoges **🪙 ${fmt(a.oro, idioma)}** de la granja (${dec(a.horas, idioma)} h).`, `🧺 You collect **🪙 ${fmt(a.oro, idioma)}** from the farm (${dec(a.horas, idioma)} h).`), ...sem.mensajes] };
+        const delPase = cuenta ? await require('./pase.js').registrar(guildId, userId, [['granja', 1], ['misionSemanal', sem.oro ? 1 : 0]], { idioma }).catch(() => []) : [];
+        return { oro: a.oro, mensajes: [...delPase, t(idioma, `🧺 Recoges **🪙 ${fmt(a.oro, idioma)}** de la granja (${dec(a.horas, idioma)} h).`, `🧺 You collect **🪙 ${fmt(a.oro, idioma)}** from the farm (${dec(a.horas, idioma)} h).`), ...sem.mensajes,
+            ...(cuenta ? [] : [t(idioma, `*Para el pase y la misión semanal cuenta a partir de ${G.HORAS_PASE} h de producción.*`, `*It counts for the pass and the weekly mission from ${G.HORAS_PASE} h of production.*`)])] };
     }
     return { fallo: 'ocupado' };
 }

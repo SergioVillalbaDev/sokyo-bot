@@ -1,0 +1,7 @@
+{
+  "name": "sokyo-mongo-local",
+  "private": true,
+  "description": "MongoDB de pruebas sin Docker para los agentes de la revisión (node mongo.js)",
+  "dependencies": { "mongodb-memory-server": "^10.1.4" },
+  "config": { "mongodbMemoryServer": { "version": "7.0.14" } }
+}

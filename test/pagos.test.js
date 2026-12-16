@@ -14,11 +14,21 @@ describe('pagos con Stripe', () => {
     const fin = Math.floor(Date.now() / 1000) + 30 * 86400;
     before(() => {
         stripe = billing.getStripe();
-        orig = { fou: ServidorConfig.findOneAndUpdate, ret: stripe.subscriptions.retrieve };
+        orig = {
+            fou: ServidorConfig.findOneAndUpdate, fo: ServidorConfig.findOne, ret: stripe.subscriptions.retrieve,
+            list: stripe.subscriptions.list, search: stripe.subscriptions.search,
+        };
+        // Revisión (CAL-0008): el pago único mira si queda una suscripción viva (aquí ninguna).
+        ServidorConfig.findOne = async () => null;
+        stripe.subscriptions.list = async () => ({ data: [] });
+        stripe.subscriptions.search = async () => ({ data: [] });
         ServidorConfig.findOneAndUpdate = async (filtro, upd) => { guardado = { ...(guardado || {}), ...upd.$set }; return { soporteCompradorId: null }; };
         stripe.subscriptions.retrieve = async () => ({ id: 'sub_1', status: 'active', items: { data: [{ current_period_end: fin }] } });
     });
-    after(() => { ServidorConfig.findOneAndUpdate = orig.fou; stripe.subscriptions.retrieve = orig.ret; });
+    after(() => {
+        ServidorConfig.findOneAndUpdate = orig.fou; ServidorConfig.findOne = orig.fo; stripe.subscriptions.retrieve = orig.ret;
+        stripe.subscriptions.list = orig.list; stripe.subscriptions.search = orig.search;
+    });
 
     it('el webhook solo acepta eventos firmados con nuestra clave', () => {
         const cuerpo = JSON.stringify({ id: 'evt_1', type: 'ping', data: { object: {} } });
@@ -56,10 +66,16 @@ describe('pagos con Stripe', () => {
     it('la renovación mueve la fecha; cancelar o impagar devuelve a Free', async () => {
         guardado = null;
         const fin2 = fin + 30 * 86400;
-        await billing.procesarEvento({ type: 'customer.subscription.updated', data: { object: { id: 'sub_1', status: 'active', customer: 'cus_1', cancel_at_period_end: true, items: { data: [{ current_period_end: fin2 }] }, metadata: { guildId: 'G1', plan: 'pro' } } } });
+        // Los avisos de suscripción vuelven a preguntar a Stripe (CAL-0008): aquí responde lo mismo que el aviso.
+        const antesRet = stripe.subscriptions.retrieve;
+        let actual = null;
+        stripe.subscriptions.retrieve = async () => actual;
+        const aviso = (o) => { actual = o; return billing.procesarEvento({ type: 'customer.subscription.updated', data: { object: o } }); };
+        await aviso({ id: 'sub_1', status: 'active', customer: 'cus_1', cancel_at_period_end: true, items: { data: [{ current_period_end: fin2 }] }, metadata: { guildId: 'G1', plan: 'pro' } });
         assert.strictEqual(Math.round(guardado.premiumHasta.getTime() / 1000), fin2);
         assert.strictEqual(guardado.premiumCancelaAlFinal, true);
-        await billing.procesarEvento({ type: 'customer.subscription.updated', data: { object: { id: 'sub_1', status: 'unpaid', metadata: { guildId: 'G1' } } } });
+        await aviso({ id: 'sub_1', status: 'unpaid', metadata: { guildId: 'G1' } });
+        stripe.subscriptions.retrieve = antesRet;
         assert.strictEqual(guardado.esPremium, false);
         guardado = null;
         await billing.procesarEvento({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_1', metadata: { guildId: 'G1' } } } });
@@ -72,8 +88,8 @@ describe('pagos con Stripe', () => {
         ServidorConfig.findOneAndUpdate = async (f, upd) => { filtro = f; guardado = { ...(guardado || {}), ...upd.$set }; return null; };
         try {
             await billing.procesarEvento({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_vieja', metadata: { guildId: 'G1' } } } });
-            assert.deepStrictEqual(filtro.$or[0], { stripeSubscriptionId: 'sub_vieja' });
-            assert.deepStrictEqual(filtro.$or[1], { stripeSubscriptionId: null, premiumHasta: { $ne: null } }, 'de por vida (sin fecha) queda fuera');
+            // 2.6.5: solo la suscripción guardada (los días dados a mano o por referidos ya no tienen ninguna y no se tocan).
+            assert.deepStrictEqual(filtro, { guildId: 'G1', stripeSubscriptionId: 'sub_vieja' });
         } finally { ServidorConfig.findOneAndUpdate = antes; }
     });
 

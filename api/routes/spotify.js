@@ -16,7 +16,7 @@ const SpotifyToken = require('../../models/SpotifyToken.js');
 const Playlist = require('../../models/Playlist.js');
 
 module.exports = ({ portalAuth }) => {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
 
     const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
     const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;

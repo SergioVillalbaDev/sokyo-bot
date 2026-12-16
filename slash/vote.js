@@ -18,6 +18,19 @@ module.exports = {
 
     async execute(interaction, client, cfg) {
         const idioma = await idiomaInteraccion(interaction, cfg);
+        // CAL-0040: sin top.gg configurado el voto no llega al bot, así que no se promete ningún premio.
+        if (!votos.webhookConfigurado()) {
+            const embed = new EmbedBuilder()
+                .setColor(0xff3366)
+                .setTitle(t(idioma, '🗳️ Vota por Sokyo', '🗳️ Vote for Sokyo'))
+                .setDescription(t(idioma,
+                    'Votar en top.gg ayuda a que más servidores conozcan Sokyo. ¡Gracias!\n-# Ahora mismo los votos **no dan premios**: el bot aún no recibe los votos de top.gg. Cuando se active, aquí verás qué ganas.',
+                    'Voting on top.gg helps more servers discover Sokyo. Thank you!\n-# Right now votes **don’t give rewards**: the bot doesn’t receive top.gg votes yet. Once it’s on, you’ll see what you get here.'));
+            const fila = new ActionRowBuilder().addComponents(
+                new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(votos.urlVoto(client.user.id)).setLabel(t(idioma, 'Votar en top.gg', 'Vote on top.gg')).setEmoji('🗳️'),
+            );
+            return interaction.reply({ embeds: [embed], components: [fila], flags: 64 });
+        }
         const recordar = interaction.options.getBoolean('remind');
         if (recordar !== null) await votos.ponerRecordatorio(interaction.user.id, recordar);
         const conAviso = await votos.tieneRecordatorio(interaction.user.id);

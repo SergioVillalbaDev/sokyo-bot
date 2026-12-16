@@ -9,6 +9,7 @@ import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero,
 import { Vacio, FilaInterruptor, Fichas } from './modulosShared';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
+import { preguntar } from '../../../lib/preguntar';
 
 const MEDALLAS = ['🥇', '🥈', '🥉'];
 
@@ -26,7 +27,7 @@ export default function TemporadasView({ dash }) {
   const oro = Array.isArray(form.oro) ? form.oro : [0, 0, 0];
   const setOro = (i) => (v) => set('oro')(oro.map((o, j) => (j === i ? v : o)));
   const cerrar = async () => {
-    if (!window.confirm(t('dashboard.temp_v.confirmClose'))) return;
+    if (!await preguntar(t('dashboard.temp_v.confirmClose'))) return;
     setCierre('cerrando');
     const r = await accionModulo('temporadas/cerrar');
     if (r.error) { setCierre(r.error); return; }

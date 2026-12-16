@@ -13,6 +13,7 @@ import { Toggle, Avatar } from '../../ui/primitives';
 import { ESTILOS_FUENTE, aplicarEstilo } from '../../../lib/fancyText';
 import { useModoPermisos } from '../../../lib/modoPermisos';
 import SelectorModoPermisos from '../SelectorModoPermisos';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card shadow-soft';
 const ICONO_TIPO = { texto: Hash, voz: Volume2, anuncios: Megaphone, foro: MessagesSquare, escenario: Radio };
@@ -57,6 +58,9 @@ export default function CanalesView({ dash }) {
     if (codigo === 'sin_permiso' && nombres.length) return c('errPermChannels', { lista: lista(nombres) });
     if (codigo === 'sin_permiso') return c('orderNoPerm');
     if (codigo === 'permisos_bot') return c('errPermBot', { lista: lista(permisos.map(nombrePermiso)) });
+    if (codigo === 'persona_sin_gestionar_roles') return c('errPersonaGestionarRoles');
+    if (codigo === 'permisos_persona') return c('errPermPersona', { lista: lista(permisos.map(nombrePermiso)) });
+    if (codigo === 'no_miembro') return c('errNoMiembro');
     if (codigo === 'max_canales') return c('errMax');
     if (codigo === 'limite') return c('orderRateLimit');
     if (codigo === 'discord' && detalle) return c('errDiscord', { detalle });
@@ -122,7 +126,7 @@ export default function CanalesView({ dash }) {
           </button>
           <button
             onClick={() => setEditandoCategoria({})}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90"
           >
             <FolderPlus size={16} /> {t('dashboard.canales_v.createCategory')}
           </button>
@@ -155,10 +159,10 @@ export default function CanalesView({ dash }) {
               abierto={!plegadas.has(cat.id)} onAlternar={() => alternarPlegada(cat.id)}
               onMover={() => setOrdenando({ foco: cat.id, compacto: true })}
               onEditar={() => setEditandoCategoria(cat)}
-              onEliminar={async () => { if (window.confirm(t('dashboard.canales_v.confirmDeleteCategory', { name: cat.nombre }))) await eliminarCategoriaCanal(cat.id); }}
+              onEliminar={async () => { if (await preguntar(t('dashboard.canales_v.confirmDeleteCategory', { name: cat.nombre }))) await eliminarCategoriaCanal(cat.id); }}
               onAddCanal={() => setEditandoCanal({ categoriaId: cat.id })}
               onEditarCanal={(canal) => setEditandoCanal({ canal })}
-              onEliminarCanal={async (canal) => { if (window.confirm(t('dashboard.canales_v.confirmDeleteChannel', { name: canal.nombre }))) await eliminarCanalServidor(canal.id); }}
+              onEliminarCanal={async (canal) => { if (await preguntar(t('dashboard.canales_v.confirmDeleteChannel', { name: canal.nombre }))) await eliminarCanalServidor(canal.id); }}
             />
           ))}
 
@@ -173,7 +177,7 @@ export default function CanalesView({ dash }) {
                   <CanalRow
                     key={canal.id} canal={canal}
                     onEditar={() => setEditandoCanal({ canal })}
-                    onEliminar={async () => { if (window.confirm(t('dashboard.canales_v.confirmDeleteChannel', { name: canal.nombre }))) await eliminarCanalServidor(canal.id); }}
+                    onEliminar={async () => { if (await preguntar(t('dashboard.canales_v.confirmDeleteChannel', { name: canal.nombre }))) await eliminarCanalServidor(canal.id); }}
                   />
                 ))}
               </div>
@@ -219,24 +223,26 @@ function CategoriaRow({ categoria, index, abierto, onAlternar, onMover, onEditar
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, delay: index * 0.03 }}
       className={card}
     >
-      <div className="flex items-center gap-3 p-4">
-        <button onClick={onAlternar} aria-expanded={abierto} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+      {/* En el móvil, si el nombre no cabe junto a los 4 botones, los botones bajan a otra línea
+          (antes el nombre quedaba en 2-3 letras: «Tic…», «SO…»). */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
+        <button onClick={onAlternar} aria-expanded={abierto} className="flex min-w-[10rem] flex-1 items-center gap-3 text-left">
           <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${abierto ? 'rotate-180' : ''}`} />
           <FolderTree size={16} className="shrink-0 text-brand" />
           <span className="truncate font-bold text-fg">{categoria.nombre}</span>
           <span className="ml-1 shrink-0 text-xs text-muted">{categoria.canales.length}</span>
         </button>
-        <div className="flex shrink-0 gap-2">
+        <div className="ml-auto flex shrink-0 gap-2">
           <button onClick={onMover} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-brand hover:text-brand" title={t('dashboard.canales_v.moveThis')} aria-label={t('dashboard.canales_v.moveThis')}>
             <Move size={15} />
           </button>
-          <button onClick={onAddCanal} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.addChannel')}>
+          <button onClick={onAddCanal} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.addChannel')} aria-label={t('dashboard.canales_v.addChannel')}>
             <Plus size={15} />
           </button>
-          <button onClick={onEditar} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.edit')}>
+          <button onClick={onEditar} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.edit')} aria-label={t('dashboard.canales_v.edit')}>
             <Pencil size={15} />
           </button>
-          <button onClick={onEliminar} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger" title={t('dashboard.canales_v.delete')}>
+          <button onClick={onEliminar} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger" title={t('dashboard.canales_v.delete')} aria-label={t('dashboard.canales_v.delete')}>
             <Trash2 size={15} />
           </button>
         </div>
@@ -538,7 +544,7 @@ function CategoriaModal({ categoria, roles, catalogo, permisosBot, guildId, busc
         {error && <p role="alert" className="mt-5 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-2.5 text-sm text-danger">{error}</p>}
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={onClose} className="rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-fg">{t('dashboard.canales_v.cancel')}</button>
-          <button onClick={guardar} disabled={guardando || !nombre.trim()} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+          <button onClick={guardar} disabled={guardando || !nombre.trim()} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
             {guardando ? t('dashboard.canales_v.saving') : t('dashboard.canales_v.save')}
           </button>
         </div>
@@ -670,7 +676,7 @@ function CanalModal({ estado, categorias, roles, catalogo, permisosBot, comunida
         {error && <p role="alert" className="mt-5 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-2.5 text-sm text-danger">{error}</p>}
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={onClose} className="rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-fg">{t('dashboard.canales_v.cancel')}</button>
-          <button onClick={guardar} disabled={guardando || !nombre.trim() || faltaComunidad} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+          <button onClick={guardar} disabled={guardando || !nombre.trim() || faltaComunidad} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
             {guardando ? t('dashboard.canales_v.saving') : t('dashboard.canales_v.save')}
           </button>
         </div>

@@ -60,7 +60,9 @@ export default function AvisoApagado({ tab, dash }) {
 
   const Icono = u.item.icon;
   const color = u.group.color;
-  const modulo = ACTIVABLE[tab];
+  // Activar en un clic es el setup rápido: solo administradores. A los demás, su interruptor.
+  const soloAdmin = dash.esAdmin === false && !!ACTIVABLE[tab];
+  const modulo = soloAdmin ? null : ACTIVABLE[tab];
   const nombre = t(`dashboard.nav.items.${tab}`);
   const porque = t(`dashboard.asistente.porque.${tab}`, { defaultValue: t(`dashboard.meta.${tab}.subtitle`, { defaultValue: '' }) });
 
@@ -102,6 +104,7 @@ export default function AvisoApagado({ tab, dash }) {
               </ul>
             </div>
           )}
+          {soloAdmin && <p className="mt-3 text-xs text-muted">{t('dashboard.activar.errAdmin')}</p>}
           {error && <p className="mt-3 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">{error}</p>}
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
             {modulo ? (

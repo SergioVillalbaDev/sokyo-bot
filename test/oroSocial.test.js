@@ -162,10 +162,10 @@ describe('Bromas', () => {
         assert.equal(bromas.comprobar({ ...base, perfilAutor: { ultimaBroma: new Date(ahora.getTime() - 60000) }, ahora }), 'espera');
         assert.equal(bromas.comprobar({ ...base, perfilAutor: { ultimaBroma: new Date(ahora.getTime() - 11 * 60000) }, ahora }), null);
     });
-    test('devolverla se salta el escudo y la espera, pero no a quien no juega', () => {
+    test('devolverla se salta el escudo, la espera y el «no juego» de quien la gastó (2.6.5, CAL-0033)', () => {
         const ahora = new Date();
         assert.equal(bromas.comprobar({ ...base, devolucion: true, perfilObjetivo: { escudoHasta: new Date(ahora.getTime() + 60000) }, perfilAutor: { ultimaBroma: ahora }, ahora }), null);
-        assert.equal(bromas.comprobar({ ...base, devolucion: true, perfilObjetivo: { fuera: true } }), 'objetivoFuera');
+        assert.equal(bromas.comprobar({ ...base, devolucion: true, perfilObjetivo: { fuera: true } }), null);
     });
     test('precio con el descuento de la mascota', () => {
         assert.equal(bromas.precioDe(cfg, 'apodo', 0), 300);

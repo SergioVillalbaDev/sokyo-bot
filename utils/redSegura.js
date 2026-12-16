@@ -73,7 +73,7 @@ function getUnaVez(url, { cabeceras, maxBytes, timeoutMs }) {
                 if (total > maxBytes) { res.destroy(); reject(new Error('La respuesta es demasiado grande')); return; }
                 partes.push(trozo);
             });
-            res.on('end', () => resolve({ status: res.statusCode, location: res.headers.location, texto: Buffer.concat(partes).toString('utf8') }));
+            res.on('end', () => { const bytes = Buffer.concat(partes); resolve({ status: res.statusCode, location: res.headers.location, bytes }); });
             res.on('error', reject);
         });
         peticion.on('timeout', () => peticion.destroy(new Error('La web tarda demasiado en responder')));
@@ -83,7 +83,13 @@ function getUnaVez(url, { cabeceras, maxBytes, timeoutMs }) {
 
 // GET a una dirección pública, siguiendo como mucho 3 redirecciones (comprobando
 // cada una) y leyendo como mucho `maxBytes`. Devuelve { status, url, texto }.
-async function pedirTextoSeguro(urlStr, { cabeceras = {}, maxBytes = 2 * 1024 * 1024, timeoutMs = 12000 } = {}) {
+async function pedirTextoSeguro(urlStr, opciones = {}) {
+    const r = await pedirSeguro(urlStr, opciones);
+    return { status: r.status, url: r.url, texto: r.bytes.toString('utf8') };
+}
+
+// Lo mismo, pero devuelve los bytes tal cual (imágenes). { status, url, bytes }
+async function pedirSeguro(urlStr, { cabeceras = {}, maxBytes = 2 * 1024 * 1024, timeoutMs = 12000 } = {}) {
     let actual = urlStr;
     for (let salto = 0; salto <= 3; salto++) {
         let url;
@@ -94,9 +100,9 @@ async function pedirTextoSeguro(urlStr, { cabeceras = {}, maxBytes = 2 * 1024 * 
             actual = new URL(r.location, actual).toString();
             continue;
         }
-        return { status: r.status, url: actual, texto: r.texto };
+        return { status: r.status, url: actual, bytes: r.bytes };
     }
     throw new Error('Demasiadas redirecciones');
 }
 
-module.exports = { ipEnRangoPrivado, urlEsSegura, pedirTextoSeguro };
+module.exports = { ipEnRangoPrivado, urlEsSegura, pedirTextoSeguro, pedirSeguro };

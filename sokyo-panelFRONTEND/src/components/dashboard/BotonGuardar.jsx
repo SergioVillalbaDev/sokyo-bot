@@ -9,10 +9,17 @@ const BOTON = 'flex items-center gap-2 rounded-xl bg-gradient-brand px-6 py-3 te
 export default function BotonGuardar({ onGuardar, children }) {
   const { t } = useTranslation();
   const [estado, setEstado] = useState(null); // null | 'guardando' | 'ok' | 'error'
+  const [motivo, setMotivo] = useState(''); // el error que da la API, si lo da (onGuardar → { ok: false, error })
   const pulsar = async () => {
     setEstado('guardando');
     let ok;
-    try { ok = (await onGuardar()) !== false; } catch { ok = false; }
+    let error = '';
+    try {
+      const r = await onGuardar();
+      ok = r !== false && !(r && typeof r === 'object' && r.ok === false);
+      if (!ok && r && typeof r === 'object') error = r.error || '';
+    } catch { ok = false; }
+    setMotivo(error);
     setEstado(ok ? 'ok' : 'error');
     if (ok) setTimeout(() => setEstado((e) => (e === 'ok' ? null : e)), 4000);
   };
@@ -22,7 +29,7 @@ export default function BotonGuardar({ onGuardar, children }) {
         {estado === 'guardando' ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} {children}
       </button>
       {estado === 'ok' && <span role="status" className="text-xs font-semibold text-success">{t('dashboard.botonGuardar.ok')}</span>}
-      {estado === 'error' && <span role="status" className="text-xs font-semibold text-danger">{t('dashboard.botonGuardar.error')}</span>}
+      {estado === 'error' && <span role="status" className="text-xs font-semibold text-danger">{motivo || t('dashboard.botonGuardar.error')}</span>}
     </div>
   );
 }

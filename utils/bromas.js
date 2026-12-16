@@ -38,6 +38,13 @@ function burla(texto) {
     return String(texto || '').replace(/\p{L}/gu, (c) => (i++ % 2 ? c.toUpperCase() : c.toLowerCase()));
 }
 
+// CAL-0073: lo que el bot repite de otro (loro, motivo de ausente) va sin enlaces ni invitaciones (salen como 🔗).
+function sinEnlaces(texto) {
+    return String(texto || '')
+        .replace(/(?:https?:\/\/|www\.)\S+/gi, '🔗')
+        .replace(/(?:discord(?:app)?\.com\/invite|discord\.gg|dsc\.gg)\/\S+/gi, '🔗');
+}
+
 // Un emoji normal (no de servidor), de 1 a 4 caracteres «de dibujo».
 const emojiValido = (e) => !!e && /^\p{Extended_Pictographic}/u.test(e) && [...e].length <= 4;
 
@@ -59,7 +66,8 @@ function comprobar({ cfg, tipo, autorId, objetivoId, objetivoBot, perfilAutor, p
     if (autorId === objetivoId) return 'tuyo';
     if (objetivoBot) return 'bot';
     if (perfilAutor?.fuera) return 'autorFuera';
-    if (perfilObjetivo?.fuera) return 'objetivoFuera';
+    // 2.6.5 (CAL-0033): quien gasta una broma y luego se sale no se libra de que se la devuelvan.
+    if (perfilObjetivo?.fuera && !devolucion) return 'objetivoFuera';
     if ((b.inmunes || []).some((r) => rolesObjetivo.includes(r))) return 'inmune';
     if (!devolucion && perfilObjetivo?.escudoHasta && new Date(perfilObjetivo.escudoHasta) > ahora) return 'escudo';
     if (activaObjetivo) return 'yaTiene';
@@ -257,9 +265,12 @@ async function alMensaje(message, cfg) {
     if (b.tipo === 'reaccion') {
         await message.react(b.texto).catch(() => {});
     } else if (b.tipo === 'loro' && message.content) {
+        // CAL-0073: el loro no repite palabras prohibidas del automoderador (ni las cuenta como repetidas).
+        const { palabraProhibida } = require('./confesiones.js');
+        if (palabraProhibida(message.content, cfg)) return;
         const r = await Broma.findOneAndUpdate({ _id: b._id, activa: true, restantes: { $gt: 0 } }, { $inc: { restantes: -1 } }, { returnDocument: 'after' });
         if (!r) return;
-        await message.reply({ content: `🦜 ${burla(message.content)}`.slice(0, 2000), allowedMentions: { parse: [] } }).catch(() => {});
+        await message.reply({ content: `🦜 ${burla(sinEnlaces(message.content))}`.slice(0, 2000), allowedMentions: { parse: [] } }).catch(() => {});
         if (r.restantes <= 0) await finalizar(message.client, r);
         else olvidar(message.guild.id);
     }
@@ -367,7 +378,7 @@ async function cancelar(client, guildId, bromaId) {
 }
 
 module.exports = {
-    TIPOS, INFO, MENSAJES_LORO, precioDe, burla, emojiValido, apodoValido, comprobar, textoError,
+    TIPOS, INFO, MENSAJES_LORO, precioDe, burla, sinEnlaces, emojiValido, apodoValido, comprobar, textoError,
     gastar, finalizar, barrerBromas, alMensaje, comprarEscudo, salir, manejar, resumen, cancelar, anuncio,
     duracionMin, esperaMin,
 };

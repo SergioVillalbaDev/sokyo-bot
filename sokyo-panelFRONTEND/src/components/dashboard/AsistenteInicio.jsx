@@ -66,7 +66,7 @@ function ElegirTipo({ onElegir, onCerrar }) {
   );
 }
 
-export default function AsistenteInicio({ guildId, estadoModulos = {}, configServidor, setActiveTab, permitido = () => true, onActivado }) {
+export default function AsistenteInicio({ guildId, estadoModulos = {}, configServidor, setActiveTab, permitido = () => true, onActivado, puedeActivar = true }) {
   const { t } = useTranslation();
   const [datos, setDatos] = useState(() => leerAsistente(guildId));
   const [eligiendo, setEligiendo] = useState(false);
@@ -108,7 +108,8 @@ export default function AsistenteInicio({ guildId, estadoModulos = {}, configSer
   const estado = items.map((tab) => ({ tab, ok: hecho(tab, { estadoModulos, configServidor, hechos }) }));
   const listos = estado.filter((x) => x.ok).length;
   const marcar = (tab) => guardar({ ...datos, hechos: hechos.includes(tab) ? hechos.filter((x) => x !== tab) : [...hechos, tab] });
-  const pendientesActivables = estado.filter((x) => !x.ok && ACTIVABLE[x.tab] && !recienActivados.includes(x.tab)).map((x) => x.tab);
+  // «⚡ Activar» es cosa de administradores (setup rápido): a los demás no se les ofrece.
+  const pendientesActivables = puedeActivar ? estado.filter((x) => !x.ok && ACTIVABLE[x.tab] && !recienActivados.includes(x.tab)).map((x) => x.tab) : [];
 
   // Activa una sección con lo recomendado. Devuelve true si ha ido bien.
   const activarUno = async (tab) => {
@@ -176,7 +177,7 @@ export default function AsistenteInicio({ guildId, estadoModulos = {}, configSer
                 <span className={cn('block truncate text-sm font-semibold text-fg', ok && 'line-through decoration-muted')}>{i + 1}. {t(`dashboard.nav.items.${tab}`)}</span>
                 <span className="block truncate text-xs text-muted">{t(`dashboard.asistente.porque.${tab}`)}</span>
               </span>
-              {!ok && ACTIVABLE[tab] && (
+              {!ok && puedeActivar && ACTIVABLE[tab] && (
                 <button onClick={() => activar(tab)} disabled={!!activando} title={t('dashboard.asistente.activarHint')}
                   className="sk-foco flex shrink-0 items-center gap-1 rounded-lg bg-brand/15 px-2 py-1 text-xs font-bold text-brand hover:bg-brand/25 disabled:opacity-50">
                   {activando === tab ? <Loader2 size={12} className="animate-spin" /> : <Zap size={12} />} {t('dashboard.asistente.activar')}

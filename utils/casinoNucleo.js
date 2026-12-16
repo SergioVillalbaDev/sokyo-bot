@@ -450,7 +450,41 @@ function repartoBingo(vendido, res) {
     return out;
 }
 
+// ---------------------------------------------------------------------------
+// 🐾 Vuelta de los compañeros (revisión CAL-0010). Lo que devuelve tu compañero de lo que pierdes
+// nunca puede dejar un juego por encima del 99 % de devolución a la larga (antes, la ruleta a un número
+// con un gato de 5 ★ devolvía el 100,8 %, y un tiburón legendario el 111,9 %). Lo perdido en una jugada
+// nunca pasa de lo apostado, así que devolución con vuelta ≤ RTP + vuelta: el tope de cada juego es
+// RTP_OBJETIVO − su mejor RTP (el de la apuesta que más devuelve). Los juegos con más gente no tienen
+// vuelta (duelo, carrera, póker, bingo, lotería, el cohete del canal y la mesa de ruleta): con ella, dos
+// amigos que se retaban en un duelo ganaban los dos. Un juego que no está en RTP_MAX tampoco tiene vuelta.
+// ---------------------------------------------------------------------------
+const RTP_OBJETIVO = 0.99;
+const RTP_MAX = {
+    tragaperras: 0.98, // 95,1 % de la tabla + como mucho un 2 % que va al bote + lo que pone la casa al reiniciarlo
+    ruleta: 0.973,     // 36/37 en todas las apuestas
+    blackjack: 1,      // ~99,5 % jugando bien: ya devuelve casi todo, sin vuelta
+    crash: CRASH_VENTAJA, minas: MINAS_VENTAJA, moneda: MONEDA_PAGO / 2, hilo: HILO_VENTAJA,
+    rasca: 0.955,      // rtpRasca()
+    plinko: 0.969,     // el riesgo alto (rtpPlinko)
+    rueda: 0.952,      // el 5 (rtpRueda)
+    dados: 0.973,      // grande/pequeño/par/impar (rtpDados)
+    baccarat: 0.99,    // banca ~98,9 %: sin vuelta
+};
+const JUEGOS_SIN_VUELTA = new Set(['duelo', 'carrera', 'poker', 'bingo', 'loteria']);
+// Tope de la vuelta en un juego (`detalle`: el de la jugada; el cohete y la mesa son crash y ruleta con más gente).
+function topeVuelta(juego, detalle = null) {
+    if (JUEGOS_SIN_VUELTA.has(juego) || detalle?.cohete || detalle?.mesa) return 0;
+    const rtp = RTP_MAX[juego];
+    return rtp === undefined ? 0 : Math.max(0, Math.floor((RTP_OBJETIVO - rtp) * 1000 + 1e-6) / 1000);
+}
+// La mayor vuelta que da algún juego (para decir «hasta un X %»).
+const VUELTA_MAX = Math.max(...Object.keys(RTP_MAX).map((j) => topeVuelta(j)));
+// Oro que vuelve al perder `perdida` con un compañero que da `vuelta` (0-1), ya con el tope del juego.
+const vueltaDe = (juego, perdida, vuelta, detalle = null) => Math.floor(Math.max(0, perdida || 0) * Math.min(Math.max(0, vuelta || 0), topeVuelta(juego, detalle)));
+
 module.exports = {
+    RTP_OBJETIVO, RTP_MAX, JUEGOS_SIN_VUELTA, topeVuelta, VUELTA_MAX, vueltaDe,
     APUESTAS_DADOS, TRIO_PAGO, tirarDados, pagoDados, rtpDados,
     APUESTAS_BACCARAT, valorBaccarat, puntosBaccarat, bancaRoba, repartirBaccarat, pagoBaccarat,
     BOLAS_BINGO, BOTE_BINGO, LINEA_BINGO, MAX_CARTONES, cartonBingo, bolasBingo, jugarBingo, boteBingo, repartoBingo,

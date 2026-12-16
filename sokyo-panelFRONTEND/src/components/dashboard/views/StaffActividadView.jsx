@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Award, Ticket, MessageSquare, Timer, Star, Gavel, Loader2, Inbox, AlertCircle } from 'lucide-react';
 import { Avatar } from '../../ui/primitives';
 import { apiFetch, procesarRespuesta } from '../../../lib/api';
+import Plegable from '../Plegable';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const MEDALLA = ['#fbbf24', '#cbd5e1', '#d97706'];
@@ -89,6 +90,9 @@ export default function StaffActividadView({ dash }) {
             </div>
           ) : (
             <>
+              {/* CAL-0056: podio y lista en bloques (lo primero que se mira, abierto). */}
+              <Plegable id="staff-podio" emoji="🏆" abierto titulo={t('dashboard.staff_v.podium')} sub={t('dashboard.staff_v.podioSub')}
+                resumen={podio[0]?.nombre ? `🥇 ${podio[0].nombre}` : null} estado="on">
               {/* Podio: el 1.º en el centro y más alto */}
               <div data-help="staff-podio" className={card}>
                 <h3 className="flex items-center gap-2 font-bold text-fg"><Award size={18} className="text-brand" /> {t('dashboard.staff_v.podium')}</h3>
@@ -108,7 +112,10 @@ export default function StaffActividadView({ dash }) {
                   ))}
                 </div>
               </div>
+              </Plegable>
 
+              <Plegable id="staff-lista" emoji="👥" abierto titulo={t('dashboard.staff_v.listaTitulo')} sub={t('dashboard.staff_v.listaSub')}
+                resumen={t('dashboard.staff_v.nPersonas', { count: staff.length })} estado="on">
               <ul data-help="staff-lista" className="space-y-3">
                 {staff.map((s, i) => (
                   <li key={s.userId} className={`${card} !p-4`}>
@@ -139,6 +146,7 @@ export default function StaffActividadView({ dash }) {
                   </li>
                 ))}
               </ul>
+              </Plegable>
             </>
           )}
         </>

@@ -19,7 +19,7 @@ module.exports = {
             .addStringOption((o) => o.setName('search').setNameLocalizations(ES('buscar')).setDescription('Card or series name').setDescriptionLocalizations(ES('Nombre de la carta o de la serie'))))
         .addSubcommand((s) => s.setName('sell').setNameLocalizations(ES('vender')).setDescription('Put a copy of one of your cards up for sale').setDescriptionLocalizations(ES('Pon a la venta una copia de una de tus cartas'))
             .addStringOption((o) => o.setName('card').setNameLocalizations(ES('carta')).setDescription('Which card').setDescriptionLocalizations(ES('Qué carta')).setRequired(true).setAutocomplete(true))
-            .addIntegerOption((o) => o.setName('price').setNameLocalizations(ES('precio')).setDescription('Price in gold').setDescriptionLocalizations(ES('Precio en oro')).setRequired(true).setMinValue(10).setMaxValue(1000000)))
+            .addIntegerOption((o) => o.setName('price').setNameLocalizations(ES('precio')).setDescription('Price in gold').setDescriptionLocalizations(ES('Precio en oro')).setRequired(true).setMinValue(10).setMaxValue(200000)))
         .addSubcommand((s) => s.setName('mine').setNameLocalizations(ES('mias')).setDescription('Your cards for sale (and remove them)').setDescriptionLocalizations(ES('Tus cartas a la venta (y quitarlas)'))),
 
     async autocomplete(interaction) {

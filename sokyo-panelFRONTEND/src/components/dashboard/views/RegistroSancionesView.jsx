@@ -9,6 +9,7 @@ import { ACCIONES, accionMeta, textoDuracion } from '../../../lib/sanciones';
 import { API_URL } from '../../../lib/api';
 import FichaRapida from '../FichaRapida';
 import { OpcionCrear } from '../CrearAlVuelo';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-brand';
@@ -47,7 +48,7 @@ function CuentaAtras({ expiraEn }) {
 }
 
 export default function RegistroSancionesView({ dash }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { sanciones, canales, configServidor, guardarModLog, revocarSancion, cargarSanciones } = dash;
 
   // Ajustes de moderación (canal de registro + aviso por MD).
@@ -103,7 +104,7 @@ export default function RegistroSancionesView({ dash }) {
         </div>
 
         <div className="mt-3 flex items-center gap-3">
-          <button onClick={guardarCanal} className="flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90">
+          <button onClick={guardarCanal} className="flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand transition-opacity hover:opacity-90">
             <Save size={15} /> {t('dashboard.mod_v.save')}
           </button>
           {guardado && <span className="flex items-center gap-1.5 text-xs font-semibold text-success"><Check size={14} /> {t('dashboard.mod_v.saved')}</span>}
@@ -145,7 +146,7 @@ export default function RegistroSancionesView({ dash }) {
                     {s.duracionMin > 0 && <span className="text-xs text-muted">{textoDuracion(s.duracionMin, t)}</span>}
                     {!s.revocada && s.expiraEn && <CuentaAtras expiraEn={s.expiraEn} />}
                     {s.revocada && <Badge>{t('dashboard.mod_v.revoked')}</Badge>}
-                    <span className="ml-auto text-xs text-muted">{new Date(s.fecha).toLocaleString('es-ES')}</span>
+                    <span className="ml-auto text-xs text-muted">{new Date(s.fecha).toLocaleString(i18n.language)}</span>
                   </div>
                   <p className="mt-1 text-sm text-fg"><FichaRapida userId={s.usuarioId} guildId={dash.guildId}><span>{s.usuarioTag}</span></FichaRapida> <span className="font-mono text-xs text-muted">({s.usuarioId})</span></p>
                   {s.motivo && <p className="mt-1 text-sm text-muted">{s.motivo}</p>}
@@ -157,7 +158,7 @@ export default function RegistroSancionesView({ dash }) {
                   )}
                 </div>
                 {!s.revocada && (s.accion === 'ban' || s.accion === 'timeout') && (
-                  <button onClick={async () => { if (window.confirm(t('dashboard.mod_v.confirmRevoke'))) { await revocarSancion(s._id); cargarSanciones(); } }} className="flex h-9 shrink-0 items-center gap-1.5 self-start rounded-xl border border-line px-3 text-xs font-semibold text-muted transition-colors hover:border-brand/40 hover:text-fg" title={t('dashboard.mod_v.revoke')}>
+                  <button onClick={async () => { if (await preguntar(t('dashboard.mod_v.confirmRevoke'))) { await revocarSancion(s._id); cargarSanciones(); } }} className="flex h-9 shrink-0 items-center gap-1.5 self-start rounded-xl border border-line px-3 text-xs font-semibold text-muted transition-colors hover:border-brand/40 hover:text-fg" title={t('dashboard.mod_v.revoke')}>
                     <Undo2 size={14} /> {t('dashboard.mod_v.revoke')}
                   </button>
                 )}

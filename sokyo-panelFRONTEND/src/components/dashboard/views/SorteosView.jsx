@@ -9,6 +9,8 @@ import { API_URL } from '../../../lib/api';
 import { useRelativo } from '../../../hooks/useModulo';
 import { useBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
+import EnVistazo from '../EnVistazo';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -103,6 +105,17 @@ export default function SorteosView({ dash }) {
     if (!r?.error) vaciar();
   };
 
+  // «Repetir sorteo»: pregunta antes y dice qué ha pasado (los que ya ganaron no vuelven a salir).
+  const [repetido, setRepetido] = useState({ id: null, texto: '', error: false });
+  const repetir = async (s) => {
+    if (!await preguntar(t('dashboard.sorteos_v.confirmReroll', { nombre: s.nombre }))) return;
+    setRepetido({ id: s._id, texto: '', error: false });
+    const r = await rerollSorteo(s._id);
+    setRepetido(r?.error
+      ? { id: s._id, texto: r.error, error: true }
+      : { id: s._id, texto: t('dashboard.sorteos_v.rerollOk'), error: false });
+  };
+
   const nombreCanal = (id) => (canales.find((c) => c.id === id) || {}).nombre || id;
   const nombreRol = (id) => (roles.find((r) => r.id === id) || {}).nombre || id;
 
@@ -117,6 +130,8 @@ export default function SorteosView({ dash }) {
 
       {/* Sorteos activos */}
       <div data-help="sorteos-activos" className={card}>
+        {/* CAL-0056: cada tarjeta sale en «En esta sección» */}
+        <EnVistazo titulo={t('dashboard.sorteos_v.active')} icono={Gift} estado={activos.length ? 'on' : null} resumen={t('dashboard.vistazo.lista', { count: activos.length })} />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.sorteos_v.active')}</h3>
         {activos.length === 0 ? (
           <p className="py-6 text-center text-sm italic text-muted">{t('dashboard.sorteos_v.emptyActive')}</p>
@@ -195,7 +210,7 @@ export default function SorteosView({ dash }) {
                     <div className="flex shrink-0 gap-2">
                       <button
                         type="button"
-                        onClick={() => terminarSorteo(s._id)}
+                        onClick={async () => { if (await preguntar(t('dashboard.sorteos_v.confirmEnd', { nombre: s.nombre }))) terminarSorteo(s._id); }}
                         title={t('dashboard.sorteos_v.endNow')}
                         className="rounded-xl border border-line px-2.5 py-2 text-brand transition-colors hover:bg-brand/10"
                       >
@@ -222,6 +237,7 @@ export default function SorteosView({ dash }) {
       {terminados.length > 0 && (
         <div className={card}>
           <h3 className="mb-3 font-bold text-muted">{t('dashboard.sorteos_v.finished')}</h3>
+          <EnVistazo titulo={t('dashboard.sorteos_v.finished')} icono={Trophy} resumen={t('dashboard.vistazo.lista', { count: terminados.length })} />
           <div className="space-y-3">
             {terminados.slice(0, 5).map((s) => (
               <div key={s._id} className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-bg p-4">
@@ -230,6 +246,9 @@ export default function SorteosView({ dash }) {
                     <Gift size={13} className="shrink-0 opacity-50" /> {s.nombre}
                   </p>
                   <p className="mt-0.5 text-xs text-muted">{t('dashboard.sorteos_v.prize')}: {s.premio}</p>
+                  {repetido.id === s._id && repetido.texto && (
+                    <p role="status" className={`mt-1 text-xs font-semibold ${repetido.error ? 'text-danger' : 'text-success'}`}>{repetido.texto}</p>
+                  )}
                   {s.ganadoresSeleccionados?.length > 0 && (
                     <p className="mt-1 text-xs font-semibold text-success">
                       <Trophy size={11} className="mr-1 inline" />
@@ -240,7 +259,7 @@ export default function SorteosView({ dash }) {
                 <div className="flex shrink-0 gap-2">
                   <button
                     type="button"
-                    onClick={() => rerollSorteo(s._id)}
+                    onClick={() => repetir(s)}
                     title={t('dashboard.sorteos_v.reroll')}
                     className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand"
                   >
@@ -262,6 +281,7 @@ export default function SorteosView({ dash }) {
 
       {/* Crear sorteo */}
       <div data-help="sorteos-crear" className={card}>
+        <EnVistazo titulo={t('dashboard.sorteos_v.createTitle')} icono={Plus} resumen={t('dashboard.vistazo.nuevo')} />
         <h3 className="mb-4 font-bold text-fg">{editando ? t('dashboard.editar.edit') : t('dashboard.sorteos_v.createTitle')}</h3>
         {editando && <p className="mb-4 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.editar.editing', { n: nombre })} {t('dashboard.editar.channelLocked')}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -428,7 +448,7 @@ export default function SorteosView({ dash }) {
             type="button"
             onClick={crear}
             disabled={estado === 'creando' || !nombre || !premio || !canalId || !fechaFin}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Gift size={16} />
             {estado === 'creando' ? t('dashboard.sorteos_v.creating') : editando ? t('dashboard.editar.save') : t('dashboard.sorteos_v.create')}

@@ -10,6 +10,7 @@ import { tarjeta, CabeceraTarjeta, Campo, SelectCanal, Aviso, BotonGuardar } fro
 import { Vacio, FilaInterruptor } from './modulosShared';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
+import { preguntar } from '../../../lib/preguntar';
 
 const COLOR = { pendiente: 'bg-warning/15 text-warning', publicada: 'bg-success/15 text-success', rechazada: 'bg-elevated text-muted' };
 const FILTROS = ['todas', 'pendiente', 'publicada', 'rechazada'];
@@ -38,7 +39,7 @@ export default function ConfesionesView({ dash }) {
     if (r.error) setError(r.error); else cambiar(r.confesion);
   };
   const verAutor = async (c) => {
-    if (!window.confirm(t('dashboard.confes_v.revealConfirm'))) return;
+    if (!await preguntar(t('dashboard.confes_v.revealConfirm'))) return;
     setOcupado(`autor:${c.id}`); setError('');
     const r = await accionModulo(`confesiones/${c.id}/autor`);
     setOcupado('');

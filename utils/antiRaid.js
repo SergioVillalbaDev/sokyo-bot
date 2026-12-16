@@ -30,6 +30,19 @@ function enRaid(guildId) {
     return !!(hasta && hasta > Date.now());
 }
 
+// Rol de cuarentena con permisos de staff: no se da y se avisa en el registro (Seguridad),
+// como mucho una vez cada 6 h por servidor para no llenarlo en una oleada de entradas.
+const avisosRolPeligroso = new Map(); // guildId -> último aviso (ms)
+async function avisarRolPeligroso(client, guild, peligro) {
+    const ultimo = avisosRolPeligroso.get(guild.id) || 0;
+    if (Date.now() - ultimo < 6 * 3600000) return;
+    avisosRolPeligroso.set(guild.id, Date.now());
+    await require('./accesoPanel.js').alertaSeguridad(client, guild.id, {
+        accion: ['⚠️ Rol de cuarentena no dado', '⚠️ Quarantine role not given'], usuario: 'Sokyo',
+        detalles: [`${peligro}\nCámbialo en el panel → Automod → «Cuentas nuevas / multicuentas».`, `The quarantine role has staff permissions, so the bot won’t give it to new members. Change it in the panel → Automod → “New accounts / alts”.`],
+    });
+}
+
 // Edad de la cuenta en horas.
 function edadHoras(user) {
     return (Date.now() - user.createdTimestamp) / 3600000;
@@ -120,9 +133,12 @@ async function revisarEntrada(member, cfg, client) {
             const motivo = t(cfg, `Cuenta sospechosa (${razones.join(', ')})`, `Suspicious account (${razones.join(', ')})`);
 
             // Rol de cuarentena opcional.
+            // Nunca uno con permisos de staff (CAL-0004): se le daría a cualquiera que entre.
             if (c.asignarRolId) {
                 const rol = guild.roles.cache.get(c.asignarRolId);
-                if (rol && rol.editable) await member.roles.add(rol).catch(() => {});
+                const peligro = rol && require('./permisos.js').errorRolPeligroso(rol);
+                if (peligro) await avisarRolPeligroso(client, guild, peligro);
+                else if (rol && rol.editable) await member.roles.add(rol).catch(() => {});
             }
 
             if (c.accion === 'alerta') {

@@ -35,7 +35,7 @@ const TIPOS = [
 ];
 
 module.exports = function rutasPendientes({ tieneAreaAcceso }) {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
     router.get('/pendientes/:guildId', async (req, res) => {
         try {
             const gid = req.params.guildId;

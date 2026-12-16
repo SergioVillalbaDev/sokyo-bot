@@ -23,8 +23,9 @@ import CrearAlVuelo from './CrearAlVuelo';
 import BuscadorSelects from './BuscadorSelects';
 import VentanaNovedades from './VentanaNovedades';
 import ConfirmacionAccion from './ConfirmacionAccion';
+import Pregunta from './Pregunta';
 import { Eye } from 'lucide-react';
-import { itemVisible, ubicacion as ubicacionTab } from './navConfig';
+import { itemVisible, ubicacion as ubicacionTab, tabConocida } from './navConfig';
 import { apiFetch } from '../../lib/api';
 import { avisar } from '../../lib/avisosNavegador';
 import { AtajosTeclado } from './Preferencias';
@@ -288,7 +289,8 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
       const m = window.location.hash.match(/^#dashboard(?:\/([\w-]+))?(?:\/t\/([\w-]+))?/);
       if (!m) return; // ha salido del panel: de eso se encarga App
       const d = dashRef.current;
-      const tab = m[1] || 'inicio';
+      let tab = m[1] || 'inicio';
+      if (!tabConocida(tab)) { tab = 'inicio'; window.history.replaceState(window.history.state, '', '#dashboard'); }
       if (m[2] && tab === 'tickets-gestion') {
         const tk = (d.ticketsReales || []).find((x) => x.canalId === m[2]);
         if (tk && d.ticketSeleccionado?.canalId !== tk.canalId) d.verMensajes(tk);
@@ -531,6 +533,7 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
 
       {/* Confirmación doble de acciones peligrosas (la abre lib/api.js cuando la API la pide). */}
       <ConfirmacionAccion />
+      <Pregunta />
 
       {/* «Ver el panel como…» (1.13.0): aviso fijo mientras se ve con los permisos de otra persona. */}
       {dash.verComo && (

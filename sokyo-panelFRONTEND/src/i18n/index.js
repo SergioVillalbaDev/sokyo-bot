@@ -61,4 +61,9 @@ export const cambiarIdioma = async (code) => {
   if (idiomaPedido === code) i18n.changeLanguage(code);
 };
 
+// La página dice en qué idioma está (lectores de pantalla y el guion de las palabras largas).
+const ponerLang = (code) => { if (typeof document !== 'undefined' && code) document.documentElement.lang = String(code).slice(0, 2); };
+ponerLang(i18n.language);
+i18n.on('languageChanged', ponerLang);
+
 export default i18n;

@@ -274,10 +274,12 @@ async function aplicar(client, guild, respuestas, { idiomaTextos = respuestas.id
     };
     if (mods.has('temporadas')) await paso('temporadas', 'com-temporadas', async () => {
         const canal = await anuncios();
+        const antes = cfg.temporadas ? (cfg.temporadas.toObject?.() || cfg.temporadas) : null;
         await set({ 'temporadas.activo': true, 'temporadas.canalId': canal.id });
         if (!cfg.nivelesActivo && !mods.has('niveles')) await set({ nivelesActivo: true }); // la temporada cuenta la XP
         cfg = await ServidorConfig.findOne({ guildId: guild.id });
-        if (!cfg.temporadas.fin) await require('./temporadas.js').iniciarTemporada(guild.id, cfg.temporadas.duracion, Math.max(1, cfg.temporadas.numero || 1), { guild });
+        // 2.6.5 (CAL-0034): si estaban apagadas, temporada nueva (no se sigue la vieja ni se cierra al momento).
+        if (!antes?.activo || !cfg.temporadas.fin) await require('./temporadas.js').alEncender(guild.id, antes?.activo ? { ...antes, fin: null } : antes, cfg.temporadas.duracion, { guild });
         return { detalle: `#${canal.name}` };
     });
     if (mods.has('cumpleanos')) await paso('cumpleanos', 'com-cumpleanos', async () => {

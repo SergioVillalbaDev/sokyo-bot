@@ -2,6 +2,7 @@
 // reacción, loro) y se compran escudos. Aquí se eligen qué bromas hay, sus precios,
 // cuánto duran, qué roles son intocables, y se ven las que están en marcha.
 // Lógica del bot en utils/bromas.js.
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Laugh, Coins, Shield, Timer, X, History, Trophy } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
@@ -21,6 +22,9 @@ export default function BromasView({ dash }) {
   const { t, i18n } = useTranslation();
   const { canales, roles, accionModulo } = dash;
   const { datos, setDatos, form, set, guardar, estado, autoguardado } = useModulo(dash, 'bromas');
+  // CAL-0074: la vista previa dice «hasta las <hora>», como el bot (utils/bromas.js → anuncio).
+  const [ahora] = useState(() => Date.now());
+  const horaFin = new Date(ahora + (Number(form.duracionMin) || 60) * 60000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
 
   if (!datos) return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
   if (datos.error) return <Aviso tipo="alerta">{datos.error}</Aviso>;
@@ -111,7 +115,7 @@ export default function BromasView({ dash }) {
         <div className="mt-3">
           <VistaDiscord embed={{
             color: '#f472b6',
-            descripcion: t('dashboard.bromas_v.prevText', { min: form.duracionMin ?? 60 }),
+            descripcion: t('dashboard.bromas_v.prevText', { hora: horaFin }),
             pie: t('dashboard.bromas_v.prevFooter'),
           }} botones={[
             ...(form.devolver !== false ? [{ texto: `↩️ ${t('dashboard.bromas_v.prevRevenge', { n: precio('payaso') * 2 })}`, estilo: 'rojo' }] : []),

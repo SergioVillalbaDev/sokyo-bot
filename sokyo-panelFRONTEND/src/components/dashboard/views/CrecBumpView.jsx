@@ -9,10 +9,18 @@ import { relativo } from './crecimientoUtils';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import VistaDiscord from '../VistaDiscord';
 
+// CAL-0129: la vista previa va en el idioma del BOT (en el que escribe el mensaje de verdad, utils/bump.js),
+// no en el del panel: antes salía «Próximo bump in 2 hours». {next} lo pinta Discord en el idioma de quien lo lee.
+const POR_DEFECTO = {
+  es: { recordatorio: '⏰ ¡Ya se puede volver a hacer bump! Usa `/bump` de DISBOARD y gana oro 🪙', gracias: '🙌 ¡Gracias por el bump, {mention}! Próximo bump {next}.', proximo: 'en 2 horas' },
+  en: { recordatorio: '⏰ The server can be bumped again! Use `/bump` from DISBOARD and earn gold 🪙', gracias: '🙌 Thanks for the bump, {mention}! Next bump {next}.', proximo: 'in 2 hours' },
+};
+
 export default function CrecBumpView({ dash }) {
   const { t, i18n } = useTranslation();
   const idiomaPanel = i18n.language;
-  const { canales, roles, cargarCrecimiento, guardarCrecimiento } = dash;
+  const { canales, roles, cargarCrecimiento, guardarCrecimiento, configServidor } = dash;
+  const def = POR_DEFECTO[configServidor?.idioma === 'es' ? 'es' : 'en'];
 
   const [datos, setDatos] = useState(null);
   const [form, setForm] = useState(null);
@@ -83,12 +91,12 @@ export default function CrecBumpView({ dash }) {
           </Campo>
           <Campo etiqueta={t('dashboard.crec_v.bump.reminder')} className="sm:col-span-2">
             <textarea rows={2} maxLength={500} value={form.mensajeRecordatorio || ''} onChange={(ev) => set('mensajeRecordatorio')(ev.target.value)} className={campo} />
-            <VistaDiscord className="mt-2" texto={`${form.rolId ? `@${(roles.find((x) => x.id === form.rolId) || {}).nombre || '…'} ` : ''}${form.mensajeRecordatorio || t('dashboard.crec_v.bump.defaultReminder')}`} />
+            <VistaDiscord className="mt-2" texto={`${form.rolId ? `@${(roles.find((x) => x.id === form.rolId) || {}).nombre || '…'} ` : ''}${form.mensajeRecordatorio || def.recordatorio}`} />
           </Campo>
           <Campo etiqueta={t('dashboard.crec_v.bump.thanks')} ayuda={t('dashboard.crec_v.bump.thanksHint')} className="sm:col-span-2">
             <textarea rows={2} maxLength={500} value={form.mensajeGracias || ''} onChange={(ev) => set('mensajeGracias')(ev.target.value)} className={campo} />
-            <VistaDiscord className="mt-2" texto={`${form.mensajeGracias || t('dashboard.crec_v.bump.defaultThanks')}${Number(form.oroPorBump) > 0 ? ` · +${Number(form.oroPorBump)} 🪙` : ''}`}
-              variables={{ mention: '@Alex', user: 'Alex', next: t('dashboard.crec_v.bump.sampleNext'), server: 'Nébula Gaming' }} />
+            <VistaDiscord className="mt-2" texto={`${form.mensajeGracias || def.gracias}${Number(form.oroPorBump) > 0 ? ` · +${Number(form.oroPorBump)} 🪙` : ''}`}
+              variables={{ mention: '@Alex', user: 'Alex', next: def.proximo, server: 'Nébula Gaming' }} />
           </Campo>
         </div>
         <div className="mt-5"><BotonGuardar estado={estado} onClick={guardar} autoguardado={autoguardado} /></div>

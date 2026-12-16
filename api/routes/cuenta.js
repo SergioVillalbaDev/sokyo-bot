@@ -137,7 +137,7 @@ async function ticketsAbiertos(uid, client) {
 }
 
 module.exports = ({ portalAuth, client, usuarioEsPremium }) => {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
 
     router.get('/portal/resumen', portalAuth, async (req, res) => {
         try {

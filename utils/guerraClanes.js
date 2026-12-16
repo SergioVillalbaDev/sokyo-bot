@@ -84,7 +84,7 @@ async function cerrarGuerras(cfg, semana) {
         const [gan, per] = g === 'a' ? [a, b] : [b, a];
         // La copa se da una sola vez aunque el cierre se repita (se apunta la semana premiada).
         const r = await Clan.updateOne({ _id: gan._id, copaSemana: { $ne: semana } }, { $inc: { copas: 1 }, $set: { copaSemana: semana } });
-        if (r.modifiedCount && premio > 0) for (const u of gan.miembros) await require('./economia.js').en(cfg.guildId).darOro(u, premio).catch(() => {});
+        if (r.modifiedCount && premio > 0) for (const u of require('./clanes.js').conPremio(gan)) await require('./economia.js').en(cfg.guildId).darOro(u, premio).catch(() => {});
         lineas.push(t(cfg, `🏆 ${gan.emoji} **${gan.nombre}** gana a ${per.emoji} ${per.nombre} (${fmt(gan.puntosSemana, cfg)} a ${fmt(per.puntosSemana, cfg)})${premio ? ` · 🪙 ${fmt(premio, cfg)} para cada miembro` : ''}`, `🏆 ${gan.emoji} **${gan.nombre}** beats ${per.emoji} ${per.nombre} (${fmt(gan.puntosSemana, cfg)} to ${fmt(per.puntosSemana, cfg)})${premio ? ` · 🪙 ${fmt(premio, cfg)} for each member` : ''}`));
     }
     return lineas;

@@ -13,6 +13,7 @@
 //     intenta guardar ya, sin esperar.
 //   · Con el autoguardado apagado también se avisa antes de cerrar con cambios.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { ARRANQUE, SIN_INTERACCION, esCambioDelServidor, marcarAhora, registrarEvento } from '../lib/origenCambio';
 
 const CLAVE = 'sokyoAutoguardado';
 const EVENTO = 'sokyo-autoguardado';
@@ -29,25 +30,28 @@ const suscribir = (avisar) => {
 };
 export const useAutoguardadoActivo = () => useSyncExternalStore(suscribir, autoguardadoActivo, () => true);
 
-// Cuándo ha tocado algo la persona por última vez (escribir, pulsar, elegir).
-// Así un cambio que llega solo (la recarga tras guardar, datos que llegan del
-// servidor) no se confunde con uno suyo. keydown y click: un interruptor que se
-// pulsa con Enter cambia antes del keyup.
-let ultimaInteraccion = 0;
+// Cuándo ha tocado algo la persona por última vez (escribir, pulsar, elegir) y
+// cuándo empezó ese gesto. Así un cambio que llega solo (la recarga tras guardar,
+// datos que llegan del servidor) no se confunde con uno suyo, y el keyup/click del
+// gesto que abrió la sección (empezó antes de abrirla) no cuenta como tocarla.
+// keydown y click: un interruptor que se pulsa con Enter cambia antes del keyup.
+// pointerdown y keydown marcan el inicio de cada gesto (lib/origenCambio.js).
+let interaccion = SIN_INTERACCION;
 if (typeof document !== 'undefined') {
-  for (const ev of ['input', 'change', 'pointerup', 'keydown', 'keyup', 'click']) document.addEventListener(ev, () => { ultimaInteraccion = Date.now(); }, true);
+  for (const ev of ['input', 'change', 'pointerdown', 'pointerup', 'keydown', 'keyup', 'click']) {
+    document.addEventListener(ev, (e) => { interaccion = registrarEvento(interaccion, { tipo: e.type, ahora: Date.now(), repetida: !!e.repeat }); }, true);
+  }
 }
-const MARGEN_INTERACCION = 1500;
 // Lo que termina más tarde que el toque (subir un GIF, convertir un enlace de Tenor…)
 // llama a esto justo antes de cambiar el formulario: si no, ese cambio llegaba pasado
 // el margen, se tomaba por algo del servidor y no se guardaba.
-export function marcarInteraccion() { ultimaInteraccion = Date.now(); }
+export function marcarInteraccion() { interaccion = marcarAhora(interaccion, Date.now()); }
 // Secciones con `manual`: su botón «Guardar» avisa con esto cuando ha ido bien, y el
 // formulario de ese momento (ya con lo que devuelva el servidor) pasa a ser lo guardado.
 export function avisarGuardado() { if (typeof window !== 'undefined') window.dispatchEvent(new Event('sokyo-guardado')); }
-// Lo que cambia nada más abrir la sección (los datos del servidor que la
-// vista copia a su formulario) tampoco es de la persona.
-const ARRANQUE = 1200;
+// Lo que cambia nada más abrir la sección sin que se haya tocado nada (los datos
+// del servidor que la vista copia a su formulario) tampoco es de la persona. Esa
+// decisión (y ARRANQUE) está en lib/origenCambio.js.
 
 // ¿Ha ido mal el guardado? Las secciones devuelven false, { ok: false } o { error }.
 const fallo = (r) => r === false || (r && typeof r === 'object' && (r.ok === false || !!r.error));
@@ -118,18 +122,16 @@ export function useAutoguardado(valor, guardar, { listo = true, espera = 1500, b
   const restaurando = useRef(false);    // el próximo cambio es el borrador recuperado
   useEffect(() => { guardarRef.current = guardar; restaurarRef.current = restaurar; firmaRef.current = firma; baseRef.current = base; });
 
-  // Un cambio que no viene de tocar algo (o que llega nada más abrir) pasa a ser lo guardado.
+  // Un cambio que no viene de tocar algo (sin haber tocado nada desde que se abrió la
+  // sección, o pasado el margen) pasa a ser lo guardado. Lo que toca la persona, aunque
+  // sea nada más abrir, no. El gesto que abrió la sección no cuenta.
   useEffect(() => {
     if (firma === null) return;
     const ahora = Date.now();
     if (!listoDesde.current) listoDesde.current = ahora;
     // Lo recuperado del borrador no está guardado: cuenta como un cambio de la persona.
     if (restaurando.current) { restaurando.current = false; return; }
-    const alAbrir = ahora - listoDesde.current < ARRANQUE;
-    // Solo borrador: no llega nada del servidor después de abrir; todo es de la persona,
-    // también lo que escribe nada más abrir (si no, «Cancelar» no preguntaba).
-    if (soloBorrador) { if (alAbrir && ultimaInteraccion <= listoDesde.current) setBase(firma); return; }
-    if (alAbrir || ahora - ultimaInteraccion > MARGEN_INTERACCION) setBase(firma);
+    if (esCambioDelServidor({ ahora, listoDesde: listoDesde.current, interaccion, soloBorrador })) setBase(firma);
   }, [firma, soloBorrador]);
 
   const cambiado = firma !== null && base !== null && firma !== base;

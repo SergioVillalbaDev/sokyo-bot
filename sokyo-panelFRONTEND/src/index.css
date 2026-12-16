@@ -201,6 +201,12 @@ body {
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 @utility bg-gradient-brand { background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to)); }
+/* Texto encima del color de marca: siempre `text-on-brand`. Red de seguridad para lo que
+   aún diga `text-white` (p. ej. clases armadas a trozos): en temas con la marca clara
+   (Oscuro: #fafafa) el blanco no se leía. Va sin capa para ganar a las utilidades. */
+.bg-gradient-brand.text-white, .bg-brand.text-white { color: var(--on-brand); }
+/* Lo mismo con la bolita blanca de un interruptor encendido sobre el color de marca. */
+:is(.bg-gradient-brand, .bg-brand)[role='switch'][aria-checked='true'] > .bg-white { background-color: var(--on-brand); }
 @utility bg-grid {
   background-image:
     linear-gradient(to right, var(--border-color) 1px, transparent 1px),

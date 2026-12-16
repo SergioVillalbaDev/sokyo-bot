@@ -3,9 +3,10 @@
 // el plan y la duración a mano (útil para corregir bugs de cobro).
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Crown, RefreshCw, Search, Check, Loader2, Infinity as InfinityIcon, ShieldCheck } from 'lucide-react';
+import { Crown, RefreshCw, Search, Check, Loader2, Infinity as InfinityIcon, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Card } from '../../ui/primitives';
 import { getStaffSession } from '../../../lib/api';
+import i18nPanel from '../../../i18n';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/50';
@@ -27,25 +28,44 @@ function PlanBadge({ plan, activo }) {
 }
 
 // Editor inline de una fila: plan + días + aplicar.
+// CAL-0027: si el servidor paga una suscripción viva en Stripe, quitarle el plan o darle días sin cancelarla no sirve
+// (sigue cobrando y la renovación lo deshace): la API responde 409 (`suscripcion_stripe` / `suscripcion_stripe_dias`),
+// se pregunta y, si se confirma, se manda `cancelarStripe`. Dar uno de por vida hace que deje de renovarse (`aviso`).
 function FilaServidor({ s, onAplicar }) {
   const { t } = useTranslation();
   const [plan, setPlan] = useState(s.plan || 'free');
-  const [dias, setDias] = useState(0); // 0 = de por vida
+  // CAL-0141: «Para siempre» es una casilla aparte. Antes 0 (o el campo vacío) daba el plan de por vida sin querer.
+  const [dias, setDias] = useState('30');
+  const [siempre, setSiempre] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [ok, setOk] = useState(false);
+  const [pideStripe, setPideStripe] = useState(''); // '' | 'free' | 'dias': confirmar cancelar también en Stripe
+  const [nota, setNota] = useState(null); // { tipo: 'err' | 'aviso', texto }
 
-  const aplicar = async () => {
-    setCargando(true); setOk(false);
-    const r = await onAplicar(s.guildId, plan, plan === 'free' ? 0 : Number(dias) || 0);
-    setCargando(false); setOk(r);
-    if (r) setTimeout(() => setOk(false), 2500);
+  const nDias = Number(dias);
+  const diasValen = siempre || (Number.isInteger(nDias) && nDias >= 1 && nDias <= 3650);
+  const aplicar = async (cancelarStripe = false) => {
+    if (plan !== 'free' && !diasValen) { setNota({ tipo: 'err', texto: t('dashboard.ownersubs_v.diasNoValen') }); return; }
+    setCargando(true); setOk(false); setNota(null);
+    const r = await onAplicar(s.guildId, plan, plan === 'free' || siempre ? 0 : nDias, { cancelarStripe });
+    setCargando(false);
+    if (r.codigo === 'suscripcion_stripe' || r.codigo === 'suscripcion_stripe_dias') {
+      setPideStripe(r.codigo === 'suscripcion_stripe' ? 'free' : 'dias');
+      return;
+    }
+    setPideStripe('');
+    if (!r.ok) { setNota({ tipo: 'err', texto: r.error || t('dashboard.ownersubs_v.stripe.error') }); return; }
+    if (r.aviso === 'stripe_sin_respuesta') setNota({ tipo: 'err', texto: t('dashboard.ownersubs_v.stripe.sinRespuesta') });
+    else if (r.aviso === 'renovacion_cancelada') setNota({ tipo: 'aviso', texto: t('dashboard.ownersubs_v.stripe.renovacionCancelada') });
+    setOk(true);
+    setTimeout(() => setOk(false), 2500);
   };
 
   const caduca = s.premiumHasta ? new Date(s.premiumHasta) : null;
   const restantes = caduca ? diasRestantes(caduca) : null;
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-bg/40 p-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-bg/40 p-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
       {/* Servidor + estado */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -66,7 +86,7 @@ function FilaServidor({ s, onAplicar }) {
             : !s.activo
               ? <span className="text-red-400">{t('dashboard.ownersubs_v.expired')}</span>
               : caduca
-                ? <span className={restantes <= 7 ? 'text-amber-400' : 'text-green-400'}>{t('dashboard.ownersubs_v.expires', { date: caduca.toLocaleDateString(), n: restantes })}</span>
+                ? <span className={restantes <= 7 ? 'text-amber-400' : 'text-green-400'}>{t('dashboard.ownersubs_v.expires', { date: caduca.toLocaleDateString(i18nPanel.language), n: restantes })}</span>
                 : <span className="inline-flex items-center gap-1 text-green-400"><InfinityIcon size={12} /> {t('dashboard.ownersubs_v.lifetime')}</span>}
           {s.cancelaAlFinal && <span className="text-amber-400"> · {t('dashboard.ownersubs_v.cancelsAtEnd')}</span>}
         </div>
@@ -80,19 +100,48 @@ function FilaServidor({ s, onAplicar }) {
           <option value="agency">{t('dashboard.ownersubs_v.agency')}</option>
         </select>
         {plan !== 'free' && (
-          <div className="flex items-center gap-1">
-            <input type="number" min="0" max="3650" value={dias} onChange={(e) => setDias(e.target.value)}
-              title={t('dashboard.ownersubs_v.subDays')}
-              className={`w-20 ${inputCls}`} />
-            <span className="text-xs text-muted">{t('dashboard.ownersubs_v.days')}<br />(0 = ∞)</span>
+          <div className="flex items-center gap-2">
+            {!siempre && (
+              <label className="flex items-center gap-1">
+                <input type="number" min="1" max="3650" step="1" value={dias} onChange={(e) => setDias(e.target.value)}
+                  aria-label={t('dashboard.ownersubs_v.subDays')} aria-invalid={!diasValen}
+                  className={`w-20 ${inputCls} ${diasValen ? '' : 'border-red-400'}`} />
+                <span className="text-xs text-muted">{t('dashboard.ownersubs_v.days')}</span>
+              </label>
+            )}
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs text-fg">
+              <input type="checkbox" checked={siempre} onChange={(e) => setSiempre(e.target.checked)} className="h-4 w-4 accent-[var(--accent-color)]" />
+              <InfinityIcon size={12} /> {t('dashboard.ownersubs_v.forever')}
+            </label>
           </div>
         )}
-        <button onClick={aplicar} disabled={cargando}
-          className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+        <button onClick={() => aplicar()} disabled={cargando}
+          className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-50">
           {cargando ? <Loader2 size={14} className="animate-spin" /> : ok ? <Check size={14} /> : null}
           {ok ? t('dashboard.ownersubs_v.done') : t('dashboard.ownersubs_v.apply')}
         </button>
       </div>
+
+      {/* Avisos de Stripe: lo que pasará con la suscripción si se cambia el plan a mano */}
+      {s.pagado && plan !== 'free' && plan !== s.plan && (
+        <p className="w-full text-xs text-amber-400 lg:basis-full">{t('dashboard.ownersubs_v.stripe.manual')}</p>
+      )}
+      {nota && <p className={`w-full text-xs font-semibold lg:basis-full ${nota.tipo === 'err' ? 'text-red-400' : 'text-amber-400'}`}>{nota.texto}</p>}
+      {pideStripe && (
+        <div role="alert" className="w-full rounded-2xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-fg lg:basis-full">
+          <p className="flex items-start gap-2"><AlertCircle size={16} className="mt-0.5 shrink-0 text-amber-400" /> {t(pideStripe === 'free' ? 'dashboard.ownersubs_v.stripe.aviso' : 'dashboard.ownersubs_v.stripe.avisoDias')}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={() => aplicar(true)} disabled={cargando}
+              className="flex items-center gap-1.5 rounded-xl bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+              {cargando && <Loader2 size={14} className="animate-spin" />} {t(pideStripe === 'free' ? 'dashboard.ownersubs_v.stripe.cancelar' : 'dashboard.ownersubs_v.stripe.cancelarDias')}
+            </button>
+            <button type="button" onClick={() => setPideStripe('')}
+              className="rounded-xl border border-line bg-bg px-3 py-2 text-sm font-semibold text-fg hover:bg-elevated">
+              {t('dashboard.ownersubs_v.stripe.no')}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -20,6 +20,12 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
   (móvil y escritorio) y una revisión del propio cambio (skill `code-review`).
 - Si se acaban los tokens a mitad, seguir donde se quedó al volver.
 
+## Revisión total con varios agentes (diciembre 2026)
+Hay (o hubo) una revisión con 4 agentes en el PC del dueño: Principal (el único que cambia código y despliega),
+Probador, Producto y Calidad (notas 1-10 por sección hasta que todo tenga 9+). Protocolo y prompts en
+`revision/README.md` y `revision/prompts/`; los informes van en la rama aparte **`revision-informes`** (la Pi no la
+despliega). Si trabajas en el código durante la revisión, mira `principal/estado.md` de esa rama para no pisar nada.
+
 ## Qué es cada parte
 - **Bot** (discord.js): `index.js`, `events/`, `slash/`, `comandos/`, `utils/`,
   `models/` (Mongoose 9, MongoDB). `deploy-commands.js` registra los slash.
@@ -50,7 +56,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por
   versión (`version` de `package.json`) al servidor `ANUNCIO_SERVIDOR` (por defecto
   «Tokyto»). Para que salga hay que subir la versión: `npm version X.Y.Z
-  --no-git-tag-version`. **Versión actual: 2.6.2.** El aviso lleva la lista de
+  --no-git-tag-version`. **Versión actual: 2.6.7.** El aviso lleva la lista de
   novedades de `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo (en
   pocas palabras y sin tecnicismos; si no hay entrada, sale el texto genérico o
   `ANUNCIO_MENSAJE`). Desde 1.8.0 cada novedad es `{ es, en, tab }`: también sale en
@@ -371,6 +377,57 @@ rutas de propietario exigen `req.staff.owner` (con la API key sola dan 403).
   móvil. Esos scripts vivían en el scratchpad de la sesión y no están en el repo.
 
 ## Historial reciente (PR a `feature/frontend-redesign`)
+- 2.6.7 **Revisión total, tanda 5** (test `test/revision-tanda5.test.js`): sin `window.confirm`/`alert` en el panel: `lib/preguntar.js` +
+  `Pregunta.jsx` (un test lo vigila); «Pro» en vez de «Premium»; Registros por categorías; bloques en 10 secciones más; música
+  (errores, volumen táctil, 24/7 al saltar); auto-respuestas por palabra entera; dinámicas a medias cerradas tras un reinicio
+  (estado interno); «Mi cuenta» sin mensaje repetido al cambiar de canal; actividad del staff sin invitados.
+- 2.6.6 **Revisión total, tanda 4** (test `test/revision-tanda4.test.js`): CSP propia (helmet; `'unsafe-inline'` solo en las
+  páginas del servidor de `CON_SCRIPT_PROPIO`; imágenes, medios y conexiones a cualquier https), copia de seguridad solo Pro
+  (`exigeProBackup`, sin datos de cobros), `utils/textosConfig.js` (largos de Discord al guardar textos), Guía de comandos desde el
+  catálogo, Diagnóstico de las funciones nuevas, mercado con precio mínimo y sin reventa a quien te compró en 7 días, referidos que
+  no repiten cuentas en 90 días, plan a mano 0-3650 días, anuncios únicos que reintentan a los 5 y 15 min, temporadas internas
+  (`siSeEncendieron`) y más vistas con bloques.
+- 2.6.5 **Revisión total, tanda 3** (5 ayudantes en paralelo; tests `test/revision-{areas,juegos2,comunidad,panel,cobros}.test.js`):
+  - **Áreas**: `utils/areasConfig.js` (área de cada ajuste; la usan textos/comportamiento, «Deshacer» y el historial) e
+    `utils/importarConfig.js` (`sanearImportacion`: importar/copiar exige el área de cada sección, recorta oro con `TOPES_ORO`,
+    límites Free, webhooks https públicos; lo saltado va en `omitidas`). Siempre cuenta el servidor del recurso
+    (`servidoresAComprobar`), no solo el que manda el navegador. Fondo de la tarjeta de nivel: solo `/uploads/` o https
+    pública (`fondoTarjetaValido`, descarga con `redSegura.pedirSeguro`).
+  - **Cobros** (CAL-0008/0009/0027): con suscripción viva, cambiar de plan va por `POST /api/billing/cambiar-plan` (portal de
+    Stripe; sin portal, solo bajadas en el mismo periodo); plan de por vida → la suscripción deja de renovarse; suscripción
+    repetida de <1 día → se cancela y se devuelve (idempotente); quitar/dar plan a mano cancela Stripe (`sokyoAnulada`).
+    Referidos: solo personas con cuentas de ≥30 días, 2 premios de Premium al mes (el resto, oro). **En Stripe**: activar
+    «Cambiar de plan» en el portal con los 4 precios.
+  - **Moderación**: `revocarSancion` no da por hecho lo que Discord rechaza; `permisoQueFalta` antes de sancionar; el autorol no
+    da el rol de acceso con la verificación encendida (`autoRolesSinAcceso`). Confesiones sin revisar si falla el canal de
+    revisión; en el canal se borran en bloque (`bulkDelete`) para no dejar el autor en la auditoría. Sorteos: `ganadoresAnteriores`.
+    Anuncios: `fallido`/`error` y lista aparte. Directorio sin servidores NSFW. `esEmojiValido` (utils/embeds.js).
+  - **Juegos**: `Clan.entradas` (48 h para cobrar), temporadas nuevas al encender (`alEncender`), votos de la mascota atómicos,
+    sobres del pase → cofres sin anime, rendirse antes de la ronda 3 no paga, precios máximos en el mercado y 3 compras/día
+    a la misma persona.
+  - **Panel**: `text-on-brand` en vez de `text-white` sobre `bg-brand` (un test lo vigila), interruptores con nombre,
+    `Avatar` con iniciales, plan «cargando» nunca es Free, `/api/mis-permisos` → `admin`, nombres del historial completos.
+- 2.6.4 **Revisión total, tanda 2: los graves de Calidad** (tests `test/revision-{seguridad,canales,juegos,autoguardado}.test.js`):
+  - **Rutas sensibles a mayúsculas**: `app.set('case sensitive routing', true)`, `{ caseSensitive: true }` en TODO `express.Router()` (un
+    test lo exige) y 404 si el primer tramo tras `/api` lleva mayúsculas (`mayusculasEnRuta`). Archivos subidos: `rutaSubida` (utils/embeds.js).
+  - `rolStaffId` (rol de soporte, da entrada al panel): solo admins, sin @everyone/gestionados, alerta, no se deshace ni se importa.
+    `automod.cuentasNuevas.asignarRolId` en `rolesQueDaElBot` y con `errorRolPeligroso`. Reportes: `reportesParaPanel` en toda respuesta.
+  - Canales: `cambiosDePermisos` + `comprobarPersona` (api/routes/canales.js): sin «Gestionar roles» no se tocan permisos; nadie da
+    (ni deja de denegar) un permiso que no tiene en ese canal (`codigo` persona_sin_gestionar_roles / permisos_persona / no_miembro).
+  - Casino: `topeVuelta`/`vueltaDe`/`VUELTA_MAX` (utils/casinoNucleo.js; copia `VUELTA_MAX` en lib/casino.js): RTP con vuelta ≤ 99 %,
+    0 en juegos de grupo. Cuidados sin efecto («espera», «contento», «lleno») no cuentan nada. Granja: XP del pase solo con ≥1 h (`HORAS_PASE`).
+  - Autoguardado: `lib/origenCambio.js` (`esCambioDelServidor`) decide si un cambio es de la persona o del servidor.
+- 2.6.3 **Revisión total, tanda 1** (informes en la rama `revision-informes`; tests en `test/revision-web.test.js`):
+  - `scripts/demo-panel/demo.js`: la API y el panel de verdad con el Discord simulado, MongoDB local y sesiones de staff de
+    prueba (dueño, propietario del bot, moderador). Servidor de ejemplo Pro lleno de datos. Ver su `README.md`.
+  - Pro ya no promete «el bot con tu marca» (web, `/premium`, «Mi plan»): el perfil del bot es solo de propietarios (2.5.3).
+  - **Novedades internas**: `{ interna: true, … }` en `utils/novedades.js` (perfil del bot, servidor de pruebas): salen en el
+    aviso a Tokyto pero no en `/novedades` ni en la ventana del panel (`novedadesDe` las quita; versiones vacías se saltan).
+    `/novedades` convierte `**negrita**` y `` `código` `` (`markdownLigero` en `utils/paginasEstado.js`).
+  - Landing: `landing.map.items` tiene todas las secciones (un test lo compara con `navConfig`) y el mapa no enseña `soloOwner`;
+    «Ayuda» (`/ayuda`, `?lang=en`) en la barra y el pie; «Servidores» solo en el menú desplegable.
+  - Panel en su idioma: error de conexión (`dashboard.errorConexion`), confirmaciones de tickets, fechas con `i18n.language`,
+    estado del ticket (`tickets_v.estado`), plantillas de paneles de roles y voz temporal, etiquetas (`dashboard.comun`).
 - 2.6.0 **Orden en todo el panel** (lo pidió el dueño: «que se vea de un vistazo todo lo que ofrece cada función»):
   - **«En esta sección»** (`DeUnVistazo.jsx`, montado en `Dashboard.jsx` encima de la vista): fichas con TODAS las partes de
     la sección y su estado; pulsar una la abre y baja hasta ella. Sale de los `<Plegable>` de la vista (se apuntan en

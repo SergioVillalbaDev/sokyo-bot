@@ -294,6 +294,11 @@ module.exports = {
         }
 
         // --- COMUNIDAD: votos, participaciones y presentaciones ---
+        // CAL-0111: botón de una trivia que nadie escucha ya (el bot se reinició mientras estaba abierta).
+        if (interaction.isButton() && interaction.customId.startsWith('trivia_ans:')) {
+            await require('../utils/dinamicas.js').manejarTriviaSinDueno(interaction); // si sigue viva, la atiende su colector
+            return;
+        }
         if (interaction.isButton() && interaction.customId.startsWith('enc_vote:')) {
             return require('../utils/comunidad.js').manejarVotoEncuesta(interaction);
         }

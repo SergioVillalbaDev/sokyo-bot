@@ -151,7 +151,7 @@ export default function VerificacionView({ dash }) {
   const rolAcceso = esAB ? e.rolVerificadoId : v.rolVerificadoId;
   // Opciones de la entrada (requisitos, normas, captcha, al verificarse…): un solo estado y guardado.
   const op = useOpcionesEntrada(dash, modo, rolAcceso);
-  const abBloqueado = esAB && !esPremium;
+  const abBloqueado = esAB && esPremium === false;
   // El panel de la doble bienvenida sin embed propio: se enseña el de siempre para editarlo.
   const embedPanel = e.panel.embed || { ...EMBED_VACIO, titulo: t('dashboard.dobleBienv.panelDefTitle'), descripcion: t('dashboard.dobleBienv.panelDefDesc'), color: e.varianteB.color || '#5865F2' };
 
@@ -413,7 +413,7 @@ export default function VerificacionView({ dash }) {
       {!abBloqueado && (
         <div data-help="verif-acciones" className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={guardar} disabled={guardando || !configServidor}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
             <Save size={16} /> {guardando ? t('dashboard.verif_v.saving') : t('dashboard.verif_v.save')}
           </button>
           <EstadoAutoguardado estado={autoguardado} />

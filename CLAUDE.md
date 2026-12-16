@@ -15,6 +15,11 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - Si se acaban los tokens a mitad, seguir donde se quedó al volver.
 
 
+## Revisión total con varios agentes (diciembre 2026)
+Hay (o hubo) una revisión con 4 agentes en el PC del dueño: Principal (el único que cambia código y despliega), Probador,
+Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; informes en la rama aparte `revision-informes`
+(la Pi no la despliega); si tocas código durante la revisión, mira `principal/estado.md` de esa rama.
+
 ## Qué es cada parte
 - **Bot** (discord.js): `index.js`, `events/`, `slash/`, `comandos/`, `utils/`, `models/` (Mongoose 9, MongoDB).
   `deploy-commands.js` registra los slash.
@@ -41,7 +46,7 @@ Mantenlo al día cuando cambie algo de lo que pone aquí.
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.6.2.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.6.7.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.

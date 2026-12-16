@@ -8,7 +8,8 @@ const Sancion = require('../models/Sancion.js');
 const SNOWFLAKE = /^\d{17,20}$/;
 
 // Junta las cifras por persona (pura: la prueban los tests).
-// `tickets`: [{ canalId, creadorId, asignadoA, estado, fechaCreacion, valoracionCSAT }]
+// `tickets`: [{ canalId, creadorId, asignadoA, estado, fechaCreacion, valoracionCSAT, participantes }]
+// CAL-0104: los invitados al ticket (participantes con rol «Invitado») son del lado de quien lo abrió: no cuentan como staff.
 // `mensajes`: [{ ticketId, usuarioId, fecha }] ordenados por fecha.
 // `sanciones`: [{ moderadorId, accion }]
 function resumir({ tickets = [], mensajes = [], sanciones = [] }) {
@@ -18,6 +19,7 @@ function resumir({ tickets = [], mensajes = [], sanciones = [] }) {
         return porId.get(id);
     };
     const porTicket = new Map(tickets.map((t) => [t.canalId, t]));
+    const delUsuario = (t, id) => id === t.creadorId || (t.participantes || []).some((p) => p && p.id === id && p.rol === 'Invitado');
     const yaRespondido = new Set();
     for (const t of tickets) {
         if (!t.asignadoA || !SNOWFLAKE.test(t.asignadoA)) continue;
@@ -28,7 +30,7 @@ function resumir({ tickets = [], mensajes = [], sanciones = [] }) {
     }
     for (const m of mensajes) {
         const t = porTicket.get(m.ticketId);
-        if (!t || !SNOWFLAKE.test(m.usuarioId) || m.usuarioId === t.creadorId) continue;
+        if (!t || !SNOWFLAKE.test(m.usuarioId) || delUsuario(t, m.usuarioId)) continue;
         const p = de(m.usuarioId);
         p.mensajes++;
         // La primera respuesta de alguien que no es quien abrió el ticket.
@@ -62,7 +64,7 @@ function resumir({ tickets = [], mensajes = [], sanciones = [] }) {
 async function calcular(guild, dias = 30) {
     const desde = new Date(Date.now() - dias * 24 * 3600 * 1000);
     const tickets = await Ticket.find({ guildId: guild.id, fechaCreacion: { $gte: desde } })
-        .select('canalId creadorId asignadoA estado fechaCreacion valoracionCSAT').limit(5000).lean();
+        .select('canalId creadorId asignadoA estado fechaCreacion valoracionCSAT participantes').limit(5000).lean();
     const mensajes = tickets.length
         ? await Mensaje.find({ ticketId: { $in: tickets.map((t) => t.canalId) } }).select('ticketId usuarioId fecha').sort({ fecha: 1 }).limit(50000).lean()
         : [];
@@ -83,8 +85,9 @@ async function calcular(guild, dias = 30) {
         });
     }
     // Tickets en los que nadie del staff ha escrito (una sola pasada por los mensajes).
-    const creador = new Map(tickets.map((t) => [t.canalId, t.creadorId]));
-    const respondidos = new Set(mensajes.filter((m) => SNOWFLAKE.test(m.usuarioId) && m.usuarioId !== creador.get(m.ticketId)).map((m) => m.ticketId));
+    const porCanal = new Map(tickets.map((t) => [t.canalId, t]));
+    const esUsuario = (t, id) => !t || id === t.creadorId || (t.participantes || []).some((p) => p && p.id === id && p.rol === 'Invitado');
+    const respondidos = new Set(mensajes.filter((m) => SNOWFLAKE.test(m.usuarioId) && !esUsuario(porCanal.get(m.ticketId), m.usuarioId)).map((m) => m.ticketId));
     const sinRespuesta = tickets.length - respondidos.size;
     return {
         dias,

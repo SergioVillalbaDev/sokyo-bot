@@ -61,11 +61,12 @@ const MAX_GENERADORES = 3; // tope global de canales generadores por servidor
 
 // Plantillas de generador (función Pro): rellenan los ajustes de un generador nuevo.
 const PLANTILLAS = [
-  { id: 'gaming', label: '🎮 Gaming', nombre: '🎮 {user}’s room', limite: 5, bitrate: 96 },
-  { id: 'estudio', label: '📚 Estudio', nombre: '📚 {user} studying', limite: 4, bitrate: 64 },
-  { id: 'musica', label: '🎵 Música', nombre: '🎵 {user}', limite: 0, bitrate: 128 },
-  { id: 'privada', label: '🔒 Privada', nombre: '🔒 {user}’s room', limite: 2, bitrate: 64, bloqueadoPorDefecto: true, ocultoPorDefecto: true },
-  { id: 'chill', label: '🛋️ Chill', nombre: '🛋️ {user}', limite: 0, bitrate: 64 },
+  // El nombre de la sala sale del idioma del panel (dashboard.voztemporal_v.templateNames.<id>).
+  { id: 'gaming', limite: 5, bitrate: 96 },
+  { id: 'estudio', limite: 4, bitrate: 64 },
+  { id: 'musica', limite: 0, bitrate: 128 },
+  { id: 'privada', limite: 2, bitrate: 64, bloqueadoPorDefecto: true, ocultoPorDefecto: true },
+  { id: 'chill', limite: 0, bitrate: 64 },
 ];
 
 // Etiqueta "Pro" reutilizable.
@@ -131,7 +132,8 @@ export default function VozTemporalView({ dash }) {
   const addGenPlantilla = (id) => {
     const p = PLANTILLAS.find((x) => x.id === id);
     if (!p) return;
-    const { nombre, limite, bitrate, bloqueadoPorDefecto, ocultoPorDefecto } = p;
+    const nombre = t(`dashboard.voztemporal_v.templateNames.${p.id}`);
+    const { limite, bitrate, bloqueadoPorDefecto, ocultoPorDefecto } = p;
     const campos = { nombre, limite, bitrate, bloqueadoPorDefecto: !!bloqueadoPorDefecto, ocultoPorDefecto: !!ocultoPorDefecto };
     setGuardado(false);
     setF((s) => (s.generadores.length >= MAX_GENERADORES ? s : { ...s, generadores: [...s.generadores, { ...GEN_DEF, ...campos }] }));
@@ -228,7 +230,7 @@ export default function VozTemporalView({ dash }) {
                 <option value="">{esPremium ? t('dashboard.voztemporal_v.fromTemplate') : t('dashboard.voztemporal_v.templatesProOpt')}</option>
                 {esPremium && PLANTILLAS.map((p) => <option key={p.id} value={p.id}>{t(`dashboard.voztemporal_v.templates.${p.id}`)}</option>)}
               </select>
-              {!esPremium && <ProTag />}
+              {esPremium === false && <ProTag />}
             </div>
             <button onClick={addGen} disabled={f.generadores.length >= MAX_GENERADORES}
               className="flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-1.5 text-sm font-semibold text-fg hover:bg-elevated disabled:opacity-40">
@@ -314,7 +316,7 @@ export default function VozTemporalView({ dash }) {
           <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-fg">
             <Sparkles size={15} /> {t('dashboard.voztemporal_v.panelCustom')} <ProTag />
           </div>
-          {!esPremium && (
+          {esPremium === false && (
             <p className="mb-3 text-xs text-muted">{t('dashboard.voztemporal_v.panelCustomFree')}</p>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -356,7 +358,7 @@ export default function VozTemporalView({ dash }) {
               </div>
               <EstadoSubida sub={sub} className="mt-1.5" />
               {f.panelImagen && (
-                <img src={f.panelImagen.startsWith('/uploads/') ? `${API_URL}${f.panelImagen}` : f.panelImagen} alt="preview"
+                <img src={f.panelImagen.startsWith('/uploads/') ? `${API_URL}${f.panelImagen}` : f.panelImagen} alt={t('dashboard.comun.vistaPrevia')}
                   className="mt-2 max-h-40 w-auto rounded-xl border border-line object-contain"
                   onError={(ev) => { ev.currentTarget.style.display = 'none'; }} />
               )}
@@ -371,7 +373,7 @@ export default function VozTemporalView({ dash }) {
         </Ajuste>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button onClick={publicar} disabled={publicando || !f.panelCanalId}
-            className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40">
+            className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-40">
             <Send size={16} /> {publicando ? t('dashboard.voztemporal_v.publishing') : t('dashboard.voztemporal_v.publishPanel')}
           </button>
           <span className="text-xs text-muted">{t('dashboard.voztemporal_v.publishHint')}</span>
@@ -423,7 +425,7 @@ export default function VozTemporalView({ dash }) {
       <div className="flex flex-wrap items-center justify-end gap-3">
         <EstadoAutoguardado estado={estadoGuardado} />
         <button onClick={guardar} disabled={guardando}
-          className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+          className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-50">
           {guardado ? <Check size={16} /> : <Save size={16} />}
           {guardando ? t('dashboard.voztemporal_v.saving') : guardado ? t('dashboard.voztemporal_v.saved') : t('dashboard.voztemporal_v.saveChanges')}
         </button>

@@ -290,7 +290,7 @@ export default function InstalacionGuiada({ guildId, canales = [], roles = [], o
     );
   } else {
     const frases = [
-      t('dashboard.guia.res.idioma', { idioma: es ? 'español' : 'English' }),
+      t('dashboard.guia.res.idioma', { idioma: t(`dashboard.idiomaBot.nombres.${es ? 'es' : 'en'}`) }),
       ...necesarios.map((c) => t(`dashboard.guia.res.${c.clave}`, { canal: donde[c.clave] && donde[c.clave] !== 'auto' ? `#${(canales.find((x) => x.id === donde[c.clave])?.nombre) || ''}` : `#${nombreCanal(c)}` })),
       ...modulos.filter((m) => ['automod', 'niveles', 'contadores', 'bromas', 'clanes', 'liga', 'tienda'].includes(m)).map((m) => t(`dashboard.guia.res.m_${m}`)),
       rolStaffId ? t('dashboard.guia.res.staff', { rol: roles.find((r) => r.id === rolStaffId)?.nombre || '' }) : null,

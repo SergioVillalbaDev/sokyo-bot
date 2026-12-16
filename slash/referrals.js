@@ -30,8 +30,8 @@ module.exports = {
             const r = await referidos.canjear(interaction.guild, interaction.member, interaction.options.getString('code'));
             if (r.error) return interaction.reply({ content: `❌ ${referidos.textoError(idioma, r.error)}`, flags: 64 });
             return interaction.reply({ content: t(idioma,
-                `✅ ¡Hecho! Si Sokyo sigue aquí dentro de ${referidos.DIAS_ESPERA} días y el servidor tiene al menos ${referidos.MIEMBROS_MIN} miembros, <@${r.referidorId}> recibirá su premio.`,
-                `✅ Done! If Sokyo is still here in ${referidos.DIAS_ESPERA} days and the server has at least ${referidos.MIEMBROS_MIN} members, <@${r.referidorId}> will get their reward.`),
+                `✅ ¡Hecho! Si Sokyo sigue aquí dentro de ${referidos.DIAS_ESPERA} días y el servidor tiene al menos ${referidos.MIEMBROS_MIN} personas (sin contar bots) con cuentas de ${referidos.DIAS_CUENTA} días o más, <@${r.referidorId}> recibirá su premio.`,
+                `✅ Done! If Sokyo is still here in ${referidos.DIAS_ESPERA} days and the server has at least ${referidos.MIEMBROS_MIN} people (bots don’t count) with accounts ${referidos.DIAS_CUENTA}+ days old, <@${r.referidorId}> will get their reward.`),
             allowedMentions: { parse: [] } });
         }
 
@@ -53,8 +53,11 @@ module.exports = {
                 t(idioma, `Tu código: **\`${r.codigo}\`**`, `Your code: **\`${r.codigo}\`**`),
                 '',
                 t(idioma,
-                    `Cuando alguien añada Sokyo a su servidor, que use \`/referidos canjear ${r.codigo}\` allí. Si a los ${referidos.DIAS_ESPERA} días el bot sigue y el servidor tiene ${referidos.MIEMBROS_MIN}+ miembros, ganas **${referidos.DIAS_PREMIUM} días de Premium**.`,
-                    `When someone adds Sokyo to their server, have them use \`/referrals redeem ${r.codigo}\` there. If after ${referidos.DIAS_ESPERA} days the bot is still there and the server has ${referidos.MIEMBROS_MIN}+ members, you get **${referidos.DIAS_PREMIUM} days of Premium**.`),
+                    `Cuando alguien añada Sokyo a su servidor, que use \`/referidos canjear ${r.codigo}\` allí. Si a los ${referidos.DIAS_ESPERA} días el bot sigue y el servidor tiene ${referidos.MIEMBROS_MIN}+ personas (los bots no cuentan) con cuentas de ${referidos.DIAS_CUENTA} días o más, ganas **${referidos.DIAS_PREMIUM} días de Premium**.`,
+                    `When someone adds Sokyo to their server, have them use \`/referrals redeem ${r.codigo}\` there. If after ${referidos.DIAS_ESPERA} days the bot is still there and the server has ${referidos.MIEMBROS_MIN}+ people (bots don’t count) with accounts ${referidos.DIAS_CUENTA}+ days old, you get **${referidos.DIAS_PREMIUM} days of Premium**.`),
+                t(idioma,
+                    `📏 Reglas: el dueño de ese servidor tiene que tener una cuenta de ${referidos.DIAS_CUENTA}+ días, y puedes ganar días de Premium como mucho ${referidos.MAX_PREMIUM_30D} veces al mes (las demás recomendaciones te dan ${referidos.ORO_EN_VEZ} de oro).`,
+                    `📏 Rules: that server’s owner needs an account ${referidos.DIAS_CUENTA}+ days old, and you can earn Premium days at most ${referidos.MAX_PREMIUM_30D} times a month (other referrals give you ${referidos.ORO_EN_VEZ} gold).`),
                 destino
                     ? t(idioma, `Los días van a **${destino.name}**.`, `The days go to **${destino.name}**.`)
                     : t(idioma, `⚠️ Aún no has elegido servidor: usa \`/referidos destino\` en el tuyo (si no, te damos ${referidos.ORO_EN_VEZ} de oro).`, `⚠️ You haven’t picked a server: use \`/referrals destination\` in yours (otherwise you get ${referidos.ORO_EN_VEZ} gold).`),

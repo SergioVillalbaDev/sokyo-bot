@@ -230,6 +230,13 @@ async function publicarPanelCuenta(canal, cfg) {
         if (mensaje) { await mensaje.edit({ content: null, ...contenido, attachments: [] }); actualizado = true; }
     }
     if (!mensaje) mensaje = await canal.send(contenido);
+    // CAL-0112: si estaba publicado en OTRO canal, el de allí se borra (si no, quedaban dos con el botón).
+    let anteriorBorrado = false;
+    if (previo && previo.mensajeId && previo.canalId && previo.canalId !== canal.id) {
+        const viejo = canal.guild.channels?.cache?.get(previo.canalId);
+        const msgViejo = viejo?.messages ? await viejo.messages.fetch(previo.mensajeId).catch(() => null) : null;
+        if (msgViejo && msgViejo.author?.id === canal.client?.user?.id) anteriorBorrado = await msgViejo.delete().then(() => true).catch(() => false);
+    }
     // Solo dónde está publicado: lo personalizado (texto, embed, botones) se queda.
     await ServidorConfig.updateOne(
         { guildId: canal.guild.id },
@@ -237,7 +244,7 @@ async function publicarPanelCuenta(canal, cfg) {
         { upsert: true },
     );
     invalidateConfig(canal.guild.id);
-    return { mensaje, actualizado };
+    return { mensaje, actualizado, anteriorBorrado };
 }
 
 module.exports = {

@@ -12,6 +12,7 @@ import { cn } from '../../../lib/cn';
 import { AplicarModal } from './CentroMandoView';
 import FichaRapida from '../FichaRapida';
 import { OpcionCrear } from '../CrearAlVuelo';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card shadow-soft';
 const FILTROS = ['todos', 'personas', 'nuevos', 'aislados', 'bots'];
@@ -385,7 +386,7 @@ function Baneados({ guildId }) {
   useEffect(() => { cargar(); }, [cargar]);
 
   const quitar = async (b) => {
-    if (!window.confirm(t('dashboard.miembros_v.confirmUnban', { name: b.displayName }))) return;
+    if (!await preguntar(t('dashboard.miembros_v.confirmUnban', { name: b.displayName }))) return;
     setQuitando(b.id); setError('');
     try {
       const res = await apiFetch(`/api/servidor/baneos/${b.id}?guildId=${guildId}`, { method: 'DELETE' });

@@ -131,7 +131,10 @@ function embedClasificacion(top, idioma, { mio = null, titulo = null } = {}) {
         e.addFields({
             name: t(idioma, '📍 Vuestro servidor', '📍 Your server'),
             value: [
-                t(idioma, `**${mio.posicion}.º** con **${fmt(mio.puntos)}** puntos · ${d.emoji} ${d.es}`, `**#${mio.posicion}** with **${fmt(mio.puntos)}** points · ${d.emoji} ${d.en}`),
+                // 2.6.5 (CAL-0070): sin puntos no hay puesto (antes salía «1.º con 0 puntos» si nadie tenía).
+                mio.puntos > 0
+                    ? t(idioma, `**${mio.posicion}.º** con **${fmt(mio.puntos)}** puntos · ${d.emoji} ${d.es}`, `**#${mio.posicion}** with **${fmt(mio.puntos)}** points · ${d.emoji} ${d.en}`)
+                    : t(idioma, `Aún sin puntos este mes · ${d.emoji} ${d.es}`, `No points yet this month · ${d.emoji} ${d.en}`),
                 sig ? t(idioma, `Faltan ${fmt(sig.desde - mio.puntos)} para ${sig.emoji} ${sig.es}`, `${fmt(sig.desde - mio.puntos)} to go for ${sig.emoji} ${sig.en}`) : '',
                 mio.doc ? t(idioma, `🗳️ Votos ${fmt(mio.doc.votos)} · 🚀 Impulsos ${fmt(mio.doc.impulsos)} · ⚔️ Combates ${fmt(mio.doc.combates)}`, `🗳️ Votes ${fmt(mio.doc.votos)} · 🚀 Boosts ${fmt(mio.doc.impulsos)} · ⚔️ Battles ${fmt(mio.doc.combates)}`) : '',
             ].filter(Boolean).join('\n'),
@@ -152,10 +155,17 @@ async function canalLiga(client, cfg) {
 // ---------------------------------------------------------------------------
 // Cierre del mes
 // ---------------------------------------------------------------------------
+// «noviembre de 2026» / «November 2026» en vez de «2026-11».
+function nombreMes(mes, idioma) {
+    const d = new Date(`${mes}-01T00:00:00Z`);
+    if (Number.isNaN(d.getTime())) return mes;
+    return d.toLocaleDateString(t(idioma, 'es-ES', 'en-US'), { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
 async function cerrarMes(client, ahora = new Date()) {
-    const mes = mesAnterior(ahora);
-    const participantes = await LigaServidor.find({ mes, puntos: { $gt: 0 } }).sort({ puntos: -1 }).lean();
-    try { await LigaMes.create({ mes, podio: participantes.slice(0, 3).map((x) => x.guildId) }); } catch { return false; } // ya cerrado
+    const mesCerrado = mesAnterior(ahora);
+    const participantes = await LigaServidor.find({ mes: mesCerrado, puntos: { $gt: 0 } }).sort({ puntos: -1 }).lean();
+    try { await LigaMes.create({ mes: mesCerrado, podio: participantes.slice(0, 3).map((x) => x.guildId) }); } catch { return false; } // ya cerrado
     if (!participantes.length) return true;
     const hasta = finDeMes(ahora);
     await LigaServidor.bulkWrite(participantes.map((x, i) => ({
@@ -170,6 +180,7 @@ async function cerrarMes(client, ahora = new Date()) {
         if (!canal) continue;
         const mio = posiciones.get(cfg.guildId);
         const d = mio ? divisionDe(mio.puntos) : null;
+        const mes = nombreMes(mesCerrado, cfg);
         const texto = mio
             ? (mio.posicion <= 3
                 ? t(cfg, `🏁 **¡La Liga de ${mes} ha terminado y estáis en el podio: ${MEDALLAS[mio.posicion - 1]} ${mio.posicion}.º!** Saldréis destacados todo este mes en el directorio de servidores y en la Red Sokyo. ¡Enhorabuena!`, `🏁 **The ${mes} League is over and you made the podium: ${MEDALLAS[mio.posicion - 1]} #${mio.posicion}!** You’ll be featured all month in the server directory and the Sokyo Network. Congrats!`)
@@ -218,7 +229,8 @@ async function prepararCombates(client, ahora = new Date()) {
     try { await LigaMes.create({ mes: `combates:${dia}` }); } catch { return 0; } // ya preparados hoy
     const cfgs = await ServidorConfig.find({ guildId: { $nin: require('./servidorPruebas.js').lista() }, 'liga.activo': true, 'liga.combates': { $ne: false } }).select('guildId idioma liga mascota').lean();
     const porGuild = new Map(cfgs.map((c) => [c.guildId, c]));
-    const mascotas = await Mascota.find({ guildId: { $in: cfgs.map((c) => c.guildId) }, estado: 'viva', hibernando: { $ne: true } }).lean();
+    // 2.6.5 (CAL-0071): solo pelean las mascotas encendidas (con la mascota apagada no se anuncia ni se juega nada).
+    const mascotas = await Mascota.find({ guildId: { $in: cfgs.filter((c) => c.mascota?.activo).map((c) => c.guildId) }, estado: 'viva', hibernando: { $ne: true } }).lean();
     const lista = mascotas.filter((m) => client.guilds.cache.has(m.guildId)).map((m) => ({ guildId: m.guildId, poder: N.poderDe(m), m }));
     const hora = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate(), HORA_COMBATE));
     const lado = (x) => ({ guildId: x.guildId, nombre: x.m.nombre, especie: x.m.especie, nivel: x.m.nivel, poder: x.poder, animos: [], stats: x.m.stats || {}, accesorio: x.m.accesorio || null });
@@ -407,6 +419,7 @@ async function estado(client, guildId) {
 }
 
 module.exports = {
+    nombreMes,
     DIVISIONES, PUNTOS_VOTO, ORO_POR_PUNTO, TOPE_ORO_DIA, PUNTOS_VICTORIA, PUNTOS_DERROTA, HORA_ANUNCIO, HORA_COMBATE,
     divisionDe, siguienteDivision, mesAnterior, finDeMes, sumarPuntos, alVotar, impulsar, posicionDe, clasificacion,
     destacados, embedClasificacion, cerrarMes, prepararCombates, animar, votarTactica, textoTacticas, resolverCombates, barrerLiga, estado, anuncioCombate,

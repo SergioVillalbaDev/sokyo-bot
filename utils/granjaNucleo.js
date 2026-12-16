@@ -12,6 +12,9 @@ const P = require('./compisNucleo.js');
 
 const HORA = 3600000;
 const TOPE_H = 12;
+// Revisión CAL-0036: recoger solo cuenta para el pase y la misión semanal si había al menos esto de producción
+// (si no, recoger cada pocos minutos daba XP sin tope). Como mucho cuenta una vez por hora: 24 al día.
+const HORAS_PASE = 1;
 const HUECOS_BASE = 3;
 // Oro por hora de una mascota de 1 ★, nivel 0 y bien cuidada (factor 1).
 const PRODUCCION = { comun: 3, rara: 5, epica: 8, legendaria: 13, mitica: 20, divina: 35 };
@@ -124,7 +127,7 @@ function avanzarSemana(sem0, accion, semana, n = 1) {
 }
 
 module.exports = {
-    TOPE_H, HUECOS_BASE, PRODUCCION, POR_ESTRELLA, POR_NIVEL, HITOS, MISIONES_SEMANA, PREMIO_SEMANA, PREMIO_SEMANA_TODAS,
+    TOPE_H, HORAS_PASE, HUECOS_BASE, PRODUCCION, POR_ESTRELLA, POR_NIVEL, HITOS, MISIONES_SEMANA, PREMIO_SEMANA, PREMIO_SEMANA_TODAS,
     factorCuidado, produccion, distintas, TOTAL, nHito, huecos, hitosNuevos, siguienteHito, porRareza, trabajando, acumulado,
     semanaDe, avanzarSemana,
 };

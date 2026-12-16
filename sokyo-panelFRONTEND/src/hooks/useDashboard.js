@@ -12,6 +12,8 @@ import { apiFetch, API_URL, procesarRespuesta, getStaffSession } from '../lib/ap
 import { isValidTheme, isPremiumTheme } from '../lib/themes';
 import { temaEfectivo, suscribirAspecto } from '../lib/aspecto';
 import { marcarEco } from './useDesdeServidor';
+import { tabConocida } from '../components/dashboard/navConfig';
+import { preguntar } from '../lib/preguntar';
 
 // Siempre la misma lista vacía: una nueva en cada render haría que la campana se recalculara sin parar.
 const SIN_PENDIENTES = [];
@@ -28,7 +30,8 @@ export function useDashboard() {
   const idiomaPanel = i18nPanel.language;
   const [activeTab, setActiveTab] = useState(() => {
     const enUrl = window.location.hash.match(/^#dashboard\/([\w-]+)/);
-    return (enUrl && enUrl[1]) || sessionStorage.getItem('sokyoPestanaTrasLogin') || 'inicio';
+    const pedida = (enUrl && enUrl[1]) || sessionStorage.getItem('sokyoPestanaTrasLogin') || 'inicio';
+    return tabConocida(pedida) ? pedida : 'inicio';
   });
   useEffect(() => { sessionStorage.removeItem('sokyoPestanaTrasLogin'); }, []);
 
@@ -157,6 +160,8 @@ export function useDashboard() {
 
   // Secciones del panel que el usuario actual puede ver (según su rol en el servidor).
   const [misPermisos, setMisPermisos] = useState(null);
+  // ¿Administrador de este servidor? (lo que pide exigeAdmin: instalación guiada, «Activar»). null = no se sabe.
+  const [esAdmin, setEsAdmin] = useState(null);
   // «Ver el panel como…» (1.13.0): el menú y las secciones se ven con los permisos de otra
   // persona. Solo cambia lo que se ve: la API sigue usando los permisos reales de quien mira.
   const [verComo, setVerComo] = useState(null); // { nombre, avatar, areas }
@@ -204,7 +209,9 @@ export function useDashboard() {
       setErrorConexion(err.message);
       return;
     }
-    setErrorConexion(`Couldn’t connect to the API at ${API_URL} — ${err.message}`);
+    // La dirección y el código, solo en la consola (con el error de arriba); en el panel, un texto normal.
+    console.error(`API: ${API_URL} — ${err?.message}`);
+    setErrorConexion(i18nPanel.t('dashboard.errorConexion'));
   };
 
   const cargarUso = () => apiFetch(`/api/stats/uso${gp()}`).then(procesarRespuesta).then((datos) => {
@@ -573,33 +580,34 @@ export function useDashboard() {
 
   // SOLO PROPIETARIO (OWNER_IDS): cambia el plan del servidor seleccionado.
   // El backend rechaza a cualquiera que no sea owner (403).
-  const ownerCambiarPlan = async (plan) => {
-    if (!gidActivo()) return false;
+  // Revisión (CAL-0027): devuelve { ok, aviso, codigo, error }. Si el servidor paga en Stripe, la API responde 409
+  // (`codigo` suscripcion_stripe / suscripcion_stripe_dias) hasta que se confirme con `cancelarStripe`.
+  const pedirPlanOwner = async (body) => {
     try {
       const res = await apiFetch('/api/owner/premium', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guildId: gidActivo(), plan }),
+        body: JSON.stringify(body),
       });
-      const data = await res.json();
-      if (data.success && data.config) { setConfigServidor(marcarEco(data.config)); return true; }
-    } catch (error) { console.error('Error cambiando plan (owner):', error); }
-    return false;
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) return { ok: true, aviso: data.aviso || '', config: data.config || null };
+      return { ok: false, codigo: data.codigo || '', error: data.error || '' };
+    } catch (error) { console.error('Error cambiando plan (owner):', error); return { ok: false, error: '' }; }
+  };
+  const ownerCambiarPlan = async (plan, { cancelarStripe = false } = {}) => {
+    if (!gidActivo()) return { ok: false, error: '' };
+    const r = await pedirPlanOwner({ guildId: gidActivo(), plan, ...(cancelarStripe ? { cancelarStripe: true } : {}) });
+    if (r.ok && r.config) setConfigServidor(marcarEco(r.config));
+    return r;
   };
 
   // (Owner) Lista de todos los servidores con su suscripción.
   const cargarOwnerServidores = () => apiFetch('/api/owner/servidores').then(procesarRespuesta).then((datos) => setOwnerServidores(Array.isArray(datos) ? datos : [])).catch(reportarError('cargando suscripciones'));
 
   // (Owner) Cambia el plan de CUALQUIER servidor con duración opcional (días; 0 = de por vida).
-  const ownerSetPlan = async (targetGuildId, plan, dias = 0) => {
-    try {
-      const res = await apiFetch('/api/owner/premium', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guildId: targetGuildId, plan, dias }),
-      });
-      const data = await res.json();
-      if (data.success) { await cargarOwnerServidores(); return true; }
-      return false;
-    } catch (error) { console.error('Error ownerSetPlan:', error); return false; }
+  const ownerSetPlan = async (targetGuildId, plan, dias = 0, { cancelarStripe = false } = {}) => {
+    const r = await pedirPlanOwner({ guildId: targetGuildId, plan, dias, ...(cancelarStripe ? { cancelarStripe: true } : {}) });
+    if (r.ok) await cargarOwnerServidores();
+    return r;
   };
 
   // Crea un panel (el backend lo publica si trae canal). Refresca la lista.
@@ -945,15 +953,17 @@ export function useDashboard() {
     if (!gidActivo()) return false;
     try {
       const res = await apiFetch(`/api/config/${gidActivo()}/export`);
-      const data = await res.json();
+      // Si la API falla (sin acceso, sin configuración, sin Pro…), no se descarga un archivo con el error (CAL-0023).
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.config) return { ok: false, error: data?.error || '' };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = `sokyo-config-${gidActivo()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      return true;
-    } catch (error) { console.error('Error exportando config:', error); return false; }
+      return { ok: true };
+    } catch (error) { console.error('Error exportando config:', error); return { ok: false }; }
   };
   const importarConfig = async (objeto) => {
     if (!gidActivo()) return false;
@@ -961,8 +971,10 @@ export function useDashboard() {
       const res = await apiFetch(`/api/config/${gidActivo()}/import`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(objeto),
       });
-      const data = await res.json();
-      if (data.success && data.config) { setConfigServidor(marcarEco(data.config)); return true; }
+      const data = await res.json().catch(() => ({}));
+      // `omitidas` = áreas del panel que no tienes: esas secciones no se han importado.
+      if (res.ok && data.success && data.config) { setConfigServidor(marcarEco(data.config)); return { ok: true, omitidas: data.omitidas || [], rolesQuitados: data.rolesQuitados || [] }; }
+      return { ok: false, error: data.error || '', omitidas: data.omitidas || [] };
     } catch (error) { console.error('Error importando config:', error); }
     return false;
   };
@@ -1182,9 +1194,14 @@ export function useDashboard() {
     try { const res = await apiFetch(`/api/sorteos/${id}/terminar`, { method: 'POST' }); if (res.ok) await cargarSorteos(); }
     catch (error) { console.error('Error terminando sorteo:', error); }
   };
+  // Devuelve { ok, ganadores } o { error } (CAL-0041: p. ej. si ya han ganado todos).
   const rerollSorteo = async (id) => {
-    try { const res = await apiFetch(`/api/sorteos/${id}/reroll`, { method: 'POST' }); if (res.ok) await cargarSorteos(); }
-    catch (error) { console.error('Error haciendo reroll:', error); }
+    try {
+      const res = await apiFetch(`/api/sorteos/${id}/reroll`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) { await cargarSorteos(); return { ok: true, ganadores: data.ganadores || [] }; }
+      return { error: data.error || 'No se pudo repetir' };
+    } catch (error) { console.error('Error haciendo reroll:', error); return { error: 'Network error' }; }
   };
   const eliminarSorteo = async (id) => {
     try { const res = await apiFetch(`/api/sorteos/${id}`, { method: 'DELETE' }); if (res.ok) await cargarSorteos(); }
@@ -1340,7 +1357,10 @@ export function useDashboard() {
   };
 
   // Carga qué secciones puede ver el usuario actual en el servidor seleccionado.
-  const cargarMisPermisos = () => apiFetch(`/api/mis-permisos${gp()}`).then(procesarRespuesta).then((d) => setMisPermisos(d && d.areas ? d.areas : null)).catch(() => setMisPermisos(null));
+  const cargarMisPermisos = () => apiFetch(`/api/mis-permisos${gp()}`).then(procesarRespuesta).then((d) => {
+    setMisPermisos(d && d.areas ? d.areas : null);
+    setEsAdmin(d && typeof d.admin === 'boolean' ? d.admin : null);
+  }).catch(() => { setMisPermisos(null); setEsAdmin(null); });
 
   // Guarda acceso al panel + roles de moderación + distribución de secciones.
   const guardarAcceso = async ({ rolesPanelAcceso, rolesModeracion, accesoAreas }) => {
@@ -1402,6 +1422,8 @@ export function useDashboard() {
       });
       const data = await res.json();
       if (data.success && data.config) { setConfigServidor(marcarEco(data.config)); return true; }
+      // P. ej. el rol de soporte solo lo cambia un administrador: la vista enseña el motivo.
+      if (data.error) return { ok: false, error: data.error };
     } catch (error) { console.error('Error guardando reglas:', error); }
     return false;
   };
@@ -1495,7 +1517,7 @@ export function useDashboard() {
 
   const handleCerrarTicket = async (canalId, e) => {
     if (e) e.stopPropagation();
-    if (!window.confirm('Close ticket in Discord?')) return;
+    if (!await preguntar(i18nPanel.t('dashboard.tickets_v.confirmClose'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/cerrar`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ autor: 'Admin' }) });
     // 409 = ya estaba cerrado (p. ej. desde Discord): igualmente se sincroniza la vista.
     if (res.ok || res.status === 409) {
@@ -1506,7 +1528,7 @@ export function useDashboard() {
 
   const handleReabrirTicket = async (canalId, e) => {
     if (e) e.stopPropagation();
-    if (!window.confirm('Reopen this ticket in Discord?')) return;
+    if (!await preguntar(i18nPanel.t('dashboard.tickets_v.confirmReopen'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/reabrir`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ autor: 'Admin' }) });
     // 409 = ya estaba abierto (p. ej. desde Discord): igualmente se sincroniza la vista.
     if (res.ok || res.status === 409) {
@@ -1517,7 +1539,7 @@ export function useDashboard() {
 
   const handleOcultarTicket = async (canalId, e) => {
     if (e) e.stopPropagation();
-    if (!window.confirm('Hide from the web panel?')) return;
+    if (!await preguntar(i18nPanel.t('dashboard.tickets_v.confirmHide'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/ocultar`, { method: 'PUT' });
     if (res.ok) { setTicketsReales(ticketsReales.filter((t) => t.canalId !== canalId)); if (ticketSeleccionado?.canalId === canalId) cerrarMensajes(); }
   };
@@ -1573,9 +1595,10 @@ export function useDashboard() {
         colorEmbed, textoBoton, mensajeBienvenida, prefijo, categoriaArchivados, idioma,
       }),
     });
-    // Sin alert (salía en inglés): lo dice el botón (BotonGuardar).
-    if (res.ok) { const data = await res.json().catch(() => null); if (data?.config) setConfigServidor(marcarEco(data.config)); return true; }
-    return false;
+    // Sin alert (salía en inglés): lo dice el botón (BotonGuardar), con el motivo si la API lo da (CAL-0090).
+    const data = await res.json().catch(() => null);
+    if (res.ok) { if (data?.config) setConfigServidor(marcarEco(data.config)); return true; }
+    return { ok: false, error: data?.error || '' };
   };
   // Cambia solo el idioma en el que escribe el bot en Discord (1.9.14, aviso «El bot
   // escribe en inglés…»). El bot pasa al idioma nuevo los textos de fábrica y reescribe
@@ -1613,10 +1636,11 @@ export function useDashboard() {
 
   const obtenerParticipantes = (ticket) => {
     if (ticket.participantes && ticket.participantes.length > 0) return ticket.participantes;
-    const avatarFallback = ticket.creadorAvatar || `https://ui-avatars.com/api/?name=${ticket.creadorNombre}&background=2c3e50&color=fff`;
-    const implicados = [{ id: '1', username: ticket.creadorNombre, avatar: avatarFallback, rol: 'Creador' }];
+    // Sin foto, `Avatar` enseña las iniciales (sin mandar el nombre a una web de fuera). `rol` es
+    // una clave: ChatView la traduce (antes salía «Creador» con el panel en inglés).
+    const implicados = [{ id: '1', username: ticket.creadorNombre, avatar: ticket.creadorAvatar || null, rol: 'creador' }];
     if (ticket.asignadoNombre) {
-      implicados.push({ id: '2', username: ticket.asignadoNombre, avatar: `https://ui-avatars.com/api/?name=${ticket.asignadoNombre}&background=2c3e50&color=fff`, rol: 'Staff' });
+      implicados.push({ id: '2', username: ticket.asignadoNombre, avatar: null, rol: 'staff' });
     }
     return implicados;
   };
@@ -1628,6 +1652,9 @@ export function useDashboard() {
     if (activeTab === 'logs-editados') return logsRegistrados.filter((log) => log.categoria === 'Mensajes Editados');
     if (activeTab === 'logs-entradas') return logsRegistrados.filter((log) => log.categoria === 'Entradas');
     if (activeTab === 'logs-salidas') return logsRegistrados.filter((log) => log.categoria === 'Salidas');
+    if (activeTab === 'logs-seguridad') return logsRegistrados.filter((log) => log.categoria === 'Seguridad');
+    if (activeTab === 'logs-moderacion') return logsRegistrados.filter((log) => log.categoria === 'Moderación');
+    if (activeTab === 'logs-config') return logsRegistrados.filter((log) => log.categoria === 'Configuración' || log.categoria === 'General');
     return logsRegistrados;
   };
 
@@ -1714,7 +1741,8 @@ export function useDashboard() {
     else if (activeTab === 'crec-contadores') { cargarConfiguracion(); cargarCategorias(); }
     else if (activeTab.startsWith('crec-')) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
     // 1.9.0: las secciones nuevas eligen canales, roles o categorías del servidor.
-    else if (['com-cumpleanos', 'com-solicitudes', 'com-salon', 'com-clanes', 'com-confesiones', 'com-tienda', 'roles-colores'].includes(activeTab)) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
+    // PRB-0048: temporadas, bromas, casino, mascota y mascotas de los miembros también (si se entraba directo, sin canales ni roles).
+    else if (['com-cumpleanos', 'com-solicitudes', 'com-salon', 'com-clanes', 'com-confesiones', 'com-tienda', 'roles-colores', 'com-temporadas', 'com-bromas', 'com-casino', 'com-mascota', 'com-compis'].includes(activeTab)) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
     else if (activeTab === 'com-grupos') { cargarConfiguracion(); cargarCanales(); cargarCategorias(); }
     else if (activeTab === 'prod-ausente' || activeTab === 'prod-fijos') { cargarConfiguracion(); cargarCanales(); }
     else if (activeTab === 'voz-temporal') { cargarConfiguracion(); cargarCanales(); cargarCanalesVoz(); cargarCategorias(); cargarVozActivos(); }
@@ -1878,7 +1906,7 @@ export function useDashboard() {
     esBroadcaster, servidoresBot, difundir,
     subirImagen: subirImagenPanel, // subida genérica de imágenes a /uploads
     // acceso y permisos
-    guardarAcceso, misPermisos: verComo ? verComo.areas : misPermisos, misPermisosReales: misPermisos, verComo, setVerComo, ordenarTickets, editarCreado, publicarPanelTickets, cargarMensajeCuentaDefecto, guardarMensajeCuenta,
+    guardarAcceso, misPermisos: verComo ? verComo.areas : misPermisos, misPermisosReales: misPermisos, esAdmin, verComo, setVerComo, ordenarTickets, editarCreado, publicarPanelTickets, cargarMensajeCuentaDefecto, guardarMensajeCuenta,
     guardarPreguntasEntrada, estadoCierre, cambiarCierre, cargarVerificaciones, revisarVerificacion, guardarOpcionesEntrada, cargarRegistroVerificacion, verificarAMano,
     // emojis y stickers
     stickers, crearEmoji, eliminarEmoji, renombrarEmoji, cargarLimiteEmojis, crearSticker, eliminarSticker,

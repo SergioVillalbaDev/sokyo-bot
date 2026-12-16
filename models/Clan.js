@@ -10,6 +10,10 @@ const ClanSchema = new mongoose.Schema({
     emoji: { type: String, default: '🛡️' },
     liderId: { type: String, required: true },
     miembros: { type: [String], default: [] },       // el líder también está aquí
+    // 2.6.5 (CAL-0032): cuándo entró cada miembro (userId → fecha). Los premios de la semana y el +15 % del
+    // campeón solo son para quien ya estaba ANTIGUEDAD_PREMIO_H antes del cierre (nada de entrar a última hora).
+    // Los que estaban antes de apuntarse las entradas no tienen fecha: cuentan como veteranos.
+    entradas: { type: Map, of: Date, default: {} },
     puntosSemana: { type: Number, default: 0 },
     puntosTotal: { type: Number, default: 0 },
     victorias: { type: Number, default: 0 },

@@ -88,7 +88,7 @@ const COMPANEROS = {
 //   cartas (las cartas usadas en ella, +valor de fuerza) · recarga (+valor cartas al día) · divino (cartas +50 % y +1 al día)
 const H = (tipo, valor, es, en) => ({ tipo, valor, es, en });
 const HABILIDADES = {
-    gato: H('vuelta', 0.02, 'Siete vidas: un 2 % más de vuelta en el casino', 'Nine lives: 2% more casino cashback'),
+    gato: H('vuelta', 0.02, 'Siete vidas: +2 % de vuelta en el casino (hasta el tope de cada juego)', 'Nine lives: +2% casino cashback (up to each game’s cap)'),
     perro: H('afin', 0.5, 'Leal hasta el final: gana afinidad un 50 % más rápido', 'Loyal to the end: gains affinity 50% faster'),
     conejo: H('rapido', 0.25, 'Saltos dobles: sus expediciones duran un 25 % menos', 'Double hops: its expeditions are 25% shorter'),
     hamster: H('gloton', 0.5, 'Mofletes llenos: el hambre le baja a la mitad', 'Stuffed cheeks: gets hungry half as fast'),
@@ -103,7 +103,7 @@ const HABILIDADES = {
     pato: H('diario', 0.05, 'Cuac de oro: +5 % de oro en /diario', 'Golden quack: +5% gold on /daily'),
     pixel: H('recarga', 1, 'Overclock: puedes usar 1 carta más al día', 'Overclock: you can use 1 more card a day'),
     boo: H('cartas', 0.3, 'Susto amistoso: las cartas en él son un 30 % más fuertes', 'Friendly scare: cards on it are 30% stronger'),
-    zorro: H('vuelta', 0.03, 'Astucia: un 3 % más de vuelta en el casino', 'Cunning: 3% more casino cashback'),
+    zorro: H('vuelta', 0.03, 'Astucia: +3 % de vuelta en el casino (hasta el tope de cada juego)', 'Cunning: +3% casino cashback (up to each game’s cap)'),
     panda: H('incansable', 0.5, 'Siesta de bambú: recupera energía un 50 % más rápido', 'Bamboo nap: recovers energy 50% faster'),
     koala: H('alegre', 0.5, 'Abrazo de eucalipto: la alegría le baja a la mitad', 'Eucalyptus hug: its joy drops half as fast'),
     buho: H('xp', 0.04, 'Sabiduría nocturna: +4 % de XP', 'Night wisdom: +4% XP'),
@@ -131,7 +131,7 @@ const HABILIDADES = {
     yuki: H('alegre', 0.6, 'Concierto: la alegría casi no le baja', 'Concert: its joy barely drops'),
     dragon: H('xp', 0.08, 'Aliento de fuego: +8 % de XP', 'Fire breath: +8% XP'),
     aguila: H('tesoro', 1, 'Vista de águila: sus expediciones siempre traen un recuerdo', 'Eagle eye: its expeditions always bring a souvenir'),
-    tiburon: H('vuelta', 0.04, 'Frenesí: un 4 % más de vuelta en el casino', 'Frenzy: 4% more casino cashback'),
+    tiburon: H('vuelta', 0.04, 'Frenesí: +4 % de vuelta en el casino (hasta el tope de cada juego)', 'Frenzy: +4% casino cashback (up to each game’s cap)'),
     vlad: H('incansable', 0.8, 'Noche eterna: recupera energía casi al doble', 'Eternal night: recovers energy almost twice as fast'),
     marina: H('liga', 0.12, 'Canto de sirena: +12 % de puntos de Liga', 'Siren song: +12% League points'),
     sylva: H('expedicion', 0.25, 'Flecha certera: +25 % de oro en expediciones', 'True arrow: +25% expedition gold'),

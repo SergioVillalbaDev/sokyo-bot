@@ -42,6 +42,8 @@ const CSS_EXTRA = `<style>
 .marcador{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--el);border:1px solid var(--line)}
 .nov{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .nov li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:#d6d9ef}
+.nov strong{color:#fff}
+.nov code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92em;background:rgba(255,255,255,.08);border-radius:6px;padding:1px 6px}
 .version{margin-top:28px}.version h2{display:flex;align-items:center;gap:10px}
 .pill{font-size:12px;font-weight:800;color:var(--on);background:var(--accent);border-radius:999px;padding:3px 9px}
 </style>`;
@@ -79,11 +81,18 @@ ${pie(L)}`;
     return html.replace('</head>', `<meta http-equiv="refresh" content="60">${CSS_EXTRA}</head>`);
 }
 
+// Revisión (PRB-0029): las novedades se escriben con el formato de Discord (**negrita**, `comando`). Se escapa todo
+// primero y luego solo esas dos marcas pasan a <strong>/<code> (nunca HTML de quien escribe).
+function markdownLigero(texto) {
+    return esc(texto).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+?)`/g, '<code>$1</code>');
+}
+
 function paginaNovedades({ lang, base }) {
     const L = { ...TEXTO[lang], ...T[lang] };
     const versiones = Object.keys(NOVEDADES).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-    const bloques = versiones.map((v) => `<section class="version"><h2>${esc(L.vNum(v))}${v === version ? ` <span class="pill">${esc(L.vActual)}</span>` : ''}</h2>
-<ul class="nov">${novedadesDe(v, lang).map((n) => `<li>${esc(n.texto)}</li>`).join('')}</ul></section>`).join('\n');
+    // Revisión (PRB-0030): las versiones que solo traen cosas internas del equipo no salen.
+    const bloques = versiones.map((v) => [v, novedadesDe(v, lang)]).filter(([, lista]) => lista.length).map(([v, lista]) => `<section class="version"><h2>${esc(L.vNum(v))}${v === version ? ` <span class="pill">${esc(L.vActual)}</span>` : ''}</h2>
+<ul class="nov">${lista.map((n) => `<li>${markdownLigero(n.texto)}</li>`).join('')}</ul></section>`).join('\n');
     const cuerpo = `${cabecera(L)}
 <main><h1 class="titulo"><span class="grad">${esc(L.novTitulo)}</span></h1><p class="tenue" style="font-size:16px">${esc(L.novDesc)}</p>
 ${bloques}
@@ -93,4 +102,4 @@ ${pie(L)}`;
         .replace('</head>', `${CSS_EXTRA}</head>`);
 }
 
-module.exports = { paginaEstado, paginaNovedades };
+module.exports = { paginaEstado, paginaNovedades, markdownLigero };

@@ -40,7 +40,9 @@ module.exports = {
 
         // --- Autorol al entrar (bots y personas usan listas distintas) ---
         try {
-            const roles = member.user.bot ? (cfg?.autoRolesBots || []) : (cfg?.autoRoles || []);
+            let roles = member.user.bot ? (cfg?.autoRolesBots || []) : (cfg?.autoRoles || []);
+            // CAL-0018: con la verificación encendida, el rol de acceso solo se da al verificarse (el Diagnóstico lo avisa).
+            if (!member.user.bot) roles = require('../utils/puertaEntrada.js').autoRolesSinAcceso(cfg, roles).dar;
             if (roles.length > 0) {
                 // Solo los roles que el bot realmente puede asignar (jerarquía).
                 const asignables = roles.filter((id) => {

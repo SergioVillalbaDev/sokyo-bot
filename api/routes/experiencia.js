@@ -8,7 +8,7 @@ const express = require('express');
 const C = require('../../utils/catalogo.js');
 
 module.exports = function rutasExperiencia({ client, exigeArea, idiomaPanel }) {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
     const cfgDe = (guildId) => require('../../models/ServidorConfig.js').findOne({ guildId }).lean();
     const dias = (n) => [...Array(n)].map((_, i) => new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
 
@@ -77,9 +77,31 @@ module.exports = function rutasExperiencia({ client, exigeArea, idiomaPanel }) {
                 return P.partesDe(puertaEn.get(primera)).find((x) => x.nombre === segunda)?.modulo || null;
             };
             for (const x of de('cmd:')) { const m = moduloDe(x.clave); if (m) usados.set(m.id, (usados.get(m.id) || 0) + x.n); }
+            // CAL-0105: el comando se apunta con su nombre interno en inglés («pet feed»); el panel lo enseña como lo ve
+            // la gente en Discord en el idioma del panel (p. ej. «jugar cofre abrir»).
+            const en = req.get('x-sokyo-lang') === 'en';
+            const nombreComando = (clave) => {
+                const [primera, ...resto] = clave.split(' ');
+                if (puertaEn.has(primera)) {
+                    const puerta = puertaEn.get(primera);
+                    const parte = P.partesDe(puerta).find((x) => x.nombre === resto[0]);
+                    return `/${en ? primera : P.PUERTAS[puerta].es}${parte ? ` ${en ? parte.nombre : parte.es}` : ''}${resto.slice(1).length ? ` ${resto.slice(1).join(' ')}` : ''}`;
+                }
+                const j = P.comandos().get(primera)?.data?.toJSON?.();
+                if (!j) return `/${clave}`;
+                const loc = (o) => (en ? o.name : o.name_localizations?.['es-ES'] || o.name);
+                const partes = [loc(j)];
+                let opciones = j.options || [];
+                for (const r of resto) {
+                    const sub = opciones.find((o) => o.name === r);
+                    partes.push(sub ? loc(sub) : r);
+                    opciones = sub?.options || [];
+                }
+                return `/${partes.join(' ')}`;
+            };
             const ComentarioAyuda = require('../../models/ComentarioAyuda.js');
             res.json({
-                comandos: de('cmd:').slice(0, 15),
+                comandos: de('cmd:').slice(0, 15).map((x) => ({ ...x, nombre: nombreComando(x.clave) })),
                 modulos: C.activos(cfg).filter((m) => m.zona !== 'staff' && m.zona !== 'basico').map((m) => ({ id: m.id, emoji: m.emoji, nombre: req.get('x-sokyo-lang') === 'en' ? m.en : m.es, n: usados.get(m.id) || 0 })).sort((a, b) => a.n - b.n),
                 menu: de('menu:'), pasos: de('paso:'),
                 comentarios: (await ComentarioAyuda.find({ guildId }).sort({ fecha: -1 }).limit(20).lean()).map((c) => ({ tema: c.tema, texto: c.texto, fecha: c.fecha })),

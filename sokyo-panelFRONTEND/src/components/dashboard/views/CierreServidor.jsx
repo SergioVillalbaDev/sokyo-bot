@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock, LockOpen, Loader2, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 
@@ -37,7 +38,7 @@ export default function CierreServidor({ dash, sinTitulo = false }) {
   }, [clave]);
 
   const accion = async (a) => {
-    if (a === 'cerrar' && !window.confirm(t('dashboard.verif_v.lock.confirm'))) return;
+    if (a === 'cerrar' && !await preguntar(t('dashboard.verif_v.lock.confirm'))) return;
     setOcupado(true); setAviso(null);
     const r = await cambiarCierre(a);
     setOcupado(false);
@@ -88,7 +89,7 @@ export default function CierreServidor({ dash, sinTitulo = false }) {
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" disabled={ocupado || !estado.rolAccesoExiste || !estado.canalVerificacionExiste} onClick={() => accion('cerrar')}
-              className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+              className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
               {ocupado ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} />} {estado.cerrado ? t('dashboard.verif_v.lock.reapply') : t('dashboard.verif_v.lock.close')}
             </button>
             {estado.cerrado && (

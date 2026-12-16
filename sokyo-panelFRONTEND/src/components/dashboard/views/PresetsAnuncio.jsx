@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bookmark, Save, Trash2, FileText, LayoutTemplate, Check, Pencil } from 'lucide-react';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -50,7 +51,7 @@ export default function PresetsAnuncio({ presets, onCargar, onGuardar, onElimina
                 <button type="button" onClick={() => { const n = window.prompt(t('dashboard.presets_a.renamePrompt'), p.nombre); if (n && n.trim() && n.trim() !== p.nombre) onRenombrar(p, n.trim().slice(0, 80)); }}
                   className="rounded-full p-1 text-muted transition-colors hover:text-brand" aria-label={t('dashboard.presets_a.rename')} title={t('dashboard.presets_a.rename')}><Pencil size={13} /></button>
               )}
-              <button type="button" onClick={() => { if (window.confirm(t('dashboard.presets_a.confirmDelete', { n: p.nombre }))) onEliminar(p._id); }} className="rounded-full p-1 text-muted transition-colors hover:text-danger" aria-label={t('dashboard.presets_a.delete')}><Trash2 size={13} /></button>
+              <button type="button" onClick={async () => { if (await preguntar(t('dashboard.presets_a.confirmDelete', { n: p.nombre }))) onEliminar(p._id); }} className="rounded-full p-1 text-muted transition-colors hover:text-danger" aria-label={t('dashboard.presets_a.delete')}><Trash2 size={13} /></button>
             </div>
           ))}
         </div>

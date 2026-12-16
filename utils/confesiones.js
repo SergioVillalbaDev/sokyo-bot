@@ -116,6 +116,13 @@ async function enviar(interaction, cfg, texto, idioma) {
             return t(idioma, '📨 ¡Enviada! El staff la revisará antes de publicarla. Nadie sabrá que es tuya.', '📨 Sent! The staff will review it before it’s posted. Nobody will know it’s yours.');
         }
     }
+    // CAL-0030: con revisión elegida, NUNCA se publica sin revisar aunque el canal de revisión falle (borrado, sin
+    // permiso…): se queda «sin revisar» y el staff la ve en el panel (Confesiones y la campana). El Diagnóstico avisa
+    // del canal que falla.
+    if (c.canalRevisionId) {
+        console.warn(`🤐 Confesión en ${interaction.guildId}: el canal de revisión no responde; queda pendiente en el panel.`);
+        return t(idioma, '📨 ¡Enviada! El staff la revisará antes de publicarla (puede tardar un poco más de lo normal). Nadie sabrá que es tuya.', '📨 Sent! The staff will review it before it’s posted (it may take a bit longer than usual). Nobody will know it’s yours.');
+    }
     await publicar(interaction.client, doc, cfg);
     return t(idioma, `✅ ¡Publicada como confesión #${doc.numero}! Nadie sabrá que es tuya.`, `✅ Posted as confession #${doc.numero}! Nobody will know it’s yours.`);
 }
@@ -155,6 +162,29 @@ async function avisarAutor(message, texto, original, { avisoEnCanal = true, cfg 
     if (aviso) setTimeout(() => aviso.delete().catch(() => {}), 20 * 1000).unref?.();
 }
 
+// CAL-0031: si el bot borra un mensaje suelto, el registro de auditoría de Discord apunta «Sokyo borró un mensaje
+// de @autor» y cualquiera con «Ver registro de auditoría» sabría quién confesó. Un borrado EN BLOQUE solo apunta el
+// canal y cuántos (sin autor), pero Discord lo pide con 2 mensajes o más: el bot escribe uno suyo de usar y tirar y
+// los borra juntos. Si no puede escribir o falla el bloque, lo borra suelto (y se apunta con autor, como antes).
+async function borrarSinAutor(message) {
+    const canal = message.channel;
+    const relleno = canal?.send && canal.bulkDelete
+        ? await canal.send({ content: '🤐', allowedMentions: { parse: [] } }).catch(() => null)
+        : null;
+    if (relleno) {
+        borradosPorConfesion.add(relleno.id);
+        setTimeout(() => borradosPorConfesion.delete(relleno.id), 60 * 1000).unref?.();
+        try {
+            await canal.bulkDelete([message.id, relleno.id]);
+            return 'bloque';
+        } catch {
+            await relleno.delete().catch(() => {});
+        }
+    }
+    await message.delete();
+    return 'suelto';
+}
+
 async function desdeMensaje(message, cfg, idioma) {
     const original = String(message.content || '').trim();
     // Primero se borra: mientras esté, se ve quién lo ha escrito. Si no se puede, no se
@@ -162,7 +192,7 @@ async function desdeMensaje(message, cfg, idioma) {
     borradosPorConfesion.add(message.id);
     setTimeout(() => borradosPorConfesion.delete(message.id), 60 * 1000).unref?.();
     try {
-        await message.delete();
+        await borrarSinAutor(message);
     } catch {
         borradosPorConfesion.delete(message.id);
         console.warn(`🤐 No se pudo borrar un mensaje del canal de confesar en ${message.guildId} (falta «Gestionar mensajes»): no se publica.`);
@@ -228,5 +258,5 @@ async function manejarBoton(interaction, client) {
 
 module.exports = {
     enviar, publicar, revisar, manejarBoton, palabraProhibida, embedConfesion, pieConfesion,
-    canalEscrituraDe, esMensajeDeConfesion, desdeMensaje, esBorradoPorConfesion,
+    canalEscrituraDe, esMensajeDeConfesion, desdeMensaje, esBorradoPorConfesion, borrarSinAutor,
 };

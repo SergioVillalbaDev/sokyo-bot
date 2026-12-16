@@ -8,6 +8,7 @@ import { Hammer, Plus, Pencil, Trash2, X } from 'lucide-react';
 import { EmojiPicker } from '../../ui/EmojiPicker';
 import { ACCIONES, accionMeta, aUnidad, aMinutos, textoDuracion } from '../../../lib/sanciones';
 import VistaDiscord from '../VistaDiscord';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-brand';
@@ -21,7 +22,7 @@ export default function TiposSancionView({ dash }) {
     <div className="space-y-5">
       <div data-help="tipos-crear" className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted">{t('dashboard.mod_v.tiposIntro')}</p>
-        <button onClick={() => setEditando({})} className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90">
+        <button onClick={() => setEditando({})} className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90">
           <Plus size={16} /> {t('dashboard.mod_v.newType')}
         </button>
       </div>
@@ -50,7 +51,7 @@ export default function TiposSancionView({ dash }) {
                 {tipo.descripcion && <p className="mt-3 text-xs text-muted">{tipo.descripcion}</p>}
                 <div className="mt-4 flex justify-end gap-2">
                   <button onClick={() => setEditando(tipo)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:text-fg"><Pencil size={14} /></button>
-                  <button onClick={async () => { if (window.confirm(t('dashboard.mod_v.confirmDeleteType', { name: tipo.nombre }))) await eliminarTipoSancion(tipo._id); }} className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger"><Trash2 size={14} /></button>
+                  <button onClick={async () => { if (await preguntar(t('dashboard.mod_v.confirmDeleteType', { name: tipo.nombre }))) await eliminarTipoSancion(tipo._id); }} className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger"><Trash2 size={14} /></button>
                 </div>
               </motion.div>
             );
@@ -195,7 +196,7 @@ function TipoModal({ tipo, onClose, onGuardar }) {
 
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={onClose} className="rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-fg">{t('dashboard.mod_v.cancel')}</button>
-          <button onClick={guardar} disabled={guardando || !nombre.trim()} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
+          <button onClick={guardar} disabled={guardando || !nombre.trim()} className="rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
             {guardando ? t('dashboard.mod_v.saving') : t('dashboard.mod_v.save')}
           </button>
         </div>

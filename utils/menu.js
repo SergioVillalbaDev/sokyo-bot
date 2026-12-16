@@ -292,7 +292,8 @@ async function vistaZona(interaction, cfg, idioma, zona) {
     const z = C.ZONAS[zona];
     const lineas = []; const ops = []; const cerrados = [];
     for (const m of mods) {
-        const acc = (ACCIONES[m.id] || []).filter((a) => e.abiertas.has(a[8] || 'base'));
+        // CAL-0040: «Votar: oro y cofre gratis» solo si top.gg está configurado (si no, el voto no da nada).
+        const acc = (ACCIONES[m.id] || []).filter((a) => e.abiertas.has(a[8] || 'base') && !(a[4] === 'vote' && !process.env.TOPGG_WEBHOOK_AUTH));
         const todas = ACCIONES[m.id] || [];
         if (todas.length && !acc.length) { cerrados.push(m); continue; }
         lineas.push(`${m.emoji} **${t(idioma, m.es, m.en)}** — ${t(idioma, m.frase.es, m.frase.en)}`);

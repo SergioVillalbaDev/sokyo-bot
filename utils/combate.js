@@ -258,9 +258,28 @@ async function terminar(p, log, anim) {
 async function perfilDe(guildId, userId) {
     return PerfilCombate.findOneAndUpdate({ guildId, userId }, { $setOnInsert: { guildId, userId } }, { upsert: true, returnDocument: 'after' }).lean();
 }
+// La apuesta (si la hay): el que gana se lleva las dos menos la comisión.
+async function pagarApuesta(p, uG) {
+    if (!p.apuesta || !p.pvpId) return null;
+    const doc = await CombatePvP.findOneAndUpdate({ _id: p.pvpId, estado: 'en_curso' }, { $set: { estado: 'terminado', ganador: uG, rondas: p.c.ronda } });
+    if (!doc) return null;
+    const bote = Math.floor(p.apuesta * 2 * (1 - C.COMISION_APUESTA));
+    await require('./economia.js').en(p.guildId).darOro(uG, bote);
+    return t(p.idioma, `💰 <@${uG}> se lleva la apuesta: **🪙 ${fmt(bote, p.idioma)}**.`, `💰 <@${uG}> takes the bet: **🪙 ${fmt(bote, p.idioma)}**.`);
+}
 async function premiosPvP(p, g, pierde) {
     const idioma = p.idioma; const dia = diaDe();
     const uG = p.jugadores[g]; const uP = p.jugadores[pierde];
+    // 2.6.5 (CAL-0038): rendirse enseguida (o que nadie juegue) no cuenta como victoria: ni oro, ni ELO, ni pase, ni guerra.
+    if (!C.victoriaPremiada(p.c)) {
+        const apuesta = await pagarApuesta(p, uG);
+        return [
+            p.c.fin?.motivo === 'abandono'
+                ? t(idioma, '*Nadie ha jugado: este combate no cuenta (sin premios ni clasificación).*', '*Nobody played: this battle doesn’t count (no rewards or ranking).*')
+                : t(idioma, `*Rendición antes de la ronda ${C.RONDAS_MIN_PREMIO}: no cuenta (sin premios ni clasificación).*`, `*Surrender before round ${C.RONDAS_MIN_PREMIO}: it doesn’t count (no rewards or ranking).*`),
+            apuesta,
+        ].filter(Boolean);
+    }
     const [pg, pp] = await Promise.all([perfilDe(p.guildId, uG), perfilDe(p.guildId, uP)]);
     const lineas = [];
     // Clasificación: contra la misma persona, solo ELO_MISMA_PAREJA_DIA combates al día cuentan.
@@ -290,15 +309,8 @@ async function premiosPvP(p, g, pierde) {
     if (rachaG >= 3) lineas.push(t(idioma, `🔥 <@${uG}> lleva **${rachaG} victorias seguidas**.`, `🔥 <@${uG}> is on a **${rachaG}-win streak**.`));
     const eco = require('./economia.js').en(p.guildId);
     if (premio) { await eco.darOro(uG, premio); lineas.push(t(idioma, `🪙 +${premio} por la victoria (${victoriasHoy + 1}/${C.VICTORIAS_PREMIADAS} premiadas hoy).`, `🪙 +${premio} for the win (${victoriasHoy + 1}/${C.VICTORIAS_PREMIADAS} rewarded today).`)); }
-    // Apuesta: el que gana se lleva las dos menos la comisión.
-    if (p.apuesta && p.pvpId) {
-        const doc = await CombatePvP.findOneAndUpdate({ _id: p.pvpId, estado: 'en_curso' }, { $set: { estado: 'terminado', ganador: uG, rondas: p.c.ronda } });
-        if (doc) {
-            const bote = Math.floor(p.apuesta * 2 * (1 - C.COMISION_APUESTA));
-            await eco.darOro(uG, bote);
-            lineas.push(t(idioma, `💰 <@${uG}> se lleva la apuesta: **🪙 ${fmt(bote, idioma)}**.`, `💰 <@${uG}> takes the bet: **🪙 ${fmt(bote, idioma)}**.`));
-        }
-    }
+    const apuesta = await pagarApuesta(p, uG);
+    if (apuesta) lineas.push(apuesta);
     await ColeccionMascotas.updateOne({ guildId: p.guildId, userId: uG }, { $inc: { 'cbt.victorias': 1 } }).catch(() => {});
     const Pase = require('./pase.js');
     const mG = await Pase.registrar(p.guildId, uG, [['combate', 1], ['victoria', 1]], { idioma }).catch(() => []);
@@ -511,9 +523,9 @@ function ayuda(idioma) {
         t(idioma, `**Cada ronda** elegís a la vez: ⚔️ atacar (+1⚡), 🛡️ defender (recibes menos de la mitad y +1⚡), ✨ especial de tu elemento (${C.ENERGIA_ESPECIAL}⚡) o 🃏 una carta de tu mazo (cada una, una vez). Actúa primero el más rápido.`, `**Each round** you both pick at once: ⚔️ attack (+1⚡), 🛡️ defend (take less than half and +1⚡), ✨ your element’s special (${C.ENERGIA_ESPECIAL}⚡) or 🃏 a deck card (each once). The faster one acts first.`),
         t(idioma, `**Elementos:** ${els}. Con ventaja pegas un ${Math.round((C.VENTAJA - 1) * 100)} % más.`, `**Elements:** ${els}. With the edge you hit ${Math.round((C.VENTAJA - 1) * 100)}% harder.`),
         t(idioma, '**Cartas = técnicas:** cada carta de anime tiene la suya (golpes, curas, escudos, congelar, quemar…). Prepara 3 con `/jugar combate mazo`.', '**Cards = techniques:** every anime card has one (hits, heals, shields, freeze, burn…). Pick 3 with `/games fight deck`.'),
-        t(idioma, `**Qué ganas:** 🪙 ${C.PREMIO_VICTORIA} por cada una de tus ${C.VICTORIAS_PREMIADAS} primeras victorias del día, ELO y rango, XP del pase y logros. Con apuesta, el ganador se lleva las dos (menos un ${Math.round(C.COMISION_APUESTA * 100)} %).`, `**Rewards:** 🪙 ${C.PREMIO_VICTORIA} for each of your first ${C.VICTORIAS_PREMIADAS} wins a day, ELO and rank, pass XP and achievements. With a bet, the winner takes both (minus ${Math.round(C.COMISION_APUESTA * 100)}%).`),
+        t(idioma, `**Qué ganas:** 🪙 ${C.PREMIO_VICTORIA} por cada una de tus ${C.VICTORIAS_PREMIADAS} primeras victorias del día, ELO y rango, XP del pase y logros (si el rival se rinde antes de la ronda ${C.RONDAS_MIN_PREMIO}, no cuenta). Con apuesta, el ganador se lleva las dos (menos un ${Math.round(C.COMISION_APUESTA * 100)} %).`, `**Rewards:** 🪙 ${C.PREMIO_VICTORIA} for each of your first ${C.VICTORIAS_PREMIADAS} wins a day, ELO and rank, pass XP and achievements (if your opponent surrenders before round ${C.RONDAS_MIN_PREMIO}, it doesn’t count). With a bet, the winner takes both (minus ${Math.round(C.COMISION_APUESTA * 100)}%).`),
         t(idioma, `🗼 **Torre:** 50 pisos que se reinician cada mes, ${C.TORRE_INTENTOS_DIA} intentos al día, premio la primera vez que subes y tickets de sobres y cofres cada 5 y 10 pisos.`, `🗼 **Tower:** 50 floors that reset monthly, ${C.TORRE_INTENTOS_DIA} tries a day, a reward the first time you climb and pack and chest tickets every 5 and 10 floors.`),
-        t(idioma, `🐉 **Jefe de la semana:** todo el servidor le pega (${C.ATAQUES_JEFE_DIA} ataques al día). Si cae antes del domingo, premios para todos. \`/jugar combate jefe\``, `🐉 **Weekly boss:** the whole server hits it (${C.ATAQUES_JEFE_DIA} attacks a day). If it falls before Sunday, rewards for everyone. \`/games fight boss\``),
+        t(idioma, `🐉 **Jefe de la semana:** todo el servidor le pega (${C.ATAQUES_JEFE_DIA} ataques al día). Si cae antes del lunes a las 00:00 (UTC), premios para todos. \`/jugar combate jefe\``, `🐉 **Weekly boss:** the whole server hits it (${C.ATAQUES_JEFE_DIA} attacks a day). If it falls before Monday 00:00 (UTC), rewards for everyone. \`/games fight boss\``),
     ].join('\n\n'))], flags: 64 };
 }
 
@@ -584,5 +596,5 @@ async function manejar(interaction) {
 
 module.exports = {
     activos, textoApagado, luchadorDe, retar, responderReto, torre, practica, mazo, verPerfil, ranking, ayuda,
-    manejar, devolverPendientes, barrer, partidas, retos, enJuego, empezar, resolver, terminar, elegir, textoRonda, perfilDe,
+    manejar, devolverPendientes, barrer, partidas, retos, enJuego, empezar, resolver, terminar, elegir, textoRonda, perfilDe, premiosPvP,
 };

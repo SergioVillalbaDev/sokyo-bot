@@ -10,6 +10,7 @@ import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Aviso, 
 import { relativo } from './crecimientoUtils';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import VistaDiscord from '../VistaDiscord';
+import { preguntar } from '../../../lib/preguntar';
 
 const COLOR = { twitch: '#9146FF', youtube: '#FF0000', kick: '#53FC18', reddit: '#FF4500', rss: '#F59E0B' };
 const NOMBRE = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', reddit: 'Reddit', rss: 'RSS' };
@@ -92,7 +93,7 @@ export default function CrecDirectosView({ dash }) {
     setDatos((d) => ({ ...d, fuentes: [...d.fuentes, r.fuente] }));
   };
   const quitar = async (f) => {
-    if (!window.confirm(t('dashboard.crec_v.directos.confirmRemove', { n: f.nombre }))) return;
+    if (!await preguntar(t('dashboard.crec_v.directos.confirmRemove', { n: f.nombre }))) return;
     const r = await eliminarFuenteDirecto(f.id);
     if (!r.error) setDatos((d) => ({ ...d, fuentes: d.fuentes.filter((x) => x.id !== f.id) }));
   };

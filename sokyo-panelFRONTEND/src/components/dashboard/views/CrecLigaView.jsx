@@ -73,7 +73,8 @@ export default function CrecLigaView({ dash }) {
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full opacity-25 blur-3xl" style={{ background: div.color }} />
         <div className="relative flex flex-wrap items-center gap-5">
           <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl border-2 text-5xl" style={{ borderColor: div.color, background: `${div.color}22` }}>{div.emoji}</div>
-          <div className="min-w-0 flex-1">
+          {/* min-w: en el móvil, «Quedan X días» baja a su propia línea en vez de aplastar esto palabra a palabra. */}
+          <div className="min-w-[11rem] flex-1">
             <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.liga_v.month', { mes: new Date(`${datos.mes}-15T12:00:00Z`).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }) })}</p>
             <p className="text-2xl font-black text-fg">{t(`dashboard.liga_v.div.${datos.division}`)}</p>
             <p className="text-sm text-muted">
@@ -85,7 +86,7 @@ export default function CrecLigaView({ dash }) {
             </div>
             <p className="mt-1 text-[11px] text-muted">{datos.siguiente ? t('dashboard.liga_v.next', { n: n(datos.siguiente.faltan), div: t(`dashboard.liga_v.div.${datos.siguiente.id}`) }) : t('dashboard.liga_v.top')}</p>
           </div>
-          <div className="flex items-center gap-2 rounded-2xl border border-line bg-bg px-3 py-2 text-sm text-fg"><CalendarClock size={15} className="text-muted" /> {t('dashboard.liga_v.daysLeft', { count: dias })}</div>
+          <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-line bg-bg px-3 py-2 text-sm text-fg"><CalendarClock size={15} className="text-muted" /> {t('dashboard.liga_v.daysLeft', { count: dias })}</div>
         </div>
         <div className="relative mt-5 grid gap-2 sm:grid-cols-3">
           {[

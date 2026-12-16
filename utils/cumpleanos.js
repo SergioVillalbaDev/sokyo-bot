@@ -132,9 +132,11 @@ async function felicitarServidor(client, guild, cfg, cumpleaneros) {
     }
 
     const rol = c.rolId ? guild.roles.cache.get(c.rolId) : null;
+    // Nunca un rol con permisos de staff (CAL-0029): cualquiera puede poner su cumpleaños.
+    const rolSeguro = rol && !rol.managed && !require('./permisos.js').errorRolPeligroso(rol);
     const { darRecompensa } = require('./dinamicas.js');
     for (const m of miembros) {
-        if (rol && !rol.managed) {
+        if (rolSeguro) {
             const ok = await m.roles.add(rol, t(cfg, 'Cumpleaños', 'Birthday')).then(() => true).catch(() => false);
             if (ok) await RolTemporal.create({ guildId: guild.id, userId: m.id, roleId: rol.id, expiraEn: new Date(Date.now() + 24 * 3600 * 1000) }).catch(() => {});
         }

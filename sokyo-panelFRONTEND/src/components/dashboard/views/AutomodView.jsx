@@ -61,13 +61,15 @@ const SENSIBILIDADES = ['baja', 'media', 'alta'];
 
 // --- Subcomponentes reutilizables (a nivel de módulo por react-hooks v7) ---
 
-function Toggle({ on, onChange }) {
+// CAL-0142: con `etiqueta`, el lector de pantalla dice de qué es el interruptor.
+function Toggle({ on, onChange, etiqueta }) {
   return (
     <button
       type="button"
       onClick={() => onChange(!on)}
       role="switch"
       aria-checked={on}
+      aria-label={etiqueta}
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-brand' : 'bg-line'}`}
     >
       <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
@@ -100,7 +102,7 @@ function ToggleRow({ label, on, onChange }) {
   return (
     <label className="flex items-center justify-between gap-3">
       <span className="text-sm text-muted">{label}</span>
-      <Toggle on={on} onChange={onChange} />
+      <Toggle on={on} onChange={onChange} etiqueta={typeof label === 'string' ? label : undefined} />
     </label>
   );
 }
@@ -138,7 +140,7 @@ function ModuloCard({ icon: Icon, titulo, desc, modulo, onChange, accionOpciones
           </h3>
           <p className="mt-0.5 text-xs text-muted">{desc}</p>
         </div>
-        <Toggle on={modulo.activo} onChange={(v) => onChange({ ...modulo, activo: v })} />
+        <Toggle on={modulo.activo} onChange={(v) => onChange({ ...modulo, activo: v })} etiqueta={typeof titulo === 'string' ? titulo : undefined} />
       </div>
       {modulo.activo && (
         <div className="mt-4 space-y-3 border-t border-line pt-4">
@@ -279,7 +281,7 @@ export default function AutomodView({ dash }) {
         <div className="flex items-center justify-between gap-3">
           <EnVistazo titulo={t('dashboard.automod_v.masterTitle')} icono={Power} estado={am.activo ? 'on' : 'off'} nivel={2} />
           <h3 className="flex items-center gap-2 font-bold text-fg"><Power size={18} className="text-brand" /> {t('dashboard.automod_v.masterTitle')}</h3>
-          <Toggle on={am.activo} onChange={(v) => set('activo', v)} />
+          <Toggle on={am.activo} onChange={(v) => set('activo', v)} etiqueta={t('dashboard.automod_v.masterTitle')} />
         </div>
         <p className="mt-1 text-xs text-muted">{t('dashboard.automod_v.masterDesc')}</p>
         <div className="mt-4 space-y-3 border-t border-line pt-4">
@@ -380,10 +382,10 @@ export default function AutomodView({ dash }) {
             </h3>
             <p className="mt-0.5 text-xs text-muted">{t('dashboard.automod_v.ia.desc')}</p>
           </div>
-          <Toggle on={am.ia.activo} onChange={(v) => set('ia', { ...am.ia, activo: v })} />
+          <Toggle on={am.ia.activo} onChange={(v) => set('ia', { ...am.ia, activo: v })} etiqueta={t('dashboard.automod_v.ia.title')} />
         </div>
 
-        {!esPremium && (
+        {esPremium === false && (
           <div className="mt-3 flex items-start gap-2 rounded-2xl border border-brand/30 bg-brand/5 px-3 py-2">
             <Crown size={14} className="mt-0.5 shrink-0 text-amber-400" />
             <p className="text-xs text-muted">{t('dashboard.automod_v.ia.proNote')}</p>
@@ -503,7 +505,7 @@ export default function AutomodView({ dash }) {
           type="button"
           onClick={guardar}
           disabled={guardando || !configServidor}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Save size={16} /> {guardando ? t('dashboard.automod_v.saving') : t('dashboard.automod_v.save')}
         </button>

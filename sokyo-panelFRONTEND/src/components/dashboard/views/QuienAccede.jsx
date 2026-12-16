@@ -5,12 +5,14 @@
 // con los roles que se están eligiendo abajo (lib/accesoPanel.js), antes de guardar.
 // API: GET /api/config/:guildId/acceso/miembros (utils/accesoPanel.js).
 import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Users, Search, Crown, ShieldCheck, Shield, X, Check, Minus, AlertTriangle, Loader2, Gavel, KeyRound, Eye } from 'lucide-react';
 import { Avatar } from '../../ui/primitives';
 import { navGroups } from '../navConfig';
 import { apiFetch, procesarRespuesta } from '../../../lib/api';
 import { AREAS, calcularAcceso } from '../../../lib/accesoPanel';
+import i18nPanel from '../../../i18n';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 
@@ -80,7 +82,7 @@ function Ficha({ p, onCerrar, t, roles, cfg, onVerComo }) {
         <div className={`mt-4 flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-semibold ${p.calc.moderar ? 'border-success/40 bg-success/10 text-success' : 'border-line bg-bg text-muted'}`}>
           <Gavel size={15} /> {p.calc.moderar ? t('dashboard.acceso_v.quien.modYes') : t('dashboard.acceso_v.quien.modNo')}
         </div>
-        {p.concesion?.expiraEn && <p className="mt-2 text-xs text-muted">{t('dashboard.acceso_v.quien.grantEnds', { fecha: new Date(p.concesion.expiraEn).toLocaleString() })}</p>}
+        {p.concesion?.expiraEn && <p className="mt-2 text-xs text-muted">{t('dashboard.acceso_v.quien.grantEnds', { fecha: new Date(p.concesion.expiraEn).toLocaleString(i18nPanel.language) })}</p>}
         {onVerComo && (
           <button type="button" onClick={() => onVerComo(p)} className="sk-foco mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-brand/50 bg-brand/10 px-3 py-2.5 text-sm font-semibold text-fg hover:bg-brand/20">
             <Eye size={15} className="text-brand" /> {t('dashboard.acceso_v.quien.viewAs', { nombre: p.nombre })}
@@ -222,7 +224,9 @@ export default function QuienAccede({ guildId, roles = [], cfgVivo, recarga, onV
           ))}
         </ul>
       )}
-      {elegido && <Ficha p={elegido} t={t} roles={roles} cfg={cfgVivo} onVerComo={onVerComo} onCerrar={() => setAbierto(null)} />}
+      {/* En un portal a `.sk-dash` (PRB-0070): dentro de la tarjeta con cristal, el velo `fixed` quedaba
+          encerrado en ella y la cabecera tapaba la ✕. */}
+      {elegido && createPortal(<Ficha p={elegido} t={t} roles={roles} cfg={cfgVivo} onVerComo={onVerComo} onCerrar={() => setAbierto(null)} />, document.querySelector('.sk-dash') || document.body)}
     </div>
   );
 }

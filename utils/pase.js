@@ -13,6 +13,21 @@ const NOMBRE_TICKET = {
 };
 const textoTickets = (tk, idioma) => Object.entries(tk || {}).filter(([, v]) => v > 0).map(([k, v]) => `${NOMBRE_TICKET[k][0]} ${v}× ${t(idioma, NOMBRE_TICKET[k][1], NOMBRE_TICKET[k][2])}`).join(' · ');
 
+const cfgTickets = (guildId) => require('../models/ServidorConfig.js').findOne({ guildId }).select('compis.anime casino.activo casino.cofres').lean().catch(() => null);
+
+// Los sobres guardados que en este servidor no se pueden abrir (no hay cartas de anime) pasan a su cofre, de una vez
+// por tipo (si otro clic los gasta a la vez, no se cambia nada).
+async function cambiarInservibles(guildId, userId, col, cfgS) {
+    if (!col || X.ticketUsable('sobre_normal', cfgS)) return false;
+    let cambiado = false;
+    for (const [k, n] of Object.entries(col.tickets || {})) {
+        if (!(n > 0) || X.TICKETS[k]?.tipo !== 'sobre') continue;
+        const r = await ColeccionMascotas.updateOne({ _id: col._id, [`tickets.${k}`]: n }, { $inc: { [`tickets.${k}`]: -n, [`tickets.${X.CAMBIO_SIN_CARTAS[k]}`]: n } });
+        cambiado = cambiado || r.modifiedCount > 0;
+    }
+    return cambiado;
+}
+
 const filtroVersion = (col) => (col.paseV ? { _id: col._id, paseV: col.paseV } : { _id: col._id, paseV: { $in: [null, 0] } });
 
 // Suma XP por una o varias acciones ([['cuidar', 1], ['mision', 1]] o 'cuidar'). Paga los niveles
@@ -22,6 +37,7 @@ async function registrar(guildId, userId, acciones, { idioma = 'es', ahora = Dat
     const lista = (Array.isArray(acciones) ? acciones : [[acciones, 1]]).filter(([a, n]) => a && n > 0);
     if (!lista.length) return [];
     const mensajes = [];
+    let cfgS; // se lee solo si toca algún sobre
     for (let intento = 0; intento < 5; intento++) {
         const col = await ColeccionMascotas.findOneAndUpdate({ guildId, userId }, { $setOnInsert: { guildId, userId } }, { upsert: true, returnDocument: 'after' }).lean();
         let pase = col.pase; const niveles = []; const premios = { oro: 0, tickets: {}, titulo: false };
@@ -30,6 +46,13 @@ async function registrar(guildId, userId, acciones, { idioma = 'es', ahora = Dat
             pase = r.pase; niveles.push(...r.niveles);
             premios.oro += r.premios.oro; premios.titulo = premios.titulo || r.premios.titulo;
             for (const [k, v] of Object.entries(r.premios.tickets)) premios.tickets[k] = (premios.tickets[k] || 0) + v;
+        }
+        // 2.6.5 (CAL-0037): los sobres solo si en este servidor hay cartas; si no, el cofre parecido.
+        if (Object.keys(premios.tickets).some((k) => X.TICKETS[k]?.tipo === 'sobre')) {
+            if (cfgS === undefined) cfgS = await cfgTickets(guildId);
+            const cambiados = {};
+            for (const [k0, v] of Object.entries(premios.tickets)) { const k = X.ticketParaServidor(k0, cfgS); cambiados[k] = (cambiados[k] || 0) + v; }
+            premios.tickets = cambiados;
         }
         const inc = { paseV: 1 };
         for (const [k, v] of Object.entries(premios.tickets)) inc[`tickets.${k}`] = v;
@@ -82,7 +105,9 @@ function barra(f, largo = 12) {
 }
 
 async function vistaPase(guildId, userId, idioma, mensajes = [], ahora = Date.now()) {
-    const col = await ColeccionMascotas.findOneAndUpdate({ guildId, userId }, { $setOnInsert: { guildId, userId } }, { upsert: true, returnDocument: 'after' }).lean();
+    let col = await ColeccionMascotas.findOneAndUpdate({ guildId, userId }, { $setOnInsert: { guildId, userId } }, { upsert: true, returnDocument: 'after' }).lean();
+    const conSobres = Object.entries(col.tickets || {}).some(([k, n]) => n > 0 && X.TICKETS[k]?.tipo === 'sobre');
+    if (conSobres && await cambiarInservibles(guildId, userId, col, await cfgTickets(guildId))) col = await ColeccionMascotas.findOne({ _id: col._id }).lean();
     const temp = X.temporadaDe(ahora);
     const pase = X.actual(col.pase, temp);
     const nivel = X.nivelDe(pase.xp);
@@ -172,14 +197,21 @@ async function manejar(interaction, client) {
     if (que === 'info') { await interaction.reply({ content: textoXp(idioma, userId), flags: 64 }); return true; }
     if (que === 'tk') {
         if (owner !== userId) { await interaction.reply({ content: t(idioma, 'Esos tickets no son tuyos. Mira los tuyos con `/jugar pase`.', 'Those tickets aren’t yours. See yours with `/games pass`.'), flags: 64 }); return true; }
-        const def = X.TICKETS[partes[2]];
-        if (!def) return false;
+        let clave = partes[2];
+        if (!X.TICKETS[clave]) return false;
+        // Un sobre de un botón viejo en un servidor sin cartas: se cambia por su cofre y se abre ese.
+        if (X.TICKETS[clave].tipo === 'sobre' && !X.ticketUsable(clave, cfg)) {
+            const otro = X.CAMBIO_SIN_CARTAS[clave];
+            const r = await ColeccionMascotas.updateOne({ guildId: interaction.guildId, userId, [`tickets.${clave}`]: { $gte: 1 } }, { $inc: { [`tickets.${clave}`]: -1, [`tickets.${otro}`]: 1 } });
+            if (r.modifiedCount) clave = otro;
+        }
+        const def = X.TICKETS[clave];
         // 2.5.0: desde tu pase (privado) se abre ahí mismo; desde un mensaje tuyo, en ese mensaje (utils/ventana.js).
         const V = require('./ventana.js');
         const modo = await V.responderJuego(interaction);
         const r = def.tipo === 'sobre'
-            ? await require('./cartas.js').abrir({ interaction, cfg, idioma, sobre: def.id, ticket: partes[2] })
-            : await require('./cofres.js').abrir({ interaction, client, cfg, idioma, cofre: def.id, ticket: partes[2] });
+            ? await require('./cartas.js').abrir({ interaction, cfg, idioma, sobre: def.id, ticket: clave })
+            : await require('./cofres.js').abrir({ interaction, client, cfg, idioma, cofre: def.id, ticket: clave });
         if (r?.error) await V.falloJuego(interaction, modo, `❌ ${r.error}`);
         return true;
     }
@@ -193,4 +225,4 @@ async function manejar(interaction, client) {
     return true;
 }
 
-module.exports = { registrar, revisarLogros, usarTicket, devolverTicket, vistaPase, vistaLogros, manejar, textoTickets, NOMBRE_TICKET };
+module.exports = { registrar, revisarLogros, usarTicket, devolverTicket, cambiarInservibles, vistaPase, vistaLogros, manejar, textoTickets, NOMBRE_TICKET };

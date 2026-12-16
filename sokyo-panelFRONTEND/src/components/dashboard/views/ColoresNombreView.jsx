@@ -80,7 +80,7 @@ export default function ColoresNombreView({ dash }) {
 
       <div data-help="colores-lista" className={tarjeta}>
         <CabeceraTarjeta icono={Palette} titulo={t('dashboard.colores_v.colors', { n: colores.length, max: maximo })} extra={
-          <button type="button" onClick={() => anadir('#ffffff')} disabled={colores.length >= maximo} className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"><Plus size={15} /> {t('dashboard.colores_v.custom')}</button>
+          <button type="button" onClick={() => anadir('#ffffff')} disabled={colores.length >= maximo} className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-1.5 text-sm font-semibold text-on-brand disabled:opacity-50"><Plus size={15} /> {t('dashboard.colores_v.custom')}</button>
         } />
         {libres.length > 0 && colores.length < maximo && (
           <div className="mt-4">

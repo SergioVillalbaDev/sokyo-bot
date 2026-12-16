@@ -16,6 +16,7 @@ import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { estadoMensaje } from '../../../lib/estadoBienvenida';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
+import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -82,8 +83,8 @@ export default function BienvenidaView({ dash }) {
     setSel(id);
     setPrueba('');
   };
-  const eliminarExtra = () => {
-    if (!extra || !window.confirm(t('dashboard.bienvenida_v.varias.confirmarEliminar', { nombre: extra.nombre }))) return;
+  const eliminarExtra = async () => {
+    if (!extra || !await preguntar(t('dashboard.bienvenida_v.varias.confirmarEliminar', { nombre: extra.nombre }))) return;
     setExtras((lista) => lista.filter((m) => m.id !== extra.id));
     setSel('principal');
   };
@@ -145,9 +146,9 @@ export default function BienvenidaView({ dash }) {
 
       {tab === 'bienvenida' && (
         <div data-help="bienvenida-varias">
-          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t('dashboard.bienvenida_v.varias.titulo')}>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('dashboard.bienvenida_v.varias.titulo')}>
             {[{ id: 'principal', nombre: t('dashboard.bienvenida_v.varias.principal'), activo: b.activo }, ...extras].map((m) => (
-              <button key={m.id} type="button" role="tab" aria-selected={sel === m.id} onClick={() => { setSel(m.id); setPrueba(''); }}
+              <button key={m.id} type="button" aria-pressed={sel === m.id} onClick={() => { setSel(m.id); setPrueba(''); }}
                 className={`flex max-w-[14rem] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-semibold transition-colors ${sel === m.id ? 'border-brand bg-brand/15 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>
                 {m.id === 'principal' && <Star size={13} className="shrink-0" />}
                 <span className={`h-2 w-2 shrink-0 rounded-full ${m.activo ? 'bg-success' : 'bg-line'}`} title={m.activo ? t('dashboard.bienvenida_v.varias.encendido') : t('dashboard.bienvenida_v.varias.apagado')} />
@@ -263,7 +264,7 @@ export default function BienvenidaView({ dash }) {
 
       <div data-help="bienvenida-acciones" className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={guardar} disabled={guardando || !configServidor}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
           <Save size={16} /> {guardando ? t('dashboard.bienvenida_v.saving') : t('dashboard.bienvenida_v.save')}
         </button>
         <EstadoAutoguardado estado={autoguardado} />

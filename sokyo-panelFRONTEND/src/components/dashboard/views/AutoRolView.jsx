@@ -6,6 +6,7 @@ import { UserPlus, Bot, Save, Lock, Check, Info } from 'lucide-react';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
+import EnVistazo from '../EnVistazo';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const colorVisible = (c) => (!c || c === '#000000' ? '#99AAB5' : c);
@@ -70,6 +71,11 @@ export default function AutoRolView({ dash }) {
   const autoguardado = useAutoguardado([autoRoles, autoRolesBots], guardar, { listo: !!configServidor, borrador: 'autorol', restaurar: ([r, rb]) => { setAutoRoles(r); setAutoRolesBots(rb); } });
 
   const hayBloqueados = rolesDetalle.some((r) => !r.gestionable);
+  // CAL-0018: con la verificación encendida, su rol de acceso no se da al entrar (utils/puertaEntrada.js → autoRolesSinAcceso).
+  const v = configServidor?.verificacion; const ab = configServidor?.embudoAB;
+  const rolAcceso = v?.activo && v?.rolVerificadoId ? v.rolVerificadoId : (ab?.activo && ab?.rolVerificadoId ? ab.rolVerificadoId : null);
+  const accesos = rolAcceso ? [v?.rolVerificadoId, ab?.rolVerificadoId].filter(Boolean) : [];
+  const accesoEnAutorol = autoRoles.filter((id) => accesos.includes(id));
 
   return (
     <div className="space-y-5">
@@ -85,13 +91,21 @@ export default function AutoRolView({ dash }) {
 
       {/* Autorol para personas */}
       <div data-help="autorol-personas" className={card}>
+        {/* CAL-0056: cada tarjeta sale en «En esta sección» */}
+        <EnVistazo titulo={t('dashboard.autorol_v.peopleTitle')} icono={UserPlus} />
         <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><UserPlus size={18} className="text-brand" /> {t('dashboard.autorol_v.peopleTitle')}</h3>
         <p className="mb-4 text-xs text-muted">{t('dashboard.autorol_v.peopleDesc')}</p>
         <SelectorRoles roles={rolesDetalle} seleccion={autoRoles} onToggle={toggle(autoRoles, setAutoRoles)} />
+        {accesoEnAutorol.length > 0 && (
+          <p role="alert" className="mt-3 rounded-2xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-fg">
+            ⚠️ {t('dashboard.autorol_v.accesoAviso', { roles: accesoEnAutorol.map((id) => rolesDetalle.find((r) => r.id === id)?.nombre || id).join(', ') })}
+          </p>
+        )}
       </div>
 
       {/* Autorol para bots */}
       <div data-help="autorol-bots" className={card}>
+        <EnVistazo titulo={t('dashboard.autorol_v.botsTitle')} icono={Bot} />
         <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Bot size={18} className="text-brand" /> {t('dashboard.autorol_v.botsTitle')}</h3>
         <p className="mb-4 text-xs text-muted">{t('dashboard.autorol_v.botsDesc')}</p>
         <SelectorRoles roles={rolesDetalle} seleccion={autoRolesBots} onToggle={toggle(autoRolesBots, setAutoRolesBots)} />
@@ -102,7 +116,7 @@ export default function AutoRolView({ dash }) {
         <button
           onClick={guardar}
           disabled={guardando || !configServidor}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Save size={16} /> {guardando ? t('dashboard.autorol_v.saving') : t('dashboard.autorol_v.save')}
         </button>

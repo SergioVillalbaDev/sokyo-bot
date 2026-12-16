@@ -21,6 +21,55 @@ const ORO_CARICIA = 25;
 const ORO_JUEGO = 15;
 const MAX_NOMBRES = 25;
 
+// ---- Votación del huevo (2.6.5, CAL-0035): todo de una vez en la base de datos ----
+// Antes se leía la lista entera y se guardaba: dos votos a la vez y se perdía uno, proponer otro nombre borraba el
+// anterior con los votos de los demás y el menú votaba por posición (si la lista cambiaba, votabas otro nombre).
+const claveNombre = (n) => String(n || '').normalize('NFC').trim().toLocaleLowerCase('es');
+const claveDe = (x) => x?.clave || claveNombre(x?.nombre);
+const CLAVE_EN_BD = (v) => ({ $ifNull: [`${v}.clave`, { $toLower: `${v}.nombre` }] });
+const sinMiVoto = (lista, uid) => ({ $map: { input: lista, as: 'x', in: { $mergeObjects: ['$$x', { votos: { $filter: { input: { $ifNull: ['$$x.votos', []] }, as: 'v', cond: { $ne: ['$$v', { $literal: uid }] } } } }] } } });
+
+// Votar una especie: quita tu voto anterior y pone el nuevo en la misma operación.
+function votarEspecie(mascotaId, uid, especie) {
+    return Mascota.findOneAndUpdate({ _id: mascotaId, estado: 'huevo' }, [{ $set: { 'votacion.especies': { $concatArrays: [
+        { $filter: { input: { $ifNull: ['$votacion.especies', []] }, as: 'x', cond: { $ne: ['$$x.userId', { $literal: uid }] } } },
+        [{ userId: { $literal: uid }, especie: { $literal: especie } }],
+    ] } } }], { returnDocument: 'after', updatePipeline: true });
+}
+// Votar un nombre (por su nombre, no por su posición). null si ese nombre ya no está.
+function votarNombre(mascotaId, uid, clave) {
+    const nombres = { $ifNull: ['$votacion.nombres', []] };
+    return Mascota.findOneAndUpdate(
+        { _id: mascotaId, estado: 'huevo', $expr: { $in: [{ $literal: clave }, { $map: { input: nombres, as: 'x', in: CLAVE_EN_BD('$$x') } }] } },
+        [{ $set: { 'votacion.nombres': { $map: { input: sinMiVoto(nombres, uid), as: 'x', in: { $mergeObjects: ['$$x', { votos: { $concatArrays: ['$$x.votos',
+            { $cond: [{ $eq: [CLAVE_EN_BD('$$x'), { $literal: clave }] }, [{ $literal: uid }], []] }] } }] } } } } }],
+        { returnDocument: 'after', updatePipeline: true },
+    );
+}
+// Proponer un nombre (y votarlo). Tu propuesta anterior solo se quita si nadie más la había votado. Si el nombre ya
+// está o la lista está llena, no cambia nada. Devuelve { doc, fallo: null | 'repetido' | 'lleno' | 'acabado' }.
+async function proponerNombre(mascotaId, uid, nombre) {
+    const clave = claveNombre(nombre);
+    const nombres = { $ifNull: ['$votacion.nombres', []] };
+    const doc = await Mascota.findOneAndUpdate({ _id: mascotaId, estado: 'huevo' }, [
+        { $set: { _sokyoL: sinMiVoto(nombres, uid) } },
+        { $set: { _sokyoL: { $filter: { input: '$_sokyoL', as: 'x', cond: { $not: [{ $and: [{ $eq: ['$$x.userId', { $literal: uid }] }, { $eq: [{ $size: '$$x.votos' }, 0] }] }] } } } } },
+        { $set: { 'votacion.nombres': { $cond: [
+            { $or: [
+                { $in: [{ $literal: clave }, { $map: { input: '$_sokyoL', as: 'x', in: CLAVE_EN_BD('$$x') } }] },
+                { $gte: [{ $size: '$_sokyoL' }, MAX_NOMBRES] },
+            ] },
+            nombres,
+            { $concatArrays: ['$_sokyoL', [{ userId: { $literal: uid }, nombre: { $literal: nombre }, clave: { $literal: clave }, votos: [{ $literal: uid }] }]] },
+        ] } } },
+        { $unset: '_sokyoL' },
+    ], { returnDocument: 'after', updatePipeline: true });
+    if (!doc) return { doc: null, fallo: 'acabado' };
+    const mio = (doc.votacion?.nombres || []).find((x) => claveDe(x) === clave);
+    if (mio && mio.userId === uid && (mio.votos || []).includes(uid)) return { doc, fallo: null };
+    return { doc, fallo: mio ? 'repetido' : 'lleno' };
+}
+
 // ---------------------------------------------------------------------------
 // Lo que pasa en el servidor entre una pasada y otra (en memoria).
 // ---------------------------------------------------------------------------
@@ -142,7 +191,7 @@ function mensajeVotacion(m, idioma) {
     if (nombres.length) {
         filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('mas_vnom')
             .setPlaceholder(t(idioma, '🗳️ Vota un nombre', '🗳️ Vote for a name'))
-            .addOptions([...(v.nombres || [])].slice(0, MAX_NOMBRES).map((x, i) => ({ label: x.nombre.slice(0, 100), value: String(i), description: `${x.votos.length} 🗳️` })))));
+            .addOptions([...(v.nombres || [])].slice(0, MAX_NOMBRES).map((x) => ({ label: x.nombre.slice(0, 100), value: `n:${claveDe(x)}`.slice(0, 100), description: `${x.votos.length} 🗳️` })))));
     }
     return { embeds: [e], components: filas };
 }
@@ -557,8 +606,8 @@ async function manejar(interaction, client) {
     if (interaction.isButton() && id.startsWith('mas_esp:')) {
         const especie = id.split(':')[1];
         if (!N.ESPECIES[especie]) return true;
-        await Mascota.updateOne({ _id: m._id }, { $pull: { 'votacion.especies': { userId: uid } } });
-        const nuevo = await Mascota.findOneAndUpdate({ _id: m._id }, { $push: { 'votacion.especies': { userId: uid, especie } } }, { returnDocument: 'after' });
+        const nuevo = await votarEspecie(m._id, uid, especie);
+        if (!nuevo) { await interaction.reply({ content: t(idioma, 'Esta votación ya ha terminado.', 'This vote has already ended.'), flags: 64 }); return true; }
         await interaction.reply({ content: t(idioma, `🗳️ Has votado por **${nombreEspecie(especie, idioma)}** ${N.ESPECIES[especie].emoji}. Puedes cambiar tu voto cuando quieras.`, `🗳️ You voted for **${nombreEspecie(especie, idioma)}** ${N.ESPECIES[especie].emoji}. You can change it any time.`), flags: 64 });
         await refrescarVotacion(client, nuevo, cfg);
         return true;
@@ -577,28 +626,26 @@ async function manejar(interaction, client) {
             await interaction.reply({ content: t(idioma, '❌ Ese nombre no vale: 2-20 letras, sin menciones, enlaces ni palabras prohibidas.', '❌ That name isn’t allowed: 2-20 letters, no mentions, links or banned words.'), flags: 64 });
             return true;
         }
-        const lista = (m.votacion.nombres || []).filter((x) => x.userId !== uid);
-        if (lista.some((x) => x.nombre.toLowerCase() === nombre.toLowerCase())) {
-            await interaction.reply({ content: t(idioma, 'Ese nombre ya está propuesto: vótalo en el menú.', 'That name is already suggested: vote for it in the menu.'), flags: 64 });
+        const r = await proponerNombre(m._id, uid, nombre);
+        if (r.fallo) {
+            await interaction.reply({ content: r.fallo === 'repetido'
+                ? t(idioma, 'Ese nombre ya está propuesto: vótalo en el menú.', 'That name is already suggested: vote for it in the menu.')
+                : r.fallo === 'lleno' ? t(idioma, 'Ya hay demasiados nombres propuestos: vota uno de los que hay.', 'There are too many suggestions already: vote for one of them.')
+                    : t(idioma, 'Esta votación ya ha terminado.', 'This vote has already ended.'), flags: 64 });
             return true;
         }
-        if (lista.length >= MAX_NOMBRES) {
-            await interaction.reply({ content: t(idioma, 'Ya hay demasiados nombres propuestos: vota uno de los que hay.', 'There are too many suggestions already: vote for one of them.'), flags: 64 });
-            return true;
-        }
-        lista.push({ userId: uid, nombre, votos: [uid] });
-        const nuevo = await Mascota.findOneAndUpdate({ _id: m._id }, { $set: { 'votacion.nombres': lista } }, { returnDocument: 'after' });
         await interaction.reply({ content: t(idioma, `💡 Has propuesto **${nombre}** (y le has dado tu voto).`, `💡 You suggested **${nombre}** (and voted for it).`), flags: 64 });
-        await refrescarVotacion(client, nuevo, cfg);
+        await refrescarVotacion(client, r.doc, cfg);
         return true;
     }
     if (interaction.isStringSelectMenu() && id === 'mas_vnom') {
-        const i = parseInt(interaction.values[0], 10);
-        const lista = (m.votacion.nombres || []).map((x) => ({ userId: x.userId, nombre: x.nombre, votos: (x.votos || []).filter((v) => v !== uid) }));
-        if (!lista[i]) return true;
-        lista[i].votos.push(uid);
-        const nuevo = await Mascota.findOneAndUpdate({ _id: m._id }, { $set: { 'votacion.nombres': lista } }, { returnDocument: 'after' });
-        await interaction.reply({ content: t(idioma, `🗳️ Has votado el nombre **${lista[i].nombre}**.`, `🗳️ You voted for the name **${lista[i].nombre}**.`), flags: 64 });
+        const valor = String(interaction.values[0] || '');
+        // Menús de antes de 2.6.5 votaban por posición: se traduce con la lista de ahora.
+        const clave = valor.startsWith('n:') ? valor.slice(2) : claveDe((m.votacion.nombres || [])[parseInt(valor, 10)]);
+        const nuevo = clave ? await votarNombre(m._id, uid, clave) : null;
+        if (!nuevo) { await interaction.reply({ content: t(idioma, 'Ese nombre ya no está en la votación.', 'That name is no longer in the vote.'), flags: 64 }); return true; }
+        const elegido = (nuevo.votacion.nombres || []).find((x) => claveDe(x) === clave);
+        await interaction.reply({ content: t(idioma, `🗳️ Has votado el nombre **${elegido?.nombre || clave}**.`, `🗳️ You voted for the name **${elegido?.nombre || clave}**.`), flags: 64 });
         await refrescarVotacion(client, nuevo, cfg);
         return true;
     }
@@ -633,6 +680,7 @@ async function resumen(client, guildId) {
 }
 
 module.exports = {
+    votarEspecie, votarNombre, proponerNombre, claveNombre, MAX_NOMBRES,
     enviarAlCanal,
     registrarMensaje, registrarIncidente, registrarCancion, tomarActividad,
     bonusXpServidor, descuentoBromasServidor, ponerCache, cargarCache,

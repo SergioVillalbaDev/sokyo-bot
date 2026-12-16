@@ -20,7 +20,9 @@ const LINKS = [
   { key: 'app', href: '#app', menu: true },
   { key: 'pricing', href: '#pricing' },
   { key: 'faq', href: '#faq' },
-  { key: 'servers', href: '/servidores' }, // directorio de servidores (página aparte)
+  // Revisión (PRB-0032/0033): la ayuda pública va en la barra; el directorio, solo en el menú (aún tiene pocos servidores).
+  { key: 'help', href: '/ayuda' },
+  { key: 'servers', href: '/servidores', menu: true }, // directorio de servidores (página aparte)
 ];
 
 export default function Navbar({ onEnterDashboard }) {
@@ -38,6 +40,7 @@ export default function Navbar({ onEnterDashboard }) {
   // empezaba a desplazarse y el cierre del menú (que cambia la altura del
   // encabezado) lo cortaba: la página no se movía. Se cierra primero y se
   // desplaza después, a mano.
+  const hrefDe = (l) => (l.key === 'help' && i18n.language?.startsWith('en') ? `${l.href}?lang=en` : l.href);
   const irA = (e, link) => {
     if (!link.href.startsWith('#')) { setMenuAbierto(false); return; } // otra página: navegación normal
     const destino = document.querySelector(link.href);
@@ -63,7 +66,7 @@ export default function Navbar({ onEnterDashboard }) {
 
           <div className="hidden items-center gap-0.5 xl:flex">
             {LINKS.filter((l) => !l.menu).map((l) => (
-              <a key={l.key} href={l.href} onClick={(e) => irA(e, l)}
+              <a key={l.key} href={hrefDe(l)} onClick={(e) => irA(e, l)}
                 className="rounded-full px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:bg-white/[.06] hover:text-fg">
                 {t(`landing.nav.links.${l.key}`)}
               </a>
@@ -118,7 +121,7 @@ export default function Navbar({ onEnterDashboard }) {
                 </a>
               </div>
               {LINKS.map((l) => (
-                <a key={l.key} href={l.href} onClick={(e) => irA(e, l)}
+                <a key={l.key} href={hrefDe(l)} onClick={(e) => irA(e, l)}
                   className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-white/[.06] hover:text-fg">
                   {t(`landing.nav.links.${l.key}`)}
                 </a>

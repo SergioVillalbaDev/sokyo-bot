@@ -26,14 +26,15 @@ function mensajePanel(cfg) {
         .setDescription([
             s.descripcion || '',
             '',
-            ...forms.map((f) => `${f.emoji || '📝'} **${f.nombre}**${f.descripcion ? ` — ${f.descripcion}` : ''}`),
+            ...forms.map((f) => `${f.emoji && require('./embeds.js').esEmojiValido(f.emoji) ? f.emoji : '📝'} **${f.nombre}**${f.descripcion ? ` — ${f.descripcion}` : ''}`),
         ].join('\n').slice(0, 4000) || '—');
     if (!forms.length) embed.setFooter({ text: t(cfg, 'Ahora mismo no hay solicitudes abiertas', 'There are no open applications right now') });
     const filas = [];
     for (let i = 0; i < Math.min(forms.length, 25); i += 5) {
         filas.push(new ActionRowBuilder().addComponents(forms.slice(i, i + 5).map((f) => {
             const b = new ButtonBuilder().setCustomId(`sol_abrir:${f.id}`).setStyle(ButtonStyle.Primary).setLabel(f.nombre.slice(0, 80));
-            if (f.emoji) { try { b.setEmoji(f.emoji); } catch { /* emoji no válido: sin él */ } }
+            // Solo si Discord lo va a aceptar (CAL-0046: «hola» hacía fallar el mensaje entero).
+            if (f.emoji && require('./embeds.js').esEmojiValido(f.emoji)) { try { b.setEmoji(f.emoji); } catch { /* emoji no válido: sin él */ } }
             return b;
         })));
     }
@@ -48,8 +49,10 @@ async function publicarPanel(client, guildId) {
     const canal = guild && s?.canalId ? guild.channels.cache.get(s.canalId) : null;
     if (!canal || !canal.isTextBased()) return { ok: false, error: 'Elige el canal donde publicarlo' };
     const viejo = s.panelMensajeId ? await canal.messages.fetch(s.panelMensajeId).catch(() => null) : null;
-    const msg = viejo ? await viejo.edit(mensajePanel(cfg)).catch(() => null) : await canal.send(mensajePanel(cfg)).catch(() => null);
-    if (!msg) return { ok: false, error: 'El bot no puede escribir en ese canal' };
+    let fallo = null;
+    const msg = viejo ? await viejo.edit(mensajePanel(cfg)).catch((e) => { fallo = e; return null; }) : await canal.send(mensajePanel(cfg)).catch((e) => { fallo = e; return null; });
+    // CAL-0046: solo se culpa a los permisos si es eso; si Discord rechaza el contenido, se dice.
+    if (!msg) return { ok: false, error: fallo?.code === 50035 ? 'Discord ha rechazado el mensaje: revisa los nombres y emojis de los formularios' : 'El bot no puede escribir en ese canal' };
     if (!viejo) await ServidorConfig.updateOne({ guildId }, { $set: { 'solicitudes.panelMensajeId': msg.id } });
     return { ok: true, url: msg.url };
 }

@@ -58,7 +58,7 @@ const CON_MODO_LENTO = new Set([ChannelType.GuildText, ChannelType.GuildForum]);
 // panel, la misma que muestra "Categorías y canales" en el menú.
 const pasar = () => (req, res, next) => next();
 module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
-    const router = express.Router();
+    const router = express.Router({ caseSensitive: true }); // distingue mayúsculas: «/CONFIG/…» no es «/config/…» (CAL-0002)
     const puedeEditar = exigeArea('config');
 
     // Saca del body una lista de overwrites {id, allow, deny} ya validada
@@ -178,6 +178,58 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
     }
     const previosDe = (canal) => canal.permissionOverwrites.cache.map((ov) => ({ id: ov.id, allow: ov.allow.toArray(), deny: ov.deny.toArray() }));
 
+    // Qué cambia en los permisos de un canal o categoría, para cualquier rol o miembro
+    // (también @everyone y los que se quitan enteros). `nuevos`: lista final que se manda a
+    // Discord; `canalOCategoria`: el que ya existe (null al crear). Devuelve:
+    //  - toca: si cambia algo (permitir, denegar o dejar neutro),
+    //  - abre: los permisos que se DAN de más: los que pasan a «permitido» y los que dejan de
+    //    estar denegados (quitar un «Ver canal» denegado abre un canal privado).
+    function cambiosDePermisos(canalOCategoria, nuevos = []) {
+        const bits = (x) => PermissionsBitField.resolve(x || 0n);
+        const antes = new Map();
+        if (canalOCategoria) {
+            for (const ov of canalOCategoria.permissionOverwrites.cache.values()) antes.set(ov.id, { allow: bits(ov.allow.bitfield), deny: bits(ov.deny.bitfield) });
+        }
+        const despues = new Map(nuevos.map((o) => [String(o.id), { allow: bits(o.allow), deny: bits(o.deny) }]));
+        let toca = false;
+        let abre = 0n;
+        for (const id of new Set([...antes.keys(), ...despues.keys()])) {
+            const a = antes.get(id) || { allow: 0n, deny: 0n };
+            const d = despues.get(id) || { allow: 0n, deny: 0n };
+            if (a.allow !== d.allow || a.deny !== d.deny) toca = true;
+            abre |= (d.allow & ~a.allow) | (a.deny & ~d.deny);
+        }
+        return { toca, abre: new PermissionsBitField(abre).toArray() };
+    }
+
+    // CAL-0007: la PERSONA que guarda (no solo el bot) tiene que poder tocar esos permisos,
+    // como en Discord: sin «Gestionar roles» no se tocan permisos de canal, y no se puede dar
+    // (ni dejar de denegar) un permiso que uno mismo no tiene. Se mira en el servidor (como
+    // `errorJerarquiaStaff` en Roles) y en el canal o la categoría donde se hace (`contexto`):
+    // así nadie se abre un canal privado que no ve ni se da «Gestionar webhooks» o
+    // «Mencionar @everyone» ahí. Sin límite: el dueño del servidor, los administradores, los
+    // propietarios del bot y la API key (sin `req.staff`), igual que en errorJerarquiaStaff.
+    // Devuelve { status, cuerpo } para el panel, o null si puede.
+    async function comprobarPersona(req, guild, { canalOCategoria = null, nuevos, contexto = null } = {}) {
+        const staff = req.staff;
+        if (!staff || staff.owner) return null;
+        const { toca, abre } = cambiosDePermisos(canalOCategoria, nuevos || []);
+        if (!toca) return null;
+        const member = await guild.members.fetch(staff.id).catch(() => null);
+        if (!member) return { status: 403, cuerpo: { error: 'No eres miembro de ese servidor', codigo: 'no_miembro' } };
+        if (guild.ownerId === member.id || member.permissions.has(F.Administrator)) return null;
+        const enCanal = (contexto && typeof contexto.permissionsFor === 'function' && contexto.permissionsFor(member)) || null;
+        const tiene = (f) => member.permissions.has(F[f]) && (!enCanal || enCanal.has(F[f]));
+        if (!tiene('ManageRoles')) {
+            return { status: 403, cuerpo: { error: 'Para cambiar los permisos de un canal necesitas «Gestionar roles»', codigo: 'persona_sin_gestionar_roles' } };
+        }
+        const faltan = abre.filter((f) => !tiene(f));
+        if (faltan.length) {
+            return { status: 403, cuerpo: { error: 'No puedes dar permisos que tú no tienes', codigo: 'permisos_persona', permisos: faltan } };
+        }
+        return null;
+    }
+
     // Overwrites de un canal/categoría en formato panel (con nombre para mostrar).
     function serializarOverwrites(canal, guild) {
         return canal.permissionOverwrites.cache.map((ov) => ({
@@ -255,7 +307,8 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
             if (!guild) return res.status(404).json({ error: 'Servidor no encontrado' });
             const nombre = String(req.body.nombre || '').trim().slice(0, 100);
             if (!nombre) return res.status(400).json({ error: 'El nombre es obligatorio' });
-            const antes = comprobarAntes(guild, { overwrites: req.body.overwrites });
+            const antes = comprobarAntes(guild, { overwrites: req.body.overwrites })
+                || await comprobarPersona(req, guild, { nuevos: construirOverwrites(req.body.overwrites) });
             if (antes) return res.status(antes.status).json(antes.cuerpo);
 
             const categoria = await guild.channels.create({
@@ -290,7 +343,8 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
                 const permisos = overwritesConLosDeMiembro(categoria, cuerpo.overwrites, cuerpo.quitarMiembros);
                 if (!mismosPermisos(categoria, permisos)) cambios.permissionOverwrites = permisos;
             }
-            const antes = comprobarAntes(guild, { overwrites: cambios.permissionOverwrites ? cuerpo.overwrites : undefined, previos: previosDe(categoria), tocar: [categoria] });
+            const antes = comprobarAntes(guild, { overwrites: cambios.permissionOverwrites ? cuerpo.overwrites : undefined, previos: previosDe(categoria), tocar: [categoria] })
+                || (cambios.permissionOverwrites && await comprobarPersona(req, guild, { canalOCategoria: categoria, nuevos: cambios.permissionOverwrites, contexto: categoria }));
             if (antes) return res.status(antes.status).json(antes.cuerpo);
             const aviso = await guardarEnDiscord(categoria, cambios);
 
@@ -456,7 +510,8 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
             }
             const categoria = categoriaId ? guild.channels.cache.get(String(categoriaId)) : null;
             if (categoriaId && categoria?.type !== ChannelType.GuildCategory) return res.status(400).json({ error: 'Categoría no válida' });
-            const antes = comprobarAntes(guild, { overwrites, tocar: [categoria] });
+            const antes = comprobarAntes(guild, { overwrites, tocar: [categoria] })
+                || await comprobarPersona(req, guild, { nuevos: construirOverwrites(overwrites), contexto: categoria });
             if (antes) return res.status(antes.status).json(antes.cuerpo);
 
             const opciones = {
@@ -509,7 +564,8 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
             }
             const destino = cambios.parent ? guild.channels.cache.get(String(cambios.parent)) : null;
             if (cambios.parent && destino?.type !== ChannelType.GuildCategory) return res.status(400).json({ error: 'Categoría no válida' });
-            const antes = comprobarAntes(guild, { overwrites: cambios.permissionOverwrites ? overwrites : undefined, previos: previosDe(canal), tocar: [canal, destino] });
+            const antes = comprobarAntes(guild, { overwrites: cambios.permissionOverwrites ? overwrites : undefined, previos: previosDe(canal), tocar: [canal, destino] })
+                || (cambios.permissionOverwrites && await comprobarPersona(req, guild, { canalOCategoria: canal, nuevos: cambios.permissionOverwrites, contexto: canal }));
             if (antes) return res.status(antes.status).json(antes.cuerpo);
             const aviso = await guardarEnDiscord(canal, cambios);
 

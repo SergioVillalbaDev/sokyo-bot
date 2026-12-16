@@ -89,8 +89,8 @@ async function apostar({ guildId, canalId, userId, cfg, juego, cantidad }) {
     return { jugada, saldo };
 }
 
-// Cierra una jugada: paga, devuelve un poco si llevas compañero con «vuelta», apunta
-// los números y anuncia los premios gordos.
+// Cierra una jugada: paga, devuelve un poco si llevas compañero con «vuelta» (con el tope de cada juego
+// y nada en los de grupo: C.vueltaDe), apunta los números y anuncia los premios gordos.
 async function cobrarJugada(client, cfg, jugada, premio, detalle = null) {
     premio = Math.max(0, Math.floor(premio));
     const r = await JugadaCasino.findOneAndUpdate({ _id: jugada._id, estado: 'en_curso' }, { $set: { estado: 'hecha', premio, mult: jugada.apuesta ? Math.round((premio / jugada.apuesta) * 100) / 100 : 0, detalle } }, { returnDocument: 'after' });
@@ -98,9 +98,9 @@ async function cobrarJugada(client, cfg, jugada, premio, detalle = null) {
     const economia = require('./economia.js');
     const perdida = Math.max(0, jugada.apuesta - premio);
     let vuelta = 0;
-    if (perdida > 0) {
+    if (perdida > 0 && C.topeVuelta(jugada.juego, detalle) > 0) {
         const v = await require('./cofres.js').ventajasUsuario(jugada.guildId, jugada.userId).catch(() => null);
-        if (v?.vuelta) vuelta = Math.floor(perdida * v.vuelta);
+        if (v?.vuelta) vuelta = C.vueltaDe(jugada.juego, perdida, v.vuelta, detalle);
     }
     if (premio + vuelta > 0) await economia.en(jugada.guildId).darOro(jugada.userId, premio + vuelta);
     const hoy = hoyClave();
@@ -191,9 +191,11 @@ async function tragaperras({ interaction, client, cfg, idioma, cantidad, gratis 
     }
     const base = gratis ? 100 : cantidad;
     const r = C.tirarTragaperras();
-    // Al bote: un 2 % de cada tirada de pago.
+    // Al bote: un 2 % de cada tirada de pago, redondeado hacia abajo (antes era como mínimo 1: con la apuesta
+    // mínima de 10 iba al bote un 10 % y la tragaperras devolvía más de lo apostado a la larga).
     let bote = await CasinoBote.findOneAndUpdate({ guildId }, { $setOnInsert: { bote: BOTE_INICIAL } }, { upsert: true, returnDocument: 'after' });
-    if (!gratis) bote = await CasinoBote.findOneAndUpdate({ guildId }, { $inc: { bote: Math.max(1, Math.round(cantidad * BOTE_PARTE)) } }, { returnDocument: 'after' });
+    const alBote = gratis ? 0 : Math.floor(cantidad * BOTE_PARTE);
+    if (alBote > 0) bote = await CasinoBote.findOneAndUpdate({ guildId }, { $inc: { bote: alBote } }, { returnDocument: 'after' });
     let premio = Math.floor(base * r.mult);
     let boteGanado = 0;
     if (r.bote) {
@@ -768,7 +770,8 @@ function vistaRasca(p, idioma, fin = false) {
     const e = new EmbedBuilder().setColor(fin ? (premio > p.apuesta ? '#16a34a' : premio ? '#ca8a04' : '#7f1d1d') : '#7c3aed')
         .setTitle(t(idioma, `🎟️ Rasca y gana · 🪙 ${fmt(p.apuesta, idioma)}`, `🎟️ Scratch card · 🪙 ${fmt(p.apuesta, idioma)}`))
         .setDescription(fin
-            ? (p.boleto.premio ? `# +🪙 ${fmt(premio, idioma)}\n${p.boleto.premio.simbolo}×3 · ×${p.boleto.premio.mult}` : '# 💨')
+            // 2.6.5 (CAL-0060): si solo recuperas lo apostado (o menos), «↩», como en las demás pastillas.
+            ? (p.boleto.premio ? `# ${premio > p.apuesta ? '+' : '↩ '}🪙 ${fmt(premio, idioma)}\n${p.boleto.premio.simbolo}×3 · ×${p.boleto.premio.mult}` : '# 💨')
             : null)
         .setFooter(fin ? null : { text: t(idioma, `3 iguales = premio · ${tabla}`, `3 of a kind wins · ${tabla}`) });
     return { embeds: [e], components: filas };
@@ -821,7 +824,7 @@ async function duelo({ interaction, client, cfg, idioma, cantidad, rival }) {
     setTimeout(async () => {
         if (!duelos.has(d.id)) return;
         duelos.delete(d.id);
-        await cobrarJugada(client, cfg, d.jugadaA, d.cantidad, { duelo: 'caducado' });
+        await devolverJugada(d.jugadaA); // 2.6.5 (CAL-0059): no es una partida (ni racha, ni pase, ni estadísticas)
         await interaction.editReply({ content: '', embeds: [EmbedBuilder.from(e).setColor('#475569').setDescription(t(idioma, `⌛ <@${d.rival}> no ha contestado. Se te devuelve el oro.`, `⌛ <@${d.rival}> didn’t answer. Your gold is refunded.`))], components: [] }).catch(() => {});
     }, 60000);
     return { ok: true };
@@ -833,7 +836,7 @@ async function botonDuelo(interaction, client) {
     if (interaction.user.id !== d.rival) return interaction.reply({ content: t(d.idioma, 'Este duelo no es para ti.', 'This duel isn’t for you.'), flags: 64 });
     duelos.delete(d.id);
     if (resp === 'no') {
-        await cobrarJugada(client, d.cfg, d.jugadaA, d.cantidad, { duelo: 'rechazado' });
+        await devolverJugada(d.jugadaA);
         return interaction.update({ content: '', embeds: [new EmbedBuilder().setColor('#475569').setDescription(t(d.idioma, `🏳️ <@${d.rival}> ha rechazado el duelo. Se devuelve el oro.`, `🏳️ <@${d.rival}> declined the duel. Gold refunded.`))], components: [] });
     }
     const b = await apostar({ guildId: interaction.guildId, canalId: null, userId: d.rival, cfg: d.cfg, juego: 'duelo', cantidad: d.cantidad });
@@ -976,7 +979,7 @@ async function modalCarrera(interaction, client) {
     if (a.fallo) { car.apuestas.delete(interaction.user.id); return interaction.reply({ content: textoFallo(a, idioma, car.cfg.casino), flags: 64 }); }
     // Llegó tarde (la carrera salió mientras se cobraba): se devuelve y no se toca el mensaje del resultado.
     if (car.corriendo || !carreras.has(car.canalId)) {
-        await cobrarJugada(client, car.cfg, a.jugada, cantidad, { carrera: 'tarde' }).catch(() => {});
+        await devolverJugada(a.jugada).catch(() => {});
         return interaction.reply({ content: t(idioma, '⌛ Las apuestas ya están cerradas: te devolvemos el oro.', '⌛ Bets are closed: your gold is refunded.'), flags: 64 });
     }
     car.apuestas.set(interaction.user.id, { userId: interaction.user.id, corredor, cantidad, jugada: a.jugada });

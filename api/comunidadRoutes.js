@@ -68,7 +68,11 @@ module.exports = function montarRutasComunidad(app, client) {
                 fechaFin: fecha,
                 creadoPor: (req.staff && req.staff.username) || 'Panel Web',
             });
-            await comunidad.publicarSorteo(client, doc);
+            // CAL-0042: si no sale en Discord no se da por creado (antes decía «Creado» sin mensaje que pulsar).
+            if (!(await comunidad.publicarSorteo(client, doc).catch(() => false))) {
+                await Sorteo.deleteOne({ _id: doc._id }).catch(() => {});
+                return res.status(400).json({ error: 'El bot no ha podido publicarlo en ese canal: comprueba que puede verlo, escribir y mandar enlaces/imágenes ahí. No se ha creado nada.', codigo: 'sin_discord' });
+            }
             res.json({ success: true, sorteo: doc });
         } catch (e) { console.error('POST sorteo:', e.message); res.status(400).json({ error: 'No se pudo crear' }); }
     });
@@ -118,8 +122,10 @@ module.exports = function montarRutasComunidad(app, client) {
             if (!s) return res.status(404).json({ error: 'No encontrado' });
             if (!puedeGestionar(req, s.guildId)) return res.status(403).json({ error: 'Sin permiso' });
             if (!s.participantes.length) return res.status(400).json({ error: 'No hubo participantes' });
-            await comunidad.finalizarSorteo(client, s, { reroll: true });
-            res.json({ success: true });
+            if (s.activo) return res.status(400).json({ error: 'El sorteo aún no ha terminado' });
+            if (!comunidad.quedanParaRepetir(s)) return res.status(400).json({ error: 'Ya han ganado todos los participantes: no queda nadie para un nuevo ganador' });
+            const ganadores = await comunidad.finalizarSorteo(client, s, { reroll: true });
+            res.json({ success: true, ganadores: ganadores || [] });
         } catch (e) { console.error('Reroll sorteo:', e.message); res.status(500).json({ error: 'Fallo interno' }); }
     });
 
@@ -204,7 +210,10 @@ module.exports = function montarRutasComunidad(app, client) {
                 creadoPor: (req.staff && req.staff.username) || 'Panel Web',
                 ...extrasEvento(b, guild),
             });
-            await comunidad.publicarEvento(client, doc);
+            if (!(await comunidad.publicarEvento(client, doc).catch(() => false))) {
+                await Evento.deleteOne({ _id: doc._id }).catch(() => {});
+                return res.status(400).json({ error: 'El bot no ha podido publicarlo en ese canal: comprueba que puede verlo, escribir y mandar enlaces/imágenes ahí. No se ha creado nada.', codigo: 'sin_discord' });
+            }
             // El evento del bot ya está; si Discord rechaza el suyo, se avisa sin deshacer nada.
             const errorDiscord = doc.enDiscord ? await eventosDiscord.sincronizar(client, doc) : null;
             res.json({ success: true, evento: doc, errorDiscord });
@@ -280,7 +289,10 @@ module.exports = function montarRutasComunidad(app, client) {
                 fechaFin: fecha,
                 creadoPor: (req.staff && req.staff.username) || 'Panel Web',
             });
-            await comunidad.publicarEncuesta(client, doc);
+            if (!(await comunidad.publicarEncuesta(client, doc).catch(() => false))) {
+                await Encuesta.deleteOne({ _id: doc._id }).catch(() => {});
+                return res.status(400).json({ error: 'El bot no ha podido publicarlo en ese canal: comprueba que puede verlo, escribir y mandar enlaces/imágenes ahí. No se ha creado nada.', codigo: 'sin_discord' });
+            }
             res.json({ success: true, encuesta: doc });
         } catch (e) { console.error('POST encuesta:', e.message); res.status(400).json({ error: 'No se pudo crear' }); }
     });
@@ -439,7 +451,8 @@ module.exports = function montarRutasComunidad(app, client) {
         try {
             const b = req.body || {};
             const set = {
-                'presentaciones.activo': true,
+                // CAL-0043: se pueden apagar (antes cada guardado las encendía). Sin el campo, encendidas como siempre.
+                'presentaciones.activo': b.activo !== false,
                 'presentaciones.canalIntro': b.canalIntro || null,
                 'presentaciones.canalStaff': b.canalStaff || null,
                 'presentaciones.modo': ['preguntas', 'plantilla'].includes(b.modo) ? b.modo : 'preguntas',
@@ -462,7 +475,14 @@ module.exports = function montarRutasComunidad(app, client) {
             const antes = await ServidorConfig.findOne({ guildId: gid }).select('presentaciones').lean();
             const pa = (antes && antes.presentaciones) || {};
             const otroCanal = (pa.canalIntro || null) !== set['presentaciones.canalIntro'];
-            if (otroCanal) set['presentaciones.panelMensajeId'] = null; // en el canal nuevo sale uno nuevo
+            const apagadas = !set['presentaciones.activo'];
+            // CAL-0043: al cambiar de canal o apagarlas, el mensaje «Preséntate» de antes se quita (como en
+            // Sugerencias); si no, su botón seguía abriendo el formulario en el canal viejo.
+            if ((otroCanal || apagadas) && pa.panelMensajeId) {
+                await comunidad.quitarPanelPresentacion(client, pa.canalIntro, pa.panelMensajeId).catch(() => {});
+            }
+            if (otroCanal || apagadas) set['presentaciones.panelMensajeId'] = null; // en el canal nuevo sale uno nuevo
+            if (apagadas) set['presentaciones.panelPendiente'] = false;
             let config = await ServidorConfig.findOneAndUpdate(
                 { guildId: gid }, { $set: set }, { returnDocument: 'after', upsert: true },
             );
@@ -470,7 +490,7 @@ module.exports = function montarRutasComunidad(app, client) {
             // actualiza si cambia cómo es o si la última vez no se pudo. Si no, nada: el
             // autoguardado llama aquí cada pocos segundos mientras se escribe.
             const cambiaPanel = b.panel !== undefined && !mismoPanel(pa.panel, config.presentaciones && config.presentaciones.panel);
-            if (!pa.panelMensajeId || otroCanal || cambiaPanel || pa.panelPendiente) {
+            if (!apagadas && (!pa.panelMensajeId || otroCanal || cambiaPanel || pa.panelPendiente || pa.activo === false)) {
                 const ok = await comunidad.publicarPanelPresentacion(client, gid, config).catch(() => false);
                 await ServidorConfig.updateOne({ guildId: gid }, { $set: { 'presentaciones.panelPendiente': !ok && !!set['presentaciones.canalIntro'] } });
                 config = (await ServidorConfig.findOne({ guildId: gid })) || config;
@@ -533,6 +553,10 @@ module.exports = function montarRutasComunidad(app, client) {
                 const errRol = await errorRolesNuevos(client, req.staff, req.params.guildId, [b.miembroSemana.rolId],
                     [cfgDin && cfgDin.dinamicas && cfgDin.dinamicas.miembroSemana && cfgDin.dinamicas.miembroSemana.rolId]);
                 if (errRol) return res.status(403).json({ error: errRol });
+            }
+            // CAL-0046: el emoji de la gota es la reacción que hay que pulsar; uno inventado no se puede poner.
+            if (b.gota && b.gota.emoji && !require('../utils/embeds.js').esEmojiValido(b.gota.emoji)) {
+                return res.status(400).json({ error: 'El emoji de la gota no vale: elige uno de la lista (por ejemplo 🪙) o uno del servidor', codigo: 'emoji' });
             }
             for (const [dyn, campos] of Object.entries(DINAMICAS_CAMPOS)) {
                 const entrada = b[dyn];

@@ -8,7 +8,7 @@ export default function SelectorModoPermisos({ modo, setModo, className = '' }) 
   const opcion = (valor, Icono, texto) => (
     <button
       type="button" role="radio" aria-checked={modo === valor} onClick={() => setModo(valor)}
-      className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${modo === valor ? 'bg-gradient-brand text-white shadow-soft' : 'text-muted hover:text-fg'}`}
+      className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${modo === valor ? 'bg-gradient-brand text-on-brand shadow-soft' : 'text-muted hover:text-fg'}`}
     >
       <Icono size={14} /> {texto}
     </button>

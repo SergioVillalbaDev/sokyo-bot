@@ -7,6 +7,7 @@ import { Card, Toggle } from '../../ui/primitives';
 import { cn } from '../../../lib/cn';
 import { OpcionCrear } from '../CrearAlVuelo';
 import VistaDiscord from '../VistaDiscord';
+import Plegable from '../Plegable';
 import { apiFetch } from '../../../lib/api';
 
 const pills = [
@@ -16,6 +17,10 @@ const pills = [
   { tab: 'logs-editados', key: 'editados' },
   { tab: 'logs-entradas', key: 'entradas' },
   { tab: 'logs-salidas', key: 'salidas' },
+  // CAL-0089: también lo de seguridad (accesos al panel, roles que dan acceso), moderación y configuración.
+  { tab: 'logs-seguridad', key: 'seguridad' },
+  { tab: 'logs-moderacion', key: 'moderacion' },
+  { tab: 'logs-config', key: 'config' },
 ];
 
 // Qué eventos registra el bot (antes vivía en "Comportamiento").
@@ -46,8 +51,12 @@ function AjustesLogs({ dash }) {
     setGuardado(!!ok);
   };
 
+  const nActivos = LOG_ROWS.filter((it) => val(logsActivos[it.k])).length;
+  const canalNombre = (canales || []).find((c) => c.id === canalActual)?.nombre;
   return (
-    <Card data-help="logs-comportamiento" className="mb-6 p-6 shadow-soft">
+    <Plegable id="logs-ajustes" emoji="⚙️" titulo={b('logsTitle')} sub={b('logsSub')}
+      resumen={`${t('dashboard.logs_v.nActivos', { n: nActivos, total: LOG_ROWS.length })}${canalNombre ? ` · #${canalNombre}` : ''}`} estado={nActivos ? 'on' : 'off'}>
+    <Card data-help="logs-comportamiento" className="p-6 shadow-soft">
       <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><ScrollText size={18} className="text-brand" /> {b('logsTitle')}</h3>
       <p className="mb-2 text-xs text-muted">{b('logsSub')}</p>
       <div className="divide-y divide-line">
@@ -84,13 +93,14 @@ function AjustesLogs({ dash }) {
           <VistaDiscord embed={{ autor: `${t('dashboard.logs_v.prevAction')} · ${t('dashboard.logs_v.prevCategory')}`, descripcion: t('dashboard.logs_v.prevDetails'), color: '#3498db', campos: [{ nombre: 'User', valor: 'alex' }] }} />
         </div>
         <div className="mt-3 flex items-center gap-3">
-          <button onClick={guardarCanal} className="flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90">
+          <button onClick={guardarCanal} className="flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand transition-opacity hover:opacity-90">
             <Save size={15} /> {t('dashboard.mod_v.save')}
           </button>
           {guardado && <span className="flex items-center gap-1.5 text-xs font-semibold text-success"><Check size={14} /> {t('dashboard.mod_v.saved')}</span>}
         </div>
       </div>
     </Card>
+    </Plegable>
   );
 }
 
@@ -119,40 +129,30 @@ function ImagenLog({ url, t }) {
 }
 
 export default function LogsView({ dash }) {
-  const { t } = useTranslation();
-  const { obtenerLogsFiltrados, logsRegistrados, limiteLogs, esPremium, activeTab, setActiveTab } = dash;
+  const { t, i18n } = useTranslation();
+  const { obtenerLogsFiltrados, limiteLogs, esPremium, activeTab, setActiveTab } = dash;
   const logs = obtenerLogsFiltrados();
-  const pct = Math.min(100, Math.round((logsRegistrados.length / limiteLogs) * 100));
 
+  // CAL-0056: «Qué se registra» (ajustes) y «Eventos» en bloques. CAL-0089: ya no sale «Capacidad 50/50» (parecía
+  // que el registro estaba lleno): es cuántos de los últimos eventos se enseñan aquí según el plan.
   return (
-    <>
+    <div className="space-y-5">
     {activeTab === 'logs-todos' && <AjustesLogs dash={dash} />}
+    <Plegable id="logs-eventos" emoji="📜" abierto titulo={t('dashboard.logs_v.title')} sub={t('dashboard.logs_v.subtitle')}
+      resumen={t('dashboard.logs_v.nEventos', { count: logs.length })} estado={logs.length ? 'on' : 'off'}>
     <Card className="p-6">
       {/* Cabecera con capacidad del plan */}
-      <div data-help="logs-capacidad" className="flex flex-col items-start justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-center">
+      <div data-help="logs-capacidad" className="border-b border-line pb-4">
         <div>
-          <h2 className="text-lg font-bold text-fg">{t('dashboard.logs_v.title')}</h2>
-          <p className="mt-0.5 text-sm text-muted">{t('dashboard.logs_v.subtitle')}</p>
-        </div>
-
-        <div className="w-full sm:w-64">
-          <div className="mb-1.5 flex items-center justify-between text-xs">
-            <span className="text-muted">{t('dashboard.logs_v.capacity')} <strong className="text-fg">{logsRegistrados.length} / {limiteLogs}</strong></span>
-            {esPremium ? (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-muted">{t('dashboard.logs_v.ultimos', { n: limiteLogs })}</span>
+            {esPremium === null ? null : esPremium ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-400">
                 <Crown size={12} /> {t('dashboard.plan.premiumShort')}
               </span>
             ) : (
               <span className="rounded-full bg-elevated px-2 py-0.5 text-xs font-semibold text-muted">{t('dashboard.plan.freeShort')}</span>
             )}
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-elevated">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${pct}%` }}
-              transition={{ duration: 0.6, ease: 'easeOut' }}
-              className={cn('h-full rounded-full', esPremium ? 'bg-amber-400' : 'bg-gradient-brand')}
-            />
           </div>
         </div>
       </div>
@@ -200,7 +200,7 @@ export default function LogsView({ dash }) {
               <div className="rounded-xl border border-line bg-bg p-4" style={{ borderLeft: `3px solid ${log.color || '#3498db'}` }}>
                 <div className="flex items-start justify-between gap-3">
                   <strong className="text-[0.95rem]" style={{ color: log.color || 'var(--text-primary)' }}>{log.accion}</strong>
-                  <span className="shrink-0 text-xs text-muted">{new Date(log.fecha).toLocaleString('es-ES')}</span>
+                  <span className="shrink-0 text-xs text-muted">{new Date(log.fecha).toLocaleString(i18n.language)}</span>
                 </div>
                 <div className="mt-1 text-sm text-fg">👤 {t('dashboard.logs_v.involvedUser')} <strong>{log.usuario}</strong></div>
                 {log.detalles && (
@@ -217,6 +217,7 @@ export default function LogsView({ dash }) {
         </div>
       )}
     </Card>
-    </>
+    </Plegable>
+    </div>
   );
 }

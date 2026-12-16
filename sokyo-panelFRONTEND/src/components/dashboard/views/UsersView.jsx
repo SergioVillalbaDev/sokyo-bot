@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Users, ShieldAlert } from 'lucide-react';
 import { Avatar, Stars, Card } from '../../ui/primitives';
+import i18nPanel from '../../../i18n';
 
 export default function UsersView({ dash }) {
   const { t } = useTranslation();
@@ -71,7 +72,7 @@ export default function UsersView({ dash }) {
                   </div>
                 </td>
                 <td className="px-6 py-4 text-muted">
-                  {user.ultimoTicket ? new Date(user.ultimoTicket).toLocaleDateString() : t('dashboard.users_v.unknown')}
+                  {user.ultimoTicket ? new Date(user.ultimoTicket).toLocaleDateString(i18nPanel.language) : t('dashboard.users_v.unknown')}
                 </td>
                 <td className="px-6 py-4 text-right">
                   {user._id && (

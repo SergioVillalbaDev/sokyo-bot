@@ -41,14 +41,27 @@ const SECCION = {
     ayudaPrevia: 'tickets-config', ticketsPrivado: 'tickets-config',
     cumpleanos: 'com-cumpleanos', temporadas: 'com-temporadas', salonFama: 'com-salon', grupos: 'com-grupos', clanes: 'com-clanes',
     confesiones: 'com-confesiones', solicitudes: 'com-solicitudes', ausente: 'prod-ausente', contadoresCanal: 'crec-contadores',
+    // CAL-0020: estas salían como «Otros» en el historial.
+    bromas: 'com-bromas', casino: 'com-casino', combate: 'com-casino', compis: 'com-compis', mascota: 'com-mascota',
+    tienda: 'com-tienda', coloresNombre: 'roles-colores', liga: 'crec-liga', panelCuenta: 'com-micuenta',
+    panelTickets: 'tickets-config', perfilBot: 'config-perfil-bot',
+};
+// Crecimiento tiene una sección por cada parte ('crecimiento.bump.canalId' -> Bump).
+const SECCION_CRECIMIENTO = {
+    invitaciones: 'crec-invitaciones', bump: 'crec-bump', votos: 'crec-votos', red: 'crec-red', pagina: 'crec-pagina', directos: 'crec-directos',
 };
 // La sección se mira por la raíz de la ruta ('bienvenida.canalId' -> bienvenida).
 const raiz = (ruta) => String(ruta).split('.')[0];
-const seccionDe = (ruta) => SECCION[raiz(ruta)] || 'inicio';
+const seccionDe = (ruta) => {
+    const partes = String(ruta).split('.');
+    if (partes[0] === 'crecimiento' && SECCION_CRECIMIENTO[partes[1]]) return SECCION_CRECIMIENTO[partes[1]];
+    return SECCION[partes[0]] || 'inicio';
+};
 
 // Ajustes que no se pueden deshacer desde aquí (dar o quitar acceso al panel lo
-// decide solo un administrador, en su sección).
-const NO_DESHACER = new Set(['rolesPanelAcceso', 'rolesModeracion', 'accesoAreas']);
+// decide solo un administrador, en su sección). El rol de soporte de los tickets
+// también entra al panel (CAL-0003).
+const NO_DESHACER = new Set(['rolesPanelAcceso', 'rolesModeracion', 'accesoAreas', 'rolStaffId']);
 
 const firma = (v) => JSON.stringify(v === undefined ? null : v);
 const valor = (obj, ruta) => { const v = leerRuta(obj, ruta); return v === undefined ? null : v; };
@@ -70,7 +83,7 @@ function guildDeLaPeticion(req) {
     // «Copiar a otro servidor»: lo que cambia es el de destino.
     if (/^\/config\/\d{15,22}\/copiar$/.test(req.path) && typeof req.body?.destino === 'string') return req.body.destino;
     return req.query?.guildId
-        || (req.path.match(/^\/[a-z-]+\/(\d{15,22})(?:\/|$)/) || [])[1]
+        || (req.path.match(/^\/[a-z-]+\/(\d{15,22})(?:\/|$)/i) || [])[1]
         || (req.body && typeof req.body.guildId === 'string' ? req.body.guildId : null);
 }
 
@@ -164,6 +177,12 @@ async function deshacerCambio(id, quien, { forzar = false, comprobar = null } = 
     if (Object.keys(unset).length) op.$unset = unset;
     await ServidorConfig.updateOne({ guildId: c.guildId }, op, { strict: false });
     invalidateConfig(c.guildId);
+    // CAL-0138: si deshacer vuelve a encender las temporadas, empieza una nueva (como en su sección).
+    if (set['temporadas.activo'] === true && !actual.temporadas?.activo) {
+        const despues = await ServidorConfig.findOne({ guildId: c.guildId }).lean();
+        await require('./temporadas.js').siSeEncendieron(c.guildId, actual.temporadas, despues).catch((e) => console.error('Temporadas tras deshacer:', e.message));
+        invalidateConfig(c.guildId);
+    }
 
     const nuevo = await CambioPanel.create({
         guildId: c.guildId,

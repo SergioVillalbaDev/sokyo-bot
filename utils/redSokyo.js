@@ -59,7 +59,7 @@ function mensajeRed(receptorCfg, guild, cfg) {
         .setAuthor({ name: t(receptorCfg, '🤝 Red Sokyo · te recomendamos', '🤝 Sokyo Network · we recommend') })
         .setTitle(guild.name.slice(0, 256))
         .setDescription(desc)
-        .addFields({ name: t(receptorCfg, 'Miembros', 'Members'), value: (guild.memberCount || 0).toLocaleString('es-ES'), inline: true })
+        .addFields({ name: t(receptorCfg, 'Miembros', 'Members'), value: (guild.memberCount || 0).toLocaleString(t(receptorCfg, 'es-ES', 'en-US')), inline: true })
         .setFooter({ text: t(receptorCfg, 'Servidores que se apoyan entre sí · actívalo en el panel de Sokyo', 'Servers that support each other · turn it on in the Sokyo panel') });
     if ((p.etiquetas || []).length) embed.addFields({ name: t(receptorCfg, 'Temas', 'Topics'), value: p.etiquetas.slice(0, 6).map((e) => `\`${e}\``).join(' '), inline: true });
     if (guild.iconURL()) embed.setThumbnail(guild.iconURL({ size: 256 }));

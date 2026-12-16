@@ -535,6 +535,8 @@ const ServidorConfigSchema = new mongoose.Schema({
             oro: { type: Number, default: 0 },                // (oculto en panel por ahora)
             emoji: { type: String, default: '🪙' },
             proxima: { type: Date, default: null },           // (interno) cuándo cae la próxima
+            // (interno) CAL-0111: la gota que está en el canal ahora, para cerrarla si el bot se reinicia.
+            abierta: { canalId: { type: String, default: null }, mensajeId: { type: String, default: null }, hasta: { type: Date, default: null } },
             mensajes: {
                 // anuncio: el mensaje de la gota al caer. Placeholders {emoji} {xp}.
                 anuncio: msgDin('React with {emoji} to grab **{xp} XP**!\nOnly the first one gets it. Quick! ⚡'),
@@ -569,6 +571,8 @@ const ServidorConfigSchema = new mongoose.Schema({
             oro: { type: Number, default: 0 },                // (oculto en panel por ahora)
             segundos: { type: Number, default: 30 },          // tiempo para responder
             lastDia: { type: String, default: '' },           // (interno) 'YYYY-MM-DD' de la última
+            // (interno) CAL-0111: la pregunta que está abierta ahora, para cerrarla si el bot se reinicia.
+            abierta: { canalId: { type: String, default: null }, mensajeId: { type: String, default: null }, hasta: { type: Date, default: null }, preguntaId: { type: String, default: null } },
             mensajes: {
                 // pregunta: texto extra (encima de la pregunta) + banner.
                 pregunta: msgDin(''),
