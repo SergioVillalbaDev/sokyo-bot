@@ -1295,8 +1295,8 @@ export default {
           features: ['Everything in Free', 'AI moderation & full security', 'No Sokyo branding', 'Shop with 25 products & 100 custom pets', '24/7 music, transcripts & analytics', 'Animated cards, premium themes & priority support'],
         },
         agency: {
-          name: 'Sokyo Agency', desc: 'For those managing several servers.',
-          features: ['Everything in Pro', 'Pro active on multiple servers', 'Custom initial setup', 'Dedicated priority support'],
+          name: 'Sokyo Agency', desc: 'For big communities that want the most.',
+          features: ['Everything in Pro', 'Ten times more AI uses (1,500 a month)', 'We help you get it set up', 'Dedicated priority support'],
         },
       },
     },

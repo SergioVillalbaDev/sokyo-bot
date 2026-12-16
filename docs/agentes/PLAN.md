@@ -17,3 +17,14 @@ principal) lanza el siguiente y resume los avances.
 
 Reglas para ahorrar: no leer `HISTORIAL.md` salvo necesidad; buscar con grep antes de
 abrir archivos; no abrir el código entero; informes cortos (listas, sin relleno).
+
+## Bucle de notas (pedido del dueño)
+El agente de calidad pone nota 1-10 a cada función (intuitiva, completa, fácil de usar,
+marketing/interfaz) y decide gratis/pro, en `decisiones.md`. Tras los pasos 3-7, mientras
+haya alguna función por debajo de 8: arreglador/intuición (opus) sobre las de nota baja →
+probador + novato (sonnet/haiku) → calidad vuelve a puntuar (sonnet). Se repite hasta que
+todas tengan 8 o más.
+
+## Avisos al dueño
+Cada despliegue sube la versión y deja en `utils/novedades.js` TODO lo que cambió (claro, sin
+tecnicismos): así el aviso «Bot actualizado» le llega al servidor y por privado con el detalle.

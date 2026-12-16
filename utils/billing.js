@@ -79,7 +79,7 @@ function esPro(cfg) {
     return n === 'pro' || n === 'agency';
 }
 
-// ¿Es del tramo Agencia? (multi-servidor, bot personalizado, marca 100% blanca).
+// ¿Es del tramo Agencia? (hoy: Pro + más cuota de IA; nada más depende de esto).
 function esAgency(cfg) {
     return nivel(cfg) === 'agency';
 }

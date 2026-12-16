@@ -1295,8 +1295,8 @@ export default {
           features: ['Todo lo del plan Free', 'Moderación con IA y seguridad al completo', 'Sin la marca Sokyo', 'Tienda con 25 productos y 100 mascotas propias', 'Música 24/7, transcripciones y estadísticas', 'Tarjetas animadas, temas premium y soporte prioritario'],
         },
         agency: {
-          name: 'Sokyo Agencia', desc: 'Para quien gestiona varios servidores.',
-          features: ['Todo lo del plan Pro', 'Pro activo en varios servidores', 'Configuración inicial a medida', 'Soporte dedicado y prioritario'],
+          name: 'Sokyo Agencia', desc: 'Para comunidades grandes que quieren lo máximo.',
+          features: ['Todo lo del plan Pro', 'Diez veces más usos de la IA (1.500 al mes)', 'Te ayudamos a dejarlo configurado', 'Soporte dedicado y prioritario'],
         },
       },
     },
