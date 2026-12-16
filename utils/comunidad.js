@@ -182,7 +182,9 @@ function construirEmbedSorteo(s, color, finalizado = false, idioma) {
             : t(idioma, 'Nadie cumplió los requisitos 😢', 'Nobody met the requirements 😢');
         embed.setTitle(t(idioma, `🎊 ${s.nombre} — ¡Terminado!`, `🎊 ${s.nombre} — Ended!`)).addFields({ name: t(idioma, '🏆 Ganador(es)', '🏆 Winner(s)'), value: ganadores });
     } else {
-        embed.addFields({ name: t(idioma, '⏰ Termina', '⏰ Ends'), value: `<t:${Math.floor(new Date(s.fechaFin).getTime() / 1000)}:R>`, inline: false });
+        embed.addFields({ name: t(idioma, '⏰ Termina', '⏰ Ends'), value: `<t:${Math.floor(new Date(s.fechaFin).getTime() / 1000)}:R>`, inline: false },
+            // 2.7.5: cómo se participa, para quien nunca ha visto un sorteo.
+            { name: t(idioma, '👉 Cómo participar', '👉 How to join'), value: t(idioma, 'Pulsa **🎉 Participar** abajo. Al terminar, el bot elige al azar y menciona a quien gane aquí mismo.', 'Press **🎉 Join** below. When it ends, the bot picks at random and mentions the winner right here.'), inline: false });
     }
     return embed;
 }
@@ -250,7 +252,7 @@ async function manejarEntradaSorteo(interaction) {
                 `\n🎟️ Ahora mismo tienes **${papeletas}** ${papeletas === 1 ? 'papeleta' : 'papeletas'}. Invita a más gente para sumar (+${s.entradasPorInvitacion} por persona, máx. +${s.maxEntradasExtra}).`,
                 `\n🎟️ You currently have **${papeletas}** entr${papeletas === 1 ? 'y' : 'ies'}. Invite more people to add more (+${s.entradasPorInvitacion} each, max +${s.maxEntradasExtra}).`);
         }
-        return interaction.reply({ content: t(idioma, '✅ ¡Ya participas en el sorteo! Buena suerte 🍀', '✅ You’re in the giveaway! Good luck 🍀') + extra, flags: 64 });
+        return interaction.reply({ content: t(idioma, '✅ ¡Ya participas en el sorteo! Si ganas, te mencionaré en el canal del sorteo. Buena suerte 🍀', '✅ You’re in the giveaway! If you win, I’ll mention you in the giveaway channel. Good luck 🍀') + extra, flags: 64 });
     } catch (e) {
         console.error('Entrada sorteo:', e.message);
         if (!interaction.replied) interaction.reply({ content: t(idioma, '❌ Error al participar.', '❌ Error joining.'), flags: 64 }).catch(() => {});

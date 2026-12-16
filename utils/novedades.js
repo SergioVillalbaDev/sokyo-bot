@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.6': [
+        { es: '🎉 Tu primera mascota llega con una mini guía de 3 pasos: cuidarla, la granja y `/mascotas menu`.', en: '🎉 Your first pet now comes with a 3-step mini guide: care for it, the farm and `/pets menu`.' },
+        { tab: 'com-sorteos', es: '🎁 Los sorteos explican cómo participar y avisan de que se menciona a quien gane.', en: '🎁 Giveaways now explain how to join and that the winner gets mentioned.' },
+        { es: '🛡️ `/configurar` solo se abre a quien puede «Gestionar servidor», aunque se cambien los permisos del comando.', en: '🛡️ `/configure` only opens for people who can “Manage Server”, even if the command permissions are changed.' },
+    ],
     '2.7.5': [
         { es: '🏠 **Una sola puerta: /menu.** La primera vez te guía en 3 pasos cortos (con ✅ en lo que ya hiciste). `/empezar` y `/ayuda` ahora llevan ahí.', en: '🏠 **One front door: /menu.** The first time it guides you in 3 short steps (✅ on what you’ve done). `/start` and `/help` now lead there.' },
         { es: '🐾 **Nuevo /mascotas menu**: todo lo de tus mascotas en un sitio (verlas y cuidarlas, granja, expediciones, huevos, combates y cartas). La casa y la guardería no salen hasta que puedes usarlas, y te dice cuánto te falta.', en: '🐾 **New /pets menu**: everything about your pets in one place (see and care, farm, expeditions, eggs, battles and cards). House and nursery stay hidden until you can use them, and it tells you how far you are.' },

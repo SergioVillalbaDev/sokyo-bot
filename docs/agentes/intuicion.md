@@ -33,3 +33,44 @@
   embed: Discord no las pinta ahí).
 - Panel general (69 secciones): sigue haciendo falta un recorrido «¿qué quieres hacer?» por objetivo.
 - Actividad congelada (sin cambios); bromas ya explican escudo y salir — sin cambios.
+
+# Vuelta 2A (bot en Discord) — versiones 2.7.5 y 2.7.6
+
+## Hecho, por función
+- **Inicio (/menu, /empezar, /ayuda)**: `/menu` es la única puerta. Quien empieza ve «¿Primera vez? Son 3 pasos» con ✅/⬜
+  (oro del día → primera mascota con «Empieza aquí» → volver cada día). `/empezar` abre `/menu` (misma vista); `/ayuda`
+  empieza por «Todo empieza en /menu» con el botón verde «Abrir mi menú». Textos que mandaban a `/empezar` → `/menu`.
+- **Mascotas**: nuevo `/mascotas menu` (`slash/petsMenu.js`, nombre interno `petsmenu`, dentro de la puerta) =
+  `vistaMascotas` en `utils/menu.js`, también al pulsar «🐾 Mis mascotas» en `/menu`. Junta ver/cuidar, granja,
+  expediciones, huevos, cofre, combates (práctica) y cartas; casa y guardería solo salen cuando se pueden usar, y
+  «Se abre más adelante» dice qué falta (3/3 mascotas, nivel N/10…). En la ficha de la mascota, el desplegable ya no
+  ofrece casa/guardería antes de tiempo. `/mascotas casa` sin 3 mascotas dice primero qué falta y para qué sirve.
+  Primer cofre con mascota: mini guía de 3 pasos (cuidarla, granja, `/mascotas menu`).
+- **Actividad de Discord: QUITADA** (nunca se activó en el portal, repetía /menu y Mi cuenta). Fuera `src/Actividad.jsx`,
+  `api/routes/actividad.js`, su test, `ACTIVIDAD.md`, la excepción de marco en `api/server.js`, los textos `actividad.*`
+  y `@discord/embedded-app-sdk`. No guardaba datos propios (usaba la sesión de Mi cuenta). `deploy-commands.js` sigue
+  respetando un posible botón de entrada (tipo 4) por si alguien lo activa en el portal.
+- **Cartas**: guía por pasos (`guiasPorPasos`, clave `cartas`; imagen guardada por idioma) con 1️⃣ qué son (no es un juego
+  aparte) 2️⃣ cómo se consiguen 3️⃣ usarlas 4️⃣ repetidas. `guiasPorPasos` carga solo el archivo de la guía tras reiniciar.
+- **Combates**: «puntos de rango» en vez de «ELO» (español), qué es ⚡, «turno», y «¿Tu primer combate? Practica sin
+  riesgo»; acción «🥊 Practicar» la primera en menús.
+- **Pase**: una frase en `/menu` («todo lo que haces suma puntos; cada nivel trae un regalo») hasta el nivel 2.
+- **Referidos**: `/referidos` en 3 pasos, «has traído N · días de Pro ganados» y botón para añadir Sokyo.
+- **Liga**: ejemplo de un mes con la cuenta de puntos.
+- **Guardiana**: si es huevo, botón «🗳️ Ir a votar» directo al mensaje de la votación.
+- **Confesiones**: botón 🚩 «Avisar al equipo» en cada confesión nueva (a Reportes si están activos; si no, al canal de
+  revisión). `conf_rep:<id>`.
+- **Ausente / recordatorios / traducir**: ejemplos en `/ayuda` (catálogo).
+- **Grupos**: la ventana se titula «🎮 Busca gente para jugar contigo».
+- **Sorteos (Discord)**: campo «👉 Cómo participar» y aviso de que se menciona al ganador.
+- **«Staff» → «equipo del servidor»** en ~40 textos que ven los miembros (verificación, tickets por privado, reportes,
+  confesiones, solicitudes, presentaciones, grupos, bromas…); la zona de `/ayuda` es «Moderación (equipo del servidor)».
+  En inglés sigue «staff». Textos solo para admins (diagnóstico, panel) sin tocar.
+- `/configurar` comprueba «Gestionar servidor» también dentro del bot (antes solo lo filtraba Discord).
+
+## Pendiente
+- Perfil con tarjeta de imagen; tutorial guiado de verdad del primer combate (hoy: botón de práctica y guía).
+- Bromas: reglas de protección al activarlas (es del panel, parte B). Landing/FAQ con «Guardiana» (parte B).
+- Confesiones ya publicadas antes de 2.7.5 no tienen el botón 🚩 (solo las nuevas).
+- Casa/guardería siguen como subcomandos de `/mascotas` (Discord no deja esconder un subcomando por persona); al usarlos
+  antes de tiempo explican qué falta.

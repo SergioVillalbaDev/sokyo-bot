@@ -226,7 +226,7 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
             r.piedad ? t(idioma, '🍀 ¡La suerte del décimo cofre! (épica asegurada)', '🍀 Tenth-chest luck! (epic guaranteed)') : '',
             ...G.textoHitos(hitos, idioma), ...delPase,
             // 1.34.0: el siguiente paso justo cuando toca (mismas etapas que utils/progreso.js).
-            r.nuevo && (col.mascotas || []).length === 0 ? t(idioma, '👉 **¡Tu primera mascota!** Cuídala en `/mascotas ver` y ponla a trabajar en tu granja: `/mascotas granja`.', '👉 **Your first pet!** Look after it in `/pets view` and put it to work on your farm: `/pets farm`.') : '',
+            r.nuevo && (col.mascotas || []).length === 0 ? t(idioma, '🎉 **¡Tu primera mascota!** Ahora, 3 cosas:\n**1.** 🐾 **Cuídala** (botón «Cuidarla»): dale de comer y juega con ella cada día para que suba de nivel.\n**2.** 🧺 **Granja**: produce oro sola mientras no estás. Pasa a recogerlo.\n**3.** 📋 Todo lo de tus mascotas está en `/mascotas menu`.', '🎉 **Your first pet!** Now, 3 things:\n**1.** 🐾 **Care for it** (“Look after it” button): feed it and play every day so it levels up.\n**2.** 🧺 **Farm**: it makes gold on its own while you’re away. Come collect it.\n**3.** 📋 Everything about your pets is in `/pets menu`.') : '',
             r.nuevo && (col.mascotas || []).length === 2 ? t(idioma, '👉 **Ya tienes 3 mascotas:** se abre su **casa**. Decórala y tu granja producirá más: `/mascotas casa`.', '👉 **You have 3 pets now:** their **house** opens. Decorate it and your farm makes more: `/pets house`.') : '',
         ].filter(Boolean);
         if (extras.length) {
