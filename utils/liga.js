@@ -140,7 +140,11 @@ function embedClasificacion(top, idioma, { mio = null, titulo = null } = {}) {
             ].filter(Boolean).join('\n'),
         });
     }
-    e.setFooter({ text: t(idioma, `Puntos: votar por Sokyo, /comunidad liga impulsar y los combates de la mascota · el podio sale destacado el mes siguiente · acaba ${finDeMes().toISOString().slice(0, 10)}`, `Points: vote for Sokyo, /community league boost and pet battles · the podium gets featured next month · ends ${finDeMes().toISOString().slice(0, 10)}`) });
+    // 2.7.0: cómo se puntúa, en tres líneas (antes solo en el pie, en letra pequeña).
+    e.addFields({ name: t(idioma, '❓ Cómo gana puntos vuestro servidor', '❓ How your server earns points'), value: t(idioma,
+        `🗳️ Cada voto por Sokyo con /votar: **+${PUNTOS_VOTO}**\n🚀 Impulsar con oro (/comunidad liga impulsar): **+1 por cada ${ORO_POR_PUNTO} de oro**\n⚔️ Combate diario de la guardiana del servidor: **+${PUNTOS_VICTORIA}** si gana, **+${PUNTOS_DERROTA}** si pierde`,
+        `🗳️ Each vote for Sokyo with /vote: **+${PUNTOS_VOTO}**\n🚀 Boost with gold (/community league boost): **+1 per ${ORO_POR_PUNTO} gold**\n⚔️ Daily server guardian battle: **+${PUNTOS_VICTORIA}** for a win, **+${PUNTOS_DERROTA}** for a loss`) });
+    e.setFooter({ text: t(idioma, `Puntos: votar por Sokyo, /comunidad liga impulsar y los combates de la guardiana · el podio sale destacado el mes siguiente · acaba ${finDeMes().toISOString().slice(0, 10)}`, `Points: vote for Sokyo, /community league boost and pet battles · the podium gets featured next month · ends ${finDeMes().toISOString().slice(0, 10)}`) });
     return e;
 }
 

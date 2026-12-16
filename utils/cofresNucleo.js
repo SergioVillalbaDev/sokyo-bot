@@ -89,7 +89,7 @@ const COMPANEROS = {
 const H = (tipo, valor, es, en) => ({ tipo, valor, es, en });
 const HABILIDADES = {
     gato: H('vuelta', 0.02, 'Siete vidas: +2 % de vuelta en el casino (hasta el tope de cada juego)', 'Nine lives: +2% casino cashback (up to each game’s cap)'),
-    perro: H('afin', 0.5, 'Leal hasta el final: gana afinidad un 50 % más rápido', 'Loyal to the end: gains affinity 50% faster'),
+    perro: H('afin', 0.5, 'Leal hasta el final: gana cariño un 50 % más rápido', 'Loyal to the end: gains affinity 50% faster'),
     conejo: H('rapido', 0.25, 'Saltos dobles: sus expediciones duran un 25 % menos', 'Double hops: its expeditions are 25% shorter'),
     hamster: H('gloton', 0.5, 'Mofletes llenos: el hambre le baja a la mitad', 'Stuffed cheeks: gets hungry half as fast'),
     rana: H('diario', 0.05, 'Croar de la suerte: +5 % de oro en /diario', 'Lucky croak: +5% gold on /daily'),
@@ -109,7 +109,7 @@ const HABILIDADES = {
     buho: H('xp', 0.04, 'Sabiduría nocturna: +4 % de XP', 'Night wisdom: +4% XP'),
     pinguino: H('rapido', 0.25, 'Tobogán de hielo: sus expediciones duran un 25 % menos', 'Ice slide: its expeditions are 25% shorter'),
     mapache: H('tesoro', 1, 'Manos rápidas: sus expediciones siempre traen un recuerdo', 'Quick hands: its expeditions always bring a souvenir'),
-    nutria: H('afin', 0.5, 'De la manita: gana afinidad un 50 % más rápido', 'Holding hands: gains affinity 50% faster'),
+    nutria: H('afin', 0.5, 'De la manita: gana cariño un 50 % más rápido', 'Holding hands: gains affinity 50% faster'),
     perezoso: H('gloton', 0.5, 'Modo ahorro: el hambre le baja a la mitad', 'Power saving: gets hungry half as fast'),
     flamenco: H('liga', 0.05, 'Equilibrio: +5 % de puntos de Liga', 'Balance: +5% League points'),
     mariposa: H('cartas', 0.3, 'Efecto mariposa: las cartas en ella son un 30 % más fuertes', 'Butterfly effect: cards on it are 30% stronger'),
@@ -119,7 +119,7 @@ const HABILIDADES = {
     leon: H('liga', 0.10, 'Rugido del rey: +10 % de puntos de Liga', 'King’s roar: +10% League points'),
     tigre: H('xp', 0.05, 'Garra feroz: +5 % de XP', 'Fierce claw: +5% XP'),
     unicornio: H('cartas', 0.35, 'Arcoíris: las cartas en él son un 35 % más fuertes', 'Rainbow: cards on it are 35% stronger'),
-    lobo: H('afin', 0.6, 'Llamada de la manada: gana afinidad un 60 % más rápido', 'Pack call: gains affinity 60% faster'),
+    lobo: H('afin', 0.6, 'Llamada de la manada: gana cariño un 60 % más rápido', 'Pack call: gains affinity 60% faster'),
     pavo: H('liga', 0.08, 'Plumaje deslumbrante: +8 % de puntos de Liga', 'Dazzling plumage: +8% League points'),
     leopardo: H('rapido', 0.3, 'Sprint: sus expediciones duran un 30 % menos', 'Sprint: its expeditions are 30% shorter'),
     loro: H('bromas', 0.10, 'Repetir y repetir: bromas un 10 % más baratas', 'Repeat and repeat: pranks 10% cheaper'),
@@ -278,7 +278,7 @@ function abrirVarios(coleccion, cofre, n, azar = require('./casinoNucleo.js').az
 }
 
 // Ventajas del compañero equipado (cada estrella de más suma un 20 % de lo base).
-// `extra`: lo que suma el cuidado (nivel de afinidad y si está feliz), de utils/compisNucleo.js.
+// `extra`: lo que suma el cuidado (nivel de cariño y si está feliz), de utils/compisNucleo.js.
 function ventajas(id, estrellas = 1, extra = 0) {
     const c = def(id);
     if (c.perdido) return { xp: 0, diario: 0, vuelta: 0, bromas: 0, liga: 0, expedicion: 0 };

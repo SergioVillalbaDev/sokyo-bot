@@ -1,7 +1,7 @@
 // Frases de los compañeros (1.20.0). Cada una es [español, inglés]; {d} es el nombre
 // de su dueño. GENERAL: según cómo está o lo que le acaban de hacer. VOCES: la manera
 // de hablar de cada personaje (los animales sin voz usan «tierno»). CONFIANZA: salen
-// cuando ya os conocéis (nivel de afinidad alto).
+// cuando ya os conocéis (nivel de cariño alto).
 
 const GENERAL = {
     saludo: [

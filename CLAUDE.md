@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.0.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.1.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.

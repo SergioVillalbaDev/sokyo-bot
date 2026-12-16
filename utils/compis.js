@@ -126,7 +126,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                 if (r.reaccion === 'encanta') {
                     const nueva = !m.gustos?.favorita;
                     m.gustos = { ...(m.gustos || {}), favorita: true };
-                    mensajes.push(t(idioma, `${cm.emoji} **¡Le ENCANTA ${cm.art}!** 💖 +${r.afinidad} de afinidad${nueva ? ' · ¡Has descubierto su comida favorita!' : ''}`, `${cm.emoji} **It LOVES ${cm.en.toLowerCase()}!** 💖 +${r.afinidad} affinity${nueva ? ' · You found its favourite food!' : ''}`));
+                    mensajes.push(t(idioma, `${cm.emoji} **¡Le ENCANTA ${cm.art}!** 💖 +${r.afinidad} de cariño${nueva ? ' · ¡Has descubierto su comida favorita!' : ''}`, `${cm.emoji} **It LOVES ${cm.en.toLowerCase()}!** 💖 +${r.afinidad} affinity${nueva ? ' · You found its favourite food!' : ''}`));
                     efecto = 'mimar';
                 } else if (r.reaccion === 'odia') {
                     const nueva = !m.gustos?.odiada;
@@ -209,7 +209,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                     semAcc = 'cuidar';
                     sumarMision('jugar');
                     if (r.humor === 'feliz') sumarMision('feliz');
-                    mensajes.push(t(idioma, `${x.emoji} **¡${x.es}!** 💖 +${x.alegria} de alegría · 💞 +${r.afinidad} de afinidad`, `${x.emoji} **${x.en}!** 💖 +${x.alegria} joy · 💞 +${r.afinidad} affinity`));
+                    mensajes.push(t(idioma, `${x.emoji} **¡${x.es}!** 💖 +${x.alegria} de alegría · 💞 +${r.afinidad} de cariño`, `${x.emoji} **${x.en}!** 💖 +${x.alegria} joy · 💞 +${r.afinidad} affinity`));
                 } else mensajes.push(t(idioma, `${x.emoji} **¡${x.es}!** Le sale genial (el premio de este truco vuelve en ${tiempo(r.min * 60000, idioma)}).`, `${x.emoji} **${x.en}!** Nailed it (this trick’s reward comes back in ${tiempo(r.min * 60000, idioma)}).`));
             }
         } else if (que === 'poder' || que.startsWith('carta:')) {
@@ -270,7 +270,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                     Object.assign(m, e, r.energia ? { energia: 100 } : {}, r.alegria ? { alegria: 100 } : {}, { actualizado: new Date(ahora) });
                     mensajes.push(r.energia && r.alegria ? t(idioma, '⚡💖 Energía y alegría al 100.', '⚡💖 Energy and joy at 100.') : r.energia ? t(idioma, '⚡ Energía al 100.', '⚡ Energy at 100.') : t(idioma, '💖 Alegría al 100.', '💖 Joy at 100.'));
                 }
-                if (r.afinidad) { const a = P.conAfinidad(m, r.afinidad); m.afinidad = (m.afinidad || 0) + a; mensajes.push(t(idioma, `💞 +${a} de afinidad.`, `💞 +${a} affinity.`)); }
+                if (r.afinidad) { const a = P.conAfinidad(m, r.afinidad); m.afinidad = (m.afinidad || 0) + a; mensajes.push(t(idioma, `💞 +${a} de cariño.`, `💞 +${a} affinity.`)); }
                 if (r.recuerdo !== undefined && r.recuerdo !== null) {
                     const rec = P.RECUERDOS[r.recuerdo];
                     if (!(m.recuerdos || []).includes(r.recuerdo)) m.recuerdos = [...(m.recuerdos || []), r.recuerdo];
@@ -308,7 +308,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
         }
         const nivelDespues = P.nivel(m.afinidad || 0);
         if (nivelDespues > nivelAntes) {
-            mensajes.push(t(idioma, `⭐ **¡Sube a nivel ${nivelDespues} de afinidad!** Sus ventajas mejoran un poco.`, `⭐ **Affinity level ${nivelDespues}!** Its perks get a little better.`)); if (!String(efecto).startsWith('truco:')) efecto = 'nivel';
+            mensajes.push(t(idioma, `⭐ **¡Sube a nivel ${nivelDespues} de cariño!** Sus ventajas mejoran un poco.`, `⭐ **Affinity level ${nivelDespues}!** Its perks get a little better.`)); if (!String(efecto).startsWith('truco:')) efecto = 'nivel';
             // 1.34.0: el siguiente paso, justo cuando se abre (mismas etapas que utils/progreso.js).
             if (nivelAntes < 5 && nivelDespues >= 5) mensajes.push(t(idioma, '👉 ¡Ya puede **pelear**! Prueba la torre o reta a alguien: `/jugar combate torre`.', '👉 It can **fight** now! Try the tower or challenge someone: `/games fight tower`.'));
             for (const tr of P.trucosNuevos(nivelAntes, nivelDespues)) mensajes.push(t(idioma, `🎪 **¡Ha aprendido un truco: ${P.TRUCOS[tr].emoji} ${P.TRUCOS[tr].es}!** Pruébalo en «Más cosas que hacer» → 🎪 Trucos.`, `🎪 **It learned a trick: ${P.TRUCOS[tr].emoji} ${P.TRUCOS[tr].en}!** Try it in “More things to do” → 🎪 Tricks.`));
@@ -341,7 +341,7 @@ const FALLOS = {
     sin: ['Aún no tienes mascotas. Consigue la primera abriendo un cofre con `/jugar cofre abrir`. ¿Perdido? `/empezar` te guía paso a paso.', 'You don’t have pets yet. Get your first one by opening a chest with `/games chest open`. Lost? `/start` guides you step by step.'],
     fuera: ['Está de expedición. Vuelve cuando termine.', 'It’s on an expedition. Come back when it’s done.'],
     presumir: ['Dale un respiro: puedes volver a presumir de truco en {min}.', 'Give it a breather: you can show off a trick again in {min}.'],
-    nivelTruco: ['Aún no sabe ese truco: lo aprende al nivel {n} de afinidad.', 'It doesn’t know that trick yet: it learns it at affinity level {n}.'],
+    nivelTruco: ['Aún no sabe ese truco: lo aprende al nivel {n} de cariño.', 'It doesn’t know that trick yet: it learns it at affinity level {n}.'],
     energia: ['Está muy cansado para eso. Deja que descanse un rato (la energía se recupera sola).', 'Too tired for that. Let it rest a while (energy comes back on its own).'],
     lleno: ['¡Está llenísimo! Prueba a jugar con él.', 'It’s completely full! Try playing with it.'],
     contento: ['¡Ya está contentísimo! Ahora no le hace falta: vuelve cuando se aburra un poco.', 'It’s already super happy! It doesn’t need that now: come back when it gets a bit bored.'],
@@ -504,7 +504,7 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
             ...extras.map((id) => {
                 const x = P.INTERACCIONES[id]; const f = P.falta(m, id, ahora);
                 return { value: id, emoji: x.emoji, label: t(idioma, x.es, x.en).slice(0, 100),
-                    description: (f ? t(idioma, `⏳ Podrás en ${tiempo(f * 60000, idioma)}`, `⏳ Available in ${tiempo(f * 60000, idioma)}`) : t(idioma, `Listo · +${x.afinidad} de afinidad${x.oro ? ' · trae oro' : ''}`, `Ready · +${x.afinidad} affinity${x.oro ? ' · brings gold' : ''}`)).slice(0, 100) };
+                    description: (f ? t(idioma, `⏳ Podrás en ${tiempo(f * 60000, idioma)}`, `⏳ Available in ${tiempo(f * 60000, idioma)}`) : t(idioma, `Listo · +${x.afinidad} de cariño${x.oro ? ' · trae oro' : ''}`, `Ready · +${x.afinidad} affinity${x.oro ? ' · brings gold' : ''}`)).slice(0, 100) };
             }),
         ].slice(0, 25);
         filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cmp_int:${ownerId}:${m.id}`)
@@ -543,12 +543,12 @@ function selectorTrucos(m, ownerId, msgId, idioma) {
     });
     const e = new EmbedBuilder().setColor('#ec4899').setTitle(t(idioma, `🎪 Trucos de ${corto(m, idioma)}`, `🎪 ${corto(m, idioma)}’s tricks`))
         .setDescription([
-            t(idioma, `Aprende trucos nuevos al subir de **nivel de afinidad** (ahora: ${nv}). Cada truco gasta ⚡${P.TRUCO_ENERGIA} y da premio una vez cada ${P.TRUCO_ESPERA_H} h; entre medias puedes repetirlo para presumir.`, `It learns new tricks as its **affinity level** goes up (now: ${nv}). Each trick uses ⚡${P.TRUCO_ENERGIA} and gives a reward once every ${P.TRUCO_ESPERA_H}h; in between you can repeat it to show off.`),
+            t(idioma, `Aprende trucos nuevos al subir de **nivel de cariño** (ahora: ${nv}). Cada truco gasta ⚡${P.TRUCO_ENERGIA} y da premio una vez cada ${P.TRUCO_ESPERA_H} h; entre medias puedes repetirlo para presumir.`, `It learns new tricks as its **affinity level** goes up (now: ${nv}). Each trick uses ⚡${P.TRUCO_ENERGIA} and gives a reward once every ${P.TRUCO_ESPERA_H}h; in between you can repeat it to show off.`),
             '', ...lineas,
         ].join('\n'));
     const comps = [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cmp_tru:${ownerId}:${msgId || '0'}:${m.id}`)
         .setPlaceholder(t(idioma, '🎪 Elige un truco…', '🎪 Pick a trick…'))
-        .addOptions(sabe.map((id) => { const x = P.TRUCOS[id]; const f = P.faltaTruco(m, id, ahora); return { value: id, emoji: x.emoji, label: t(idioma, x.es, x.en), description: (f ? t(idioma, `Sin premio hasta dentro de ${tiempo(f * 60000, idioma)}`, `No reward for ${tiempo(f * 60000, idioma)}`) : t(idioma, `+${x.alegria} alegría · +${x.afinidad} afinidad`, `+${x.alegria} joy · +${x.afinidad} affinity`)).slice(0, 100) }; })))];
+        .addOptions(sabe.map((id) => { const x = P.TRUCOS[id]; const f = P.faltaTruco(m, id, ahora); return { value: id, emoji: x.emoji, label: t(idioma, x.es, x.en), description: (f ? t(idioma, `Sin premio hasta dentro de ${tiempo(f * 60000, idioma)}`, `No reward for ${tiempo(f * 60000, idioma)}`) : t(idioma, `+${x.alegria} alegría · +${x.afinidad} cariño`, `+${x.alegria} joy · +${x.afinidad} affinity`)).slice(0, 100) }; })))];
     return { embeds: [e], components: comps, flags: 64 };
 }
 
@@ -777,7 +777,7 @@ async function armario(interaction, col, m, owner, msgId, idioma) {
             description: (tengo.has(id) ? t(idioma, '✅ Tuyo · ponérselo', '✅ Yours · put it on') : `${a.evento ? t(idioma, `${ev.emoji} Solo durante ${ev.es} · `, `${ev.emoji} ${ev.en} only · `) : ''}${t(idioma, `🪙 ${fmt(a.precio, idioma)} · comprar y ponérselo`, `🪙 ${fmt(a.precio, idioma)} · buy and put it on`)}`).slice(0, 100) })),
     ].slice(0, 25);
     const e = new EmbedBuilder().setColor('#ec4899').setTitle(t(idioma, `🎀 Armario de ${corto(m, idioma)}`, `🎀 ${corto(m, idioma)}’s wardrobe`))
-        .setDescription(t(idioma, `Los accesorios se ven en su dibujo (y en los combates). Lo que compras es tuyo para **todas** tus mascotas. Tienes 🪙 ${fmt(saldo, idioma)}.${P.persDe(m) === 'presumido' ? '\n💅 Es presumido: con un accesorio puesto gana un 25 % más de afinidad.' : ''}`, `Accessories show on its drawing (and in battles). What you buy is yours for **all** your pets. You have 🪙 ${fmt(saldo, idioma)}.${P.persDe(m) === 'presumido' ? '\n💅 It’s vain: wearing an accessory gives 25% more affinity.' : ''}`));
+        .setDescription(t(idioma, `Los accesorios se ven en su dibujo (y en los combates). Lo que compras es tuyo para **todas** tus mascotas. Tienes 🪙 ${fmt(saldo, idioma)}.${P.persDe(m) === 'presumido' ? '\n💅 Es presumido: con un accesorio puesto gana un 25 % más de cariño.' : ''}`, `Accessories show on its drawing (and in battles). What you buy is yours for **all** your pets. You have 🪙 ${fmt(saldo, idioma)}.${P.persDe(m) === 'presumido' ? '\n💅 It’s vain: wearing an accessory gives 25% more affinity.' : ''}`));
     return { embeds: [e], flags: 64, components: [
         new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cmp_arm:${owner}:${msgId || '0'}:${m.id}`).setPlaceholder(t(idioma, '🎀 Elige un accesorio…', '🎀 Pick an accessory…')).addOptions(ops)),
         new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`cmp:apodo:${owner}:${m.id}`).setEmoji('✏️').setLabel(t(idioma, 'Ponerle apodo', 'Nickname')).setStyle(ButtonStyle.Secondary)),

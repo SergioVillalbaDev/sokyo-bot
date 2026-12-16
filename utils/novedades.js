@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.1': [
+        { es: '🎁 La ventana de probabilidades de los cofres empieza con tres frases claras: qué sale, qué pasa con las repetidas y que la mala suerte nunca dura.', en: '🎁 The chest odds window now starts with three clear lines: what you get, what happens with duplicates, and that bad luck never lasts.' },
+        { es: '💞 «Afinidad» ahora se llama «cariño» en español: es lo que gana tu mascota cuando la cuidas y lo que la sube de nivel.', en: '💞 In Spanish, “afinidad” is now “cariño” (how much your pet loves you, which levels it up).' },
+        { tab: 'crec-liga', es: '🏆 La Liga explica en el propio mensaje cómo gana puntos vuestro servidor: votos, impulsos con oro y combates de la guardiana.', en: '🏆 The League now explains right in the message how your server earns points: votes, gold boosts and guardian battles.' },
+        { tab: 'cuenta-plan', es: '💳 En Plan, si aún no se puede pagar, el aviso ya no habla de cosas técnicas.', en: '💳 In Plan, if paying isn’t available yet, the notice no longer uses technical words.' },
+    ],
     '2.7.0': [
         { es: '🔗 Cuando el bot te dice un comando (por ejemplo /menu o /diario), ahora sale en azul: lo pulsas y se escribe solo, y en tu idioma.', en: '🔗 When the bot mentions a command (like /menu or /daily), it now shows in blue: tap it and it’s typed for you, in your language.' },
         { tab: 'com-compis', es: '🐾 Un solo nombre para cada cosa: tus animalitos son siempre «mascotas» (adiós a «compañero» y «compi»), y se ven con /mascotas ver. La que te acompaña es «la que llevas contigo» en vez de «equipada».', en: '🐾 One name for each thing: your critters are always “pets” (no more “companion”), seen with /pets view. The one with you is “the one you have with you” instead of “equipped”.' },

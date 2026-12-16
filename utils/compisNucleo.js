@@ -23,13 +23,13 @@ function huella(m, sal = '') {
     return h;
 }
 const PERSONALIDADES = {
-    gloton: { emoji: '🍩', es: 'Glotón', en: 'Foodie', ama: 'comer', desc: { es: 'Comer le da un 50 % más de afinidad', en: 'Eating gives 50% more affinity' } },
-    jugueton: { emoji: '🎾', es: 'Juguetón', en: 'Playful', ama: 'jugar', desc: { es: 'Jugar le da un 50 % más de afinidad', en: 'Playing gives 50% more affinity' } },
-    mimoso: { emoji: '🥰', es: 'Mimoso', en: 'Cuddly', ama: 'mimar', desc: { es: 'Los mimos le dan un 50 % más de afinidad', en: 'Cuddles give 50% more affinity' } },
+    gloton: { emoji: '🍩', es: 'Glotón', en: 'Foodie', ama: 'comer', desc: { es: 'Comer le da un 50 % más de cariño', en: 'Eating gives 50% more affinity' } },
+    jugueton: { emoji: '🎾', es: 'Juguetón', en: 'Playful', ama: 'jugar', desc: { es: 'Jugar le da un 50 % más de cariño', en: 'Playing gives 50% more affinity' } },
+    mimoso: { emoji: '🥰', es: 'Mimoso', en: 'Cuddly', ama: 'mimar', desc: { es: 'Los mimos le dan un 50 % más de cariño', en: 'Cuddles give 50% more affinity' } },
     dormilon: { emoji: '😴', es: 'Dormilón', en: 'Sleepy', desc: { es: 'Recupera energía un 30 % más rápido', en: 'Recovers energy 30% faster' } },
     valiente: { emoji: '🦁', es: 'Valiente', en: 'Brave', desc: { es: 'Pega un 5 % más en los combates', en: 'Hits 5% harder in battles' } },
     curioso: { emoji: '🔍', es: 'Curioso', en: 'Curious', desc: { es: 'Trae un 10 % más de oro de las expediciones', en: 'Brings 10% more expedition gold' } },
-    presumido: { emoji: '💅', es: 'Presumido', en: 'Vain', desc: { es: 'Con un accesorio puesto gana un 25 % más de afinidad', en: 'Wearing an accessory gives 25% more affinity' } },
+    presumido: { emoji: '💅', es: 'Presumido', en: 'Vain', desc: { es: 'Con un accesorio puesto gana un 25 % más de cariño', en: 'Wearing an accessory gives 25% more affinity' } },
 };
 const persDe = (m) => { const ids = Object.keys(PERSONALIDADES); return ids[huella(m, 'pers') % ids.length]; };
 const COMIDAS = {
@@ -112,12 +112,12 @@ const CUIDADOS = {
     jugar: { emoji: '🎾', sube: { alegria: 30, energia: -15, hambre: -5 }, afinidad: 6, siHaceFalta: 'alegria', energia: 15 },
     mimar: { emoji: '🤗', sube: { alegria: 12 }, afinidad: 3, siHaceFalta: 'alegria', espera: 10 * 60000 },
 };
-// Multiplicador de afinidad por su forma de ser (lo que le encanta y, si es presumido, el accesorio).
+// Multiplicador de cariño por su forma de ser (lo que le encanta y, si es presumido, el accesorio).
 function extraPers(m, accion) {
     const p = PERSONALIDADES[persDe(m)];
     return (p.ama === accion ? 1.5 : 1) * (persDe(m) === 'presumido' && m.acc ? 1.25 : 1);
 }
-// Darle una comida concreta (1.32.0): la favorita da el doble de afinidad y alegría; la odiada, la mitad.
+// Darle una comida concreta (1.32.0): la favorita da el doble de cariño y alegría; la odiada, la mitad.
 function comer(m, comida, ahora = Date.now()) {
     if (!COMIDAS[comida]) return { fallo: 'accion' };
     const r = cuidar(m, 'comer', ahora);
@@ -135,7 +135,7 @@ function cuidar(m, accion, ahora = Date.now()) {
     if (expedicionActiva(m, ahora)) return { fallo: 'fuera' };
     const e = estado(m, ahora);
     if (c.energia && e.energia < c.energia) return { fallo: 'energia', e };
-    // Revisión CAL-0011: un cuidado que no hace falta (o en su espera) ya no se hace. Antes daba 0 de afinidad
+    // Revisión CAL-0011: un cuidado que no hace falta (o en su espera) ya no se hace. Antes daba 0 de cariño
     // pero contaba como cuidado, misión y XP del pase: pulsar «Mimar» 400 veces subía el pase 20 niveles.
     if (e[c.siHaceFalta] >= 90) return { fallo: accion === 'comer' ? 'lleno' : 'contento', e };
     const espera = c.espera && m.ultMimo ? c.espera - (ahora - new Date(m.ultMimo).getTime()) : 0;
@@ -193,7 +193,7 @@ function salir(m, tipo, hoy, dia, ahora = Date.now()) {
 function botin(m, azar = Math.random) {
     const x = EXPEDICIONES[m.exp?.tipo];
     if (!x) return { oro: 0, afinidad: 0, recuerdo: null };
-    // Más oro según su rareza y estrellas (ventaja «expedicion») y su nivel de afinidad.
+    // Más oro según su rareza y estrellas (ventaja «expedicion») y su nivel de cariño.
     const k = 1 + K.ventajas(m.id, m.estrellas || 1).expedicion + 0.01 * (nivel(m.afinidad || 0) - 1);
     // Una carta (p. ej. 🍀 suerte) puede haber dejado el botín multiplicado (m.botinX).
     const oro = Math.round((x.oro[0] + azar() * (x.oro[1] - x.oro[0])) * k * Math.max(1, m.botinX || 1) * (persDe(m) === 'curioso' ? 1.1 : 1) * Math.min(2, Math.max(1, m.exp?.bonus || 1)));
@@ -241,7 +241,7 @@ function interactuar(m, id, ahora = Date.now(), azar = Math.random) {
     return { ...nuevo, afinidad: conAfinidad(m, x.afinidad), oro, recuerdo, cds: { ...(m.cds || {}), [id]: new Date(ahora) }, humor: humor(nuevo) };
 }
 
-// 2.2.0: TRUCOS. Se aprenden al subir de nivel de afinidad y se hacen con una animación en la
+// 2.2.0: TRUCOS. Se aprenden al subir de nivel de cariño y se hacen con una animación en la
 // tarjeta. Cada truco alegra y da afinidad una vez cada TRUCO_ESPERA_H horas; antes de eso se puede
 // repetir para presumir (sin premio ni gasto).
 const TRUCOS = {
@@ -380,7 +380,7 @@ function textoEfecto(e, idioma = 'es') {
         if (e.energia) l.push(es ? 'energía al 100' : 'energy to 100');
         if (e.alegria) l.push(es ? 'alegría al 100' : 'joy to 100');
     }
-    if (e.afinidad) l.push(es ? `+${e.afinidad} de afinidad` : `+${e.afinidad} affinity`);
+    if (e.afinidad) l.push(es ? `+${e.afinidad} de cariño` : `+${e.afinidad} affinity`);
     if (e.recuerdo) l.push(es ? 'trae un recuerdo' : 'brings a souvenir');
     return l.join(' · ');
 }

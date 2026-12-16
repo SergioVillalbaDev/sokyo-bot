@@ -1,7 +1,7 @@
 // Granja, álbum de mascotas y misiones semanales (1.28.0) — reglas puras.
 //
 // · Granja: tus mejores mascotas (hasta `huecos`) producen oro solas mientras no estás.
-//   Producen más cuanto más raras, con más estrellas, más nivel de afinidad y mejor cuidadas
+//   Producen más cuanto más raras, con más estrellas, más nivel de cariño y mejor cuidadas
 //   (barriga y alegría). Las que están de expedición no producen. Se guarda hasta TOPE_H horas:
 //   hay que pasar a recogerlo (premia volver, no estar pegado a la pantalla).
 // · Álbum: HITOS por mascotas DISTINTAS del catálogo (las de cada servidor no cuentan, para que
@@ -19,7 +19,7 @@ const HUECOS_BASE = 3;
 // Oro por hora de una mascota de 1 ★, nivel 0 y bien cuidada (factor 1).
 const PRODUCCION = { comun: 3, rara: 5, epica: 8, legendaria: 13, mitica: 20, divina: 35 };
 const POR_ESTRELLA = 0.15;  // +15 % por cada estrella por encima de 1
-const POR_NIVEL = 0.02;     // +2 % por nivel de afinidad (nivel 30 → +60 %)
+const POR_NIVEL = 0.02;     // +2 % por nivel de cariño (nivel 30 → +60 %)
 
 // Lo bien cuidada que está: de ×0,5 (hambrienta o triste) a ×1,2 (barriga y alegría a tope).
 function factorCuidado(m, ahora = Date.now()) {

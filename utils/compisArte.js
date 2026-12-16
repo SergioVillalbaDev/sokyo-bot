@@ -1,5 +1,5 @@
 // Tarjeta del compañero (1.20.0): el compañero grande, su humor, sus barras de hambre,
-// alegría y energía, su nivel de afinidad y un bocadillo con lo que dice. Si se le acaba
+// alegría y energía, su nivel de cariño y un bocadillo con lo que dice. Si se le acaba
 // de cuidar, sale como GIF corto con el efecto (corazones, comida, pelota, estrellas).
 const { FUENTE } = require('./fonts.js');
 const K = require('./cofresNucleo.js');
@@ -89,7 +89,7 @@ async function dibujar(ctx, d, f = 0, total = 1, efecto = null, imgEfecto = null
     ctx.fillText(String(d.nombre).slice(0, 26), X, 52);
     ctx.fillStyle = rz.color; ctx.font = `bold 15px ${FUENTE}`;
     ctx.fillText(`${d.rarezaTexto}  ${'★'.repeat(d.estrellas || 1)}${d.etapaTexto ? `  ·  ${d.etapaTexto}` : ''}${d.variante === 'brillante' ? '  ✨' : ''}`, X, 76);
-    // Nivel de afinidad
+    // Nivel de cariño
     ctx.fillStyle = '#c4b5fd'; ctx.font = `bold 14px ${FUENTE}`;
     ctx.fillText(d.etiquetas.nivel, X, 104);
     A.redondeado(ctx, X, 112, 380, 10, 5); ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fill();

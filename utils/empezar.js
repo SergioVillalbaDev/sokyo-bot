@@ -127,7 +127,7 @@ function textoTema(tema, idioma, cfg) {
             '4️⃣ **Misiones del día** (en `/mascotas ver`) y **de la semana** (en `/mascotas granja`).',
         ],
         combate: [
-            '⚔️ **La mascota que llevas contigo es tu luchadora.** Cuanto mejor la cuidas (nivel de afinidad, estrellas, que esté feliz), más fuerte pelea.',
+            '⚔️ **La mascota que llevas contigo es tu luchadora.** Cuanto mejor la cuidas (nivel de cariño, estrellas, que esté feliz), más fuerte pelea.',
             '',
             '1️⃣ `/jugar combate retar @alguien` → combate por turnos: ⚔️ atacar, 🛡️ defender, ✨ especial de su elemento o 🃏 una carta.',
             '2️⃣ `/jugar combate mazo` → elige 3 cartas de anime: cada una es una técnica (curar, congelar, quemar…).',

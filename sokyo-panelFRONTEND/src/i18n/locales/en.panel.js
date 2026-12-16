@@ -1292,7 +1292,7 @@ export default {
       manageTitle: 'Need to change or cancel?',
       manageDesc: 'Manage your payment method, switch plans or cancel anytime from the secure Stripe portal.',
       manageBtn: 'Manage my subscription',
-      notConfigured: 'Payments are not enabled on this bot yet. (The owner must configure Stripe in the .env).',
+      notConfigured: 'Paying from here isn’t available yet. Everything free still works; you’ll be able to turn on Pro right here very soon.',
       payOk: '✅ Payment complete! Your plan will activate in a few seconds.',
       payCancel: 'You cancelled the payment. You were not charged.',
       error: 'Could not start the payment. Please try again.',

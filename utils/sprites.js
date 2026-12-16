@@ -855,7 +855,7 @@ function conVariante(d, variante) {
 }
 
 const ETAPAS = [{ id: 'bebe', es: 'Bebé', en: 'Baby', desde: 1 }, { id: 'joven', es: 'Joven', en: 'Young', desde: 10 }, { id: 'adulto', es: 'Adulto', en: 'Adult', desde: 20 }];
-// Nivel de afinidad (1..30) → etapa 0/1/2.
+// Nivel de cariño (1..30) → etapa 0/1/2.
 function etapaDe(nivel = 1) { return nivel >= ETAPAS[2].desde ? 2 : nivel >= ETAPAS[1].desde ? 1 : 0; }
 // Qué humor de dibujo corresponde al humor de compisNucleo.
 const HUMOR_DIBUJO = { feliz: 'feliz', normal: 'normal', hambre: 'hambre', cansado: 'cansado', aburrido: 'aburrido', fuera: 'normal', enfermo: 'enfermo', dormido: 'dormido', enfadado: 'enfadado' };

@@ -295,7 +295,7 @@ async function verColeccion(interaction, idioma, usuario = null) {
 
 function embedProbabilidades(idioma, cfg = null) {
     const e = new EmbedBuilder().setColor('#a855f7').setTitle(t(idioma, '🎁 Cofres de mascotas', '🎁 Pet chests'))
-        .setDescription(t(idioma, `Tus mascotas en este servidor. La que llevas contigo te da sus ventajas. Los repetidos suben estrellas (hasta 5). Como mucho cada ${K.PIEDAD} cofres sale una épica o mejor: si llevas ${K.PIEDAD - 1} sin ninguna, el siguiente la trae segura.`, `Your pets on this server. The one you have with you gives you its perks. Duplicates add stars (up to 5). At least one epic or better every ${K.PIEDAD} chests: after ${K.PIEDAD - 1} without one, the next one guarantees it.`));
+        .setDescription(t(idioma, `Abres un cofre → sale una mascota al azar. Abajo ves qué puede salir en cada uno.\n🔁 ¿Te sale una que ya tienes? Gana una ⭐ (hasta 5).\n🛟 Mala suerte nunca dura: cada ${K.PIEDAD} cofres, como mucho, sale una épica o mejor.`, `Open a chest → you get a random pet. Below is what each chest can give.\n🔁 Got one you already have? It gains a ⭐ (up to 5).\n🛟 Bad luck never lasts: at least one epic or better every ${K.PIEDAD} chests.`));
     for (const [, c] of Object.entries(K.COFRES)) {
         e.addFields({ name: `${c.emoji} ${t(idioma, c.es, c.en)} · 🪙 ${fmt(c.precio, idioma)}`, value: Object.entries(c.prob).filter(([, p]) => p > 0).map(([r, p]) => `${rarezaTxt(r, idioma)} ${p} %`).join(' · '), inline: false });
     }

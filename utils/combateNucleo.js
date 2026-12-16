@@ -1,7 +1,7 @@
 // Combates de compañeros (1.32.0) — reglas puras, sin base de datos ni Discord.
 //
 // Tu compañero equipado es tu luchador. Sus estadísticas salen de su rareza, sus estrellas,
-// su nivel de afinidad (cuidarlo hace que pelee mejor) y de cómo está ahora (con hambre pelea
+// su nivel de cariño (cuidarlo hace que pelee mejor) y de cómo está ahora (con hambre pelea
 // peor). Cada compañero tiene un ELEMENTO con ventajas y desventajas, y las cartas de anime
 // son TÉCNICAS: llevas un mazo de hasta 3 y cada una se usa una vez por combate.
 //
