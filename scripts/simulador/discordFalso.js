@@ -233,4 +233,4 @@ function crearCliente() {
     return { client, GA, GB, personas, normalizar, crearMensaje };
 }
 
-module.exports = { crearCliente, normalizar, crearMensaje, nuevoId };
+module.exports = { crearCliente, normalizar, crearMensaje, nuevoId, usuario, miembro, canal };

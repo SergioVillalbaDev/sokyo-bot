@@ -309,6 +309,10 @@ async function main() {
         }
         encolar(i, t.nivel, t.actor);
     }
+    // 4) Eventos (entrar al servidor, mensajes, reacciones, voz…), comandos «!» y caminos tontos (scripts/simulador/eventos.js).
+    if (process.env.SIM_EVENTOS !== '0') {
+        await require('./eventos.js')({ sim, client, GA, personas, lista, casino, eco, ServidorConfig, interactionCreate, ejecutar, interaccionBase, opcionesDe, llamadas, valorPara, fallo, fallos, poner: (x) => { actual = x; }, hechas: () => hechas }).catch((e) => fallo('eventos.js', e.stack?.split('\n').slice(0, 3).join(' | ') || e));
+    }
     // Ediciones en directo que llegaron después (crash, carrera…)
     await new Promise((r) => setTimeout(r, 2500));
     actual = 'ediciones y envíos en segundo plano';

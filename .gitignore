@@ -33,3 +33,5 @@ scripts/simulador/informe.txt
 scripts/simulador/transcripcion.txt
 scripts/simulador/setup.txt
 scripts/demo-panel/sesiones.json
+scripts/simulador/cobertura.txt
+scripts/simulador/panel-informe-*.txt
