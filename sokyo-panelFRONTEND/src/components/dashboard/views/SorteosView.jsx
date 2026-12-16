@@ -25,6 +25,16 @@ function tiempoRestante(fechaFin) {
   return `${m}m`;
 }
 
+// Fecha de cierre a N días (fuera del componente: Date.now() en el render no lo deja el linter).
+const dentroDeDias = (d) => new Date(Date.now() + d * 86400000).toISOString();
+// Plantillas de sorteo (2.7.7): textos en dashboard.sorteos_v.pl.<id>.
+const PLANTILLAS_SORTEO = [
+  { id: 'nitro', emoji: '💎', ganadores: 1, dias: 3 },
+  { id: 'vip', emoji: '👑', ganadores: 3, dias: 1, nivelMin: 5 },
+  { id: 'invitar', emoji: '📨', ganadores: 1, dias: 7, porInvitacion: 1 },
+  { id: 'activos', emoji: '🔥', ganadores: 2, dias: 7, nivelMin: 10 },
+];
+
 export default function SorteosView({ dash }) {
   const { t } = useTranslation();
   const relativo = useRelativo();
@@ -85,6 +95,14 @@ export default function SorteosView({ dash }) {
     setMultiplicadores(Array.isArray(s.multiplicadores) ? s.multiplicadores.map((m) => ({ rolId: m.rolId, multiplicador: m.multiplicador })) : []);
     setInvitacionesMin(s.invitacionesMin ?? 0); setEntradasPorInvitacion(s.entradasPorInvitacion ?? 0); setMaxEntradasExtra(s.maxEntradasExtra ?? 10);
     document.querySelector('[data-help="sorteos-crear"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const usarPlantilla = (p) => {
+    setEstado('');
+    setNombre(t(`dashboard.sorteos_v.pl.${p.id}.nombre`)); setPremio(t(`dashboard.sorteos_v.pl.${p.id}.premio`));
+    setGanadores(p.ganadores); setFechaFin(dentroDeDias(p.dias));
+    setNivelMin(p.nivelMin || 0); setInvitacionesMin(0);
+    setEntradasPorInvitacion(p.porInvitacion || 0); setMaxEntradasExtra(p.porInvitacion ? 10 : maxEntradasExtra);
+    document.querySelector('[data-help="sorteos-previa"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   const crear = async () => {
     setEstado('creando');
@@ -284,6 +302,21 @@ export default function SorteosView({ dash }) {
         <EnVistazo titulo={t('dashboard.sorteos_v.createTitle')} icono={Plus} resumen={t('dashboard.vistazo.nuevo')} />
         <h3 className="mb-4 font-bold text-fg">{editando ? t('dashboard.editar.edit') : t('dashboard.sorteos_v.createTitle')}</h3>
         {editando && <p className="mb-4 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.editar.editing', { n: nombre })} {t('dashboard.editar.channelLocked')}</p>}
+        {/* 2.7.7: plantillas de un clic (rellenan el formulario; la vista previa de abajo enseña cómo queda) */}
+        {!editando && (
+          <div className="mb-4">
+            <p className="mb-1.5 text-sm font-semibold text-fg">✨ {t('dashboard.sorteos_v.plantillas')}</p>
+            <div className="flex flex-wrap gap-2">
+              {PLANTILLAS_SORTEO.map((p) => (
+                <button key={p.id} type="button" onClick={() => usarPlantilla(p)}
+                  className="sk-foco rounded-xl border border-line px-3 py-1.5 text-left text-xs font-bold text-fg transition-colors hover:border-brand/60">
+                  {p.emoji} {t(`dashboard.sorteos_v.pl.${p.id}.boton`)}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-xs text-muted">{t('dashboard.sorteos_v.plantillasAyuda')}</p>
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.sorteos_v.name')}</span>

@@ -24,6 +24,7 @@ import AprobacionEntrada from './AprobacionEntrada';
 import OpcionesEntrada from './OpcionesEntrada';
 import useOpcionesEntrada from '../../../hooks/useOpcionesEntrada';
 import RegistroVerificaciones from './RegistroVerificaciones';
+import VistaDiscord from '../VistaDiscord';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -49,6 +50,13 @@ function Select({ items, value, onChange, placeholder }) {
     </select>
   );
 }
+
+// Plantillas del mensaje de verificación (2.7.7): textos en dashboard.verif_v.pl.<id>.
+const PLANTILLAS_VERIF = [
+  { id: 'sencillo', emoji: '🔒', color: '#5865F2' },
+  { id: 'normas', emoji: '📜', color: '#57F287' },
+  { id: 'gaming', emoji: '🎮', color: '#EB459E' },
+];
 
 // Tarjeta de un modo (Un clic / Captcha / Doble bienvenida).
 function ModoCard({ activo, onClick, icon: Icon, titulo, desc, premium, bloqueado }) {
@@ -190,6 +198,45 @@ export default function VerificacionView({ dash }) {
             titulo={t('dashboard.verif_v.modeAb')} desc={t('dashboard.verif_v.modeAbDesc')} premium bloqueado={abBloqueado} />
         </div>
         <p className="mt-3 flex items-start gap-2 text-xs text-muted"><Info size={14} className="mt-0.5 shrink-0 text-brand" /> <span>{esAB ? t('dashboard.dobleBienv.note') : t('dashboard.verif_v.note')} {t('dashboard.verif_v.modeExclusive')}</span></p>
+
+        {/* 2.7.7: lo que verá quien entre, sin abrir nada, y plantillas del mensaje de un clic */}
+        {!esAB && (
+          <div className="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div className="min-w-0">
+              <p className="mb-1.5 text-sm font-semibold text-fg">✨ {t('dashboard.verif_v.pl.titulo')}</p>
+              <div className="flex flex-wrap gap-2">
+                {PLANTILLAS_VERIF.map((p) => (
+                  <button key={p.id} type="button" onClick={() => { setVerifPanel('embed', { ...EMBED_VACIO, color: p.color, titulo: t(`dashboard.verif_v.pl.${p.id}.titulo`), descripcion: t(`dashboard.verif_v.pl.${p.id}.desc`) }); setVerifPanel('textoBoton', t(`dashboard.verif_v.pl.${p.id}.boton`)); }}
+                    className="sk-foco rounded-xl border border-line px-3 py-1.5 text-xs font-bold text-fg transition-colors hover:border-brand/60">
+                    {p.emoji} {t(`dashboard.verif_v.pl.${p.id}.nombre`)}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.verif_v.pl.despues')}</p>
+              <ol className="mt-1.5 space-y-1 text-sm text-fg">
+                <li>1. {t('dashboard.verif_v.pl.paso1')}</li>
+                {modo === 'captcha' && <li>2. {t('dashboard.verif_v.pl.pasoCaptcha')}</li>}
+                <li>{modo === 'captcha' ? 3 : 2}. {t('dashboard.verif_v.pl.pasoFin')}</li>
+              </ol>
+              <p className="mt-2 text-xs text-muted">{t('dashboard.verif_v.pl.ayuda')}</p>
+            </div>
+            <div className="min-w-0">
+              <p className="mb-1.5 text-sm font-semibold text-fg">👀 {t('dashboard.verif_v.pl.previa')}</p>
+              <VistaDiscord
+                embed={(() => {
+                  const em = v.embed && (v.embed.titulo || v.embed.descripcion) ? v.embed : null;
+                  return {
+                    titulo: em ? em.titulo : t('dashboard.verif_v.pl.defTitulo'),
+                    descripcion: em ? em.descripcion : t('dashboard.verif_v.pl.defDesc'),
+                    color: em?.color || '#5865F2',
+                    campos: (em?.campos || []).map((c) => ({ nombre: c.nombre, valor: c.valor, inline: c.inline })),
+                    pie: em?.footer || '',
+                  };
+                })()}
+                botones={[{ texto: v.textoBoton || t('dashboard.verif_v.defButton'), estilo: v.estiloBoton }]} />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ─────────── DOBLE BIENVENIDA bloqueada (Free) ─────────── */}

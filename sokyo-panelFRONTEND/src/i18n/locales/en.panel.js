@@ -1920,6 +1920,15 @@ export default {
       save: 'Save automod', saving: 'Saving…', saved: 'Saved',
     },
     verif_v: {
+      pl: {
+        titulo: 'Pick how the message looks', previa: 'This is what newcomers will see',
+        despues: 'What the newcomer does', paso1: 'Clicks the button on the message.', pasoCaptcha: 'Types the code shown in an image (bots can’t).',
+        pasoFin: 'Gets the role and can see the whole server.', ayuda: 'You can change all the text further down, in “Panel message”. Remember to publish it again.',
+        defTitulo: '🔒 Verification', defDesc: 'Click the button to verify and access the server.',
+        sencillo: { nombre: 'Simple', titulo: '🔒 Verify to get in', desc: 'Click the button below and you will have access to the whole server in a second.', boton: '✅ Verify me' },
+        normas: { nombre: 'Rules first', titulo: '📜 Before you come in', desc: '1. Respect everyone.\n2. No spam or advertising.\n3. No offensive content.\n\nIf you agree, click the button.', boton: '✅ I accept the rules' },
+        gaming: { nombre: 'Gaming', titulo: '🎮 Welcome, player!', desc: 'Prove you are not a bot and join the game. See you inside.', boton: '🎮 Join the game' },
+      },
       b: {
         basico: 'The basics', basicoSub: 'Turn it on, which role opens the server and which channel has the button.',
         rolAyuda: 'The role that opens the server. Always given when they verify.', canalAyuda: 'Where the bot posts the message with the button.',
@@ -2601,6 +2610,14 @@ export default {
       },
     },
     sorteos_v: {
+      plantillas: 'Start from a template',
+      plantillasAyuda: 'It fills everything in at once. Change what you like and see below how it will look in Discord.',
+      pl: {
+        nitro: { boton: 'Nitro', nombre: 'Nitro giveaway', premio: 'Discord Nitro (1 month)' },
+        vip: { boton: 'VIP role', nombre: 'VIP role for a week', premio: 'VIP role for 7 days' },
+        invitar: { boton: 'For inviting', nombre: 'Invite and win', premio: 'A surprise prize (every friend you invite gives you one more entry)' },
+        activos: { boton: 'For the most active', nombre: 'Prize for the most active', premio: 'Special role and a shout-out in announcements' },
+      },
       prevTitle: 'How it will be posted', prevHint: 'The message they’ll see in the channel, with what you’ve written so far.',
       prevNameSample: 'Giveaway name', prevPrizeSample: 'Prize', prevPrize: '**Prize:** {{premio}}', prevWinners: '🏆 Winners', prevParticipants: '👥 Participants',
       prevReqs: '📋 Requirements', prevLevelReq: 'Level {{n}}+', prevRoleReq: 'Role @{{rol}}', prevInvitesReq: 'Have invited {{n}}+ people',

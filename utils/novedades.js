@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.8': [
+        { tab: 'seg-verificacion', es: '🔒 **Verificación con vista previa**: ves al momento cómo le sale el mensaje a quien entra y qué pasos hace. Y 3 plantillas de un clic (Sencillo, Normas primero, Gaming).', en: '🔒 **Verification with a live preview**: see right away what newcomers get and which steps they take. Plus 3 one-click templates (Simple, Rules first, Gaming).' },
+        { tab: 'com-sorteos', es: '🎁 **Sorteos con plantillas**: Nitro, Rol VIP, Por invitar y Para los más activos. Rellenan todo de golpe y abajo ves cómo quedará en Discord.', en: '🎁 **Giveaway templates**: Nitro, VIP role, For inviting and For the most active. They fill everything in and you see below how it will look in Discord.' },
+    ],
     '2.7.7': [
         { tab: 'inicio', es: '🎯 **Panel: «¿Qué quieres hacer?»** al entrar. Eliges moderar, dar la bienvenida, tickets, juegos, música, que la gente participe, anuncios o crecer, y te lleva directo. «Ver todo» deja el menú solo con eso.', en: '🎯 **Panel: “What do you want to do?”** right when you open it. Pick moderate, welcome people, tickets, games, music, get people involved, announcements or grow, and it takes you there. “See all” leaves only that in the menu.' },
         { es: '🗂️ Menú más claro: nuevo grupo **Participación** (sorteos, sugerencias, encuestas, eventos y solicitudes) y «Diversión» pasa a llamarse **Juegos y economía**.', en: '🗂️ Clearer menu: new **Participation** group (giveaways, suggestions, polls, events and applications) and “Fun” is now **Games & economy**.' },

@@ -1921,6 +1921,15 @@ export default {
       save: 'Guardar automod', saving: 'Guardando…', saved: 'Guardado',
     },
     verif_v: {
+      pl: {
+        titulo: 'Elige cómo se ve el mensaje', previa: 'Así lo verá quien entre',
+        despues: 'Qué hace el nuevo', paso1: 'Pulsa el botón del mensaje.', pasoCaptcha: 'Escribe el código que sale en una imagen (los bots no saben).',
+        pasoFin: 'Recibe el rol y ya ve todo el servidor.', ayuda: 'Puedes cambiar todo el texto más abajo, en «Mensaje del panel». Recuerda volver a publicarlo.',
+        defTitulo: '🔒 Verificación', defDesc: 'Pulsa el botón para verificarte y acceder al servidor.',
+        sencillo: { nombre: 'Sencillo', titulo: '🔒 Verifícate para entrar', desc: 'Pulsa el botón de abajo y tendrás acceso a todo el servidor en un segundo.', boton: '✅ Verificarme' },
+        normas: { nombre: 'Normas primero', titulo: '📜 Antes de entrar', desc: '1. Respeta a todo el mundo.\n2. Nada de spam ni publicidad.\n3. Nada de contenido ofensivo.\n\nSi estás de acuerdo, pulsa el botón.', boton: '✅ Acepto las normas' },
+        gaming: { nombre: 'Gaming', titulo: '🎮 ¡Bienvenido, jugador!', desc: 'Demuestra que no eres un bot y únete a la partida. Te esperamos dentro.', boton: '🎮 Entrar a jugar' },
+      },
       b: {
         basico: 'Lo básico', basicoSub: 'Encenderla, qué rol abre el servidor y en qué canal está el botón.',
         rolAyuda: 'El rol que abre el servidor. Se da siempre al verificarse.', canalAyuda: 'Donde el bot deja el mensaje con el botón.',
@@ -2607,6 +2616,14 @@ export default {
       },
     },
     sorteos_v: {
+      plantillas: 'Empieza con una plantilla',
+      plantillasAyuda: 'Rellena todo de golpe. Cambia lo que quieras y mira abajo cómo quedará en Discord.',
+      pl: {
+        nitro: { boton: 'Nitro', nombre: 'Sorteo de Nitro', premio: 'Discord Nitro (1 mes)' },
+        vip: { boton: 'Rol VIP', nombre: 'Rol VIP por una semana', premio: 'Rol VIP durante 7 días' },
+        invitar: { boton: 'Por invitar', nombre: 'Invita y gana', premio: 'Un premio sorpresa (cada amigo que invites te da una entrada más)' },
+        activos: { boton: 'Para los más activos', nombre: 'Premio a los más activos', premio: 'Rol especial y mención en anuncios' },
+      },
       prevTitle: 'Así se publicará', prevHint: 'El mensaje que verán en el canal, con lo que llevas escrito.',
       prevNameSample: 'Nombre del sorteo', prevPrizeSample: 'Premio', prevPrize: '**Premio:** {{premio}}', prevWinners: '🏆 Ganadores', prevParticipants: '👥 Participantes',
       prevReqs: '📋 Requisitos', prevLevelReq: 'Nivel {{n}}+', prevRoleReq: 'Rol @{{rol}}', prevInvitesReq: 'Haber invitado a {{n}}+ personas',

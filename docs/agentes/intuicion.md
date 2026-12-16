@@ -74,3 +74,27 @@
 - Confesiones ya publicadas antes de 2.7.5 no tienen el botón 🚩 (solo las nuevas).
 - Casa/guardería siguen como subcomandos de `/mascotas` (Discord no deja esconder un subcomando por persona); al usarlos
   antes de tiempo explican qué falta.
+
+# Vuelta 2B (panel web y landing) — versiones 2.7.7 y 2.7.8
+
+## Hecho
+- **Panel general**: tarjeta «¿Qué quieres hacer?» arriba del Inicio (`QueQuieresHacer.jsx`): 8 objetivos (moderar, bienvenida,
+  tickets, juegos y economía, música, participar, anuncios, crecer) con sus 2-3 secciones de arranque; «Ver todo» filtra el
+  menú lateral (evento `sokyo:objetivo`; en móvil abre el menú). En el menú, desplegable de objetivos (antes 3 pastillas),
+  grupos abiertos al filtrar y botón para quitar el filtro. `OBJETIVOS` en `navConfig.js` (con `destacados`).
+- **Menú**: grupo nuevo **Participación** (sorteos, sugerencias, encuestas, eventos, solicitudes); «Diversión» → «Juegos y
+  economía»; Comunidad queda con niveles, Mi cuenta, presentaciones, cumpleaños, grupos, clanes, salón, confesiones, temporadas.
+- **Tutorial**: de 16 pasos a 5 (bienvenida, «¿Qué quieres hacer?», buscador, servidor, ayuda). Arreglado que no se lanzaba
+  nunca (el temporizador se cancelaba al repetirse el efecto en `Dashboard.jsx`).
+- **Verificación**: vista previa del mensaje + «qué hace el nuevo» paso a paso en la tarjeta del modo; 3 plantillas.
+- **Sorteos**: 4 plantillas de un clic encima del formulario (la vista previa ya existía).
+
+## Pendiente (siguiente agente de 2B)
+- IA: NO tocar (decisión del dueño: se apaga de momento; lo hace otro agente).
+- Automod: ya tiene plantillas (Equilibrado/Relajado/Estricto/Anti-raid/Anti-estafas); falta ejemplo por regla y vista previa
+  del aviso en Discord. Anuncios/embeds: un único «Crear mensaje» con modos y aclarar diferencias.
+- Punto 4 de la tarea: analítica (3 cifras clave + comparativa), copia de seguridad (programada / parcial), reportes y
+  solicitudes (ejemplo listo), directos (confirmación al pulsar Twitch/Duración), bromas (reglas visibles al activar), Liga
+  (cómo funciona en el panel), referidos (enlace desde Inicio).
+- Landing: «Guardiana del servidor» y nombres nuevos (grupo Participación, «Juegos y economía» ya en `landing.map`); revisar
+  móvil y animaciones de entrada; texto «tres bloques» sigue siendo cierto.
