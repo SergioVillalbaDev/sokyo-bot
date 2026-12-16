@@ -16,11 +16,12 @@ const PRECIO = {
   agency: { month: '25€', year: '250€' },
 };
 
-const ORDEN = [
+// Agencia ya no se vende (no tenía nada propio): solo se enseña a quien ya la tiene o se la dio el propietario.
+const ORDEN_VENTA = [
   { id: 'free', destacado: false },
   { id: 'pro', destacado: true },
-  { id: 'agency', destacado: false },
 ];
+const ORDEN_CON_AGENCIA = [...ORDEN_VENTA, { id: 'agency', destacado: false }];
 const RANGO = { free: 0, pro: 1, agency: 2 };
 
 // Tarjeta de un plan. A nivel de módulo por la regla react-hooks (v7).
@@ -314,9 +315,9 @@ export default function PlanesView({ dash }) {
         ))}
       </div>
 
-      {/* Tarjetas de los 3 planes */}
-      <div data-help="planes-tarjetas" className="grid gap-5 md:grid-cols-3">
-        {ORDEN.map((o) => (
+      {/* Tarjetas de los planes */}
+      <div data-help="planes-tarjetas" className={`mx-auto grid gap-5 ${planActual === 'agency' ? 'md:grid-cols-3' : 'max-w-4xl md:grid-cols-2'}`}>
+        {(planActual === 'agency' ? ORDEN_CON_AGENCIA : ORDEN_VENTA).map((o) => (
           <TierCard
             key={o.id}
             id={o.id}

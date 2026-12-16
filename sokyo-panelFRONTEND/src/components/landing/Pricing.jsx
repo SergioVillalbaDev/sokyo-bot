@@ -8,7 +8,6 @@ import Revelar from './Revelar';
 const ORDEN = [
   { id: 'free', highlighted: false },
   { id: 'pro', highlighted: true },
-  { id: 'agency', highlighted: false },
 ];
 
 export default function Pricing() {
@@ -25,7 +24,7 @@ export default function Pricing() {
         <p className="lx-etiqueta mt-5">{t('landing.pricing.trialNote')}</p>
       </div>
 
-      <div className="mx-auto mt-14 grid max-w-6xl grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+      <div className="mx-auto mt-14 grid max-w-4xl grid-cols-1 items-stretch gap-6 md:grid-cols-2">
         {ORDEN.map((o, i) => {
           const tier = tiers[o.id] || { features: [] };
           return (
@@ -44,6 +43,7 @@ export default function Pricing() {
                   <span className={`text-5xl font-extrabold tracking-tight ${o.highlighted ? 'lx-texto' : 'text-fg'}`}>{tier.price}</span>
                   <span className="text-sm text-muted">{tier.period}</span>
                 </div>
+                {tier.yearly && <p className="mt-1 text-sm font-semibold text-violet-300">{tier.yearly}</p>}
 
                 <ul className="mt-7 flex flex-1 flex-col gap-3">
                   {(tier.features || []).map((f) => (

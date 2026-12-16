@@ -1,6 +1,6 @@
 # 💳 Activar el cobro (Stripe)
 
-El sistema de cobro está **construido y probado** (Free / Pro / Agencia, checkout,
+El sistema de cobro está **construido y probado** (Free / Pro; Agencia ya no se vende, checkout,
 webhooks, caducidad de premium y cuota de IA). Solo está **apagado** hasta que
 pongas tus claves de Stripe. Mientras `STRIPE_SECRET_KEY` esté vacía, los pagos
 quedan desactivados y los botones del panel salen deshabilitados (el bot funciona
@@ -18,12 +18,12 @@ igual). Esta es la receta para encenderlo.
 3. Ve a **Productos → Añadir producto** y crea **dos productos**:
    - **Sokyo Pro** — añade dos precios: **7 €/mes** y **70 €/año** (recurrentes).
      (Opcional: un tercer precio de **pago único** para "de por vida".)
-   - **Sokyo Agencia** — precios **25 €/mes** y **250 €/año** (recurrentes).
+   - (**Agencia ya NO se vende** desde 2.7.3: no hace falta crear su producto; el código lo conserva solo para quien ya lo tenga.)
 4. En cada precio, copia su **ID** (empieza por `price_...`).
 
 > ⚠️ Los importes deben **coincidir** con los del panel
 > (`sokyo-panelFRONTEND/src/components/dashboard/views/PlanesView.jsx`, constante
-> `PRECIO`): pro 7/70, agency 25/250. Si cambias los precios, cámbialos en ambos sitios.
+> `PRECIO`) y en la landing (`landing.pricing`): pro 7/70. Si cambias los precios, cámbialos en ambos sitios.
 
 ## 2. Pega los IDs y la clave en el `.env`
 

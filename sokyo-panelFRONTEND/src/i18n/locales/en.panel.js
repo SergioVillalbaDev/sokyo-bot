@@ -1303,7 +1303,7 @@ export default {
         },
         pro: {
           name: 'Sokyo Pro', desc: 'For servers that mean business.',
-          features: ['Everything in Free', 'AI moderation & full security', 'No Sokyo branding', 'Shop with 25 products & 100 custom pets', '24/7 music, transcripts & analytics', 'Animated cards, premium themes & priority support'],
+          features: ['Everything in Free', 'AI moderation & full security', '150 AI uses a month', 'No Sokyo branding', 'Shop with 25 products & 100 custom pets', '24/7 music, transcripts & analytics', 'Animated cards, premium themes & priority support'],
         },
         agency: {
           name: 'Sokyo Agency', desc: 'For big communities that want the most.',

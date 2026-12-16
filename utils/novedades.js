@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.3': [
+        { tab: 'cuenta-plan', es: '💳 Planes más claros: ahora hay dos, Free (gratis para siempre) y Pro (7 € al mes o 70 € al año, dos meses gratis). El plan Agencia se retira porque no daba nada propio; quien ya lo tenga lo conserva.', en: '💳 Clearer plans: there are now two, Free (free forever) and Pro (€7 a month or €70 a year, two months free). The Agency plan is retired because it offered nothing of its own; anyone who already has it keeps it.' },
+        { tab: 'cuenta-plan', es: '🤖 Los planes dicen cuántos usos de IA incluyen: 5 al mes en Free para probarla y 150 en Pro.', en: '🤖 Plans now say how many AI uses they include: 5 a month on Free to try it and 150 on Pro.' },
+        { es: '🌐 La página de inicio vende mejor: precios más claros (con el ahorro anual), una pregunta nueva sobre qué se gana con Pro y la prueba gratis de 7 días a la vista.', en: '🌐 The home page sells better: clearer prices (with the yearly saving), a new question about what Pro gives you and the 7-day free trial in plain sight.' },
+        { interna: true, es: '📣 Estudio de mercado, planes, kit de publicidad (top.gg, Disboard, redes) y plan de lanzamiento de 2 semanas en docs/agentes/marketing.md.', en: '📣 Market study, plans, ad kit (top.gg, Disboard, social) and a 2-week launch plan in docs/agentes/marketing.md.' },
+    ],
     '2.7.2': [
         { tab: 'inicio', es: '💡 Si algo falla («Algo ha ido mal»), el bot te dice qué hacer: probar otra vez en unos segundos o volver a abrir /menu.', en: '💡 If something fails (“Something went wrong”), the bot now tells you what to do: try again in a few seconds or reopen /menu.' },
         { interna: true, es: '📝 Informe del agente de intuición en docs/agentes/intuicion.md: qué se ha cambiado en cada función y qué queda.', en: '📝 Intuition agent report in docs/agentes/intuicion.md: what changed per feature and what’s left.' },
