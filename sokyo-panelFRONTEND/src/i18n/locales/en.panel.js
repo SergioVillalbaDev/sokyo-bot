@@ -107,12 +107,28 @@ export default {
       elige: 'Pick a channel…', publicar: 'Post the guide', actualizar: 'Change channel', apagar: 'Turn off', encendida: 'on',
       hecho: 'Done! The guide is posted and will keep itself up to date.', apagada: 'Guide turned off (its messages stay in the channel).',
     },
-    objetivos: { aria: 'What do you want to do?', moderar: 'Moderate', crecer: 'Grow', divertir: 'Have fun' },
+    objetivos: {
+      aria: 'What do you want to do?', todo: 'Whole menu', quitar: 'Show the whole menu again',
+      titulo: 'What do you want to do?', sub: 'Pick what you are after and I take you there. With “See all”, the menu shows only that.',
+      verTodo: 'See all', empieza: 'Start with',
+      moderar: 'Moderate and protect', bienvenida: 'Welcome people', tickets: 'Help people (tickets)', juegos: 'Games and economy',
+      musica: 'Music', participar: 'Get people involved', mensajes: 'Announcements and messages', crecer: 'Grow the server',
+      desc: {
+        moderar: 'Stop spam and insults on its own, punish in one click and see who did what.',
+        bienvenida: 'Greet every newcomer, check they are not a bot and give them their roles on join.',
+        tickets: 'One button to ask for help: each question in a private channel with your team.',
+        juegos: 'Levels, casino, pets and a gold shop so people come back every day.',
+        musica: 'Music in voice channels and rooms everyone creates for their group.',
+        participar: 'Giveaways, suggestions, polls and events so your people speak up and join in.',
+        mensajes: 'Good-looking announcements, scheduled posts and automatic answers.',
+        crecer: 'Invite rewards, a page for your server and alerts for your streams.',
+      },
+    },
     nav: {
       verTodas: 'Show all sections ({{n}} more)', verBasicas: 'Show only the basics',
-      groups: { tickets: 'Tickets', moderacion: 'Moderation', entrada: 'New members', roles: 'Roles', comunidad: 'Community', diversion: 'Fun', crecimiento: 'Growth', musica: 'Music & voice', mensajes: 'Messages & announcements', datos: 'Stats & logs', config: 'Server & settings', propietario: 'Owner', cuenta: 'Plan', logs: 'Log', voz: 'Voice' },
+      groups: { tickets: 'Tickets', moderacion: 'Moderation', entrada: 'New members', roles: 'Roles', participacion: 'Participation', comunidad: 'Community', diversion: 'Games & economy', crecimiento: 'Growth', musica: 'Music & voice', mensajes: 'Messages & announcements', datos: 'Stats & logs', config: 'Server & settings', propietario: 'Owner', cuenta: 'Plan', logs: 'Log', voz: 'Voice' },
       sections: { diario: 'Day to day', comunidad: 'Your community', admin: 'Administration' },
-      groupDesc: { tickets: 'Help your members and set up support', moderacion: 'Sanctions, automatic filters and reports', entrada: 'What happens when someone joins the server', roles: 'Create roles and let people pick their own', comunidad: 'Members’ My account, levels, giveaways, events, birthdays and applications', diversion: 'Groups to play, clans, hall of fame, confessions and games', crecimiento: 'Get more members for your server', musica: 'Music player and voice rooms', mensajes: 'What the bot posts and answers for you', datos: 'Server numbers and everything that happened', config: 'Channels, emojis, panel access, your plan and the mobile app', propietario: 'Only for the bot owners' },
+      groupDesc: { tickets: 'Help your members and set up support', moderacion: 'Sanctions, automatic filters and reports', entrada: 'What happens when someone joins the server', roles: 'Create roles and let people pick their own', participacion: 'Giveaways, suggestions, polls, events and applications', comunidad: 'Levels, My account, introductions, birthdays, groups, clans and more', diversion: 'Mini-games, pets, companions, casino, shop and gold', crecimiento: 'Get more members for your server', musica: 'Music player and voice rooms', mensajes: 'What the bot posts and answers for you', datos: 'Server numbers and everything that happened', config: 'Channels, emojis, panel access, your plan and the mobile app', propietario: 'Only for the bot owners' },
       moduleOn: 'On', moduleOff: 'Off — turn it on inside to use it',
       moduleOnShort: 'On', moduleOffShort: 'Off',
       favoritos: 'Favorites', anadirFavorito: 'Pin to the top (favorite)', quitarFavorito: 'Remove from favorites',
@@ -320,6 +336,10 @@ export default {
       progress: 'Step {{current}} of {{total}}',
       help: { aria: 'Replay the tutorial' },
       steps: {
+        objetivos: {
+          title: '🎯 Start here',
+          desc: 'Pick what you want to do (moderate, welcome people, tickets, games…) and I take you there. No need to learn the names.',
+        },
         welcome: {
           title: '👋 Welcome to Sokyo',
           desc: 'Your all-in-one Discord bot. In a minute I’ll show you where everything is. You can leave whenever you want.',

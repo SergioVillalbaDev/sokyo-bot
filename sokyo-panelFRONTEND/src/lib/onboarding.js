@@ -83,22 +83,13 @@ const buildSteps = (t) => {
     },
   });
 
+  // 2.7.7: corto (5 pasos como mucho). Antes eran 16, uno por grupo del menú, y la gente lo saltaba sin leerlo;
+  // ahora enseña la tarjeta «¿Qué quieres hacer?», que ya lleva a cada sitio.
   return [
     step('welcome', undefined, undefined, 'center'),
-    step('server', '[data-tour="server"]', 'right', 'start'),
+    step('objetivos', '[data-tour="objetivos"]', 'bottom', 'start'),
     step('search', '[data-tour="search"]', 'right', 'start'),
-    step('home', '[data-tour="stats"]', 'bottom', 'start'),
-    step('tickets', '[data-tour="nav-tickets"]', 'right', 'center'),
-    step('moderation', '[data-tour="nav-moderacion"]', 'right', 'center'),
-    step('community', '[data-tour="nav-entrada"]', 'right', 'center'),
-    step('roles', '[data-tour="nav-roles"]', 'right', 'center'),
-    step('activities', '[data-tour="nav-comunidad"]', 'right', 'center'),
-    step('growth', '[data-tour="nav-crecimiento"]', 'right', 'center'),
-    step('music', '[data-tour="nav-musica"]', 'right', 'center'),
-    step('messages', '[data-tour="nav-mensajes"]', 'right', 'center'),
-    step('data', '[data-tour="nav-datos"]', 'right', 'center'),
-    step('config', '[data-tour="nav-config"]', 'right', 'center'),
-    step('tools', '[data-tour="tools"]', 'bottom', 'end'),
+    step('server', '[data-tour="server"]', 'right', 'start'),
     step('help', '[data-tour="help"]', 'bottom', 'end'),
   ];
 };

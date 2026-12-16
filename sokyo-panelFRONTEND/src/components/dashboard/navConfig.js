@@ -24,7 +24,7 @@ import { getStaffSession } from '../../lib/api';
 
 export const navSections = [
   { id: 'diario', groups: ['tickets', 'moderacion'] },
-  { id: 'comunidad', groups: ['entrada', 'roles', 'comunidad', 'diversion', 'crecimiento', 'musica', 'mensajes'] },
+  { id: 'comunidad', groups: ['entrada', 'roles', 'participacion', 'comunidad', 'diversion', 'crecimiento', 'musica', 'mensajes'] },
   { id: 'admin', groups: ['datos', 'config', 'propietario'] },
 ];
 
@@ -73,19 +73,32 @@ export const navGroups = [
     ],
   },
   {
+    // 2.7.7: lo que pide la opinión o la participación de los miembros, junto (antes repartido en Comunidad).
+    id: 'participacion',
+    icon: Lightbulb,
+    color: '#facc15',
+    items: [
+      { tab: 'com-sugerencias', icon: Lightbulb, area: 'comunidad', kw: 'sugerencias ideas votos suggestions' },
+      { tab: 'com-encuestas', icon: BarChart2, area: 'comunidad', kw: 'encuestas votaciones polls vote' },
+      { tab: 'com-sorteos', icon: Gift, area: 'comunidad', kw: 'sorteos giveaway premios ganadores' },
+      { tab: 'com-eventos', icon: CalendarDays, area: 'comunidad', kw: 'eventos calendario quedadas recordatorio events' },
+      { tab: 'com-solicitudes', icon: ClipboardCheck, area: 'roles', kw: 'solicitudes postulaciones formulario entrar al staff moderador candidatos aplicar applications apply staff form' },
+    ],
+  },
+  {
     id: 'comunidad',
     icon: PartyPopper,
     color: '#f472b6',
     items: [
       { tab: 'com-micuenta', icon: CircleUserRound, area: 'config', kw: 'mi cuenta portal web de usuarios miembros boton abrir mi cuenta acceso /cuenta panel de usuario my account members portal button' },
       { tab: 'config-niveles', icon: TrendingUp, area: 'entrada', kw: 'niveles xp experiencia ranking rango tarjeta subir de nivel levels leaderboard rank' },
-      { tab: 'com-sorteos', icon: Gift, area: 'comunidad', kw: 'sorteos giveaway premios ganadores' },
-      { tab: 'com-eventos', icon: CalendarDays, area: 'comunidad', kw: 'eventos calendario quedadas recordatorio events' },
-      { tab: 'com-encuestas', icon: BarChart2, area: 'comunidad', kw: 'encuestas votaciones polls vote' },
-      { tab: 'com-sugerencias', icon: Lightbulb, area: 'comunidad', kw: 'sugerencias ideas votos suggestions' },
       { tab: 'com-presentaciones', icon: ClipboardList, area: 'comunidad', kw: 'presentaciones formulario conocerse introductions' },
       { tab: 'com-cumpleanos', icon: Cake, area: 'comunidad', kw: 'cumpleanos cumple felicitar fecha nacimiento birthday birthdays' },
-      { tab: 'com-solicitudes', icon: ClipboardCheck, area: 'roles', kw: 'solicitudes postulaciones formulario entrar al staff moderador candidatos aplicar applications apply staff form' },
+      { tab: 'com-grupos', icon: Users, area: 'comunidad', kw: 'buscar grupo jugar partida equipo gente lfg looking for group party' },
+      { tab: 'com-clanes', icon: Shield, area: 'comunidad', kw: 'clanes clan equipos competicion semanal puntos ranking teams' },
+      { tab: 'com-salon', icon: Star, area: 'comunidad', kw: 'salon de la fama estrellas destacados mejores mensajes starboard hall of fame' },
+      { tab: 'com-confesiones', icon: MessageSquareHeart, area: 'comunidad', kw: 'confesiones anonimo anonimas secretos confess confessions anonymous' },
+      { tab: 'com-temporadas', icon: Trophy, area: 'comunidad', kw: 'temporadas temporada ranking mensual semanal premios podio campeon season leaderboard monthly' },
     ],
   },
   {
@@ -94,11 +107,6 @@ export const navGroups = [
     color: '#fb923c',
     items: [
       { tab: 'com-dinamicas', icon: Gamepad2, area: 'comunidad', kw: 'dinamicas juegos trivia reto diario racha minijuegos games' },
-      { tab: 'com-grupos', icon: Users, area: 'comunidad', kw: 'buscar grupo jugar partida equipo gente lfg looking for group party' },
-      { tab: 'com-clanes', icon: Shield, area: 'comunidad', kw: 'clanes clan equipos competicion semanal puntos ranking teams' },
-      { tab: 'com-salon', icon: Star, area: 'comunidad', kw: 'salon de la fama estrellas destacados mejores mensajes starboard hall of fame' },
-      { tab: 'com-confesiones', icon: MessageSquareHeart, area: 'comunidad', kw: 'confesiones anonimo anonimas secretos confess confessions anonymous' },
-      { tab: 'com-temporadas', icon: Trophy, area: 'comunidad', kw: 'temporadas temporada ranking mensual semanal premios podio campeon season leaderboard monthly' },
       { tab: 'com-mascota', icon: PawPrint, area: 'comunidad', kw: 'mascota pet tamagotchi huevo dragon zorro cuidar alimentar oro combates criatura egg creature feed' },
       { tab: 'com-compis', icon: Heart, area: 'comunidad', kw: 'compañeros compi companion tamagotchi personajes anime cuidar expediciones misiones racha coleccion cofres fotos propios characters care expeditions missions streak' },
       { tab: 'com-casino', icon: Coins, area: 'comunidad', kw: 'casino tragaperras slots ruleta roulette blackjack crash minas mines apuestas gambling bote jackpot cofres lootbox mascotas carrera duelo coinflip moneda' },
@@ -229,12 +237,18 @@ export const esBasico = (tab) => BASICOS.has(tab);
 
 // Grupos visibles con solo los ítems a los que se tiene acceso (los vacíos fuera).
 // `sencillo`: solo los básicos (y los de `extra`, p. ej. la sección abierta y las favoritas).
-// Elegir por objetivo (1.34.0): «¿Qué quieres hacer?» y el menú enseña solo las secciones de eso. Lo mismo que las
-// zonas del bot (utils/catalogo.js): Moderar = staff, Crecer = crecimiento, Divertir = jugar/mascotas/comunidad/música.
+// Elegir por objetivo (1.34.0): «¿Qué quieres hacer?» y el menú enseña solo las secciones de eso.
+// 2.7.7: ocho objetivos con palabras de la calle. `destacados` = las 3 secciones por las que empieza casi todo el mundo
+// (salen como botones en la tarjeta de Inicio); `tabs` = todo lo de ese objetivo (filtra el menú lateral).
 export const OBJETIVOS = {
-  moderar: { emoji: '🛡️', tabs: ['tickets-gestion', 'tickets-usuarios', 'tickets-config', 'mod-miembros', 'mod-centro', 'mod-automod', 'mod-reportes', 'mod-registro', 'mod-tipos', 'seg-verificacion', 'logs-todos', 'roles-gestion', 'roles-autorol', 'roles-paneles', 'config-acceso', 'seg-backup', 'config-diagnostico', 'datos-staff'] },
-  crecer: { emoji: '🚀', tabs: ['prod-bienvenidas', 'crec-invitaciones', 'crec-bump', 'crec-pagina', 'crec-directos', 'crec-contadores', 'crec-votos', 'crec-red', 'crec-liga', 'prod-anuncios', 'com-sorteos', 'com-eventos', 'com-presentaciones', 'datos-analitica', 'datos-resumen', 'datos-uso'] },
-  divertir: { emoji: '🎉', tabs: ['config-niveles', 'com-dinamicas', 'com-grupos', 'com-clanes', 'com-salon', 'com-confesiones', 'com-temporadas', 'com-mascota', 'com-compis', 'com-casino', 'com-tienda', 'roles-colores', 'com-economia', 'com-bromas', 'musica', 'voz-temporal', 'com-sugerencias', 'com-encuestas', 'com-cumpleanos', 'crec-liga'] },
+  moderar: { emoji: '🛡️', color: '#f87171', destacados: ['mod-automod', 'mod-miembros', 'mod-centro'], tabs: ['mod-miembros', 'mod-centro', 'mod-automod', 'mod-reportes', 'mod-registro', 'mod-tipos', 'seg-verificacion', 'logs-todos', 'config-acceso', 'seg-backup', 'config-diagnostico', 'datos-staff', 'config-cambios'] },
+  bienvenida: { emoji: '👋', color: '#34d399', destacados: ['prod-bienvenidas', 'seg-verificacion', 'roles-autorol'], tabs: ['prod-bienvenidas', 'seg-verificacion', 'roles-autorol', 'roles-paneles', 'roles-colores', 'roles-gestion', 'com-presentaciones', 'com-micuenta'] },
+  tickets: { emoji: '🎫', color: '#60a5fa', destacados: ['tickets-config', 'tickets-gestion', 'prod-autorespuestas'], tabs: ['tickets-gestion', 'tickets-usuarios', 'tickets-config', 'prod-autorespuestas', 'datos-staff'] },
+  juegos: { emoji: '🎮', color: '#fb923c', destacados: ['config-niveles', 'com-casino', 'com-mascota'], tabs: ['config-niveles', 'com-dinamicas', 'com-mascota', 'com-compis', 'com-casino', 'com-tienda', 'com-economia', 'com-bromas', 'com-clanes', 'com-temporadas', 'com-grupos', 'roles-colores', 'crec-liga'] },
+  musica: { emoji: '🎵', color: '#ec4899', destacados: ['musica', 'voz-temporal'], tabs: ['musica', 'voz-temporal'] },
+  participar: { emoji: '🙋', color: '#facc15', destacados: ['com-sorteos', 'com-sugerencias', 'com-encuestas'], tabs: ['com-sugerencias', 'com-encuestas', 'com-sorteos', 'com-eventos', 'com-solicitudes', 'mod-reportes', 'com-cumpleanos', 'com-salon', 'com-confesiones'] },
+  mensajes: { emoji: '📢', color: '#22d3ee', destacados: ['prod-anuncios', 'prod-embeds', 'prod-fijos'], tabs: ['prod-anuncios', 'prod-embeds', 'prod-autorespuestas', 'prod-fijos', 'prod-ausente'] },
+  crecer: { emoji: '🚀', color: '#fbbf24', destacados: ['crec-invitaciones', 'crec-pagina', 'crec-directos'], tabs: ['crec-invitaciones', 'crec-bump', 'crec-pagina', 'crec-directos', 'crec-contadores', 'crec-votos', 'crec-red', 'crec-liga', 'datos-analitica', 'datos-resumen', 'datos-uso'] },
 };
 export function gruposVisibles(permisos, esOwner, { sencillo = false, extra = null, objetivo = null } = {}) {
   const deObjetivo = objetivo && OBJETIVOS[objetivo] ? new Set(OBJETIVOS[objetivo].tabs) : null;

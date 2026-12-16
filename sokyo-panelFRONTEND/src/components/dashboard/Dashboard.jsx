@@ -241,8 +241,9 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
     // (varios servidores, sin elegir aún), el tour se lanzaría por encima y lo
     // taparía. Cuando se elige servidor, este efecto vuelve a correr.
     if (!guildId || (mostrarSelectorServidor && servidores.length > 1)) return;
-    onboardingLanzado.current = true;
-    const id = setTimeout(() => maybeStartOnboarding(t), 700);
+    // 2.7.7: la marca se pone AL lanzarlo. Antes se ponía al programarlo y, si el efecto se repetía antes de los 700 ms
+    // (cambia `t` o llega la lista de servidores), la limpieza cancelaba el temporizador y el tour no salía nunca.
+    const id = setTimeout(() => { onboardingLanzado.current = true; maybeStartOnboarding(t); }, 700);
     return () => clearTimeout(id);
   }, [activeTab, t, guildId, mostrarSelectorServidor, servidores.length]);
 
@@ -351,7 +352,7 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
         </div>
       );
     }
-    if (activeTab === 'inicio') return <InicioView dash={dash} onBuscar={() => setBuscador(true)} onRequestUpgrade={setUpgradeFeature} />;
+    if (activeTab === 'inicio') return <InicioView dash={dash} onBuscar={() => setBuscador(true)} onRequestUpgrade={setUpgradeFeature} onAbrirMenu={() => setMobileOpen(true)} />;
     if (activeTab === 'funciones') return <V.FuncionesView dash={dash} onRequestUpgrade={setUpgradeFeature} />;
     if (activeTab === 'tickets-gestion') return ticketSeleccionado ? <V.ChatView dash={{ ...dash, cerrarMensajes: cerrarChat }} /> : <V.TicketsView dash={dash} />;
     if (activeTab === 'tickets-usuarios') return <V.UsersView dash={dash} />;
@@ -422,7 +423,7 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
     if (activeTab === 'com-economia') return <V.EconomiaView dash={dash} />;
     if (activeTab === 'datos-uso') return <V.UsoView dash={dash} />;
     if (activeTab.startsWith('logs-')) return <V.LogsView dash={dash} />;
-    return <InicioView dash={dash} onBuscar={() => setBuscador(true)} onRequestUpgrade={setUpgradeFeature} />;
+    return <InicioView dash={dash} onBuscar={() => setBuscador(true)} onRequestUpgrade={setUpgradeFeature} onAbrirMenu={() => setMobileOpen(true)} />;
   };
 
   // Con el servidor en la clave, cada vista se monta de cero al cambiar de servidor

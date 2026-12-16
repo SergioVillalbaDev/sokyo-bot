@@ -107,12 +107,28 @@ export default {
       elige: 'Elige un canal…', publicar: 'Publicar la guía', actualizar: 'Cambiar de canal', apagar: 'Apagar', encendida: 'encendida',
       hecho: '¡Listo! La guía está publicada y se pondrá al día sola.', apagada: 'Guía apagada (sus mensajes se quedan en el canal).',
     },
-    objetivos: { aria: '¿Qué quieres hacer?', moderar: 'Moderar', crecer: 'Crecer', divertir: 'Divertir' },
+    objetivos: {
+      aria: '¿Qué quieres hacer?', todo: 'Todo el menú', quitar: 'Ver todo el menú otra vez',
+      titulo: '¿Qué quieres hacer?', sub: 'Elige lo que buscas y te llevo a su sitio. Con «Ver todo», el menú te enseña solo eso.',
+      verTodo: 'Ver todo', empieza: 'Empieza por',
+      moderar: 'Moderar y proteger', bienvenida: 'Dar la bienvenida', tickets: 'Atender a la gente (tickets)', juegos: 'Juegos y economía',
+      musica: 'Música', participar: 'Que la gente participe', mensajes: 'Anuncios y mensajes', crecer: 'Hacer crecer el servidor',
+      desc: {
+        moderar: 'Frena el spam y los insultos solo, sanciona en un clic y mira quién hizo qué.',
+        bienvenida: 'Saluda a cada nuevo, comprueba que no es un bot y dale sus roles al entrar.',
+        tickets: 'Un botón para pedir ayuda: cada consulta en un canal privado con tu equipo.',
+        juegos: 'Niveles, casino, mascotas y una tienda con oro para que vuelvan cada día.',
+        musica: 'Música en los canales de voz y salas que cada uno crea para su grupo.',
+        participar: 'Sorteos, sugerencias, encuestas y eventos para que tu gente opine y se apunte.',
+        mensajes: 'Anuncios bonitos, mensajes programados y respuestas automáticas.',
+        crecer: 'Premios por invitar, una página para tu servidor y avisos de tus directos.',
+      },
+    },
     nav: {
       verTodas: 'Ver todas las secciones ({{n}} más)', verBasicas: 'Ver solo lo básico',
-      groups: { tickets: 'Tickets', moderacion: 'Moderación', entrada: 'Llegada de miembros', roles: 'Roles', comunidad: 'Comunidad', diversion: 'Diversión', crecimiento: 'Crecimiento', musica: 'Música y voz', mensajes: 'Mensajes y anuncios', datos: 'Estadísticas y registros', config: 'Servidor y ajustes', propietario: 'Propietario', cuenta: 'Plan', logs: 'Registro', voz: 'Voz' },
+      groups: { tickets: 'Tickets', moderacion: 'Moderación', entrada: 'Llegada de miembros', roles: 'Roles', participacion: 'Participación', comunidad: 'Comunidad', diversion: 'Juegos y economía', crecimiento: 'Crecimiento', musica: 'Música y voz', mensajes: 'Mensajes y anuncios', datos: 'Estadísticas y registros', config: 'Servidor y ajustes', propietario: 'Propietario', cuenta: 'Plan', logs: 'Registro', voz: 'Voz' },
       sections: { diario: 'Día a día', comunidad: 'Tu comunidad', admin: 'Administración' },
-      groupDesc: { tickets: 'Atiende a tus miembros y configura el soporte', moderacion: 'Sanciones, filtros automáticos y reportes', entrada: 'Lo que pasa cuando alguien entra al servidor', roles: 'Crea roles y deja que cada uno elija los suyos', comunidad: 'Mi cuenta de los miembros, niveles, sorteos, eventos, cumpleaños y solicitudes', diversion: 'Grupos para jugar, clanes, salón de la fama, confesiones y juegos', crecimiento: 'Consigue más miembros para tu servidor', musica: 'Reproductor de música y salas de voz', mensajes: 'Lo que el bot publica y responde por ti', datos: 'Cifras del servidor y todo lo que ha pasado', config: 'Canales, emojis, acceso al panel, tu plan y la app móvil', propietario: 'Solo para los propietarios del bot' },
+      groupDesc: { tickets: 'Atiende a tus miembros y configura el soporte', moderacion: 'Sanciones, filtros automáticos y reportes', entrada: 'Lo que pasa cuando alguien entra al servidor', roles: 'Crea roles y deja que cada uno elija los suyos', participacion: 'Sorteos, sugerencias, encuestas, eventos y solicitudes', comunidad: 'Niveles, Mi cuenta, presentaciones, cumpleaños, grupos, clanes y más', diversion: 'Minijuegos, mascotas, compañeros, casino, tienda y oro', crecimiento: 'Consigue más miembros para tu servidor', musica: 'Reproductor de música y salas de voz', mensajes: 'Lo que el bot publica y responde por ti', datos: 'Cifras del servidor y todo lo que ha pasado', config: 'Canales, emojis, acceso al panel, tu plan y la app móvil', propietario: 'Solo para los propietarios del bot' },
       moduleOn: 'Activado', moduleOff: 'Apagado — actívalo dentro para usarlo',
       moduleOnShort: 'Activo', moduleOffShort: 'Apagado',
       favoritos: 'Favoritos', anadirFavorito: 'Fijar arriba (favorito)', quitarFavorito: 'Quitar de favoritos',
@@ -320,6 +336,10 @@ export default {
       progress: 'Paso {{current}} de {{total}}',
       help: { aria: 'Repetir el tutorial' },
       steps: {
+        objetivos: {
+          title: '🎯 Empieza por aquí',
+          desc: 'Elige lo que quieres hacer (moderar, dar la bienvenida, tickets, juegos…) y te llevo a su sitio. No hace falta saberse los nombres.',
+        },
         welcome: {
           title: '👋 Bienvenido a Sokyo',
           desc: 'Tu bot todo en uno para Discord. En un minuto te enseño dónde está cada cosa. Puedes salir cuando quieras.',

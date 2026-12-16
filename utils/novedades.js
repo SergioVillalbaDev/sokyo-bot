@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.7': [
+        { tab: 'inicio', es: '🎯 **Panel: «¿Qué quieres hacer?»** al entrar. Eliges moderar, dar la bienvenida, tickets, juegos, música, que la gente participe, anuncios o crecer, y te lleva directo. «Ver todo» deja el menú solo con eso.', en: '🎯 **Panel: “What do you want to do?”** right when you open it. Pick moderate, welcome people, tickets, games, music, get people involved, announcements or grow, and it takes you there. “See all” leaves only that in the menu.' },
+        { es: '🗂️ Menú más claro: nuevo grupo **Participación** (sorteos, sugerencias, encuestas, eventos y solicitudes) y «Diversión» pasa a llamarse **Juegos y economía**.', en: '🗂️ Clearer menu: new **Participation** group (giveaways, suggestions, polls, events and applications) and “Fun” is now **Games & economy**.' },
+        { es: '👋 El tutorial del panel ahora es corto (5 pasos como mucho), se puede saltar y no vuelve a salir. Antes, a veces no aparecía nunca: arreglado.', en: '👋 The panel tutorial is now short (5 steps at most), can be skipped and won’t come back. It sometimes never showed up before: fixed.' },
+    ],
     '2.7.6': [
         { es: '🎉 Tu primera mascota llega con una mini guía de 3 pasos: cuidarla, la granja y `/mascotas menu`.', en: '🎉 Your first pet now comes with a 3-step mini guide: care for it, the farm and `/pets menu`.' },
         { tab: 'com-sorteos', es: '🎁 Los sorteos explican cómo participar y avisan de que se menciona a quien gane.', en: '🎁 Giveaways now explain how to join and that the winner gets mentioned.' },

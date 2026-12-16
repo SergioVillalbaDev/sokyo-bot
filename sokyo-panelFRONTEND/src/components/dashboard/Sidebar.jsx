@@ -48,8 +48,15 @@ export default function Sidebar({
   const favoritos = useFavoritos();
   const todos = gruposVisibles(permisos, esOwner);
   // Elegir por objetivo (1.34.0): se recuerda en el navegador. null = el menú de siempre.
-  const [objetivo, setObjetivo] = useState(() => { try { return localStorage.getItem('sokyoObjetivo') || null; } catch { return null; } });
-  const elegirObjetivo = (o) => { const v = objetivo === o ? null : o; setObjetivo(v); try { if (v) localStorage.setItem('sokyoObjetivo', v); else localStorage.removeItem('sokyoObjetivo'); } catch { /* no es crítico */ } };
+  // 2.7.7: un desplegable (8 objetivos no caben como pastillas) y la tarjeta «¿Qué quieres hacer?» de Inicio lo cambia
+  // con el evento `sokyo:objetivo`. Un objetivo guardado que ya no existe (p. ej. «divertir») se ignora.
+  const [objetivo, setObjetivo] = useState(() => { try { const o = localStorage.getItem('sokyoObjetivo'); return OBJETIVOS[o] ? o : null; } catch { return null; } });
+  const fijarObjetivo = (v) => { setObjetivo(v); try { if (v) localStorage.setItem('sokyoObjetivo', v); else localStorage.removeItem('sokyoObjetivo'); } catch { /* no es crítico */ } };
+  useEffect(() => {
+    const alElegir = (e) => fijarObjetivo(OBJETIVOS[e.detail] ? e.detail : null);
+    window.addEventListener('sokyo:objetivo', alElegir);
+    return () => window.removeEventListener('sokyo:objetivo', alElegir);
+  }, []);
   const grupos = gruposVisibles(permisos, esOwner, { sencillo, objetivo, extra: new Set([tabMenu, ...favoritos]) });
   const ocultas = todos.reduce((n, g) => n + g.items.length, 0) - grupos.reduce((n, g) => n + g.items.length, 0);
   const porId = Object.fromEntries(grupos.map((g) => [g.id, g]));
@@ -60,7 +67,8 @@ export default function Sidebar({
   const variosServidores = servidores.length > 1;
 
   const contieneActiva = (g) => g.items.some((it) => it.tab === tabMenu);
-  const estaAbierto = (g) => (abiertos[g.id] === undefined ? contieneActiva(g) : abiertos[g.id]);
+  // Con un objetivo elegido el menú es corto: todos sus grupos abiertos (salvo que se cierren a mano).
+  const estaAbierto = (g) => (objetivo && abiertos[g.id] !== false ? true : abiertos[g.id] === undefined ? contieneActiva(g) : abiertos[g.id]);
   const alternar = (g) => {
     if (plegado) { setCollapsed(false); guardar({ ...abiertos, [g.id]: true }); return; }
     guardar({ ...abiertos, [g.id]: !estaAbierto(g) });
@@ -163,15 +171,22 @@ export default function Sidebar({
 
         {/* Navegación */}
         <nav className="-mr-1.5 mt-3 flex-1 overflow-y-auto pr-1.5" aria-label={t('dashboard.sidebar.navAria')}>
-          {/* ¿Qué quieres hacer? (1.34.0): filtra el menú por objetivo. Pulsar el elegido lo quita. */}
+          {/* ¿Qué quieres hacer? (1.34.0; desplegable en 2.7.7): filtra el menú por objetivo. */}
           {!plegado && (
-            <div className="mb-2 flex flex-wrap gap-1.5 px-1" role="group" aria-label={t('dashboard.objetivos.aria')}>
-              {Object.entries(OBJETIVOS).map(([id, o]) => (
-                <button key={id} type="button" onClick={() => elegirObjetivo(id)} aria-pressed={objetivo === id}
-                  className={cn('sk-foco rounded-full border px-2.5 py-1 text-[11.5px] font-bold transition-colors', objetivo === id ? 'border-brand bg-brand text-on-brand' : 'border-line text-muted hover:border-brand/50 hover:text-fg')}>
-                  {o.emoji} {t(`dashboard.objetivos.${id}`)}
-                </button>
-              ))}
+            <div className="mb-2 flex items-center gap-1.5 px-1">
+              <label className="relative min-w-0 flex-1">
+                <span className="sr-only">{t('dashboard.objetivos.aria')}</span>
+                <select value={objetivo || ''} onChange={(e) => fijarObjetivo(e.target.value || null)}
+                  className={cn('sk-foco w-full appearance-none truncate rounded-xl border bg-transparent py-1.5 pl-2.5 pr-7 text-[12.5px] font-bold transition-colors', objetivo ? 'border-brand/60 text-fg' : 'border-line text-muted hover:border-brand/50')}>
+                  <option value="">🎯 {t('dashboard.objetivos.todo')}</option>
+                  {Object.entries(OBJETIVOS).map(([id, o]) => <option key={id} value={id}>{o.emoji} {t(`dashboard.objetivos.${id}`)}</option>)}
+                </select>
+                <ChevronDown size={14} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
+              </label>
+              {objetivo && (
+                <button type="button" onClick={() => fijarObjetivo(null)} aria-label={t('dashboard.objetivos.quitar')} title={t('dashboard.objetivos.quitar')}
+                  className="sk-foco grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-line text-muted hover:text-fg"><X size={14} /></button>
+              )}
             </div>
           )}
           <button
@@ -322,7 +337,14 @@ export default function Sidebar({
           })}
 
           {/* Modo sencillo / todas las secciones */}
-          {!plegado && (ocultas > 0 || !sencillo) && (
+          {/* Con un objetivo elegido, este botón quita el filtro (cambiar el modo sencillo no haría nada). */}
+          {!plegado && objetivo && (
+            <button onClick={() => fijarObjetivo(null)} className="sk-foco mt-4 flex w-full items-center gap-2 rounded-xl border border-dashed border-line px-3 py-2 text-left text-xs font-semibold text-muted transition-colors hover:border-brand/50 hover:text-fg">
+              <Eye size={14} className="shrink-0" />
+              <span className="flex-1">{t('dashboard.objetivos.quitar')} ({ocultas})</span>
+            </button>
+          )}
+          {!plegado && !objetivo && (ocultas > 0 || !sencillo) && (
             <button onClick={cambiarModo} className="sk-foco mt-4 flex w-full items-center gap-2 rounded-xl border border-dashed border-line px-3 py-2 text-left text-xs font-semibold text-muted transition-colors hover:border-brand/50 hover:text-fg">
               {sencillo ? <Eye size={14} className="shrink-0" /> : <EyeOff size={14} className="shrink-0" />}
               <span className="flex-1">{sencillo ? t('dashboard.nav.verTodas', { n: ocultas }) : t('dashboard.nav.verBasicas')}</span>

@@ -182,7 +182,7 @@ export default {
       subtitle: 'El menú del panel tiene tres bloques. Esto es lo que encontrarás en cada uno, con los mismos nombres que verás dentro.',
       proNote: 'Con la corona: incluido en Sokyo Pro.',
       sections: { diario: 'Día a día', comunidad: 'Tu comunidad', admin: 'Administración' },
-      groups: { tickets: 'Tickets', moderacion: 'Moderación', entrada: 'Llegada de miembros', roles: 'Roles', comunidad: 'Comunidad', diversion: 'Diversión', crecimiento: 'Crecimiento', musica: 'Música y voz', mensajes: 'Mensajes y anuncios', datos: 'Estadísticas y registros', config: 'Servidor y ajustes' },
+      groups: { tickets: 'Tickets', moderacion: 'Moderación', entrada: 'Llegada de miembros', roles: 'Roles', participacion: 'Participación', comunidad: 'Comunidad', diversion: 'Juegos y economía', crecimiento: 'Crecimiento', musica: 'Música y voz', mensajes: 'Mensajes y anuncios', datos: 'Estadísticas y registros', config: 'Servidor y ajustes' },
       items: {
         'tickets-gestion': 'Bandeja de tickets', 'tickets-usuarios': 'Usuarios y valoraciones', 'tickets-config': 'Ajustes de tickets',
         'mod-miembros': 'Miembros y baneos', 'mod-centro': 'Centro de mando', 'mod-automod': 'Automoderador', 'mod-reportes': 'Reportes', 'mod-registro': 'Historial de sanciones', 'mod-tipos': 'Tipos de sanción',

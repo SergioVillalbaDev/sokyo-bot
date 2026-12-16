@@ -15,6 +15,7 @@ import { gruposVisibles, navSections, bloqueadoPorPlan, ubicacion, itemVisible }
 import { getStaffSession, apiFetch, procesarRespuesta } from '../../../lib/api';
 import AsistenteInicio from '../AsistenteInicio';
 import InstalacionGuiada, { TarjetaInstalacion } from '../InstalacionGuiada';
+import QueQuieresHacer from '../QueQuieresHacer';
 import AvisoIdiomaBot from '../AvisoIdiomaBot';
 import { cn } from '../../../lib/cn';
 import i18nPanel from '../../../i18n';
@@ -56,7 +57,7 @@ function MiniDato({ icono: Icono, color, titulo, valor, nota, barra = null, extr
   );
 }
 
-export default function InicioView({ dash, onBuscar, onRequestUpgrade }) {
+export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMenu }) {
   const { t } = useTranslation();
   const {
     ticketsReales, logsRegistrados, limiteLogs, usoStats, esPremium,
@@ -138,6 +139,9 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade }) {
 
       {/* El bot escribe en otro idioma que el panel: sus mensajes de fábrica salían en inglés (1.9.14) */}
       <AvisoIdiomaBot key={guildId} dash={dash} ocultable />
+
+      {/* 2.7.7: lo primero, por objetivos («moderar», «dar la bienvenida»…), no por nombres de sección */}
+      <QueQuieresHacer permisos={misPermisos} irA={setActiveTab} onAbrirMenu={onAbrirMenu} />
 
       {/* Setup rápido (1.11.0): deja el bot funcionando con unas preguntas */}
       {/* Solo administradores (la API lo exige): antes quien no lo era hacía los 7 pasos para fallar al final. */}
