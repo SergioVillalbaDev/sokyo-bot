@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.4': [
+        { es: '📄 Los términos de uso ya no hablan del plan Agencia (ya no se vende): ahora dicen solo Free y Pro, igual que la página de precios y el panel.', en: '📄 The terms of use no longer mention the Agency plan (it is no longer sold): they now say just Free and Pro, like the pricing page and the panel.' },
+        { tab: 'cuenta-plan', es: '💳 En «Plan y facturación», la ayuda de la pantalla dice «Free y Pro» (antes citaba Agencia).', en: '💳 In “Plan and billing”, the on-screen help now says “Free and Pro” (it used to mention Agency).' },
+        { interna: true, es: '✅ Revisión de calidad: todas las pruebas en verde, promesas de la web comprobadas contra el código y nuevas notas por función en docs/agentes/decisiones.md.', en: '✅ Quality review: all tests green, website promises checked against the code and new scores per feature in docs/agentes/decisiones.md.' },
+    ],
     '2.7.3': [
         { tab: 'cuenta-plan', es: '💳 Planes más claros: ahora hay dos, Free (gratis para siempre) y Pro (7 € al mes o 70 € al año, dos meses gratis). El plan Agencia se retira porque no daba nada propio; quien ya lo tenga lo conserva.', en: '💳 Clearer plans: there are now two, Free (free forever) and Pro (€7 a month or €70 a year, two months free). The Agency plan is retired because it offered nothing of its own; anyone who already has it keeps it.' },
         { tab: 'cuenta-plan', es: '🤖 Los planes dicen cuántos usos de IA incluyen: 5 al mes en Free para probarla y 150 en Pro.', en: '🤖 Plans now say how many AI uses they include: 5 a month on Free to try it and 150 on Pro.' },

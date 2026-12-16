@@ -759,7 +759,7 @@ export default {
       'cuenta-plan': { steps: {
         actual: { title: '👑 Your current plan', desc: 'At a glance: which plan you’re on, your AI quota and, if you have a subscription, when it renews or expires.' },
         intervalo: { title: '🔁 Monthly or yearly', desc: 'Switch between monthly and yearly billing. Yearly is cheaper (you save about two months).' },
-        tarjetas: { title: '💳 Choose your plan', desc: 'Compare Free, Pro and Agency with everything each one includes, and upgrade with the button. Payment goes through Stripe, securely.' },
+        tarjetas: { title: '💳 Choose your plan', desc: 'Compare Free and Pro with everything each one includes, and upgrade with the button. Payment goes through Stripe, securely.' },
       } },
       'config-niveles': { steps: {
         enable: { title: '✅ Enable levels', desc: 'The master switch for the XP system. If it’s off, nobody earns experience or levels up.' },

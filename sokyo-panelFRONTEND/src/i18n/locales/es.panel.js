@@ -759,7 +759,7 @@ export default {
       'cuenta-plan': { steps: {
         actual: { title: '👑 Tu plan actual', desc: 'De un vistazo: en qué plan estás, tu cuota de IA y, si tienes suscripción, cuándo se renueva o caduca.' },
         intervalo: { title: '🔁 Mensual o anual', desc: 'Cambia entre pago mensual y anual. El anual sale más barato (ahorras unos dos meses).' },
-        tarjetas: { title: '💳 Elige tu plan', desc: 'Compara Free, Pro y Agencia con todo lo que incluye cada uno y sube de plan con el botón. El pago va por Stripe, seguro.' },
+        tarjetas: { title: '💳 Elige tu plan', desc: 'Compara Free y Pro con todo lo que incluye cada uno y sube de plan con el botón. El pago va por Stripe, seguro.' },
       } },
       'config-niveles': { steps: {
         enable: { title: '✅ Activar niveles', desc: 'El interruptor general del sistema de XP. Si está apagado, nadie gana experiencia ni sube de nivel.' },

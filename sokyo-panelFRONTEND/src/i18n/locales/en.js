@@ -29,7 +29,7 @@ export default {
       updated: 'Last updated: June 25, 2026',
       intro: 'These terms govern the use of Sokyo (the Discord bot and its web panel). By adding the bot or using the panel, you accept these terms.',
       sections: [
-        { h: '1. The service', p: 'Sokyo is an all-in-one Discord bot (moderation, tickets, levels, economy, music and more) with a web management panel. It is offered on a free plan and paid plans (Pro and Agency).' },
+        { h: '1. The service', p: 'Sokyo is an all-in-one Discord bot (moderation, tickets, levels, economy, music and more) with a web management panel. It is offered on a free plan and the paid Pro plan.' },
         { h: '2. Acceptable use', p: 'You agree not to use Sokyo for illegal, abusive or spam activities, or anything that breaches Discord rules. You are responsible for how you configure and use the bot on your server.' },
         { h: '3. Accounts and access', p: 'Panel access is via your Discord account. You are responsible for keeping your account secure and for actions taken with it.' },
         { h: '4. Plans and payments', p: 'Paid plans are handled through Stripe. Prices and features are those shown on the website at the time of purchase. Except for one-time payments, subscriptions renew automatically until you cancel.' },
