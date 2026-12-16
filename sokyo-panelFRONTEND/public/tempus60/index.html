@@ -12,6 +12,43 @@ main{padding-top:28px}
 html{scroll-padding-top:124px}
 [data-map-load],.map__note{display:none!important}
 @media (max-width:640px){.demo-strip .demo-strip__long{display:none}}
+
+/* ---- Portada mejorada ---- */
+.lbl-short{display:none}
+.hero__title .w--blood>span{background:linear-gradient(180deg,#ffd9b0 0%,#e8705a 45%,#9b1c22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(200,40,40,.35))}
+.hero__title{letter-spacing:.005em}
+.hero__lead{text-wrap:pretty}
+.hero__proof{padding:.55rem 1rem .55rem .8rem;border:1px solid rgba(201,162,107,.22);border-radius:999px;background:rgba(20,13,9,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:border-color .3s,background .3s}
+.hero__proof:hover{border-color:rgba(240,214,162,.5);background:rgba(30,20,13,.6)}
+.hourglass-wrap{width:min(300px,68%);filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 0 28px rgba(240,190,110,.12))}
+.hero__halo{background:radial-gradient(circle,rgba(240,186,110,.26),rgba(160,70,30,.08) 40%,transparent 64%)}
+.hero__timer:after{width:78%;height:30px;margin-top:-14px;background:radial-gradient(closest-side,rgba(240,190,110,.16),rgba(0,0,0,.7) 55%,transparent)}
+.countdown{position:relative;margin-top:1.2rem;padding:.9rem 1.8rem .85rem;border-block:1px solid rgba(201,162,107,.3);background:linear-gradient(90deg,rgba(14,9,6,.35),rgba(14,9,6,.85) 18%,rgba(14,9,6,.85) 82%,rgba(14,9,6,.35))}
+.countdown:before,.countdown:after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;background:var(--brass-hi);transform:rotate(45deg);opacity:.7}
+.countdown:before{left:0}.countdown:after{right:0}
+@media(max-width:860px){
+  .lbl-long{display:none}.lbl-short{display:inline}
+  .hero{min-height:100svh;padding:calc(var(--nav-h) + 34px) 0 40px}
+  .hero__inner{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .hero__copy{display:contents}
+  .hero__timer{order:0;align-self:flex-start;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 1rem;margin:0 0 1.5rem;padding:.7rem 1.3rem .7rem .9rem;border:1px solid rgba(201,162,107,.28);border-radius:16px;background:linear-gradient(135deg,rgba(46,36,28,.72),rgba(16,11,8,.72));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,230,180,.08)}
+  .hero__timer .hourglass-wrap{width:44px;filter:drop-shadow(0 0 10px rgba(240,190,110,.25))}
+  .hero__halo{top:50%;left:-40px;width:140px;margin:-70px 0 0}
+  .countdown{margin:0;padding:0;border:0;background:none;text-align:left}
+  .countdown:before,.countdown:after{display:none}
+  .countdown__digits{font-size:2.15rem}
+  .countdown__label{margin-top:.4rem;font-size:.6rem;letter-spacing:.3em}
+  .hero .eyebrow{order:1;margin-bottom:.6rem}
+  .hero__title{order:2;margin:0 0 .55em;font-size:clamp(2.15rem,10.2vw,3.1rem);line-height:1.06}
+  .hero__lead{order:3;font-size:1rem;line-height:1.62}
+  .hero__ctas{order:4;display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-top:1.6rem}
+  .hero__ctas .btn{--h:54px;width:100%;padding:0 .8em;font-size:.8rem;letter-spacing:.14em}
+  .hero__proof{order:5;align-self:flex-start;margin-top:1.1rem;padding:.5rem .95rem .5rem .75rem;font-size:.84rem}
+  .hero__proof .stars{--size:.85rem}
+  .hero__scroll{display:none}
+  .hero__lens{opacity:.5}
+}
+@media(max-width:380px){.hero{padding-top:calc(var(--nav-h) + 22px)}.hero__timer{margin-bottom:1rem;padding:.55rem 1.1rem .55rem .7rem}.hero__timer .hourglass-wrap{width:34px}.countdown__digits{font-size:1.8rem}.hero .eyebrow{letter-spacing:.16em;font-size:.64rem}.hero__lead{font-size:.95rem;line-height:1.55}.hero__ctas{margin-top:1.2rem;gap:8px}.hero__ctas .btn{--h:50px;font-size:.72rem;letter-spacing:.1em}}
 </style>
 <script>document.documentElement.className='js'</script>
 
@@ -118,7 +155,7 @@ html{scroll-padding-top:124px}
       <span class="clue" style="--x:80%;--y:30%;--r:7deg">El ataúd está bajo la capilla</span>
       <span class="clue" style="--x:4%;--y:76%;--r:3deg">36.72° N · 4.42° O</span>
       <span class="clue clue--red" style="--x:44%;--y:88%;--r:-5deg">No mires atrás</span>
-      <span class="clue" style="--x:70%;--y:80%;--r:-8deg">Sirena Sangrienta · muelle 3</span>
+      <span class="clue" style="--x:38%;--y:91%;--r:-4deg">Sirena Sangrienta · muelle 3</span>
       <span class="clue" style="--x:86%;--y:62%;--r:5deg">Mariana y Clarisa…</span>
       <svg class="clue clue--print" style="--x:20%;--y:46%;--r:-18deg" viewBox="0 0 60 80"><g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M30 8c-12 0-20 10-20 26 0 14 4 26 8 34"/><path d="M30 14c-9 0-14 8-14 20 0 12 3 22 6 30"/><path d="M30 20c-6 0-9 6-9 14s2 18 5 26"/><path d="M30 8c12 0 20 10 20 26 0 12-2 22-6 32"/><path d="M30 14c9 0 14 8 14 20 0 10-2 18-4 26"/><path d="M30 20c6 0 9 6 9 14 0 8-1 14-3 20"/><path d="M30 27c-3 0-4 3-4 7 0 6 1 14 4 22"/><path d="M30 27c3 0 4 3 4 7 0 5-1 10-2 14"/></g></svg>
       <svg class="clue clue--circle" style="--x:62%;--y:40%;--r:0deg" viewBox="0 0 120 60"><ellipse cx="60" cy="30" rx="56" ry="24" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -131,15 +168,15 @@ html{scroll-padding-top:124px}
   <div class="container hero__inner">
     <div class="hero__copy">
       <p class="eyebrow" data-reveal>Escape Room · Málaga · Desde 2020</p>
-      <h1 class="hero__title is-split" data-split><span class="w"><span style="--wi:0">Tempus</span></span> <span class="w"><span style="--wi:1">60:</span></span> <span class="hero__title-accent"><span class="w"><span style="--wi:2">el</span></span> <span class="w"><span style="--wi:3">tiempo</span></span> <span class="w"><span style="--wi:4">es</span></span> <span class="w"><span style="--wi:5">tu</span></span> <span class="w"><span style="--wi:6">enemigo.</span></span></span></h1>
+      <h1 class="hero__title is-split" data-split><span class="w"><span style="--wi:0">Tempus</span></span> <span class="w"><span style="--wi:1">60:</span></span> <span class="hero__title-accent"><span class="w"><span style="--wi:2">el</span></span> <span class="w"><span style="--wi:3">tiempo</span></span> <span class="w"><span style="--wi:4">es</span></span> <span class="w"><span style="--wi:5">tu</span></span> <span class="w w--blood"><span style="--wi:6">enemigo.</span></span></span></h1>
       <p class="hero__lead" data-reveal style="--i:3">¿Dónde está el Dr. Ochoa? <span data-n-salas>Siete</span> misterios, sesenta minutos y una sola salida. Reúne a tu equipo y escapa antes de que caiga el último grano de arena.</p>
       <div class="hero__ctas" data-reveal style="--i:4">
         <button class="btn btn--blood btn--lg" type="button" data-book><span>Reservar ahora</span></button>
-        <a class="btn btn--ghost btn--lg" href="#salas">Descubrir las salas<svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--ghost btn--lg" href="#salas"><span class="lbl-long">Descubrir las salas</span><span class="lbl-short">Ver salas</span><svg class="i"><use href="#i-arrow"/></svg></a>
       </div>
       <a class="hero__proof" data-reveal style="--i:5" href="#opiniones">
         <span class="stars" style="--rating:4.9" aria-hidden="true"></span>
-        <span><strong>4,9</strong> · 478 reseñas en Google y Facebook</span>
+        <span><strong>4,9</strong> · 478 reseñas<span class="lbl-long"> en Google y Facebook</span></span>
       </a>
     </div>
     <div class="hero__timer" data-reveal="zoom" style="--i:2">
