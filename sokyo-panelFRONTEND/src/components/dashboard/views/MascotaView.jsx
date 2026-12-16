@@ -152,7 +152,7 @@ export default function MascotaView({ dash }) {
             <div className="mt-2 flex flex-wrap gap-2">
               {nombres.length === 0 ? <span className="text-sm italic text-muted">{t('dashboard.mascota_v.noNames')}</span>
                 : nombres.slice(0, 12).map((x, i) => (
-                  <span key={x.nombre} className={`rounded-full border px-3 py-1 text-sm font-semibold ${i === 0 && x.votos ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted'}`}>{x.nombre} · {x.votos} 🗳️</span>
+                  <span key={x.nombre} className={`rounded-full border px-3 py-1 text-sm font-semibold ${i === 0 && x.votos ? 'sk-chip-activo' : 'border-line text-muted'}`}>{x.nombre} · {x.votos} 🗳️</span>
                 ))}
             </div>
             <button type="button" onClick={eclosionar} className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft hover:opacity-90">

@@ -58,7 +58,7 @@ export default function SalonFamaView({ dash }) {
           <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
             {canales.map((c) => (
               <button key={c.id} type="button" onClick={() => alternarExento(c.id)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${exentos.includes(c.id) ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${exentos.includes(c.id) ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>
                 #{c.nombre}
               </button>
             ))}

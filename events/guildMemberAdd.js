@@ -88,7 +88,7 @@ module.exports = {
                 }
             } catch (error) { console.error('Error en bienvenidas extra:', error.message); }
 
-            // La mascota del servidor saluda a quien llega.
+            // La guardiana del servidor saluda a quien llega.
             require('../utils/mascota.js').saludarNuevo(client, member, cfg).catch((e) => console.error('Mascota · saludo:', e.message));
         }
 

@@ -85,7 +85,7 @@ export default function TextareaCanales({ canales, value, onChange, onValor, onK
                 <li key={c.id} id={`${idLista}-${i}`} role="option" aria-selected={i === menu.activo}
                   onMouseDown={(ev) => { ev.preventDefault(); elegir(c); }}
                   onMouseEnter={() => setMenu({ ...menu, activo: i })}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm ${i === menu.activo ? 'bg-brand/15 text-fg' : 'text-muted'}`}>
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm ${i === menu.activo ? 'sk-pestana-activa' : 'text-muted'}`}>
                   <Hash size={14} className="shrink-0 opacity-70" />
                   <span className="truncate">{c.nombre}</span>
                 </li>

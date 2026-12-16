@@ -200,7 +200,7 @@ export default function BuscadorSelects() {
               {grupoNuevo && <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{o.grupo}</p>}
               <div id={`${idLista}-${o.i}`} role="option" aria-selected={elegida} aria-disabled={o.desactivada || undefined} data-activa={k === activo ? '1' : undefined}
                 onMouseDown={(e) => e.preventDefault()} onClick={() => escoger(o)} onMouseEnter={() => setActivo(k)}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm ${o.desactivada ? 'cursor-not-allowed opacity-40' : ''} ${k === activo ? 'bg-brand/15 text-fg' : 'text-fg/90'} ${o.valor === '' ? 'text-muted' : ''}`}>
+                className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm ${o.desactivada ? 'cursor-not-allowed opacity-40' : ''} ${k === activo ? 'sk-pestana-activa' : 'text-fg/90'} ${o.valor === '' ? 'text-muted' : ''}`}>
                 <span className="min-w-0 flex-1 truncate">{o.texto || '—'}</span>
                 {elegida && <Check size={14} className="shrink-0 text-brand" />}
               </div>

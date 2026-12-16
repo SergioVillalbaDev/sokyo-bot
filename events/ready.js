@@ -68,6 +68,7 @@ module.exports = {
 
         // 1.34.0: cada servidor, solo los comandos de lo que tiene activo (y la guía automática al día).
         require('../utils/comandosServidor.js').iniciar(client);
+        client.application?.commands.fetch().catch(() => {}); // ids de los globales: menciones que se pueden pulsar
         esperarMongo().then(() => require('../utils/comandosServidor.js').sincronizarTodos(client)).catch((e) => console.error('Comandos por servidor:', e.message));
         esperarMongo().then(() => require('../utils/guiaServidor.js').ponerAlDiaTodas(client)).catch((e) => console.error('Guía automática:', e.message));
 

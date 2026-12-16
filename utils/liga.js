@@ -3,7 +3,7 @@
 //   · votos     → +10 por cada voto en top.gg de alguien del servidor
 //   · impulsos  → 1 punto por cada 20 de oro que gastan sus miembros (/comunidad liga impulsar,
 //                 tope de 2000 de oro al día por persona)
-//   · combates  → la mascota del servidor combate cada día contra la de otro servidor
+//   · combates  → la guardiana del servidor combate cada día contra la de otro servidor
 //                 de fuerza parecida (o contra una criatura salvaje): +30 si gana, +10 si pierde
 // Divisiones: Bronce, Plata, Oro, Diamante y Leyenda. Al acabar el mes, el podio sale
 // destacado todo el mes siguiente en el directorio /servidores y en la Red Sokyo.

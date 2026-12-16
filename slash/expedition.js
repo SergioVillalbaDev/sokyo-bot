@@ -9,7 +9,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('expedition')
         .setNameLocalizations(ES('expedicion'))
-        .setDescription('🧭 Group expedition: everyone joins with their companion (more people, more gold)')
+        .setDescription('🧭 Group expedition: everyone joins with their pet (more people, more gold)')
         .setDescriptionLocalizations(ES('🧭 Expedición en grupo: todos se apuntan con su compañero (más gente, más oro)'))
         .setContexts(InteractionContextType.Guild)
         .addStringOption((o) => o.setName('destination').setNameLocalizations(ES('destino')).setDescription('Where to').setDescriptionLocalizations(ES('A dónde')).setRequired(true)

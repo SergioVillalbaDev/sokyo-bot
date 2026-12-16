@@ -4687,6 +4687,16 @@ app.get('/api/stats/uso', async (req, res) => {
         ownerServidor: client.guilds.cache.get(String(guildId))?.ownerId || null,
     });
 
+    // 2.7.0: «Invita y gana Pro»: tu código de referidos y cómo va (lo de cada persona, no de un servidor).
+    app.get('/api/referidos/mio', async (req, res) => {
+        try {
+            if (!req.staff || !req.staff.id || req.staff.soporte) return res.status(403).json({ error: 'Solo con tu cuenta de Discord' });
+            const R = require('../utils/referidos.js');
+            const r = await R.resumen(String(req.staff.id));
+            res.json({ ...r, diasPremium: R.DIAS_PREMIUM, diasEspera: R.DIAS_ESPERA, miembrosMin: R.MIEMBROS_MIN, diasCanje: R.DIAS_CANJE });
+        } catch (e) { res.status(500).json({ error: 'No se ha podido cargar tu código' }); }
+    });
+
     // Estado del plan del servidor (para pintar el panel y los candados).
     app.get('/api/billing/estado', async (req, res) => {
         try {

@@ -33,8 +33,8 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null } = 
     if (!zona) {
         embed.setTitle(t(idioma, '📖 ¿Qué puedo hacer?', '📖 What can I do?'))
             .setDescription(t(idioma,
-                `👉 **/menu** — tu menú: lo tuyo, lo que tienes listo y botones para todo. Es lo más fácil.\n👋 **/empezar** — si es tu primera vez, te guía paso a paso.\n🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo. También funcionan con **${prefijo}** delante, como siempre.`,
-                `👉 **/menu** — your menu: your stuff, what’s ready and buttons for everything. The easiest way.\n👋 **/start** — first time? It guides you step by step.\n🎮 **/games** · 🐾 **/pets** · 🏘️ **/community** — type one and Discord shows everything inside.\n\nPick a zone in the menu below. They also work with **${prefijo}** in front, as always.`))
+                `👉 **/menu** — tu menú: lo tuyo, lo que tienes listo y botones para todo. Es lo más fácil.\n👋 **/empezar** — si es tu primera vez, te guía paso a paso.\n🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo.`,
+                `👉 **/menu** — your menu: your stuff, what’s ready and buttons for everything. The easiest way.\n👋 **/start** — first time? It guides you step by step.\n🎮 **/games** · 🐾 **/pets** · 🏘️ **/community** — type one and Discord shows everything inside.\n\nPick a zone in the menu below.`))
             .addFields(ZONAS_AYUDA.map((z) => {
                 const ms = C.MODULOS.filter((m) => m.zona === z);
                 const zona = t(idioma, C.ZONAS[z].es, C.ZONAS[z].en);

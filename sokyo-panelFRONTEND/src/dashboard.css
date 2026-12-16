@@ -127,6 +127,24 @@ html[data-theme='light'], html[data-theme='lavanda'], html[data-theme='cereza'] 
   /* En el móvil el menú es un cajón: más opaco, se lee encima de todo. */
   .sk-sidebar { background-image: linear-gradient(180deg, color-mix(in srgb, var(--solido-sidebar) 96%, transparent), color-mix(in srgb, var(--solido-sidebar) 92%, transparent)); }
 }
+/* 2.7.0: lo elegido se ve SIEMPRE (chips, filtros y pestañas): borde y fondo de la marca, en negrita y con un ✓ */
+.sk-chip-activo {
+  border-color: var(--brand-to);
+  color: var(--text-primary);
+  font-weight: 700;
+  background-color: color-mix(in srgb, var(--brand-to) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-to) 70%, transparent);
+}
+.sk-pestana-activa {
+  color: var(--on-brand);
+  font-weight: 700;
+  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+  box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--brand-to) 85%, transparent);
+}
+[role="tab"][aria-selected="true"]:not(.sk-nav-activo):not(.sk-pestana-activa) {
+  box-shadow: inset 0 -2px 0 var(--brand-to);
+  font-weight: 700;
+}
 .sk-nav-activo {
   color: var(--on-brand);
   background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));

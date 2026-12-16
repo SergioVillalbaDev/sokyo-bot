@@ -211,7 +211,7 @@ function iniciarProgramador(client, intervaloMs = 30 * 1000) {
         try { await require('./eventosDiscord.js').premiarAsistencia(client); } catch (e) { console.error('Programador (premio eventos):', e.message); }
         try { await require('./votos.js').avisarRecordatorios(client); } catch (e) { console.error('Programador (recordar votar):', e.message); }
         try { await require('./accesoPanel.js').barrerConcesiones(client); } catch (e) { console.error('Programador (accesos caducados):', e.message); }
-        // 1.14.0: mascota del servidor y Liga Sokyo (cierre del mes y combates).
+        // 1.14.0: guardiana del servidor y Liga Sokyo (cierre del mes y combates).
         try { await require('./mascota.js').barrerMascotas(client); } catch (e) { console.error('Programador (mascota):', e.message); }
         try { await require('./liga.js').barrerLiga(client); } catch (e) { console.error('Programador (Liga):', e.message); }
         try { await require('./jefe.js').barrerJefes(client); } catch (e) { console.error('Programador (jefe semanal):', e.message); }

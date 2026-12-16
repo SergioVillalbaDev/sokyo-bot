@@ -109,7 +109,7 @@ export default function ConfesionesView({ dash }) {
         <div className="mt-3 flex flex-wrap gap-2">
           {FILTROS.map((f) => (
             <button key={f} type="button" onClick={() => setFiltro(f)}
-              className={`rounded-2xl border px-3 py-1.5 text-xs font-semibold transition-colors ${filtro === f ? 'border-brand bg-brand/10 text-brand' : 'border-line bg-card text-muted hover:text-fg'}`}>
+              className={`rounded-2xl border px-3 py-1.5 text-xs font-semibold transition-colors ${filtro === f ? 'sk-chip-activo' : 'border-line bg-card text-muted hover:text-fg'}`}>
               {t(`dashboard.confes_v.filtros.${f}`)}{f !== 'todas' && ` (${datos.confesiones.filter((c) => c.estado === f).length})`}
             </button>
           ))}

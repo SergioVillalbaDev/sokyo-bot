@@ -69,7 +69,7 @@ function textoTema(tema, idioma, cfg) {
             '**Cómo conseguirlo:**',
             '1️⃣ `/diario` cada día → oro gratis (y más si no fallas ningún día: racha).',
             '2️⃣ La **granja**: tus mascotas producen oro solas (`/mascotas granja`).',
-            '3️⃣ Las **expediciones** de tus mascotas traen oro (`/compi` → 🧭).',
+            '3️⃣ Las **expediciones** de tus mascotas traen oro (`/mascotas ver` → 🧭).',
             '4️⃣ **Misiones** del día y de la semana, **logros** y el **pase** (`/jugar pase`).',
             '5️⃣ El casino, si te sale bien (¡y si no, también se pierde!).',
             '',
@@ -79,7 +79,7 @@ function textoTema(tema, idioma, cfg) {
             '🐾 **Cada persona tiene sus propias mascotas en este servidor.** En cada servidor se empieza de cero: aquí compites con la gente de aquí.',
             '',
             '1️⃣ **Consíguelas en cofres:** `/jugar cofre abrir`. Sale una al azar: común, rara, épica, legendaria, mítica… y una **divina** rarísima.',
-            '2️⃣ **Míralas y cuídalas:** `/compi`. Botones: 🍖 comer, 🎾 jugar, 🤗 mimar, 💬 hablar. Si las cuidas, suben de nivel.',
+            '2️⃣ **Míralas y cuídalas:** `/mascotas ver`. Botones: 🍖 comer, 🎾 jugar, 🤗 mimar, 💬 hablar. Si las cuidas, suben de nivel.',
             '3️⃣ **Equipa tu favorita** (botón ✅): te da ventajas (más XP, más oro en /diario…). Cada una tiene una **habilidad exclusiva**.',
             '4️⃣ **Mándalas de expedición** (menú 🧭): vuelven con oro y recuerdos.',
             '5️⃣ **Repetidas = estrellas** ★: la misma mascota otra vez sube de estrellas y es más fuerte.',
@@ -101,7 +101,7 @@ function textoTema(tema, idioma, cfg) {
             '🃏 **Las cartas son personajes de anime que potencian a tu mascota.**',
             '',
             '1️⃣ **Abre sobres:** `/jugar carta abrir` (3 cartas por sobre).',
-            '2️⃣ **Úsalas:** en `/compi` pulsa **🃏 Cartas** y elige una. Cada carta tiene su poder (oro, energía, más ventajas…). Hasta 3 al día.',
+            '2️⃣ **Úsalas:** en `/mascotas ver` pulsa **🃏 Cartas** y elige una. Cada carta tiene su poder (oro, energía, más ventajas…). Hasta 3 al día.',
             '3️⃣ **Completa series** (todas las cartas de un anime): ganas oro y esas cartas son más fuertes para siempre.',
             '4️⃣ Mira tu colección con `/jugar carta album` y regala repetidas con `/jugar carta regalar`.',
         ] : ['🃏 Las cartas de anime no están activadas en este servidor. Un admin puede encenderlas en el panel (Mascotas y cartas).'],
@@ -122,16 +122,16 @@ function textoTema(tema, idioma, cfg) {
             '🎟️ **El pase es gratis y dura un mes.** Casi todo lo que haces da XP: cuidar, expediciones, granja, cartas, cofres, misiones…',
             '',
             '1️⃣ Cada nivel da **oro**. Cada 5 niveles, un **sobre gratis**; cada 10, un **cofre épico gratis**. El 50 da lo mejor.',
-            '2️⃣ Los tickets gratis se abren desde `/jugar pase` con un botón.',
+            '2️⃣ Los regalos (cofres y sobres gratis) se abren desde `/jugar pase` con un botón.',
             '3️⃣ **Logros** (`/jugar pase ver:Logros`): metas grandes con premio, como completar 10 series o sacar la divina.',
-            '4️⃣ **Misiones del día** (en `/compi`) y **de la semana** (en `/mascotas granja`).',
+            '4️⃣ **Misiones del día** (en `/mascotas ver`) y **de la semana** (en `/mascotas granja`).',
         ],
         combate: [
-            '⚔️ **Tu mascota equipada es tu luchadora.** Cuanto mejor la cuidas (nivel de afinidad, estrellas, que esté feliz), más fuerte pelea.',
+            '⚔️ **La mascota que llevas contigo es tu luchadora.** Cuanto mejor la cuidas (nivel de afinidad, estrellas, que esté feliz), más fuerte pelea.',
             '',
             '1️⃣ `/jugar combate retar @alguien` → combate por turnos: ⚔️ atacar, 🛡️ defender, ✨ especial de su elemento o 🃏 una carta.',
             '2️⃣ `/jugar combate mazo` → elige 3 cartas de anime: cada una es una técnica (curar, congelar, quemar…).',
-            '3️⃣ `/jugar combate torre` → 50 pisos al mes, con premios y tickets gratis.',
+            '3️⃣ `/jugar combate torre` → 50 pisos al mes, con premios y regalos.',
             '4️⃣ `/jugar combate jefe` → todo el servidor contra un jefe cada semana (3 ataques al día).',
             '5️⃣ `/jugar combate perfil` → tu rango (de Bronce a Maestro) y `/jugar perfil` tu tarjeta de jugador.',
             '6️⃣ ¿Estás en un clan? `/clan guerra`: cada combate que ganes a alguien del clan rival suma **+300** para la guerra de la semana.',
@@ -143,10 +143,10 @@ function textoTema(tema, idioma, cfg) {
             '',
             `1️⃣ \`/diario\` → oro gratis (y un regalo a los ${diasRegalo('es')} días seguidos).`,
             '2️⃣ `/mascotas granja` → **Recoger**.',
-            '3️⃣ `/compi` → 🍖 🎾 🤗 a tu mascota, un minijuego 🎮 y mándala de **expedición** 🧭.',
+            '3️⃣ `/mascotas ver` → 🍖 🎾 🤗 a tu mascota, un minijuego 🎮 y mándala de **expedición** 🧭.',
             '4️⃣ Tus 3 ataques al **jefe de la semana** (`/jugar combate jefe`) y un piso de la **torre**.',
             '5️⃣ La **tirada gratis** del casino.',
-            '6️⃣ Mira `/jugar pase` por si tienes tickets gratis.',
+            '6️⃣ Mira `/jugar pase` por si tienes regalos sin abrir.',
             '',
             '🔁 Repite mañana: la **racha** te da más premios cada día seguido.',
         ],
@@ -158,7 +158,7 @@ function textoTema(tema, idioma, cfg) {
             '**How to get it:**',
             '1️⃣ `/daily` every day → free gold (more if you don’t miss a day: streak).',
             '2️⃣ The **farm**: your pets make gold on their own (`/pets farm`).',
-            '3️⃣ Your pets’ **expeditions** bring gold (`/companion` → 🧭).',
+            '3️⃣ Your pets’ **expeditions** bring gold (`/pets view` → 🧭).',
             '4️⃣ Daily and weekly **missions**, **achievements** and the **pass** (`/games pass`).',
             '5️⃣ The casino, if it goes well (and if not, you lose some!).',
             '',
@@ -168,7 +168,7 @@ function textoTema(tema, idioma, cfg) {
             '🐾 **Everyone has their own pets on this server.** Every server starts from zero: here you compete with the people here.',
             '',
             '1️⃣ **Get them from chests:** `/games chest open`. A random one drops: common, rare, epic, legendary, mythic… and an ultra-rare **divine**.',
-            '2️⃣ **See and care for them:** `/companion`. Buttons: 🍖 feed, 🎾 play, 🤗 cuddle, 💬 talk. Care makes them level up.',
+            '2️⃣ **See and care for them:** `/pets view`. Buttons: 🍖 feed, 🎾 play, 🤗 cuddle, 💬 talk. Care makes them level up.',
             '3️⃣ **Equip your favourite** (✅ button): it gives you perks (more XP, more /daily gold…). Each has an **exclusive ability**.',
             '4️⃣ **Send them on expeditions** (🧭 menu): they come back with gold and souvenirs.',
             '5️⃣ **Duplicates = stars** ★: the same pet again gains stars and gets stronger.',
@@ -190,7 +190,7 @@ function textoTema(tema, idioma, cfg) {
             '🃏 **Cards are anime characters that power up your pet.**',
             '',
             '1️⃣ **Open packs:** `/games card open` (3 cards per pack).',
-            '2️⃣ **Use them:** in `/companion` press **🃏 Cards** and pick one. Each card has its power (gold, energy, more perks…). Up to 3 a day.',
+            '2️⃣ **Use them:** in `/pets view` press **🃏 Cards** and pick one. Each card has its power (gold, energy, more perks…). Up to 3 a day.',
             '3️⃣ **Complete series** (every card of an anime): you get gold and those cards get stronger forever.',
             '4️⃣ See your collection with `/games card album` and gift duplicates with `/games card gift`.',
         ] : ['🃏 Anime cards aren’t turned on on this server. An admin can turn them on in the panel (Pets and cards).'],
@@ -211,16 +211,16 @@ function textoTema(tema, idioma, cfg) {
             '🎟️ **The pass is free and lasts a month.** Almost everything you do gives XP: care, expeditions, farm, cards, chests, missions…',
             '',
             '1️⃣ Each level gives **gold**. Every 5 levels, a **free pack**; every 10, a **free epic chest**. Level 50 gives the best.',
-            '2️⃣ Free tickets are opened from `/games pass` with a button.',
+            '2️⃣ Gifts (free chests and packs) are opened from `/games pass` with a button.',
             '3️⃣ **Achievements** (`/games pass view:Achievements`): big goals with rewards, like completing 10 series or pulling the divine.',
-            '4️⃣ **Daily missions** (in `/companion`) and **weekly ones** (in `/pets farm`).',
+            '4️⃣ **Daily missions** (in `/pets view`) and **weekly ones** (in `/pets farm`).',
         ],
         combate: [
-            '⚔️ **Your equipped pet is your fighter.** The better you care for it (affinity level, stars, keeping it happy), the stronger it fights.',
+            '⚔️ **The pet you have with you is your fighter.** The better you care for it (affinity level, stars, keeping it happy), the stronger it fights.',
             '',
             '1️⃣ `/games fight challenge @someone` → turn-based battle: ⚔️ attack, 🛡️ defend, ✨ its element’s special or 🃏 a card.',
             '2️⃣ `/games fight deck` → pick 3 anime cards: each one is a technique (heal, freeze, burn…).',
-            '3️⃣ `/games fight tower` → 50 floors a month, with rewards and free tickets.',
+            '3️⃣ `/games fight tower` → 50 floors a month, with rewards and gifts.',
             '4️⃣ `/games fight boss` → the whole server against a boss every week (3 attacks a day).',
             '5️⃣ `/games fight profile` → your rank (Bronze to Master) and `/games profile` your player card.',
             '6️⃣ In a clan? `/clan war`: every fight you win against someone from the rival clan adds **+300** to this week’s war.',
@@ -232,10 +232,10 @@ function textoTema(tema, idioma, cfg) {
             '',
             `1️⃣ \`/daily\` → free gold (and a gift at ${diasRegalo('en')} days in a row).`,
             '2️⃣ `/pets farm` → **Collect**.',
-            '3️⃣ `/companion` → 🍖 🎾 🤗 your pet, a minigame 🎮 and send it on an **expedition** 🧭.',
+            '3️⃣ `/pets view` → 🍖 🎾 🤗 your pet, a minigame 🎮 and send it on an **expedition** 🧭.',
             '4️⃣ Your 3 attacks on the **weekly boss** (`/games fight boss`) and a **tower** floor.',
             '5️⃣ The casino’s **free spin**.',
-            '6️⃣ Check `/games pass` for free tickets.',
+            '6️⃣ Check `/games pass` for unopened gifts.',
             '',
             '🔁 Repeat tomorrow: the **streak** gives you more each day in a row.',
         ],
@@ -255,12 +255,12 @@ function pasoUI(paso, userId, idioma) {
         : t(idioma, `🪙 **Te faltan 🪙 ${fmt(paso.falta, idioma)} para tu primer cofre de mascota.** Consíguelo con el /diario de mañana o la tirada gratis del casino.`, `🪙 **You need 🪙 ${fmt(paso.falta, idioma)} more for your first pet chest.** Get it with tomorrow’s /daily or the casino’s free spin.`), boton: b(`emp:tema:casino:${userId}`, '🎰', 'Ver la tirada gratis', 'See the free spin', ButtonStyle.Primary) };
     case 'sinCofres': return { texto: t(idioma, '🐾 Aquí los cofres de mascotas están apagados. Pide a un admin que active el casino y los cofres en el panel.', '🐾 Pet chests are off here. Ask an admin to turn on the casino and chests in the panel.'), boton: null };
     case 'cofreGratis': return { texto: t(idioma, '🎁 **¡Tienes un cofre gratis!** Ábrelo y conoce a tu primera mascota.', '🎁 **You have a free chest!** Open it and meet your first pet.'), boton: b(`pse:tk:${paso.clave}:${userId}`, '📦', 'Abrir mi cofre gratis', 'Open my free chest', ButtonStyle.Success) };
-    case 'tickets': return { texto: t(idioma, '🎫 **¡Tienes tickets gratis del pase!** Ábrelos: no cuestan nada.', '🎫 **You have free pass tickets!** Open them: they cost nothing.'), boton: b(`pse:abrir:${userId}`, '🎟️', 'Ver mis tickets', 'See my tickets') };
+    case 'tickets': return { texto: t(idioma, '🎁 **¡Tienes regalos sin abrir!** Ábrelos: no cuestan nada.', '🎁 **You have unopened gifts!** Open them: they cost nothing.'), boton: b(`pse:abrir:${userId}`, '🎟️', 'Ver mis tickets', 'See my tickets') };
     case 'granjaEmpezar': return { texto: t(idioma, '🧺 **Pon en marcha tu granja.** Tus mascotas empezarán a producir oro solas.', '🧺 **Start your farm.** Your pets will start making gold on their own.'), boton: b(`grj:abrir:${userId}`, '🧺', 'Abrir mi granja', 'Open my farm') };
     case 'granjaRecoger': return { texto: t(idioma, `🧺 **Tu granja tiene 🪙 ${fmt(paso.oro, idioma)} esperando.** Recógelos.`, `🧺 **Your farm has 🪙 ${fmt(paso.oro, idioma)} waiting.** Collect it.`), boton: b(`grj:abrir:${userId}`, '🧺', 'Ir a recoger', 'Go collect') };
     case 'volvio': return { texto: t(idioma, '🧭 **Tu mascota ha vuelto de la expedición** con oro. Ve a verla para recogerlo.', '🧭 **Your pet is back from its expedition** with gold. Go see it to collect.'), boton: b(`cmp:ver:${userId}:${paso.m}`, '🐾', 'Ver a mi mascota', 'See my pet') };
     case 'cuidar': return { texto: t(idioma, '🍖 **Tu mascota tiene hambre o está triste.** Dale de comer y juega con ella: producirá más.', '🍖 **Your pet is hungry or sad.** Feed it and play with it: it’ll produce more.'), boton: b(`cmp:ver:${userId}:${paso.m}`, '🐾', 'Cuidar a mi mascota', 'Care for my pet') };
-    case 'misiones': return { texto: t(idioma, '📋 **Haz las misiones de hoy** en `/compi`: son fáciles y dan oro y XP del pase.', '📋 **Do today’s missions** in `/companion`: they’re easy and give gold and pass XP.'), boton: b(`cmp:ver:${userId}:${paso.m}`, '📋', 'Ver mis misiones', 'See my missions') };
+    case 'misiones': return { texto: t(idioma, '📋 **Haz las misiones de hoy** en `/mascotas ver`: son fáciles y dan oro y XP del pase.', '📋 **Do today’s missions** in `/pets view`: they’re easy and give gold and pass XP.'), boton: b(`cmp:ver:${userId}:${paso.m}`, '📋', 'Ver mis misiones', 'See my missions') };
     case 'primerSobre': return { texto: t(idioma, '🃏 **Abre tu primer sobre de cartas.** Las cartas potencian a tu mascota.', '🃏 **Open your first card pack.** Cards power up your pet.'), boton: b('crt_otro:normal', '🃏', 'Abrir un sobre', 'Open a pack') };
     case 'expedicion': return { texto: t(idioma, '🧭 **Manda a tu mascota de expedición:** vuelve con oro y quizá un recuerdo.', '🧭 **Send your pet on an expedition:** it comes back with gold and maybe a souvenir.'), boton: b(`cmp:ver:${userId}:${paso.m}`, '🧭', 'Mandarla', 'Send it') };
     default: return { texto: t(idioma, '🎟️ **¡Vas genial!** Mira tu pase: qué te falta para el siguiente premio y tus logros.', '🎟️ **You’re doing great!** Check your pass: what’s left for the next reward and your achievements.'), boton: b(`pse:abrir:${userId}`, '🎟️', 'Ver mi pase', 'See my pass') };
@@ -294,7 +294,7 @@ async function vistaInicio(guildId, userId, idioma, cfg, mensajes = []) {
         new ButtonBuilder().setCustomId(`emp:ver:${userId}`).setEmoji('🔄').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, '¿Y después?', 'And then?')),
         new ButtonBuilder().setCustomId(`emp:tema:rutina:${userId}`).setEmoji('⏱️').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Rutina de 5 min', '5-min routine')),
         // 1.34.0: cómo encaja todo y tu menú (lo mismo que /menu).
-        new ButtonBuilder().setCustomId(`menu:mapa:${userId}`).setEmoji('🗺️').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Mapa del juego', 'Game map')),
+        new ButtonBuilder().setCustomId(`menu:mapa:${userId}`).setEmoji('🗺️').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Todo lo que hay', 'Everything')),
         new ButtonBuilder().setCustomId(`menu:abrir:${userId}`).setEmoji('🏠').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Mi menú', 'My menu')),
     );
     return { content: null, embeds: [e], components: [fila, menuTemas(userId, idioma)], allowedMentions: { parse: [] } };

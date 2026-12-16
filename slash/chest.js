@@ -10,7 +10,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('chest')
         .setNameLocalizations(ES('cofre'))
-        .setDescription('Pet chests: open them with gold and collect companions')
+        .setDescription('Pet chests: open them with gold and collect pets')
         .setDescriptionLocalizations(ES('Cofres de mascotas: ábrelos con oro y colecciona compañeros'))
         .setContexts(InteractionContextType.Guild)
         .addSubcommand((s) => s.setName('open').setNameLocalizations(ES('abrir')).setDescription('Open a chest').setDescriptionLocalizations(ES('Abre un cofre'))
@@ -19,7 +19,7 @@ module.exports = {
             .addIntegerOption((o) => o.setName('amount').setNameLocalizations(ES('cantidad')).setDescription('1 or 10 at once (10 = 10% off)').setDescriptionLocalizations(ES('1 o 10 de golpe (10 = 10 % más barato)'))
                 .addChoices({ name: '1', value: 1 }, { name: '10 (−10%)', name_localizations: ES('10 (−10 %)'), value: 10 })))
         .addSubcommand((s) => s.setName('history').setNameLocalizations(ES('historial')).setDescription('Your best pulls and how close the guaranteed epic is').setDescriptionLocalizations(ES('Tus mejores tiradas y cuánto falta para la épica segura')))
-        .addSubcommand((s) => s.setName('collection').setNameLocalizations(ES('coleccion')).setDescription('Your companions (or someone else’s) and which one you have equipped').setDescriptionLocalizations(ES('Tus compañeros (o los de otra persona) y cuál llevas'))
+        .addSubcommand((s) => s.setName('collection').setNameLocalizations(ES('coleccion')).setDescription('Your pets (or someone else’s) and which one you have with you').setDescriptionLocalizations(ES('Tus compañeros (o los de otra persona) y cuál llevas'))
             .addUserOption((o) => o.setName('member').setNameLocalizations(ES('miembro')).setDescription('Whose').setDescriptionLocalizations(ES('De quién'))))
         .addSubcommand((s) => s.setName('odds').setNameLocalizations(ES('probabilidades')).setDescription('What can come out of each chest').setDescriptionLocalizations(ES('Qué puede salir de cada cofre'))),
 

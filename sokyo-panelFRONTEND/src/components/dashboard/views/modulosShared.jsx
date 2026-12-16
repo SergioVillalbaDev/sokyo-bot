@@ -38,7 +38,7 @@ export function Fichas({ items = [], seleccion = [], onCambio, prefijo = '', vac
         return (
           <button key={it.id} type="button" aria-pressed={activo}
             onClick={() => onCambio(activo ? seleccion.filter((x) => x !== it.id) : [...seleccion, it.id])}
-            className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${activo ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted hover:text-fg'}`}>
+            className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${activo ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
             {prefijo}{it.nombre}
           </button>
         );

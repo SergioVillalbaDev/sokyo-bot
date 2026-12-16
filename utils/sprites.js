@@ -1,5 +1,5 @@
 // Dibujos propios de las mascotas (1.32.0): ya no son emojis. Cada compañero del catálogo,
-// cada especie de la mascota del servidor y los jefes se dibujan aquí, a mano y con código
+// cada especie de la guardiana del servidor y los jefes se dibujan aquí, a mano y con código
 // (@napi-rs/canvas), en estilo «chibi»: cabeza grande, sombreado suave con luz de arriba a la
 // izquierda, contorno oscuro del color de la piel, ojos con dos brillos y mofletes.
 //
@@ -568,7 +568,7 @@ function insecto(ctx, d, o) {
     boca(ctx, 128, cy + 20, s * 0.8, humor);
 }
 
-// Gólem (mascota del servidor): bloques de roca con musgo y ojos que brillan.
+// Gólem (guardiana del servidor): bloques de roca con musgo y ojos que brillan.
 function golem(ctx, d, o) {
     const { s, t, humor } = o; const c = d.c; const resp = Math.sin(t * PI2);
     ctx._piel = c.piel;
@@ -821,7 +821,7 @@ const DISENOS = {
     // Divina
     celestial: D('chibi', { piel: '#fde68a', vientre: '#fffbeb', melena: '#c4b5fd', acento: '#f59e0b', ala: '#e0e7ff', cuernos: '#fbbf24', ojos: '#7c3aed' }, { cuernos: true, bigotesDragon: true, cola: 'dragon', melena: true, alas: 'pluma', hocico: 'boca', aura: 'arcoiris' }),
 };
-// Especies de la mascota del servidor (utils/mascotaNucleo.ESPECIES) y las criaturas de los combates.
+// Especies de la guardiana del servidor (utils/mascotaNucleo.ESPECIES) y las criaturas de los combates.
 const ESPECIES_SERVIDOR = {
     dragon: 'dragon',
     zorro: 'zorro',
@@ -860,7 +860,7 @@ function etapaDe(nivel = 1) { return nivel >= ETAPAS[2].desde ? 2 : nivel >= ETA
 // Qué humor de dibujo corresponde al humor de compisNucleo.
 const HUMOR_DIBUJO = { feliz: 'feliz', normal: 'normal', hambre: 'hambre', cansado: 'cansado', aburrido: 'aburrido', fuera: 'normal', enfermo: 'enfermo', dormido: 'dormido', enfadado: 'enfadado' };
 
-// Rareza del compañero (para el aura y el contorno). Los jefes y la mascota del servidor no tienen.
+// Rareza del compañero (para el aura y el contorno). Los jefes y la guardiana del servidor no tienen.
 function rarezaDe(id) {
     try {
         const K = require('./cofresNucleo.js');
@@ -999,7 +999,7 @@ function png(id, op = {}, tam = TAM, formato = 'png') {
     dibujar(ctx, id, op);
     return formato === 'webp' ? c.toBuffer('image/webp', 90) : c.toBuffer('image/png');
 }
-// Huevo (para la mascota del servidor y la cría): con manchas y grietas según `grietas` (0..1).
+// Huevo (para la guardiana del servidor y la cría): con manchas y grietas según `grietas` (0..1).
 function huevo(ctx, { color = '#fef3c7', manchas = '#a78bfa', grietas = 0, t = 0 } = {}) {
     const mov = Math.sin(t * PI2 * 2) * (grietas > 0.3 ? 0.08 : 0.03);
     const g = ctx.createRadialGradient(128, 236, 4, 128, 236, 60); g.addColorStop(0, 'rgba(2,6,23,0.35)'); g.addColorStop(1, 'rgba(2,6,23,0)');

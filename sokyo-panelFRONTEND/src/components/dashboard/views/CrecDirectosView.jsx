@@ -105,7 +105,7 @@ export default function CrecDirectosView({ dash }) {
 
   const fuentes = datos.fuentes || [];
   const lleno = fuentes.length >= (datos.max || 10);
-  const pestana = (v) => `flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${tipo === v ? 'bg-card text-fg shadow-soft' : 'text-muted hover:text-fg'}`;
+  const pestana = (v) => `flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${tipo === v ? 'sk-pestana-activa' : 'text-muted hover:text-fg'}`;
 
   return (
     <div className="space-y-5">

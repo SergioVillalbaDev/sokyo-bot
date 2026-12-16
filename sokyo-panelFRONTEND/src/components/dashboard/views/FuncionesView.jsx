@@ -92,7 +92,7 @@ export default function FuncionesView({ dash, onRequestUpgrade }) {
           <div className="flex flex-wrap gap-1.5" role="tablist">
             {FILTROS.map((f) => (
               <button key={f} type="button" role="tab" aria-selected={filtro === f && !q} onClick={() => setFiltro(f)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filtro === f && !q ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted hover:text-fg'}`}>
+                className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filtro === f && !q ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
                 {t(`dashboard.funciones.filtro.${f}`)}
               </button>
             ))}

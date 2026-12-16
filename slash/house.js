@@ -8,7 +8,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('house')
         .setNameLocalizations(ES('casa'))
-        .setDescription('🏠 Your companion’s house: buy furniture, decorate and visit others')
+        .setDescription('🏠 Your pet’s house: buy furniture, decorate and visit others')
         .setDescriptionLocalizations(ES('🏠 La casa de tu compañero: compra muebles, decora y visita otras'))
         .setContexts(InteractionContextType.Guild)
         .addUserOption((o) => o.setName('member').setNameLocalizations(ES('miembro')).setDescription('Visit someone’s house').setDescriptionLocalizations(ES('Visitar la casa de alguien'))),

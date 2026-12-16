@@ -76,7 +76,7 @@ module.exports = {
             canal: interaction.channel, idioma,
         });
         if (r.error) return interaction.editReply(`❌ ${r.error}`);
-        const rebaja = r.descuentoCompa ? t(idioma, ` · −${Math.round(r.descuentoCompa * 100)} % por tu compañero`, ` · −${Math.round(r.descuentoCompa * 100)}% from your companion`) : '';
+        const rebaja = r.descuentoCompa ? t(idioma, ` · −${Math.round(r.descuentoCompa * 100)} % por tu compañero`, ` · −${Math.round(r.descuentoCompa * 100)}% from your pet`) : '';
         return interaction.editReply(t(idioma, `🃏 ¡Hecho! (🪙 ${r.coste}${rebaja}). Te quedan 🪙 ${r.saldo}.`, `🃏 Done! (🪙 ${r.coste}${rebaja}). You have 🪙 ${r.saldo} left.`));
     },
 };

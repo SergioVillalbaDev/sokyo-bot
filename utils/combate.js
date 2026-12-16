@@ -337,7 +337,7 @@ async function premiosTorre(p, gana) {
         }
         if (quedan > 0) bts.push(new ButtonBuilder().setCustomId(`cbt_torre:${userId}`).setEmoji('⬆️').setStyle(ButtonStyle.Success).setLabel(t(idioma, `Piso ${p.piso + 1} (${quedan} intentos)`, `Floor ${p.piso + 1} (${quedan} tries)`)));
     } else {
-        lineas.push(quedan > 0 ? t(idioma, `💪 Te quedan **${quedan}** intentos hoy. Cuida y entrena a tu compañero, mejora tu mazo… ¡y vuelve!`, `💪 You have **${quedan}** tries left today. Care for your companion, improve your deck… and come back!`) : t(idioma, '😴 Sin intentos por hoy. Mañana más.', '😴 No tries left today. More tomorrow.'));
+        lineas.push(quedan > 0 ? t(idioma, `💪 Te quedan **${quedan}** intentos hoy. Cuida y entrena a tu mascota, mejora tu mazo… ¡y vuelve!`, `💪 You have **${quedan}** tries left today. Care for your pet, improve your deck… and come back!`) : t(idioma, '😴 Sin intentos por hoy. Mañana más.', '😴 No tries left today. More tomorrow.'));
         if (quedan > 0) bts.push(new ButtonBuilder().setCustomId(`cbt_torre:${userId}`).setEmoji('🔁').setStyle(ButtonStyle.Primary).setLabel(t(idioma, `Reintentar (${quedan})`, `Retry (${quedan})`)));
     }
     return { lineas, botones: bts };
@@ -358,8 +358,8 @@ async function retar(interaction, cfg, idioma, rival, apuesta = 0) {
     if (ocupado(guildId, rival.id)) return { error: t(idioma, 'Esa persona ya está en un combate.', 'That person is already in a battle.') };
     const memberRival = interaction.options?.getMember?.('member') || await interaction.guild.members.fetch(rival.id).catch(() => null);
     const [la, lb] = await Promise.all([luchadorDe(guildId, yo.id, nombreDe(interaction.member, yo), cfg), luchadorDe(guildId, rival.id, nombreDe(memberRival, rival), cfg)]);
-    if (!la) return { error: t(idioma, '🥚 Aún no tienes compañeros para combatir. Consigue uno con `/jugar cofre abrir`.', '🥚 You have no companions to fight with yet. Get one with `/games chest open`.') };
-    if (!lb) return { error: t(idioma, `🥚 ${nombreDe(memberRival, rival)} aún no tiene compañeros.`, `🥚 ${nombreDe(memberRival, rival)} has no companions yet.`) };
+    if (!la) return { error: t(idioma, '🥚 Aún no tienes mascotas para combatir. Consigue una con `/jugar cofre abrir`.', '🥚 You have no pets to fight with yet. Get one with `/games chest open`.') };
+    if (!lb) return { error: t(idioma, `🥚 ${nombreDe(memberRival, rival)} aún no tiene mascotas.`, `🥚 ${nombreDe(memberRival, rival)} has no pets yet.`) };
     if (apuesta) {
         const eco = require('./economia.js').en(guildId);
         const [sa, sb] = await Promise.all([eco.obtenerUsuario(yo.id), eco.obtenerUsuario(rival.id)]);
@@ -402,7 +402,7 @@ async function responderReto(interaction, rid, acepta, cfg, idioma) {
     const guild = interaction.guild;
     const [ma, mb] = await Promise.all([guild.members.fetch(r.a).catch(() => null), guild.members.fetch(r.b).catch(() => null)]);
     const [la, lb] = await Promise.all([luchadorDe(r.guildId, r.a, nombreDe(ma, ma?.user), cfg), luchadorDe(r.guildId, r.b, nombreDe(mb, mb?.user), cfg)]);
-    if (!la || !lb) return interaction.followUp({ content: t(idioma, 'Alguien se ha quedado sin compañeros.', 'Someone no longer has companions.'), flags: 64 });
+    if (!la || !lb) return interaction.followUp({ content: t(idioma, 'Alguien se ha quedado sin mascotas.', 'Someone no longer has pets.'), flags: 64 });
     let pvpId = null;
     if (r.apuesta) {
         // Se cobra a los dos; si al segundo no le llega, se le devuelve al primero.
@@ -430,7 +430,7 @@ async function torre(interaction, cfg, idioma) {
     const guildId = interaction.guildId; const userId = interaction.user.id;
     if (ocupado(guildId, userId)) return { error: t(idioma, 'Ya estás en un combate. Termínalo primero.', 'You’re already in a battle. Finish it first.') };
     const yo = await luchadorDe(guildId, userId, nombreDe(interaction.member, interaction.user), cfg);
-    if (!yo) return { error: t(idioma, '🥚 Necesitas un compañero. Consigue uno con `/jugar cofre abrir`.', '🥚 You need a companion. Get one with `/games chest open`.') };
+    if (!yo) return { error: t(idioma, '🥚 Necesitas una mascota. Consigue una con `/jugar cofre abrir`.', '🥚 You need a pet. Get one with `/games chest open`.') };
     const mes = mesDe(); const dia = diaDe();
     let pf = await perfilDe(guildId, userId);
     // Torre nueva cada mes.
@@ -458,7 +458,7 @@ async function practica(interaction, cfg, idioma) {
     const guildId = interaction.guildId; const userId = interaction.user.id;
     if (ocupado(guildId, userId)) return { error: t(idioma, 'Ya estás en un combate. Termínalo primero.', 'You’re already in a battle. Finish it first.') };
     const yo = await luchadorDe(guildId, userId, nombreDe(interaction.member, interaction.user), cfg);
-    if (!yo) return { error: t(idioma, '🥚 Necesitas un compañero. Consigue uno con `/jugar cofre abrir`.', '🥚 You need a companion. Get one with `/games chest open`.') };
+    if (!yo) return { error: t(idioma, '🥚 Necesitas una mascota. Consigue una con `/jugar cofre abrir`.', '🥚 You need a pet. Get one with `/games chest open`.') };
     // Un rival del catálogo, de la misma rareza y nivel parecido.
     const rareza = K.def(yo.m.id).rareza;
     const ids = Object.keys(K.COMPANEROS).filter((id) => K.COMPANEROS[id].rareza === rareza && id !== yo.m.id);
@@ -516,18 +516,22 @@ async function ranking(interaction, idioma) {
         .setFooter({ text: t(idioma, 'Rangos: 🥉 Bronce · 🥈 Plata 1100 · 🥇 Oro 1250 · 💠 Platino 1400 · 💎 Diamante 1550 · 👑 Maestro 1700', 'Ranks: 🥉 Bronze · 🥈 Silver 1100 · 🥇 Gold 1250 · 💠 Platinum 1400 · 💎 Diamond 1550 · 👑 Master 1700') });
     return { embeds: [e], allowedMentions: { parse: [] } };
 }
-function ayuda(idioma) {
+function ayudaCompleta(idioma) {
     const els = Object.entries(C.GANA_A).map(([a, bs]) => `${C.ELEMENTOS[a].emoji} > ${bs.map((b) => C.ELEMENTOS[b].emoji).join(' ')}`).join(' · ');
     return { embeds: [new EmbedBuilder().setColor('#7c3aed').setTitle(t(idioma, '⚔️ Cómo funcionan los combates', '⚔️ How battles work')).setDescription([
-        t(idioma, '**Tu luchador es tu compañero equipado** (`/compi`). Pelea mejor si es más raro, tiene más estrellas y más nivel de afinidad, y si está feliz (con hambre pelea peor). ¡Cuídalo!', '**Your fighter is your equipped companion** (`/companion`). It fights better if it’s rarer, has more stars and affinity level, and if it’s happy (hungry ones fight worse). Take care of it!'),
+        t(idioma, '**Tu luchador es la mascota que llevas contigo** (`/mascotas ver`). Pelea mejor si es más rara, tiene más estrellas y más nivel de cariño, y si está feliz (con hambre pelea peor). ¡Cuídala!', '**Your fighter is the pet you have with you** (`/pets view`). It fights better if it’s rarer, has more stars and affinity level, and if it’s happy (hungry ones fight worse). Take care of it!'),
         t(idioma, `**Cada ronda** elegís a la vez: ⚔️ atacar (+1⚡), 🛡️ defender (recibes menos de la mitad y +1⚡), ✨ especial de tu elemento (${C.ENERGIA_ESPECIAL}⚡) o 🃏 una carta de tu mazo (cada una, una vez). Actúa primero el más rápido.`, `**Each round** you both pick at once: ⚔️ attack (+1⚡), 🛡️ defend (take less than half and +1⚡), ✨ your element’s special (${C.ENERGIA_ESPECIAL}⚡) or 🃏 a deck card (each once). The faster one acts first.`),
         t(idioma, `**Elementos:** ${els}. Con ventaja pegas un ${Math.round((C.VENTAJA - 1) * 100)} % más.`, `**Elements:** ${els}. With the edge you hit ${Math.round((C.VENTAJA - 1) * 100)}% harder.`),
         t(idioma, '**Cartas = técnicas:** cada carta de anime tiene la suya (golpes, curas, escudos, congelar, quemar…). Prepara 3 con `/jugar combate mazo`.', '**Cards = techniques:** every anime card has one (hits, heals, shields, freeze, burn…). Pick 3 with `/games fight deck`.'),
-        t(idioma, `**Qué ganas:** 🪙 ${C.PREMIO_VICTORIA} por cada una de tus ${C.VICTORIAS_PREMIADAS} primeras victorias del día, ELO y rango, XP del pase y logros (si el rival se rinde antes de la ronda ${C.RONDAS_MIN_PREMIO}, no cuenta). Con apuesta, el ganador se lleva las dos (menos un ${Math.round(C.COMISION_APUESTA * 100)} %).`, `**Rewards:** 🪙 ${C.PREMIO_VICTORIA} for each of your first ${C.VICTORIAS_PREMIADAS} wins a day, ELO and rank, pass XP and achievements (if your opponent surrenders before round ${C.RONDAS_MIN_PREMIO}, it doesn’t count). With a bet, the winner takes both (minus ${Math.round(C.COMISION_APUESTA * 100)}%).`),
-        t(idioma, `🗼 **Torre:** 50 pisos que se reinician cada mes, ${C.TORRE_INTENTOS_DIA} intentos al día, premio la primera vez que subes y tickets de sobres y cofres cada 5 y 10 pisos.`, `🗼 **Tower:** 50 floors that reset monthly, ${C.TORRE_INTENTOS_DIA} tries a day, a reward the first time you climb and pack and chest tickets every 5 and 10 floors.`),
+        t(idioma, `**Qué ganas:** 🪙 ${C.PREMIO_VICTORIA} por cada una de tus ${C.VICTORIAS_PREMIADAS} primeras victorias del día, puntos de rango, XP del pase y logros (si el rival se rinde antes de la ronda ${C.RONDAS_MIN_PREMIO}, no cuenta). Con apuesta, el ganador se lleva las dos (menos un ${Math.round(C.COMISION_APUESTA * 100)} %).`, `**Rewards:** 🪙 ${C.PREMIO_VICTORIA} for each of your first ${C.VICTORIAS_PREMIADAS} wins a day, rank points, pass XP and achievements (if your opponent surrenders before round ${C.RONDAS_MIN_PREMIO}, it doesn’t count). With a bet, the winner takes both (minus ${Math.round(C.COMISION_APUESTA * 100)}%).`),
+        t(idioma, `🗼 **Torre:** 50 pisos que se reinician cada mes, ${C.TORRE_INTENTOS_DIA} intentos al día, premio la primera vez que subes y regalos (sobres y cofres) cada 5 y 10 pisos.`, `🗼 **Tower:** 50 floors that reset monthly, ${C.TORRE_INTENTOS_DIA} tries a day, a reward the first time you climb and pack and chest tickets every 5 and 10 floors.`),
         t(idioma, `🐉 **Jefe de la semana:** todo el servidor le pega (${C.ATAQUES_JEFE_DIA} ataques al día). Si cae antes del lunes a las 00:00 (UTC), premios para todos. \`/jugar combate jefe\``, `🐉 **Weekly boss:** the whole server hits it (${C.ATAQUES_JEFE_DIA} attacks a day). If it falls before Monday 00:00 (UTC), rewards for everyone. \`/games fight boss\``),
     ].join('\n\n'))], flags: 64 };
 }
+
+// 2.7.0: en pasos cortos («Siguiente ▶») en vez de un muro de texto.
+const ayuda = (idioma) => require('./guiasPorPasos.js').paginar(ayudaCompleta(idioma), 'combate', 0, idioma);
+require('./guiasPorPasos.js').registrar('combate', (idioma) => ayudaCompleta(idioma));
 
 // Devuelve las apuestas de combates que se quedaron a medias (el bot se reinició).
 async function devolverPendientes() {

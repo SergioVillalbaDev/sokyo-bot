@@ -1,4 +1,4 @@
-// Mascota del servidor (1.14.0). Nace de un huevo que el servidor vota (especie y
+// Guardiana del servidor (1.14.0). Nace de un huevo que el servidor vota (especie y
 // nombre), vive en un canal, crece con lo que la cuidan (comida con oro, caricias,
 // jugar) y con lo vivo que está el servidor, se pone mala si hay mucha toxicidad,
 // hiberna si nadie la cuida y desbloquea ventajas para todos. Las reglas puras
@@ -107,9 +107,9 @@ const emojiDe = (m) => (m && m.estado === 'viva' && N.ESPECIES[m.especie] ? N.ES
 function fraseAnimo(m, idioma) {
     const n = m.nombre || '?';
     switch (N.animoDe(m)) {
-        case 'hibernando': return t(idioma, `💤 ${n} está hibernando porque nadie la cuidaba. Dadle de comer con \`/comunidad mascota alimentar\` para despertarla.`, `💤 ${n} is hibernating because nobody looked after it. Feed it with \`/community pet feed\` to wake it up.`);
+        case 'hibernando': return t(idioma, `💤 ${n} está hibernando porque nadie la cuidaba. Dadle de comer con \`/comunidad guardiana alimentar\` para despertarla.`, `💤 ${n} is hibernating because nobody looked after it. Feed it with \`/community guardian feed\` to wake it up.`);
         case 'enferma': return t(idioma, `🤒 ${n} está malita: hay demasiada toxicidad en el servidor. Bien comida y con buen ambiente se recupera.`, `🤒 ${n} is sick: there’s too much toxicity on the server. Well fed and with good vibes it recovers.`);
-        case 'hambrienta': return t(idioma, `🥺 ${n} tiene mucha hambre… \`/comunidad mascota alimentar\``, `🥺 ${n} is very hungry… \`/community pet feed\``);
+        case 'hambrienta': return t(idioma, `🥺 ${n} tiene mucha hambre… \`/comunidad guardiana alimentar\``, `🥺 ${n} is very hungry… \`/community guardian feed\``);
         case 'triste': return t(idioma, `😔 ${n} se aburre: el servidor está muy callado. ¡Hablad, jugad con ella!`, `😔 ${n} is bored: the server is very quiet. Chat and play with it!`);
         case 'feliz': return t(idioma, `🥰 ${n} está feliz. ¡Qué bien la cuidáis!`, `🥰 ${n} is happy. You’re taking great care of it!`);
         default: return t(idioma, `🙂 ${n} está bien.`, `🙂 ${n} is doing fine.`);
@@ -126,7 +126,7 @@ function embedMascota(m, idioma, extra = {}) {
     const ventajas = N.ventajasDe(m);
     const e = new EmbedBuilder()
         .setColor((m.forma && N.FORMAS[m.forma].color) || (esp && esp.color) || '#a78bfa')
-        .setTitle(`${emojiDe(m)} ${m.nombre || t(idioma, 'Mascota', 'Pet')}`)
+        .setTitle(`${emojiDe(m)} ${m.nombre || t(idioma, 'Guardiana', 'Guardian')}`)
         .setDescription(fraseAnimo(m, idioma))
         .addFields({
             name: t(idioma, '🎁 Ventajas para todo el servidor', '🎁 Perks for the whole server'),
@@ -147,7 +147,7 @@ function embedMascota(m, idioma, extra = {}) {
     if (c.victorias || c.derrotas) e.addFields({ name: t(idioma, '⚔️ Combates', '⚔️ Battles'), value: `${c.victorias || 0} ✅ · ${c.derrotas || 0} ❌${c.racha > 1 ? ` · 🔥 ${c.racha}` : ''}`, inline: true });
     if (m.cuidadorId) e.addFields({ name: t(idioma, '🏅 Cuidador del mes', '🏅 Carer of the month'), value: `<@${m.cuidadorId}>`, inline: true });
     if (extra.imagen) e.setImage('attachment://mascota.png');
-    e.setFooter({ text: t(idioma, '/comunidad mascota alimentar · acariciar · jugar · entrenar · tienda · hablar · diario', '/community pet feed · pet · play · train · shop · talk · diary') });
+    e.setFooter({ text: t(idioma, '/comunidad guardiana alimentar · acariciar · jugar · entrenar · tienda · hablar · diario', '/community guardian feed · pet · play · train · shop · talk · diary') });
     return e;
 }
 
@@ -238,8 +238,8 @@ async function eclosionar(client, cfg, m) {
     const per = require('./mascotaExtras.js').PERSONALIDADES[hecho.personalidad];
     await enviarAlCanal(client, cfg, {
         content: t(cfg,
-            `🎉 **¡El huevo se ha abierto!** Ha nacido **${hecho.nombre}**, un ${esp.emoji} **${esp.es.toLowerCase()}** ${per.emoji} **${per.es.toLowerCase()}** (${per.desc.es.charAt(0).toLowerCase()}${per.desc.es.slice(1, -1)}). Cuidadla entre todos: \`/comunidad mascota alimentar\`, \`/comunidad mascota acariciar\`, \`/comunidad mascota jugar\` y \`/comunidad mascota entrenar\`. Cuanto más viva esté el servidor, más rápido crecerá.`,
-            `🎉 **The egg has hatched!** Meet **${hecho.nombre}**, a ${per.emoji} **${per.en.toLowerCase()}** ${esp.emoji} **${esp.en.toLowerCase()}** (${per.desc.en.charAt(0).toLowerCase()}${per.desc.en.slice(1, -1)}). Look after it together: \`/community pet feed\`, \`/community pet pet\`, \`/community pet play\` and \`/community pet train\`. The livelier the server, the faster it grows.`),
+            `🎉 **¡El huevo se ha abierto!** Ha nacido **${hecho.nombre}**, un ${esp.emoji} **${esp.es.toLowerCase()}** ${per.emoji} **${per.es.toLowerCase()}** (${per.desc.es.charAt(0).toLowerCase()}${per.desc.es.slice(1, -1)}). Cuidadla entre todos: \`/comunidad guardiana alimentar\`, \`/comunidad guardiana acariciar\`, \`/comunidad guardiana jugar\` y \`/comunidad guardiana entrenar\`. Cuanto más viva esté el servidor, más rápido crecerá.`,
+            `🎉 **The egg has hatched!** Meet **${hecho.nombre}**, a ${per.emoji} **${per.en.toLowerCase()}** ${esp.emoji} **${esp.en.toLowerCase()}** (${per.desc.en.charAt(0).toLowerCase()}${per.desc.en.slice(1, -1)}). Look after it together: \`/community guardian feed\`, \`/community guardian pet\`, \`/community guardian play\` and \`/community guardian train\`. The livelier the server, the faster it grows.`),
         embeds: [embedMascota(hecho, cfg, { imagen: !!adj })],
         files: adj ? [adj] : [],
     });
@@ -309,7 +309,7 @@ async function anunciarAvisos(client, cfg, m, avisos) {
                 embeds: [embedMascota(m, cfg, { imagen: !!adj })], files: adj ? [adj] : [],
             });
         } else if (a.tipo === 'hiberna') {
-            await enviarAlCanal(client, cfg, { content: t(cfg, `💤 **${m.nombre}** se ha ido a hibernar: tenía hambre y nadie le hacía caso. Cada día que pase dormida perderá un nivel. Despertadla con \`/comunidad mascota alimentar\`.`, `💤 **${m.nombre}** went into hibernation: it was hungry and nobody paid attention. Each day asleep it loses a level. Wake it up with \`/community pet feed\`.`) });
+            await enviarAlCanal(client, cfg, { content: t(cfg, `💤 **${m.nombre}** se ha ido a hibernar: tenía hambre y nadie le hacía caso. Cada día que pase dormida perderá un nivel. Despertadla con \`/comunidad guardiana alimentar\`.`, `💤 **${m.nombre}** went into hibernation: it was hungry and nobody paid attention. Each day asleep it loses a level. Wake it up with \`/community guardian feed\`.`) });
         } else if (a.tipo === 'pierde') {
             await enviarAlCanal(client, cfg, { content: t(cfg, `📉 **${m.nombre}** sigue hibernando y ha bajado al nivel ${a.nivel}.`, `📉 **${m.nombre}** is still hibernating and dropped to level ${a.nivel}.`) });
         }
@@ -361,7 +361,7 @@ async function pasadaServidor(client, cfg) {
         m = (await Mascota.findOneAndUpdate({ _id: m._id, personalidad: null }, { $set: { personalidad: p } }, { returnDocument: 'after' })) || m;
         if (m.personalidad === p && cfg.mascota?.avisos !== false) {
             const per = X.PERSONALIDADES[p];
-            await enviarAlCanal(client, cfg, { content: t(cfg, `🧬 **${m.nombre}** ha descubierto quién es: es **${per.es.toLowerCase()}** ${per.emoji}. ${per.desc.es} Ahora también puede entrenar (\`/comunidad mascota entrenar\`), tiene tienda (\`/comunidad mascota tienda\`) y diario (\`/comunidad mascota diario\`).`, `🧬 **${m.nombre}** found out who it is: it’s **${per.en.toLowerCase()}** ${per.emoji}. ${per.desc.en} It can now train (\`/community pet train\`), has a shop (\`/community pet shop\`) and a diary (\`/community pet diary\`).`) });
+            await enviarAlCanal(client, cfg, { content: t(cfg, `🧬 **${m.nombre}** ha descubierto quién es: es **${per.es.toLowerCase()}** ${per.emoji}. ${per.desc.es} Ahora también puede entrenar (\`/comunidad guardiana entrenar\`), tiene tienda (\`/comunidad guardiana tienda\`) y diario (\`/comunidad guardiana diario\`).`, `🧬 **${m.nombre}** found out who it is: it’s **${per.en.toLowerCase()}** ${per.emoji}. ${per.desc.en} It can now train (\`/community guardian train\`), has a shop (\`/community guardian shop\`) and a diary (\`/community guardian diary\`).`) });
         }
     }
     const ahora = new Date();
@@ -380,7 +380,7 @@ async function pasadaServidor(client, cfg) {
         // Aviso de hambre (como mucho cada 12 h).
         if (cfg.mascota.avisos !== false && !m.hibernando && m.hambre < 20 && (!m.ultimoAvisoHambre || ahora - new Date(m.ultimoAvisoHambre) > 12 * 3600000)) {
             await Mascota.updateOne({ _id: m._id }, { $set: { ultimoAvisoHambre: ahora } });
-            await enviarAlCanal(client, cfg, { content: t(cfg, `🥺 **${m.nombre}** tiene mucha hambre (${m.hambre}%). Si no come, acabará hibernando. \`/comunidad mascota alimentar\``, `🥺 **${m.nombre}** is very hungry (${m.hambre}%). If it doesn’t eat, it’ll go into hibernation. \`/community pet feed\``) });
+            await enviarAlCanal(client, cfg, { content: t(cfg, `🥺 **${m.nombre}** tiene mucha hambre (${m.hambre}%). Si no come, acabará hibernando. \`/comunidad guardiana alimentar\``, `🥺 **${m.nombre}** is very hungry (${m.hambre}%). If it doesn’t eat, it’ll go into hibernation. \`/community guardian feed\``) });
         }
     }
     // Buenos días (una vez al día, a su hora).
@@ -415,7 +415,7 @@ async function cargarCache() {
 }
 
 // ---------------------------------------------------------------------------
-// Cuidados (los usan los botones y «/comunidad mascota …»)
+// Cuidados (los usan los botones y «/comunidad guardiana …»)
 // ---------------------------------------------------------------------------
 async function cuidado(guildId, userId, set = {}, inc = {}) {
     return CuidadoMascota.findOneAndUpdate(
@@ -428,7 +428,7 @@ const viva = async (guildId) => Mascota.findOne({ guildId, estado: 'viva' });
 
 async function alimentar(guildId, userId, oro, idioma, quien = null) {
     const m = await viva(guildId);
-    if (!m) return { error: t(idioma, 'Todavía no hay mascota (o sigue en el huevo).', 'There’s no pet yet (or it’s still an egg).') };
+    if (!m) return { error: t(idioma, 'Todavía no hay guardiana (o sigue en el huevo).', 'There’s no guardian yet (or it’s still an egg).') };
     const c = N.comida(m, oro);
     c.xp = Math.round(c.xp * (require('./mascotaExtras.js').pers(m).xpComida || 1));
     if (c.usado <= 0) return { error: t(idioma, `**${m.nombre}** está llena: no le cabe nada más ahora.`, `**${m.nombre}** is full: it can’t eat anything else right now.`) };
@@ -451,7 +451,7 @@ async function alimentar(guildId, userId, oro, idioma, quien = null) {
 
 async function acariciar(guildId, userId, idioma) {
     const m = await viva(guildId);
-    if (!m) return { error: t(idioma, 'Todavía no hay mascota (o sigue en el huevo).', 'There’s no pet yet (or it’s still an egg).') };
+    if (!m) return { error: t(idioma, 'Todavía no hay guardiana (o sigue en el huevo).', 'There’s no guardian yet (or it’s still an egg).') };
     const hace = new Date(Date.now() - HORAS_CARICIA * 3600000);
     const mes = N.mesClave();
     await CuidadoMascota.updateOne({ guildId, userId, mes }, { $setOnInsert: { puntos: 0 } }, { upsert: true }).catch(() => {});
@@ -477,8 +477,8 @@ async function acariciar(guildId, userId, idioma) {
 const juegos = new Map(); // clave -> { guildId, userId, premio, exp }
 async function empezarJuego(guildId, userId, idioma) {
     const m = await viva(guildId);
-    if (!m) return { error: t(idioma, 'Todavía no hay mascota (o sigue en el huevo).', 'There’s no pet yet (or it’s still an egg).') };
-    if (m.hibernando) return { error: t(idioma, `**${m.nombre}** está hibernando. Despiértala con \`/comunidad mascota alimentar\`.`, `**${m.nombre}** is hibernating. Wake it up with \`/community pet feed\`.`) };
+    if (!m) return { error: t(idioma, 'Todavía no hay guardiana (o sigue en el huevo).', 'There’s no guardian yet (or it’s still an egg).') };
+    if (m.hibernando) return { error: t(idioma, `**${m.nombre}** está hibernando. Despiértala con \`/comunidad guardiana alimentar\`.`, `**${m.nombre}** is hibernating. Wake it up with \`/community guardian feed\`.`) };
     const doc = await CuidadoMascota.findOne({ guildId, userId, mes: N.mesClave() }).lean();
     if (doc?.ultimoJuego && Date.now() - new Date(doc.ultimoJuego).getTime() < HORAS_JUEGO * 3600000) {
         const vuelve = new Date(new Date(doc.ultimoJuego).getTime() + HORAS_JUEGO * 3600000);
@@ -501,8 +501,8 @@ async function empezarJuego(guildId, userId, idioma) {
 
 async function resolverJuego(interaction, clave, eleccion, idioma) {
     const j = juegos.get(clave);
-    if (!j || j.exp < Date.now()) return interaction.update({ content: t(idioma, '⌛ Este juego ha caducado. Juega otra vez con `/comunidad mascota jugar`.', '⌛ This game expired. Play again with `/community pet play`.'), components: [] });
-    if (j.userId !== interaction.user.id) return interaction.reply({ content: t(idioma, 'Este juego es de otra persona: empieza el tuyo con `/comunidad mascota jugar`.', 'This game belongs to someone else: start yours with `/community pet play`.'), flags: 64 });
+    if (!j || j.exp < Date.now()) return interaction.update({ content: t(idioma, '⌛ Este juego ha caducado. Juega otra vez con `/comunidad guardiana jugar`.', '⌛ This game expired. Play again with `/community guardian play`.'), components: [] });
+    if (j.userId !== interaction.user.id) return interaction.reply({ content: t(idioma, 'Este juego es de otra persona: empieza el tuyo con `/comunidad guardiana jugar`.', 'This game belongs to someone else: start yours with `/community guardian play`.'), flags: 64 });
     juegos.delete(clave);
     const m = await viva(j.guildId);
     if (!m) return interaction.update({ content: '?', components: [] });
@@ -524,7 +524,7 @@ async function resolverJuego(interaction, clave, eleccion, idioma) {
 // Ventaja de nivel 15: protege a alguien de las bromas 6 h (una vez al día por servidor).
 async function proteger(guildId, userId, objetivoId, idioma) {
     const m = await viva(guildId);
-    if (!m) return { error: t(idioma, 'Todavía no hay mascota (o sigue en el huevo).', 'There’s no pet yet (or it’s still an egg).') };
+    if (!m) return { error: t(idioma, 'Todavía no hay guardiana (o sigue en el huevo).', 'There’s no guardian yet (or it’s still an egg).') };
     if (!N.ventajasDe(m).includes('proteger')) return { error: t(idioma, `**${m.nombre}** aún no sabe proteger (nivel 15, y tiene que estar sana y despierta).`, `**${m.nombre}** can’t protect yet (level 15, and it must be healthy and awake).`) };
     const hoy = N.diaClave();
     const r = await Mascota.updateOne({ _id: m._id, ultimoProteger: { $ne: hoy } }, { $set: { ultimoProteger: hoy } });

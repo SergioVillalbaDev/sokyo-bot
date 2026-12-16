@@ -36,7 +36,7 @@ const ACCIONES = {
     mascotas: [['ver', '🐾', 'Ver mi mascota', 'See my pet', 'companion', null, {}, null, 'conMascota'], ['granja', '🧺', 'Mi granja', 'My farm', 'farm', null, {}, null, 'conMascota'],
         ['expedicion', '🧭', 'Expedición en grupo', 'Group expedition', 'expedition', null, {}, { opcion: 'destination', valores: DESTINOS }, 'conMascota'],
         ['casa', '🏠', 'Mi casa', 'My house', 'house', null, {}, null, 'tresMascotas'], ['guarderia', '🥚', 'Guardería', 'Nursery', 'nursery', null, {}, null, 'nivel10']],
-    mascotaServidor: [['ver', '🐉', 'Ver la mascota del servidor', 'See the server pet', 'pet', 'view', {}, null, 'base'], ['tienda', '🛍️', 'Su tienda', 'Its shop', 'pet', 'shop', {}, null, 'base'], ['diario', '📔', 'Su diario', 'Its diary', 'pet', 'diary', {}, null, 'base']],
+    mascotaServidor: [['ver', '🐉', 'Ver la guardiana del servidor', 'See the server guardian', 'pet', 'view', {}, null, 'base'], ['tienda', '🛍️', 'Su tienda', 'Its shop', 'pet', 'shop', {}, null, 'base'], ['diario', '📔', 'Su diario', 'Its diary', 'pet', 'diary', {}, null, 'base']],
     liga: [['ver', '🏅', 'La Liga de este mes', 'This month’s League', 'league', 'view', {}, null, 'base']],
     clanes: [['guerra', '⚔️', 'Guerra de esta semana', 'This week’s war', 'clan', 'war', {}, null, 'base'], ['info', '🛡️', 'Mi clan', 'My clan', 'clan', 'info', {}, null, 'base'], ['ranking', '🏆', 'Clasificación', 'Standings', 'clan', 'ranking', {}, null, 'base']],
     bromas: [['precios', '😜', 'Bromas y precios', 'Pranks and prices', 'prank', 'prices', {}, null, 'base'], ['payaso', '🤡', 'Payaso del día a…', 'Clown of the day on…', 'prank', 'clown', {}, 'miembro', 'base'], ['escudo', '🛡️', 'Comprar escudo', 'Buy a shield', 'prank', 'shield', {}, null, 'base']],
@@ -128,7 +128,7 @@ function avisos(e, userId, idioma) {
     if (e.equipada && e.equipada.humor !== 'fuera' && ((e.equipada.estado.hambre ?? 80) < 30 || e.equipada.humor === 'enfermo')) l.push({ texto: t(idioma, `🍖 **${e.equipada.nombre}** tiene hambre.`, `🍖 **${e.equipada.nombreEn}** is hungry.`), boton: b(`cmp:ver:${userId}:${e.equipada.id}`, '🍖', 'Cuidarla', 'Care for it', ButtonStyle.Primary) });
     if (e.jefe && e.jefe.quedan > 0 && e.abiertas.has('conMascota')) l.push({ texto: t(idioma, `🐉 Te quedan **${e.jefe.quedan} ataques** al jefe de la semana.`, `🐉 You have **${e.jefe.quedan} attacks** left on the weekly boss.`), boton: b(`cbt_jefe:${e.jefe.semana}`, '⚔️', 'Atacar al jefe', 'Attack the boss', ButtonStyle.Danger), tipo: 'jefe' });
     if (e.cartaGratis && e.abiertas.has('dosDias')) l.push({ texto: t(idioma, '🎁 Tu **carta gratis** de hoy te espera.', '🎁 Your **free card** for today is waiting.'), boton: b(`menu:hoy:carta:${userId}`, '🎁', 'Carta gratis', 'Free card'), tipo: 'carta' });
-    if (e.pase.tickets > 0) l.push({ texto: t(idioma, `🎟️ Tienes **${e.pase.tickets} ${e.pase.tickets === 1 ? 'ticket gratis' : 'tickets gratis'}**.`, `🎟️ You have **${e.pase.tickets} free ticket${e.pase.tickets === 1 ? '' : 's'}**.`), boton: b(`pse:ver:${userId}`, '🎟️', 'Usar tickets', 'Use tickets', ButtonStyle.Primary) });
+    if (e.pase.tickets > 0) l.push({ texto: t(idioma, `🎟️ Tienes **${e.pase.tickets} ${e.pase.tickets === 1 ? 'regalo sin abrir' : 'regalos sin abrir'}**.`, `🎟️ You have **${e.pase.tickets} unopened gift${e.pase.tickets === 1 ? '' : 's'}**.`), boton: b(`pse:ver:${userId}`, '🎁', 'Abrir regalos', 'Open gifts', ButtonStyle.Primary) });
     return l;
 }
 
@@ -136,7 +136,7 @@ const ZONAS_MENU = ['jugar', 'mascotas', 'comunidad'];
 function filaZonas(userId, idioma, actual = null) {
     return new ActionRowBuilder().addComponents(
         ...ZONAS_MENU.map((z) => new ButtonBuilder().setCustomId(`menu:z:${z}:${userId}`).setEmoji(C.ZONAS[z].emoji).setLabel(t(idioma, C.ZONAS[z].es, C.ZONAS[z].en)).setStyle(actual === z ? ButtonStyle.Primary : ButtonStyle.Secondary)),
-        new ButtonBuilder().setCustomId(`menu:mapa:${userId}`).setEmoji('🗺️').setLabel(t(idioma, 'Mapa', 'Map')).setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`menu:mapa:${userId}`).setEmoji('🗺️').setLabel(t(idioma, 'Todo lo que hay', 'Everything')).setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId(actual ? `menu:abrir:${userId}` : `menu:ayuda:${userId}`).setEmoji(actual ? '🏠' : '❔').setLabel(actual ? t(idioma, 'Menú', 'Menu') : t(idioma, 'Ayuda', 'Help')).setStyle(ButtonStyle.Secondary),
     );
 }
@@ -204,11 +204,11 @@ async function hacerHoy(interaction, cfg, idioma, que) {
         if (r.ok) {
             res.push(t(idioma, `🪙 **+${fmt(r.total, idioma)}** de oro diario · 🔥 racha de ${r.racha} ${r.racha === 1 ? 'día' : 'días'}`, `🪙 **+${fmt(r.total, idioma)}** daily gold · 🔥 ${r.racha}-day streak`));
             if (r.jackpot) res.push(t(idioma, `🎉 Bonus de racha: +🪙 ${fmt(r.jackpot, idioma)}`, `🎉 Streak bonus: +🪙 ${fmt(r.jackpot, idioma)}`));
-            if (r.extraCompa) res.push(t(idioma, `🐾 Tu compañero te trae +🪙 ${fmt(r.extraCompa, idioma)}`, `🐾 Your companion brings +🪙 ${fmt(r.extraCompa, idioma)}`));
+            if (r.extraCompa) res.push(t(idioma, `🐾 Tu mascota te trae +🪙 ${fmt(r.extraCompa, idioma)}`, `🐾 Your pet brings +🪙 ${fmt(r.extraCompa, idioma)}`));
             if (r.extraClan) res.push(t(idioma, `🛡️ Tu clan ganó la semana: +🪙 ${fmt(r.extraClan, idioma)}`, `🛡️ Your clan won the week: +🪙 ${fmt(r.extraClan, idioma)}`));
             if (r.extraEvento && r.evento) res.push(`${r.evento.emoji} ${t(idioma, r.evento.es, r.evento.en)}: +🪙 ${fmt(r.extraEvento, idioma)}`);
-            if (r.bienvenida) res.push(t(idioma, '📦 **¡Cofre de bienvenida!** Lo tienes en 🎟️ «Usar tickets».', '📦 **Welcome chest!** It’s in 🎟️ “Use tickets”.'));
-            else if (r.regalo) res.push(t(idioma, `🎁 ¡Regalo por ${r.racha} días seguidos! Lo tienes en 🎟️ «Usar tickets».`, `🎁 Gift for a ${r.racha}-day streak! It’s in 🎟️ “Use tickets”.`));
+            if (r.bienvenida) res.push(t(idioma, '📦 **¡Cofre de bienvenida!** Lo tienes en 🎁 «Abrir regalos».', '📦 **Welcome chest!** It’s in 🎁 “Open gifts”.'));
+            else if (r.regalo) res.push(t(idioma, `🎁 ¡Regalo por ${r.racha} días seguidos! Lo tienes en 🎁 «Abrir regalos».`, `🎁 Gift for a ${r.racha}-day streak! It’s in 🎁 “Open gifts”.`));
             res.push(...(r.delPase || []));
         } else if (!todo) res.push(t(idioma, `⏳ El oro diario ya lo cogiste: otra vez en ${Math.ceil(r.esperaHoras)} h.`, `⏳ You already took your daily gold: again in ${Math.ceil(r.esperaHoras)}h.`));
     });
@@ -236,6 +236,9 @@ async function vistaMenu(interaction, cfg, idioma, { resultado = [] } = {}) {
     const jefe = todos.find((a) => a.tipo === 'jefe');
     const lineas = [];
     if (resultado.length) lineas.push(...resultado, '');
+    // 2.7.0: quien acaba de llegar ve primero UN camino claro (la guía de /empezar), no diez botones a la vez.
+    const novato = !e.mascotas && !resultado.length;
+    if (novato) lineas.push(t(idioma, '👋 **¿Primera vez?** Pulsa **👋 Empieza aquí** y te explico todo paso a paso (2 minutos). Este menú es tu inicio: vuelve con /menu cuando quieras.', '👋 **First time?** Press **👋 Start here** and I’ll walk you through it (2 minutes). This menu is your home: come back with /menu anytime.'), '');
     // 🔓 Lo que se acaba de abrir (una vez).
     if (e.nuevas.length) {
         lineas.push(...e.nuevas.map((x) => `🔓 ${t(idioma, 'Nuevo para ti:', 'New for you:')} ${t(idioma, x.es, x.en)}`), '');
@@ -259,6 +262,7 @@ async function vistaMenu(interaction, cfg, idioma, { resultado = [] } = {}) {
     if (bHoy.length) filas.push(new ActionRowBuilder().addComponents(bHoy));
     const botones = lista.slice(0, 5).map((a) => a.boton);
     if (!botones.length && !bHoy.length && paso?.boton) botones.push(paso.boton);
+    if (novato) filas.unshift(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`emp:ver:${userId}`).setEmoji('👋').setLabel(t(idioma, 'Empieza aquí', 'Start here')).setStyle(ButtonStyle.Success)));
     if (botones.length) filas.push(new ActionRowBuilder().addComponents(botones));
     filas.push(filaZonas(userId, idioma));
     // Resumen diario por privado (opcional) y, para admins, configurar.
@@ -341,7 +345,7 @@ function vistaAyuda(idioma, cfg, modId = null, userId = '') {
     filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`menu:ay:${userId}`).setPlaceholder(t(idioma, 'Ver cómo funciona…', 'See how it works…'))
         .addOptions(mods.slice(0, 25).map((x) => ({ value: x.id, emoji: x.emoji, label: t(idioma, x.es, x.en), default: x.id === m?.id })))));
     const botones = [new ButtonBuilder().setCustomId(`menu:abrir:${userId}`).setEmoji('🏠').setLabel(t(idioma, 'Mi menú', 'My menu')).setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`menu:mapa:${userId}`).setEmoji('🗺️').setLabel(t(idioma, 'Mapa del juego', 'Game map')).setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`menu:mapa:${userId}`).setEmoji('🗺️').setLabel(t(idioma, 'Todo lo que hay', 'Everything')).setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId(`ayu_no:${m?.id || 'general'}`).setEmoji('🤔').setLabel(t(idioma, 'No lo entiendo', 'I don’t get it')).setStyle(ButtonStyle.Secondary)];
     const web = require('./ayudaWeb.js').enlace(m?.id || null, idioma);
     if (web) botones.push(new ButtonBuilder().setURL(web).setEmoji('📖').setLabel(t(idioma, 'Guía en la web', 'Web guide')).setStyle(ButtonStyle.Link));

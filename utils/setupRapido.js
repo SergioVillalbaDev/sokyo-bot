@@ -317,7 +317,7 @@ async function aplicar(client, guild, respuestas, { idiomaTextos = respuestas.id
         return { detalle: canal.name };
     });
 
-    // 14. Mascota del servidor: su canal y el huevo para votar (sale ya).
+    // 14. Guardiana del servidor: su canal y el huevo para votar (sale ya).
     let canalMascota = null;
     if (mods.has('mascota')) await paso('mascota', 'com-mascota', async () => {
         canalMascota = await usar('mascota', { configurado: cfg.mascota?.canalId });
@@ -398,7 +398,7 @@ const NOMBRE_PASO = {
     bienvenidas: ['Bienvenidas', 'Welcome messages'], niveles: ['Niveles y XP', 'Levels & XP'], automod: ['Automod básico', 'Basic automod'],
     tickets: ['Tickets', 'Tickets'], temporadas: ['Temporadas', 'Seasons'], cumpleanos: ['Cumpleaños', 'Birthdays'], votos: ['Premios por votar', 'Vote rewards'],
     sugerencias: ['Sugerencias', 'Suggestions'], salon: ['Salón de la fama', 'Hall of fame'], contadores: ['Contador de miembros', 'Member counter'],
-    mascota: ['Mascota del servidor', 'Server pet'], casino: ['Casino y cofres', 'Casino & chests'], bromas: ['Bromas', 'Pranks'],
+    mascota: ['Guardiana del servidor', 'Server guardian'], casino: ['Casino y cofres', 'Casino & chests'], bromas: ['Bromas', 'Pranks'],
     liga: ['Liga Sokyo', 'Sokyo League'], clanes: ['Clanes', 'Clans'], tienda: ['Tienda del servidor', 'Server shop'],
 };
 function resumenTexto(idioma, resultado) {

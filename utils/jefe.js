@@ -46,7 +46,7 @@ async function vista(guild, j, idioma) {
     const e = new EmbedBuilder().setColor(j.muerto ? '#64748b' : '#a21caf').setTitle(`🐉 ${t(idioma, def.es, def.en)} ${el.emoji}`)
         .setDescription([
             j.muerto ? t(idioma, `💀 **¡Derrotado!**${j.matador ? ` Golpe final de <@${j.matador}>.` : ''} El lunes llega otro.`, `💀 **Defeated!**${j.matador ? ` Final blow by <@${j.matador}>.` : ''} Another one arrives on Monday.`)
-                : t(idioma, `Todo el servidor contra él: **${C.ATAQUES_JEFE_DIA} ataques al día** cada uno con tu compañero y tu mazo. Si cae antes de <t:${Math.floor(finSemana(j.semana).getTime() / 1000)}:R>, premios para todos los que le hayan pegado (y más para los que más).`, `The whole server against it: **${C.ATAQUES_JEFE_DIA} attacks a day** each with your companion and deck. If it falls before <t:${Math.floor(finSemana(j.semana).getTime() / 1000)}:R>, rewards for everyone who hit it (and more for the top hitters).`),
+                : t(idioma, `Todo el servidor contra él: **${C.ATAQUES_JEFE_DIA} ataques al día** cada uno con tu mascota y tu mazo. Si cae antes de <t:${Math.floor(finSemana(j.semana).getTime() / 1000)}:R>, premios para todos los que le hayan pegado (y más para los que más).`, `The whole server against it: **${C.ATAQUES_JEFE_DIA} attacks a day** each with your pet and deck. If it falls before <t:${Math.floor(finSemana(j.semana).getTime() / 1000)}:R>, rewards for everyone who hit it (and more for the top hitters).`),
             debil ? t(idioma, `💡 Le hacen más daño: ${debil}`, `💡 Extra damage from: ${debil}`) : '',
             !png ? `❤️ ${fmt(j.vida, idioma)} / ${fmt(j.max, idioma)}` : '',
         ].filter(Boolean).join('\n'));
@@ -61,7 +61,7 @@ async function atacar(interaction, cfg, idioma) {
     if (!activo(cfg)) return { error: t(idioma, '🐉 El jefe semanal no está activado aquí.', '🐉 The weekly boss isn’t turned on here.') };
     const nombre = interaction.member?.displayName || interaction.user.username;
     const yo = await require('./combate.js').luchadorDe(guildId, userId, nombre, cfg);
-    if (!yo) return { error: t(idioma, '🥚 Necesitas un compañero para atacar. Consigue uno con `/jugar cofre abrir`.', '🥚 You need a companion to attack. Get one with `/games chest open`.') };
+    if (!yo) return { error: t(idioma, '🥚 Necesitas una mascota para atacar. Consigue una con `/jugar cofre abrir`.', '🥚 You need a pet to attack. Get one with `/games chest open`.') };
     const j = await deEstaSemana(guildId, cfg);
     if (j.muerto) return { error: t(idioma, '💀 El jefe de esta semana ya ha caído. ¡El lunes llega otro!', '💀 This week’s boss has fallen. Another arrives on Monday!') };
     const dia = diaDe();

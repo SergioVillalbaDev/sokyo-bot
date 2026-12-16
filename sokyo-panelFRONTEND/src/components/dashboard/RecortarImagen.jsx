@@ -212,7 +212,7 @@ export default function RecortarImagen({ archivo, forma = 'circulo', onCancelar,
     onListo(exportar(img, estado, proporcion, anchoSalida(escala, conf.salidaMax), fondo, tipoSalida(archivo.type, fondo)));
   };
 
-  const chip = (activo) => `rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${activo ? 'border-brand bg-brand/15 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`;
+  const chip = (activo) => `rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${activo ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`;
 
   return createPortal(
     <div className="sk-velo flex items-center justify-center p-3 sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancelar(); }}>

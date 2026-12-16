@@ -2,7 +2,7 @@
 // UNIRSE_MS cada uno se apunta con su compañero equipado (expg_si:<id>); quien la abre puede salir antes (expg_ya:<id>)
 // si ya son GRUPO.min. Al salir, cada compañero se va como en una expedición normal (compis.accion 'exp:<destino>',
 // con energía, tope diario y misiones), pero con `bonus` = GRUPO.bonus(n): cuantos más, más oro trae cada uno.
-// Cada uno recoge lo suyo en /compi al volver; el canal recibe un aviso cuando vuelven (si el bot no se ha reiniciado).
+// Cada uno recoge lo suyo en /mascotas ver al volver; el canal recibe un aviso cuando vuelven (si el bot no se ha reiniciado).
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require('discord.js');
 const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const K = require('./cofresNucleo.js');
@@ -31,7 +31,7 @@ async function dibujo(g, { fin = false } = {}) {
     ctx.fillText(`${x.emoji}  ${t(g.idioma, x.es, x.en).toUpperCase()}`, 24, 40);
     ctx.font = `bold 15px ${FUENTE}`; ctx.fillStyle = 'rgba(255,255,255,0.85)';
     const n = g.miembros.size;
-    ctx.fillText(fin ? t(g.idioma, `${n} compañeros en marcha · cada uno trae ×${fmtX(P.GRUPO.bonus(n), g.idioma)} de oro`, `${n} companions on the way · each brings ×${P.GRUPO.bonus(n)} gold`) : t(g.idioma, `${n}/${P.GRUPO.max} apuntados · ahora mismo ×${fmtX(P.GRUPO.bonus(n), g.idioma)} de oro para cada uno`, `${n}/${P.GRUPO.max} joined · right now ×${P.GRUPO.bonus(n)} gold each`), 24, 66);
+    ctx.fillText(fin ? t(g.idioma, `${n} mascotas en marcha · cada una trae ×${fmtX(P.GRUPO.bonus(n), g.idioma)} de oro`, `${n} pets on the way · each brings ×${P.GRUPO.bonus(n)} gold`) : t(g.idioma, `${n}/${P.GRUPO.max} apuntados · ahora mismo ×${fmtX(P.GRUPO.bonus(n), g.idioma)} de oro para cada uno`, `${n}/${P.GRUPO.max} joined · right now ×${P.GRUPO.bonus(n)} gold each`), 24, 66);
     const lista = [...g.miembros.values()];
     const tam = Math.min(120, Math.floor((W - 40) / Math.max(1, lista.length)) - 6);
     const fotos = await Promise.all(lista.map((mi) => A.imagenCompanero(mi.compId, { humor: 'feliz', variante: mi.variante || null, acc: mi.acc || null }).catch(() => null)));
@@ -51,10 +51,10 @@ async function vista(g, { estado = 'abierta', texto = '' } = {}) {
     const e = new EmbedBuilder().setColor(x.color[1]).setTitle(t(idioma, `🧭 Expedición en grupo: ${x.emoji} ${x.es}`, `🧭 Group expedition: ${x.emoji} ${x.en}`));
     const lineas = [];
     if (estado === 'abierta') {
-        lineas.push(t(idioma, `**¡Apúntate con tu compañero!** Salen <t:${Math.floor(g.sale / 1000)}:R> (${x.horas} h fuera, gasta ⚡${x.energia}). Cuantos más vayan, **más oro trae cada uno** (hasta ×2).`, `**Join with your companion!** Leaving <t:${Math.floor(g.sale / 1000)}:R> (${x.horas} h away, uses ⚡${x.energia}). The more who go, **the more gold each one brings** (up to ×2).`));
-        lineas.push(t(idioma, `Va tu compañero equipado. Hacen falta ${P.GRUPO.min} como mínimo.`, `Your equipped companion goes. At least ${P.GRUPO.min} are needed.`));
+        lineas.push(t(idioma, `**¡Apúntate con tu mascota!** Salen <t:${Math.floor(g.sale / 1000)}:R> (${x.horas} h fuera, gasta ⚡${x.energia}). Cuantos más vayan, **más oro trae cada uno** (hasta ×2).`, `**Join with your pet!** Leaving <t:${Math.floor(g.sale / 1000)}:R> (${x.horas} h away, uses ⚡${x.energia}). The more who go, **the more gold each one brings** (up to ×2).`));
+        lineas.push(t(idioma, `Va la mascota que llevas contigo. Hacen falta ${P.GRUPO.min} como mínimo.`, `The pet you have with you goes. At least ${P.GRUPO.min} are needed.`));
     } else if (estado === 'fuera') {
-        lineas.push(t(idioma, `🚶 **¡Se han ido!** Vuelven <t:${Math.floor(g.vuelve / 1000)}:R>. Entonces, cada uno recoge lo suyo en \`/compi\`.`, `🚶 **They’re off!** Back <t:${Math.floor(g.vuelve / 1000)}:R>. Then everyone collects their share in \`/companion\`.`));
+        lineas.push(t(idioma, `🚶 **¡Se han ido!** Vuelven <t:${Math.floor(g.vuelve / 1000)}:R>. Entonces, cada uno recoge lo suyo en \`/mascotas ver\`.`, `🚶 **They’re off!** Back <t:${Math.floor(g.vuelve / 1000)}:R>. Then everyone collects their share in \`/pets view\`.`));
     } else if (estado === 'cancelada') lineas.push(t(idioma, `No se han apuntado bastantes (mínimo ${P.GRUPO.min}): expedición cancelada.`, `Not enough joined (minimum ${P.GRUPO.min}): expedition cancelled.`));
     if (texto) lineas.push(texto);
     lineas.push('', [...g.miembros.entries()].map(([u, mi]) => `${K.def(mi.compId).emoji} **${mi.nombre}** · <@${u}>`).join('\n') || t(idioma, '*Aún no se ha apuntado nadie.*', '*Nobody has joined yet.*'));
@@ -62,7 +62,7 @@ async function vista(g, { estado = 'abierta', texto = '' } = {}) {
     const png = estado === 'cancelada' ? null : await dibujo(g, { fin: estado === 'fuera' }).catch(() => null);
     if (png) e.setImage('attachment://expedicion.png');
     const comps = estado === 'abierta' ? [new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`expg_si:${g.id}`).setEmoji('🎒').setStyle(ButtonStyle.Success).setLabel(t(idioma, 'Apuntar a mi compañero', 'Join with my companion')).setDisabled(n >= P.GRUPO.max),
+        new ButtonBuilder().setCustomId(`expg_si:${g.id}`).setEmoji('🎒').setStyle(ButtonStyle.Success).setLabel(t(idioma, 'Apuntar a mi mascota', 'Join with my pet')).setDisabled(n >= P.GRUPO.max),
         new ButtonBuilder().setCustomId(`expg_no:${g.id}`).setEmoji('🚪').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Borrarme', 'Leave')),
         new ButtonBuilder().setCustomId(`expg_ya:${g.id}`).setEmoji('🚶').setStyle(ButtonStyle.Primary).setLabel(t(idioma, 'Salir ya', 'Leave now')).setDisabled(n < P.GRUPO.min),
     )] : [];
@@ -85,7 +85,7 @@ function pintar(g, opc = {}) {
 async function comprobar(guildId, userId, destino, idioma) {
     const col = await ColeccionMascotas.findOne({ guildId, userId }).lean();
     const m = col?.mascotas?.find((x) => x.id === col.equipada) || col?.mascotas?.[0];
-    if (!m) return { error: t(idioma, 'Aún no tienes compañero: consigue uno con `/jugar cofre`.', 'You don’t have a companion yet: get one with `/games chest`.') };
+    if (!m) return { error: t(idioma, 'Aún no tienes mascota: consigue una con `/jugar cofre`.', 'You don’t have a pet yet: get one with `/games chest`.') };
     const dia = P.diaDe();
     const r = P.salir(m, destino, col.expHoy, dia);
     if (r.fallo) return { error: require('./compis.js').textoFallo(r.fallo, idioma) };
@@ -128,10 +128,10 @@ async function salir(g, texto = '') {
     g.estado = 'fuera';
     g.vuelve = Date.now() + P.EXPEDICIONES[g.destino].horas * 3600000;
     await pintar(g, { estado: 'fuera', texto: [texto, ...fallan].filter(Boolean).join('\n') });
-    // Aviso al volver (en memoria: si el bot se reinicia, cada uno lo verá igual en /compi).
+    // Aviso al volver (en memoria: si el bot se reinicia, cada uno lo verá igual en /mascotas ver).
     const ids = [...g.miembros.keys()];
     const aviso = setTimeout(() => {
-        g.canal?.send({ content: t(idioma, `${P.EXPEDICIONES[g.destino].emoji} **¡La expedición a «${P.EXPEDICIONES[g.destino].es}» ha vuelto!** ${ids.map((u) => `<@${u}>`).join(' ')}: recoged lo que traen con \`/compi\`.`, `${P.EXPEDICIONES[g.destino].emoji} **The “${P.EXPEDICIONES[g.destino].en}” expedition is back!** ${ids.map((u) => `<@${u}>`).join(' ')}: collect what they brought with \`/companion\`.`), allowedMentions: { users: ids } }).catch(() => {});
+        g.canal?.send({ content: t(idioma, `${P.EXPEDICIONES[g.destino].emoji} **¡La expedición a «${P.EXPEDICIONES[g.destino].es}» ha vuelto!** ${ids.map((u) => `<@${u}>`).join(' ')}: recoged lo que traen con \`/mascotas ver\`.`, `${P.EXPEDICIONES[g.destino].emoji} **The “${P.EXPEDICIONES[g.destino].en}” expedition is back!** ${ids.map((u) => `<@${u}>`).join(' ')}: collect what they brought with \`/pets view\`.`), allowedMentions: { users: ids } }).catch(() => {});
     }, g.vuelve - Date.now());
     aviso.unref?.();
 }

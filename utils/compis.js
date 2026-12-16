@@ -1,4 +1,4 @@
-// Compañeros tipo tamagotchi (1.20.0): /compi enseña tu compañero con su tarjeta
+// Compañeros tipo tamagotchi (1.20.0): /mascotas ver enseña tu compañero con su tarjeta
 // (animada al cuidarlo) y botones para darle de comer, jugar, mimarlo, hablar con él,
 // mandarlo de expedición, cambiar de compañero, equiparlo y ponerle apodo. Hay misiones
 // del día y racha. Las reglas, en utils/compisNucleo.js; los compañeros, en utils/cofresNucleo.js.
@@ -248,7 +248,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                     const act = col.potencia && new Date(col.potencia.hasta) > new Date(ahora) && col.potencia.mascota === m.id ? col.potencia.valor || 0 : 0;
                     if (r.potencia.valor < act) mensajes.push(t(idioma, `💥 Ya está potenciada un +${Math.round(act * 100)} %: se queda ese.`, `💥 Already boosted +${Math.round(act * 100)}%: that one stays.`));
                     else colSet.potencia = r.potencia;
-                    if (r.potencia.valor >= act) mensajes.push(t(idioma, `💥 **${corto(m, idioma)} +${Math.round(r.potencia.valor * 100)} %**: sus ventajas suben hasta <t:${Math.floor(r.potencia.hasta.getTime() / 1000)}:t>${col.equipada === m.id ? '' : ' (si la llevas equipada)'}.`, `💥 **${corto(m, idioma)} +${Math.round(r.potencia.valor * 100)}%**: its perks go up until <t:${Math.floor(r.potencia.hasta.getTime() / 1000)}:t>${col.equipada === m.id ? '' : ' (while equipped)'}.`));
+                    if (r.potencia.valor >= act) mensajes.push(t(idioma, `💥 **${corto(m, idioma)} +${Math.round(r.potencia.valor * 100)} %**: sus ventajas suben hasta <t:${Math.floor(r.potencia.hasta.getTime() / 1000)}:t>${col.equipada === m.id ? '' : ' (si la llevas contigo)'}.`, `💥 **${corto(m, idioma)} +${Math.round(r.potencia.valor * 100)}%**: its perks go up until <t:${Math.floor(r.potencia.hasta.getTime() / 1000)}:t>${col.equipada === m.id ? '' : ' (while it’s with you)'}.`));
                 }
                 if (r.botinX) { m.botinX = Math.max(m.botinX || 1, r.botinX); mensajes.push(t(idioma, `🍀 Su próxima expedición traerá **×${String(m.botinX).replace('.', ',')}** de oro.`, `🍀 Its next expedition will bring **×${m.botinX}** gold.`)); }
                 if (r.escudoHasta) {
@@ -338,7 +338,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
 }
 
 const FALLOS = {
-    sin: ['Aún no tienes compañeros. Consigue el primero abriendo un cofre con `/jugar cofre abrir`. ¿Perdido? `/empezar` te guía paso a paso.', 'You don’t have companions yet. Get your first one by opening a chest with `/games chest open`. Lost? `/start` guides you step by step.'],
+    sin: ['Aún no tienes mascotas. Consigue la primera abriendo un cofre con `/jugar cofre abrir`. ¿Perdido? `/empezar` te guía paso a paso.', 'You don’t have pets yet. Get your first one by opening a chest with `/games chest open`. Lost? `/start` guides you step by step.'],
     fuera: ['Está de expedición. Vuelve cuando termine.', 'It’s on an expedition. Come back when it’s done.'],
     presumir: ['Dale un respiro: puedes volver a presumir de truco en {min}.', 'Give it a breather: you can show off a trick again in {min}.'],
     nivelTruco: ['Aún no sabe ese truco: lo aprende al nivel {n} de afinidad.', 'It doesn’t know that trick yet: it learns it at affinity level {n}.'],
@@ -366,7 +366,7 @@ function tiempo(ms, idioma) {
     return h ? t(idioma, `${h} h ${min % 60} min`, `${h} h ${min % 60} min`) : `${min} min`;
 }
 
-// Mensaje completo de /compi (tarjeta + botones). `ajeno`: se mira el de otra persona (sin botones).
+// Mensaje completo de /mascotas ver (tarjeta + botones). `ajeno`: se mira el de otra persona (sin botones).
 // Ventajas que se notan en ESTE servidor (según lo que tenga activado).
 function ventajasAqui(v, cfg, idioma) {
     const pct = (x) => `+${Math.round(x * 1000) / 10} %`;
@@ -404,7 +404,7 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
             hambre: t(idioma, '🍖 Barriga', '🍖 Tummy'), alegria: t(idioma, '💖 Alegría', '💖 Joy'), energia: t(idioma, '⚡ Energía', '⚡ Energy'),
             nivel: pr.max ? t(idioma, `Afinidad · nivel ${pr.nivel} (máximo)`, `Affinity · level ${pr.nivel} (max)`) : t(idioma, `Afinidad · nivel ${pr.nivel} (${pr.actual}/${pr.total})`, `Affinity · level ${pr.nivel} (${pr.actual}/${pr.total})`),
         },
-        pie: t(idioma, `De ${duenoNombre}${equipado ? ' · equipado' : ''} · ${(m.cuidados || 0)} cuidados`, `${duenoNombre}’s${equipado ? ' · equipped' : ''} · ${(m.cuidados || 0)} cares`),
+        pie: t(idioma, `De ${duenoNombre}${equipado ? ' · va contigo' : ''} · ${(m.cuidados || 0)} cuidados`, `${duenoNombre}’s${equipado ? ' · with you' : ''} · ${(m.cuidados || 0)} cares`),
     };
     const dia = P.diaDe(ahora);
     const mis = col.misiones && col.misiones.dia === dia ? col.misiones : { prog: {}, hechas: [] };
@@ -446,7 +446,7 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
         .setFooter({ text: t(idioma, `✨ Poder: ${poder.es}${faltaP ? ` · listo en ${tiempo(faltaP * 60000, idioma)}` : ' · ¡listo!'}`, `✨ Power: ${poder.en}${faltaP ? ` · ready in ${tiempo(faltaP * 60000, idioma)}` : ' · ready!'}`).slice(0, 2000) });
     // Ventajas aquí y lo que sabe hacer (y lo que harían los más raros).
     const aqui = ventajasAqui(v, cfg, idioma);
-    emb.addFields({ name: equipado ? t(idioma, '💎 Te da en este servidor', '💎 What it gives you here') : t(idioma, '💎 Si lo equipas, aquí te daría', '💎 If equipped, here it would give'), value: aqui.join('\n') || '—', inline: false });
+    emb.addFields({ name: equipado ? t(idioma, '💎 Te da en este servidor', '💎 What it gives you here') : t(idioma, '💎 Si la llevas contigo, aquí te daría', '💎 If you take it with you, here it would give'), value: aqui.join('\n') || '—', inline: false });
     const sabe = P.interaccionesDe(m);
     const siguiente = Object.entries(P.INTERACCIONES).filter(([, x]) => x.rareza > P.ordenDe(m));
     const proxR = siguiente.length ? Math.min(...siguiente.map(([, x]) => x.rareza)) : null;
@@ -497,7 +497,7 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
             { value: 'ir:granja', emoji: '🧺', label: t(idioma, 'Mi granja', 'My farm'), description: t(idioma, 'Tus mascotas producen oro solas: recógelo', 'Your pets make gold on their own: collect it') },
             { value: 'ir:casa', emoji: '🏠', label: t(idioma, 'Mi casa', 'My house'), description: t(idioma, 'Decórala: cuanto más cómoda, más produce la granja', 'Decorate it: the comfier, the more the farm makes') },
             { value: 'ir:expedicion', emoji: '🗺️', label: t(idioma, 'Expedición en grupo', 'Group expedition'), description: t(idioma, 'Todo el canal junto: más gente, más oro', 'The whole channel together: more people, more gold') },
-            { value: 'guarderia', emoji: '🥚', label: t(idioma, 'Guardería: tener un huevo', 'Nursery: have an egg'), description: t(idioma, `Dos compañeros de nivel ${P.CRIA.nivel}+ tienen un huevo`, `Two level ${P.CRIA.nivel}+ companions have an egg`) },
+            { value: 'guarderia', emoji: '🥚', label: t(idioma, 'Guardería: tener un huevo', 'Nursery: have an egg'), description: t(idioma, `Dos mascotas de nivel ${P.CRIA.nivel}+ tienen un huevo`, `Two level ${P.CRIA.nivel}+ pets have an egg`) },
             ...Object.entries(P.MINIJUEGOS).map(([id, j]) => ({ value: `mj:${id}`, emoji: j.emoji, label: t(idioma, `Minijuego: ${j.es}`, `Minigame: ${j.en}`).slice(0, 100), description: t(idioma, `${j.desc.es} · ⚡${j.energia}`, `${j.desc.en} · ⚡${j.energia}`).slice(0, 100) })),
             ...Object.entries(P.COMIDAS).map(([id, cm]) => ({ value: `comida:${id}`, emoji: cm.emoji, label: t(idioma, `Darle ${cm.art}`, `Give it ${cm.en.toLowerCase()}`),
                 description: (sabe.favorita && g.favorita === id ? t(idioma, '💖 ¡Su favorita!', '💖 Its favourite!') : sabe.odiada && g.odiada === id ? t(idioma, '🙅 No le gusta', '🙅 It dislikes it') : t(idioma, '¿Le gustará?', 'Will it like it?')) })),
@@ -514,14 +514,14 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
     const lista = [...(col.mascotas || [])].sort((a, b) => (b.id === col.equipada) - (a.id === col.equipada) || K.RAREZAS[K.def(b.id).rareza].orden - K.RAREZAS[K.def(a.id).rareza].orden).slice(0, 25);
     if (lista.length > 1) {
         filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cmp_sel:${ownerId}`)
-            .setPlaceholder(t(idioma, '🔄 Ver otro compañero…', '🔄 See another companion…'))
+            .setPlaceholder(t(idioma, '🔄 Ver otra mascota…', '🔄 See another pet…'))
             .addOptions(lista.map((c) => {
                 const hc = P.expedicionActiva(c, ahora) ? 'fuera' : P.humor(P.estado(c, ahora));
                 return { value: c.id, emoji: K.def(c.id).emoji, label: `${corto(c, idioma)} ${'★'.repeat(c.estrellas || 1)}`.slice(0, 100), default: c.id === m.id, description: `${P.HUMOR[hc].emoji} ${t(idioma, P.HUMOR[hc].es, P.HUMOR[hc].en)} · ${t(idioma, 'nivel', 'level')} ${P.nivel(c.afinidad || 0)} · ${rzTexto(c.id, idioma)}`.slice(0, 100) };
             }))));
     }
     filas.push(new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(cid('equipar')).setEmoji('✅').setLabel(equipado ? t(idioma, 'Equipado', 'Equipped') : t(idioma, 'Equipar', 'Equip')).setStyle(ButtonStyle.Secondary).setDisabled(equipado),
+        new ButtonBuilder().setCustomId(cid('equipar')).setEmoji('✅').setLabel(equipado ? t(idioma, 'Va contigo', 'With you') : t(idioma, 'Llevar conmigo', 'Take with me')).setStyle(ButtonStyle.Secondary).setDisabled(equipado),
         new ButtonBuilder().setCustomId(cid('armario')).setEmoji('🎀').setLabel(t(idioma, 'Armario', 'Wardrobe')).setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId(cid('ver')).setEmoji('🔄').setLabel(t(idioma, 'Actualizar', 'Refresh')).setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId(`grj:abrir:${ownerId}`).setEmoji('🧺').setLabel(t(idioma, 'Granja', 'Farm')).setStyle(ButtonStyle.Success),
@@ -606,7 +606,7 @@ async function manejar(interaction) {
     else if (partes[0] === 'cmp_apodo') { owner = partes[1]; comp = partes.slice(2).join(':'); que = 'apodo_guardar'; }
     else return false;
     if (interaction.user.id !== owner) {
-        await interaction.reply({ content: t(idioma, '🐾 Este compañero no es tuyo. Mira el tuyo con `/compi`.', '🐾 This companion isn’t yours. See yours with `/companion`.'), flags: 64 });
+        await interaction.reply({ content: t(idioma, '🐾 Esta mascota no es tuya. Mira las tuyas con `/mascotas ver`.', '🐾 This pet isn’t yours. See yours with `/pets view`.'), flags: 64 });
         return true;
     }
     if (que.startsWith('jugar_mj:')) { await empezarMinijuego(interaction, owner, comp, que.slice(9), idioma); return true; }
@@ -636,7 +636,7 @@ async function manejar(interaction) {
         return true;
     }
     if (partes[0] === 'cmp_tru') {
-        // El truco se ve en la tarjeta pública de /compi (todos lo ven); aquí, qué ha pasado.
+        // El truco se ve en la tarjeta pública de /mascotas ver (todos lo ven); aquí, qué ha pasado.
         await interaction.deferUpdate();
         const nombre = interaction.user.displayName || interaction.user.username;
         const res = await accion(interaction.guildId, owner, comp, que, { idioma, dueno: nombre, bromas: !!cfg?.bromas?.activo });
@@ -658,7 +658,7 @@ async function manejar(interaction) {
         return true;
     }
     if (partes[0] === 'cmp_crt') {
-        // Se usa la carta, se pone al día la tarjeta pública de /compi y aquí se ve qué ha pasado.
+        // Se usa la carta, se pone al día la tarjeta pública de /mascotas ver y aquí se ve qué ha pasado.
         await interaction.deferUpdate();
         const nombre = interaction.user.displayName || interaction.user.username;
         const res = await accion(interaction.guildId, owner, comp, que, { idioma, dueno: nombre, bromas: !!cfg?.bromas?.activo });
@@ -680,7 +680,7 @@ async function manejar(interaction) {
         return true;
     }
     if (que === 'apodo') {
-        const modal = new ModalBuilder().setCustomId(`cmp_apodo:${owner}:${comp}`).setTitle(t(idioma, 'Apodo de tu compañero', 'Your companion’s nickname'))
+        const modal = new ModalBuilder().setCustomId(`cmp_apodo:${owner}:${comp}`).setTitle(t(idioma, 'Apodo de tu mascota', 'Your pet’s nickname'))
             .addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('apodo').setLabel(t(idioma, 'Apodo (vacío para quitarlo)', 'Nickname (empty to remove)')).setStyle(TextInputStyle.Short).setMaxLength(24).setRequired(false)));
         await interaction.showModal(modal);
         return true;
@@ -735,7 +735,7 @@ async function empezarMinijuego(interaction, owner, comp, juego, idioma) {
 }
 async function terminarMinijuego(interaction, token, eleccion, idioma, cfg) {
     const pa = partidasMj.get(token);
-    if (!pa || pa.hasta < Date.now()) { partidasMj.delete(token); return interaction.update({ content: t(idioma, '⌛ Esta partida ha caducado. Empieza otra desde /compi.', '⌛ This game expired. Start another one from /companion.'), embeds: [], components: [], attachments: [] }); }
+    if (!pa || pa.hasta < Date.now()) { partidasMj.delete(token); return interaction.update({ content: t(idioma, '⌛ Esta partida ha caducado. Empieza otra desde /mascotas ver.', '⌛ This game expired. Start another one from /pets view.'), embeds: [], components: [], attachments: [] }); }
     partidasMj.delete(token);
     await interaction.deferUpdate();
     const nombre = interaction.member?.displayName || interaction.user.username;
@@ -751,7 +751,7 @@ async function terminarMinijuego(interaction, token, eleccion, idioma, cfg) {
     const otra = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cmp_int:${pa.owner}:${pa.comp}`).setPlaceholder(t(idioma, '🎮 Otra partida…', '🎮 Play again…'))
         .addOptions(Object.entries(P.MINIJUEGOS).map(([id, j]) => ({ value: `mj:${id}`, emoji: j.emoji, label: t(idioma, j.es, j.en) }))));
     await interaction.editReply({ content: '', embeds: [e], files: img ? [new AttachmentBuilder(img, { name: archivo })] : [], attachments: [], components: [otra] });
-    // Pone al día la tarjeta pública de /compi (si se empezó desde ahí).
+    // Pone al día la tarjeta pública de /mascotas ver (si se empezó desde ahí).
     if (pa.msgId) {
         const original = await interaction.channel?.messages.fetch(pa.msgId).catch(() => null);
         if (original && !original.flags?.has?.(64)) await original.edit(await vista({ ownerId: pa.owner, duenoNombre: nombre, idioma, res: { ...res, efecto: null, mensajes: [] }, cfg })).catch(() => {});
@@ -777,7 +777,7 @@ async function armario(interaction, col, m, owner, msgId, idioma) {
             description: (tengo.has(id) ? t(idioma, '✅ Tuyo · ponérselo', '✅ Yours · put it on') : `${a.evento ? t(idioma, `${ev.emoji} Solo durante ${ev.es} · `, `${ev.emoji} ${ev.en} only · `) : ''}${t(idioma, `🪙 ${fmt(a.precio, idioma)} · comprar y ponérselo`, `🪙 ${fmt(a.precio, idioma)} · buy and put it on`)}`).slice(0, 100) })),
     ].slice(0, 25);
     const e = new EmbedBuilder().setColor('#ec4899').setTitle(t(idioma, `🎀 Armario de ${corto(m, idioma)}`, `🎀 ${corto(m, idioma)}’s wardrobe`))
-        .setDescription(t(idioma, `Los accesorios se ven en su dibujo (y en los combates). Lo que compras es tuyo para **todos** tus compañeros. Tienes 🪙 ${fmt(saldo, idioma)}.${P.persDe(m) === 'presumido' ? '\n💅 Es presumido: con un accesorio puesto gana un 25 % más de afinidad.' : ''}`, `Accessories show on its drawing (and in battles). What you buy is yours for **all** your companions. You have 🪙 ${fmt(saldo, idioma)}.${P.persDe(m) === 'presumido' ? '\n💅 It’s vain: wearing an accessory gives 25% more affinity.' : ''}`));
+        .setDescription(t(idioma, `Los accesorios se ven en su dibujo (y en los combates). Lo que compras es tuyo para **todas** tus mascotas. Tienes 🪙 ${fmt(saldo, idioma)}.${P.persDe(m) === 'presumido' ? '\n💅 Es presumido: con un accesorio puesto gana un 25 % más de afinidad.' : ''}`, `Accessories show on its drawing (and in battles). What you buy is yours for **all** your pets. You have 🪙 ${fmt(saldo, idioma)}.${P.persDe(m) === 'presumido' ? '\n💅 It’s vain: wearing an accessory gives 25% more affinity.' : ''}`));
     return { embeds: [e], flags: 64, components: [
         new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cmp_arm:${owner}:${msgId || '0'}:${m.id}`).setPlaceholder(t(idioma, '🎀 Elige un accesorio…', '🎀 Pick an accessory…')).addOptions(ops)),
         new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`cmp:apodo:${owner}:${m.id}`).setEmoji('✏️').setLabel(t(idioma, 'Ponerle apodo', 'Nickname')).setStyle(ButtonStyle.Secondary)),
@@ -816,7 +816,7 @@ async function elegirArmario(interaction, owner, msgId, comp, valor, idioma, cfg
     }
     const col = await ColeccionMascotas.findOne({ guildId, userId: owner }).lean();
     const nuevo = await armario(interaction, col, elegir(col, comp) || res.m, owner, msgId, idioma);
-    nuevo.embeds[0].setDescription(`${(res.mensajes || []).join('\n')}${editado ? '' : t(idioma, '\n*(Mira cómo le queda con /compi)*', '\n*(See how it looks with /companion)*')}\n\n${nuevo.embeds[0].data.description}`.slice(0, 4000));
+    nuevo.embeds[0].setDescription(`${(res.mensajes || []).join('\n')}${editado ? '' : t(idioma, '\n*(Mira cómo le queda con /mascotas ver)*', '\n*(See how it looks with /pets view)*')}\n\n${nuevo.embeds[0].data.description}`.slice(0, 4000));
     return interaction.editReply({ embeds: nuevo.embeds, components: nuevo.components });
 }
 

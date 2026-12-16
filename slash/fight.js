@@ -14,7 +14,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('fight')
         .setNameLocalizations(ES('combate'))
-        .setDescription('Turn-based battles with your companion and your card deck')
+        .setDescription('Turn-based battles with your pet and your card deck')
         .setDescriptionLocalizations(ES('Combates por turnos con tu compañero y tu mazo de cartas'))
         .setContexts(InteractionContextType.Guild)
         .addSubcommand((s) => s.setName('challenge').setNameLocalizations(ES('retar')).setDescription('Challenge someone to a battle').setDescriptionLocalizations(ES('Reta a alguien a un combate'))

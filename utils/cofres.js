@@ -164,7 +164,7 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
     const economia = require('./economia.js').en(guildId);
     // 1.29.0: con un ticket del pase el cofre sale gratis.
     const Pase = require('./pase.js');
-    if (ticket && !(await Pase.usarTicket(guildId, userId, ticket))) return { error: t(idioma, 'Ya no tienes ese ticket. Mira los tuyos con `/jugar pase`.', 'You no longer have that ticket. See yours with `/games pass`.') };
+    if (ticket && !(await Pase.usarTicket(guildId, userId, ticket))) return { error: t(idioma, 'Ya no tienes ese regalo. Mira los tuyos con `/jugar pase`.', 'You no longer have that ticket. See yours with `/games pass`.') };
     // 2.6.9: si tienes un cofre gratis de ese tipo (bienvenida, voto, pase), se usa ese antes de cobrar:
     // «/jugar cofre abrir» ya no pide 🪙 500 a quien /empezar le dijo que tenía un cofre gratis.
     if (!ticket && await Pase.usarTicket(guildId, userId, `cofre_${cofre}`).catch(() => false)) ticket = `cofre_${cofre}`;
@@ -206,7 +206,7 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
     const pie = { text: `${t(idioma, `Te quedan 🪙 ${fmt(saldo + (r.devuelto || 0), idioma)} · ${col.abiertos + 1} cofres abiertos`, `You have 🪙 ${fmt(saldo + (r.devuelto || 0), idioma)} left · ${col.abiertos + 1} chests opened`)} · ${textoPiedad(r.sinEpica, idioma)}` };
     const fila = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`cof_otro:${cofre}`).setEmoji(def.emoji).setStyle(ButtonStyle.Primary).setLabel(t(idioma, `Abrir otro (🪙 ${fmt(def.precio, idioma)})`, `Open another (🪙 ${fmt(def.precio, idioma)})`)),
-        new ButtonBuilder().setCustomId(`cof_eq:${r.id}`).setEmoji('✅').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Equipar', 'Equip')),
+        new ButtonBuilder().setCustomId(`cof_eq:${r.id}`).setEmoji('✅').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Llevar conmigo', 'Take with me')),
         new ButtonBuilder().setCustomId(`cmp:ver:${userId}:${r.id}`).setEmoji('🐾').setStyle(ButtonStyle.Success).setLabel(t(idioma, 'Cuidarla', 'Look after it')),
         new ButtonBuilder().setCustomId(`grj:abrir:${userId}`).setEmoji('🧺').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Granja', 'Farm')),
         new ButtonBuilder().setCustomId(`cof_diez:${cofre}`).setEmoji('🔟').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, `×10 (🪙 ${fmt(K.precioVarios(cofre, 10), idioma)})`, `×10 (🪙 ${fmt(K.precioVarios(cofre, 10), idioma)})`)),
@@ -226,7 +226,7 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
             r.piedad ? t(idioma, '🍀 ¡La suerte del décimo cofre! (épica asegurada)', '🍀 Tenth-chest luck! (epic guaranteed)') : '',
             ...G.textoHitos(hitos, idioma), ...delPase,
             // 1.34.0: el siguiente paso justo cuando toca (mismas etapas que utils/progreso.js).
-            r.nuevo && (col.mascotas || []).length === 0 ? t(idioma, '👉 **¡Tu primera mascota!** Cuídala en `/compi` y ponla a trabajar en tu granja: `/mascotas granja`.', '👉 **Your first pet!** Look after it in `/companion` and put it to work on your farm: `/pets farm`.') : '',
+            r.nuevo && (col.mascotas || []).length === 0 ? t(idioma, '👉 **¡Tu primera mascota!** Cuídala en `/mascotas ver` y ponla a trabajar en tu granja: `/mascotas granja`.', '👉 **Your first pet!** Look after it in `/pets view` and put it to work on your farm: `/pets farm`.') : '',
             r.nuevo && (col.mascotas || []).length === 2 ? t(idioma, '👉 **Ya tienes 3 mascotas:** se abre su **casa**. Decórala y tu granja producirá más: `/mascotas casa`.', '👉 **You have 3 pets now:** their **house** opens. Decorate it and your farm makes more: `/pets house`.') : '',
         ].filter(Boolean);
         if (extras.length) {
@@ -279,14 +279,14 @@ async function verColeccion(interaction, idioma, usuario = null) {
     const e = new EmbedBuilder().setColor(eq ? K.RAREZAS[K.def(eq.id).rareza].color : '#6366f1')
         .setTitle(t(idioma, `🐾 Colección de ${quien.username}`, `🐾 ${quien.username}’s collection`))
         .setDescription([
-            eq ? t(idioma, `Equipado: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`, `Equipped: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`) : t(idioma, 'Sin compañero equipado. Abre un cofre con `/jugar cofre abrir`.', 'No companion equipped. Open a chest with `/games chest open`.'),
+            eq ? t(idioma, `Equipado: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`, `Equipped: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`) : t(idioma, 'Aún no llevas ninguna mascota contigo. Abre un cofre con `/jugar cofre abrir`.', 'You don’t have a pet with you yet. Open a chest with `/games chest open`.'),
             eq && K.def(eq.id).titulo ? `**${t(idioma, K.def(eq.id).titulo.es, K.def(eq.id).titulo.en)}**` : '',
             t(idioma, `📦 ${col.abiertos} cofres abiertos`, `📦 ${col.abiertos} chests opened`),
         ].filter(Boolean).join('\n'));
     if (png) e.setImage('attachment://coleccion.png');
     const comps = [];
     if (!usuario && col.mascotas.length) {
-        comps.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('cof_sel').setPlaceholder(t(idioma, '✅ Equipar otro compañero…', '✅ Equip another companion…'))
+        comps.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('cof_sel').setPlaceholder(t(idioma, '✅ Llevar otra mascota conmigo…', '✅ Take another pet with me…'))
             .addOptions([...col.mascotas].sort((a, b) => K.RAREZAS[K.def(b.id).rareza].orden - K.RAREZAS[K.def(a.id).rareza].orden).slice(0, 25)
                 .map((m) => ({ label: `${nombre(m.id, idioma)} ${'★'.repeat(m.estrellas)}`.slice(0, 100), value: m.id, emoji: K.def(m.id).emoji, description: `${t(idioma, K.RAREZAS[K.def(m.id).rareza].es, K.RAREZAS[K.def(m.id).rareza].en)} · ${textoVentajas(K.ventajas(m.id, m.estrellas), idioma)}`.slice(0, 100) })))));
     }
@@ -295,7 +295,7 @@ async function verColeccion(interaction, idioma, usuario = null) {
 
 function embedProbabilidades(idioma, cfg = null) {
     const e = new EmbedBuilder().setColor('#a855f7').setTitle(t(idioma, '🎁 Cofres de mascotas', '🎁 Pet chests'))
-        .setDescription(t(idioma, `Tus compañeros en este servidor. Lleva uno equipado para tener sus ventajas. Los repetidos suben estrellas (hasta 5). Como mucho cada ${K.PIEDAD} cofres sale una épica o mejor: si llevas ${K.PIEDAD - 1} sin ninguna, el siguiente la trae segura.`, `Your companions on this server. Equip one to get its perks. Duplicates add stars (up to 5). At least one epic or better every ${K.PIEDAD} chests: after ${K.PIEDAD - 1} without one, the next one guarantees it.`));
+        .setDescription(t(idioma, `Tus mascotas en este servidor. La que llevas contigo te da sus ventajas. Los repetidos suben estrellas (hasta 5). Como mucho cada ${K.PIEDAD} cofres sale una épica o mejor: si llevas ${K.PIEDAD - 1} sin ninguna, el siguiente la trae segura.`, `Your pets on this server. The one you have with you gives you its perks. Duplicates add stars (up to 5). At least one epic or better every ${K.PIEDAD} chests: after ${K.PIEDAD - 1} without one, the next one guarantees it.`));
     for (const [, c] of Object.entries(K.COFRES)) {
         e.addFields({ name: `${c.emoji} ${t(idioma, c.es, c.en)} · 🪙 ${fmt(c.precio, idioma)}`, value: Object.entries(c.prob).filter(([, p]) => p > 0).map(([r, p]) => `${rarezaTxt(r, idioma)} ${p} %`).join(' · '), inline: false });
     }
@@ -331,7 +331,7 @@ async function manejar(interaction, client) {
     if ((interaction.isButton() && id.startsWith('cof_eq:')) || (interaction.isStringSelectMenu() && id === 'cof_sel')) {
         const comp = interaction.isStringSelectMenu() ? interaction.values[0] : id.split(':')[1];
         const ok = await equipar(interaction.guildId, interaction.user.id, comp);
-        await interaction.reply({ content: ok ? t(idioma, `✅ Ahora te acompaña ${K.def(comp).emoji} **${nombre(comp, idioma)}**.`, `✅ ${K.def(comp).emoji} **${nombre(comp, idioma)}** is now with you.`) : t(idioma, 'Ese compañero no es tuyo.', 'That companion isn’t yours.'), flags: 64 });
+        await interaction.reply({ content: ok ? t(idioma, `✅ Ahora te acompaña ${K.def(comp).emoji} **${nombre(comp, idioma)}**.`, `✅ ${K.def(comp).emoji} **${nombre(comp, idioma)}** is now with you.`) : t(idioma, 'Esa mascota no es tuya.', 'That pet isn’t yours.'), flags: 64 });
         return true;
     }
     return false;

@@ -25,7 +25,7 @@ const INFO = {
 const duracionMin = (b) => Math.max(5, Math.min(1440, parseInt(b?.duracionMin, 10) || 60));
 const esperaMin = (b) => Math.max(0, Math.min(1440, parseInt(b?.esperaMin, 10) || 0));
 
-// Precio con el descuento de la mascota del servidor.
+// Precio con el descuento de la guardiana del servidor.
 function precioDe(cfg, tipo, descuento = null) {
     const base = Math.max(0, parseInt(cfg?.bromas?.tipos?.[tipo]?.precio, 10) || 0);
     const d = descuento ?? (cfg?.mascota?.activo ? require('./mascota.js').descuentoBromasServidor(cfg?.guildId) : 0);

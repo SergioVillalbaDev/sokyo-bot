@@ -25,7 +25,7 @@ function SelectorRoles({ roles, seleccion, onToggle }) {
             key={rol.id}
             onClick={() => rol.gestionable && onToggle(rol.id)}
             disabled={!rol.gestionable}
-            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${activo ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'} ${!rol.gestionable ? 'cursor-not-allowed opacity-40' : ''}`}
+            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${activo ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'} ${!rol.gestionable ? 'cursor-not-allowed opacity-40' : ''}`}
           >
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
             {rol.nombre}

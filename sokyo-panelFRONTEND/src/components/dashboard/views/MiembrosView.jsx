@@ -103,7 +103,7 @@ export default function MiembrosView({ dash }) {
           <button
             key={p} type="button" onClick={() => setPestana(p)} aria-pressed={pestana === p}
             className={cn('flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-bold transition-colors',
-              pestana === p ? 'border-brand bg-brand/15 text-fg' : 'border-line text-muted hover:text-fg')}
+              pestana === p ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg')}
           >
             {p === 'miembros' ? <Users size={16} /> : <Hammer size={16} />} {t(`dashboard.miembros_v.tabs.${p}`)}
             {p === 'miembros' && datos.totalServidor > 0 && <span className="rounded-full bg-elevated px-2 py-0.5 text-xs">{datos.totalServidor.toLocaleString(i18n.language)}</span>}
@@ -136,7 +136,7 @@ export default function MiembrosView({ dash }) {
                 <button
                   key={f} type="button" onClick={() => setFiltro(f)} aria-pressed={filtro === f}
                   className={cn('rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
-                    filtro === f ? 'border-brand bg-brand/15 text-fg' : 'border-line text-muted hover:text-fg')}
+                    filtro === f ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg')}
                 >
                   {t(`dashboard.miembros_v.filters.${f}`)}
                 </button>
@@ -339,7 +339,7 @@ function AccionGrupo({ accion, miembros, dash, onCerrar, onHecho }) {
                   <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('dashboard.miembros_v.grupo.cuanto')}>
                     {DURACIONES.map((d) => (
                       <button key={d} type="button" role="radio" aria-checked={minutos === d} onClick={() => setMinutos(d)}
-                        className={cn('rounded-full border px-3 py-1 text-xs font-semibold', minutos === d ? 'border-brand bg-brand/15 text-fg' : 'border-line text-muted hover:text-fg')}>
+                        className={cn('rounded-full border px-3 py-1 text-xs font-semibold', minutos === d ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg')}>
                         {t(`dashboard.miembros_v.grupo.duraciones.${d}`)}
                       </button>
                     ))}

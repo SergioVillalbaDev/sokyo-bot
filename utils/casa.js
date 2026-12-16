@@ -27,7 +27,7 @@ async function vista(guildId, ownerId, viewerId, idioma, { nombre = '', aviso = 
     if (aviso) lineas.push(aviso);
     if (propia) lineas.push(t(idioma, `Compra muebles con tu oro y colócalos. Cada mueble da **comodidad**, y cada punto sube tu **granja un ${pct(H.BONUS_POR_CONFORT)} %** (hasta +${pct(H.BONUS_MAX)} %). Los demás pueden visitarla con \`/mascotas casa miembro:@tú\` y darle ❤️.`, `Buy furniture with your gold and place it. Every piece adds **comfort**, and each point boosts your **farm by ${pct(H.BONUS_POR_CONFORT)}%** (up to +${pct(H.BONUS_MAX)}%). Others can visit with \`/pets house member:@you\` and give it ❤️.`));
     if (!png) lineas.push(Object.entries(casa.puestos || {}).map(([, id]) => `${H.MUEBLES[id]?.emoji || ''} ${t(idioma, H.MUEBLES[id]?.es || id, H.MUEBLES[id]?.en || id)}`).join(' · ') || t(idioma, '*Aún sin muebles.*', '*No furniture yet.*'));
-    if (!m) lineas.push(t(idioma, 'Sin compañero, la casa está muy sola: consigue uno con `/jugar cofre`.', 'Without a companion the house feels empty: get one with `/games chest`.'));
+    if (!m) lineas.push(t(idioma, 'Sin mascota, la casa está muy sola: consigue una con `/jugar cofre`.', 'Without a pet the house feels empty: get one with `/games chest`.'));
     e.setDescription(lineas.join('\n\n') || null);
     if (png) e.setImage('attachment://casa.png');
     const filas = [];

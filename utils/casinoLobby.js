@@ -193,7 +193,7 @@ async function mesaSola(juego, { cfg, idioma, guildId, userId, cantidad = null, 
     if (juego === 'cartas') {
         const S = require('./cartasNucleo.js');
         const e = new EmbedBuilder().setColor('#8b5cf6').setTitle(t(idioma, '🃏 Sobres de cartas de anime', '🃏 Anime card packs'))
-            .setDescription(t(idioma, `Cada sobre trae **3 cartas** de personajes de anime. Cada carta tiene su poder y se usa sobre tu mascota para potenciarla (\`/compi\` → 🃏). Hasta ${S.CARTAS_DIA} al día.`, `Each pack has **3 cards** of anime characters. Each card has its power and is used on your pet to power it up (\`/companion\` → 🃏). Up to ${S.CARTAS_DIA} a day.`))
+            .setDescription(t(idioma, `Cada sobre trae **3 cartas** de personajes de anime. Cada carta tiene su poder y se usa sobre tu mascota para potenciarla (\`/mascotas ver\` → 🃏). Hasta ${S.CARTAS_DIA} al día.`, `Each pack has **3 cards** of anime characters. Each card has its power and is used on your pet to power it up (\`/pets view\` → 🃏). Up to ${S.CARTAS_DIA} a day.`))
             .addFields(Object.entries(S.SOBRES).map(([, x]) => ({ name: `${x.emoji} ${t(idioma, x.es, x.en)} · 🪙 ${fmt(x.precio, idioma)}`, value: Object.entries(x.prob).filter(([, p]) => p > 0).map(([r, p]) => `${K.RAREZAS[r].emoji} ${p} %`).join(' · '), inline: false })))
             .setFooter({ text: t(idioma, `Tu oro: 🪙 ${fmt(saldo, idioma)}`, `Your gold: 🪙 ${fmt(saldo, idioma)}`) });
         return { embeds: [e], components: [
@@ -215,7 +215,7 @@ async function mesaSola(juego, { cfg, idioma, guildId, userId, cantidad = null, 
     }
     if (juego === 'cofres') {
         const e = new EmbedBuilder().setColor('#a855f7').setTitle(t(idioma, '🎁 Cofres de mascotas', '🎁 Pet chests'))
-            .setDescription(t(idioma, 'Abre un cofre y sale una mascota al azar, cada una con su **habilidad exclusiva**. Llévala equipada para sus ventajas y cuídala con `/compi`. Cuanto más caro el cofre, más fácil que salga algo raro.', 'Open a chest and get a random pet, each with its own **exclusive ability**. Equip it for its perks and look after it with `/companion`. The pricier the chest, the likelier something rare.'))
+            .setDescription(t(idioma, 'Abre un cofre y sale una mascota al azar, cada una con su **habilidad exclusiva**. La que llevas contigo te da sus ventajas y cuídala con `/mascotas ver`. Cuanto más caro el cofre, más fácil que salga algo raro.', 'Open a chest and get a random pet, each with its own **exclusive ability**. Equip it for its perks and look after it with `/pets view`. The pricier the chest, the likelier something rare.'))
             .addFields(Object.entries(K.COFRES).map(([id, x]) => ({ name: `${x.emoji} ${t(idioma, x.es, x.en)} · 🪙 ${fmt(x.precio, idioma)}`, value: Object.entries(x.prob).filter(([, p]) => p > 0).map(([r, p]) => `${K.RAREZAS[r].emoji} ${p} %`).join(' · '), inline: false })))
             .setFooter({ text: t(idioma, `Tu oro: 🪙 ${fmt(saldo, idioma)}`, `Your gold: 🪙 ${fmt(saldo, idioma)}`) });
         return { embeds: [e], components: [
@@ -286,10 +286,10 @@ async function miOro(interaction, cfg, idioma) {
             { name: t(idioma, 'Ahora tienes', 'You have'), value: `**🪙 ${fmt(saldo, idioma)}**`, inline: true },
             { name: t(idioma, 'Perdido hoy', 'Lost today'), value: `🪙 ${fmt(Math.max(0, perdido), idioma)}${c.limiteDiario ? ` / ${fmt(c.limiteDiario, idioma)}` : ''}`, inline: true },
             { name: t(idioma, 'Tus números aquí', 'Your stats here'), value: t(idioma, `${fmt(p.jugadas, idioma)} jugadas · apostado 🪙 ${fmt(p.apostado, idioma)} · cobrado 🪙 ${fmt(p.ganado, idioma)}\nMayor premio: 🪙 ${fmt(p.mayorPremio, idioma)}`, `${fmt(p.jugadas, idioma)} plays · wagered 🪙 ${fmt(p.apostado, idioma)} · won 🪙 ${fmt(p.ganado, idioma)}\nBiggest win: 🪙 ${fmt(p.mayorPremio, idioma)}`) },
-            ...(v?.vuelta ? [{ name: t(idioma, '🐾 Tu compañero', '🐾 Your companion'), value: (() => { const pc = (Math.round(Math.min(v.vuelta, require('./casinoNucleo.js').VUELTA_MAX) * 1000) / 10).toLocaleString(t(idioma, 'es-ES', 'en-US')); return t(idioma, `Te devuelve hasta un ${pc} % de lo que pierdes (según el juego; nunca en duelos ni juegos de grupo).`, `Gives you back up to ${pc}% of what you lose (depends on the game; never in duels or group games).`); })() }] : []),
+            ...(v?.vuelta ? [{ name: t(idioma, '🐾 Tu mascota', '🐾 Your pet'), value: (() => { const pc = (Math.round(Math.min(v.vuelta, require('./casinoNucleo.js').VUELTA_MAX) * 1000) / 10).toLocaleString(t(idioma, 'es-ES', 'en-US')); return t(idioma, `Te devuelve hasta un ${pc} % de lo que pierdes (según el juego; nunca en duelos ni juegos de grupo).`, `Gives you back up to ${pc}% of what you lose (depends on the game; never in duels or group games).`); })() }] : []),
             ...(p.pausaHasta && new Date(p.pausaHasta) > new Date() ? [{ name: '🧘', value: t(idioma, `Estás en pausa hasta <t:${Math.floor(new Date(p.pausaHasta) / 1000)}:f>.`, `You’re on a break until <t:${Math.floor(new Date(p.pausaHasta) / 1000)}:f>.`) }] : []),
         )
-        .setFooter({ text: t(idioma, 'Más oro: /diario cada día, votar por el bot, hablar, misiones de /compi… Si te estás pasando, tómate un descanso 💛', 'More gold: /daily every day, voting for the bot, chatting, /companion missions… If it’s getting too much, take a break 💛') });
+        .setFooter({ text: t(idioma, 'Más oro: /diario cada día, votar por el bot, hablar, misiones de /mascotas ver… Si te estás pasando, tómate un descanso 💛', 'More gold: /daily every day, voting for the bot, chatting, /pets view missions… If it’s getting too much, take a break 💛') });
     return { embeds: [e], components: [filaJuegos(cfg, idioma), new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId('cas_lp:1').setEmoji('🧘').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Descanso de 1 día', '1-day break')),
         new ButtonBuilder().setCustomId('cas_lp:7').setEmoji('🧘').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Descanso de 7 días', '7-day break')),

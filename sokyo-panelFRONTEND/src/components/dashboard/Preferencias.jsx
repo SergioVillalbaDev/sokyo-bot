@@ -42,7 +42,7 @@ export function OpcionesComodidad({ onAtajos, onNovedades }) {
             <button
               key={op} type="button" role="radio" aria-checked={letra === op} onClick={() => ponerTamanoLetra(op)}
               className={cn('rounded-xl border px-2 py-1.5 font-semibold transition-colors', ['text-xs', 'text-sm', 'text-base'][i],
-                letra === op ? 'border-brand bg-brand/15 text-fg' : 'border-line text-muted hover:text-fg')}
+                letra === op ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg')}
             >
               {t(`dashboard.prefs.letraOpts.${op}`)}
             </button>
@@ -78,7 +78,7 @@ export function OpcionesComodidad({ onAtajos, onNovedades }) {
             <button
               key={op} type="button" role="radio" aria-checked={ligero === op} onClick={() => ponerLigero(op)}
               className={cn('rounded-xl border px-2 py-1.5 text-xs font-semibold transition-colors',
-                ligero === op ? 'border-brand bg-brand/15 text-fg' : 'border-line text-muted hover:text-fg')}
+                ligero === op ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg')}
             >
               {t(`dashboard.prefs.lightOpts.${op}`)}
             </button>

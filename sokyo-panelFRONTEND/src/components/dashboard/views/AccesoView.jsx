@@ -32,7 +32,7 @@ function SelectorRoles({ roles, seleccion, onToggle }) {
           <button
             key={rol.id}
             onClick={() => onToggle(rol.id)}
-            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${activo ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}
+            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${activo ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}
           >
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: colorVisible(rol.color) }} />
             {rol.nombre}

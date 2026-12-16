@@ -480,7 +480,7 @@ function topeVuelta(juego, detalle = null) {
 }
 // La mayor vuelta que da algún juego (para decir «hasta un X %»).
 const VUELTA_MAX = Math.max(...Object.keys(RTP_MAX).map((j) => topeVuelta(j)));
-// Oro que vuelve al perder `perdida` con un compañero que da `vuelta` (0-1), ya con el tope del juego.
+// Oro que vuelve al perder `perdida` con una mascota que da `vuelta` (0-1), ya con el tope del juego.
 const vueltaDe = (juego, perdida, vuelta, detalle = null) => Math.floor(Math.max(0, perdida || 0) * Math.min(Math.max(0, vuelta || 0), topeVuelta(juego, detalle)));
 
 module.exports = {

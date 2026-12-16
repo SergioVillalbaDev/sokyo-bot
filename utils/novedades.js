@@ -10,6 +10,18 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.0': [
+        { es: '🔗 Cuando el bot te dice un comando (por ejemplo /menu o /diario), ahora sale en azul: lo pulsas y se escribe solo, y en tu idioma.', en: '🔗 When the bot mentions a command (like /menu or /daily), it now shows in blue: tap it and it’s typed for you, in your language.' },
+        { tab: 'com-compis', es: '🐾 Un solo nombre para cada cosa: tus animalitos son siempre «mascotas» (adiós a «compañero» y «compi»), y se ven con /mascotas ver. La que te acompaña es «la que llevas contigo» en vez de «equipada».', en: '🐾 One name for each thing: your critters are always “pets” (no more “companion”), seen with /pets view. The one with you is “the one you have with you” instead of “equipped”.' },
+        { tab: 'com-mascota', es: '🛡️ La mascota de todo el servidor ahora se llama «Guardiana del servidor» (/comunidad guardiana), para no confundirla con las tuyas.', en: '🛡️ The whole server’s pet is now called the “Server guardian” (/community guardian), so it isn’t mixed up with yours.' },
+        { es: '🎁 Los «tickets gratis» del pase ahora se llaman «regalos» (cofres y sobres sin abrir). «Ticket» queda solo para pedir ayuda al equipo del servidor.', en: '🎁 The pass “free tickets” are now called “gifts” (unopened chests and packs). “Ticket” now only means asking the server team for help.' },
+        { es: '👋 En /menu, si es tu primera vez, sale arriba un botón verde «Empieza aquí» que te guía paso a paso. El botón «Mapa» ahora se llama «Todo lo que hay».', en: '👋 In /menu, if it’s your first time, a green “Start here” button at the top walks you through it. The “Map” button is now “Everything”.' },
+        { es: '📖 La guía de combates ya no es un muro de texto: va por pasos cortos con «Siguiente ▶».', en: '📖 The battle guide is no longer a wall of text: it goes in short steps with “Next ▶”.' },
+        { es: '💡 Si te falta oro o no tienes permiso para algo, el bot te dice qué hacer (por ejemplo, conseguir oro gratis con /diario o pedírselo a un admin).', en: '💡 If you’re short on gold or lack permission, the bot tells you what to do next (e.g. get free gold with /daily or ask an admin).' },
+        { es: '🥚 La guardería dice claro qué te falta para usarla (dos mascotas de nivel 10) y cómo subirlas.', en: '🥚 The nursery clearly says what you still need (two level-10 pets) and how to level them up.' },
+        { tab: 'cuenta-plan', es: '🤝 Nuevo en el panel (Plan): «Invita y gana Pro», con tu código para copiar y los pasos en corto. Si otro servidor lo usa, el tuyo gana días de Pro gratis.', en: '🤝 New in the panel (Plan): “Invite and earn Pro”, with your code to copy and short steps. If another server uses it, yours gets free Pro days.' },
+        { tab: 'inicio', es: '✨ En el panel, la opción elegida en filtros y pestañas se ve mucho mejor (color de la marca y en negrita).', en: '✨ In the panel, the selected option in filters and tabs stands out much more (brand colour and bold).' },
+    ],
     '2.6.9': [
         { es: '🔘 Si pulsas un botón de un mensaje antiguo, el bot ya no se queda callado: te avisa de que vuelvas a abrir el menú.', en: '🔘 If you press a button on an old message, the bot no longer stays silent: it tells you to open the menu again.' },
         { es: '🎁 El cofre gratis de bienvenida ya no pide oro: al abrir un cofre, si tienes uno gratis de ese tipo, se usa ese primero.', en: '🎁 The free welcome chest no longer asks for gold: when you open a chest, a free one of that type is used first.' },

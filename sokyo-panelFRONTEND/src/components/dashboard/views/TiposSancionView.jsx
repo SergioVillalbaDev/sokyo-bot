@@ -118,7 +118,7 @@ function TipoModal({ tipo, onClose, onGuardar }) {
         <label className="mb-2 block text-xs font-semibold text-muted">{t('dashboard.mod_v.action')}</label>
         <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {ACCIONES.map((a) => (
-            <button key={a.id} onClick={() => { setAccion(a.id); setColor(a.color); }} className={`flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-xs font-semibold transition-colors ${accion === a.id ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>
+            <button key={a.id} onClick={() => { setAccion(a.id); setColor(a.color); }} className={`flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-xs font-semibold transition-colors ${accion === a.id ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>
               <a.icon size={18} style={{ color: a.color }} /> {t(`dashboard.mod_v.actions.${a.id}`)}
             </button>
           ))}

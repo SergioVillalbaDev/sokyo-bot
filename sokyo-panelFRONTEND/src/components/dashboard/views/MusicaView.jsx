@@ -614,7 +614,7 @@ export default function MusicaView({ dash }) {
               <div className="flex flex-wrap gap-2">
                 {[['youtube', 'YouTube'], ['spotify', 'Spotify'], ['soundcloud', 'SoundCloud']].map(([k, label]) => (
                   <button key={k} onClick={() => setFuente(k, !f.fuentes[k])}
-                    className={`flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${f.fuentes[k] ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>
+                    className={`flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${f.fuentes[k] ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>
                     {f.fuentes[k] && <Check size={14} style={{ color: VERDE }} />} {label}
                   </button>
                 ))}

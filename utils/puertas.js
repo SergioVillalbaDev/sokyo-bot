@@ -9,11 +9,11 @@ const C = require('./catalogo.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 // Nombre dentro de la puerta cuando no vale el del comando (companion → «ver»).
-const RENOMBRE = { companion: { en: 'view', es: 'ver' } };
+const RENOMBRE = { companion: { en: 'view', es: 'ver' }, pet: { en: 'guardian', es: 'guardiana' } }; // 2.7.0: «guardiana del servidor» → «guardiana» (no confundir con tus mascotas)
 const PUERTAS = {
     jugar: { en: 'games', es: 'jugar', desc: { en: '🎮 Play: chests, cards, battles, market, pass and profile', es: '🎮 Jugar: cofres, cartas, combates, mercado, pase y perfil' } },
     mascotas: { en: 'pets', es: 'mascotas', desc: { en: '🐾 My pets: see them, farm, house, nursery and group expeditions', es: '🐾 Mis mascotas: verlas, granja, casa, guardería y expediciones en grupo' } },
-    comunidad: { en: 'community', es: 'comunidad', desc: { en: '🏘️ Community: server pet, League, pranks and seasons', es: '🏘️ Comunidad: mascota del servidor, Liga, bromas y temporadas' } },
+    comunidad: { en: 'community', es: 'comunidad', desc: { en: '🏘️ Community: server guardian, League, pranks and seasons', es: '🏘️ Comunidad: guardiana del servidor, Liga, bromas y temporadas' } },
 };
 
 let cache = null;

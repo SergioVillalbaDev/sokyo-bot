@@ -27,7 +27,7 @@ async function manejar(interaction, client) {
         // 1.16.0: casino y cofres de mascotas.
         if (id.startsWith('cas_')) return await require('./casino.js').manejar(interaction, client);
         if (id.startsWith('cof_')) return await require('./cofres.js').manejar(interaction, client);
-        // 1.20.0: compañeros tipo tamagotchi (/compi).
+        // 1.20.0: compañeros tipo tamagotchi (/mascotas ver).
         if (id.startsWith('cmp')) return await require('./compis.js').manejar(interaction, client);
         // 1.24.0: cartas de anime (sobres, álbum).
         if (id.startsWith('crt_')) return await require('./cartas.js').manejar(interaction, client);

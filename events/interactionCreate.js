@@ -207,6 +207,8 @@ module.exports = {
         }
     },
     async manejar(interaction, client) {
+        // 2.7.0: los «/comando» de los textos se pueden pulsar (menciones de Discord, en el idioma de cada uno).
+        try { require('../utils/menciones.js').preparar(interaction); } catch (e) { console.warn('Menciones:', e.message); }
         // 1.34.0: fila «🏠 Menú · ❔» en los mensajes de juegos/mascotas/comunidad y contar qué se usa.
         await require('../utils/navegacion.js').envolver(interaction).catch((e) => console.warn('Navegación:', e.message));
         // 2.5.0: lo que solo ves tú cambia en su mismo mensaje (y una ventana nueva sustituye a la anterior).
@@ -252,6 +254,8 @@ module.exports = {
         }
 
         // --- Botones y ventanas de los comandos nuevos (clic derecho, ayuda, confirmar…) ---
+        // --- Guías por pasos (2.7.0): «◀ Anterior» / «Siguiente ▶» ---
+        if (await require('../utils/guiasPorPasos.js').manejar(interaction)) return;
         const extra = require('../utils/interaccionesExtra.js');
         if (await extra.manejar(interaction, client)) return;
         // --- Grupos, confesiones, solicitudes, ayuda antes del ticket y tickets por privado ---

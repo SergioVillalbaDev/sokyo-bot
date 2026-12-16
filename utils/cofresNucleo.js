@@ -224,7 +224,7 @@ function idsAnime(fuera = []) {
 }
 // Datos de un compañero (del catálogo o de un servidor). Nunca devuelve undefined.
 function def(id) {
-    return COMPANEROS[id] || PERSONALIZADOS.get(id) || ANIME.get(id) || { rareza: 'comun', svg: null, emoji: '❔', es: 'Compañero perdido', en: 'Lost companion', perdido: true };
+    return COMPANEROS[id] || PERSONALIZADOS.get(id) || ANIME.get(id) || { rareza: 'comun', svg: null, emoji: '❔', es: 'Mascota perdida', en: 'Lost pet', perdido: true };
 }
 // `quitados`: los que este servidor no quiere (series quitadas del Pack anime). Se tira sobre la
 // lista COMPLETA y, si toca uno quitado, sale en su lugar uno del catálogo de esa rareza. Así

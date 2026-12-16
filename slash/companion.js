@@ -8,7 +8,7 @@ const { t } = require('../utils/i18n.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 
-// /compi [compañero] [miembro]: tu compañero tipo tamagotchi (1.20.0). Los compañeros se
+// /mascotas ver [compañero] [miembro]: tu compañero tipo tamagotchi (1.20.0). Los compañeros se
 // consiguen en los cofres (/jugar cofre). Botones y lógica en utils/compis.js.
 module.exports = {
     data: new SlashCommandBuilder()
@@ -18,7 +18,7 @@ module.exports = {
         .setDescriptionLocalizations(ES('🐾 Tus mascotas: dales de comer, juega, habla con ellas y mándalas de expedición'))
         .setContexts(InteractionContextType.Guild)
         .addStringOption((o) => o.setName('companion').setNameLocalizations(ES('compañero')).setDescription('Which one (by default, the one you have equipped)').setDescriptionLocalizations(ES('Cuál (si no, el que llevas equipado)')).setAutocomplete(true))
-        .addUserOption((o) => o.setName('member').setNameLocalizations(ES('miembro')).setDescription('See someone else’s companion').setDescriptionLocalizations(ES('Ver el compañero de otra persona'))),
+        .addUserOption((o) => o.setName('member').setNameLocalizations(ES('miembro')).setDescription('See someone else’s pet').setDescriptionLocalizations(ES('Ver la mascota de otra persona'))),
 
     async autocomplete(interaction, client, cfg) {
         const idioma = await idiomaInteraccion(interaction, cfg).catch(() => 'es');
@@ -41,7 +41,7 @@ module.exports = {
         await interaction.deferReply();
         const res = await compis.accion(interaction.guildId, quien.id, interaction.options.getString('companion'), 'ver', { idioma, dueno: nombre });
         if (res.fallo === 'sin') {
-            return interaction.editReply({ content: otro ? t(idioma, `${nombre} aún no tiene compañeros.`, `${nombre} has no companions yet.`) : compis.textoFallo('sin', idioma), allowedMentions: { parse: [] } });
+            return interaction.editReply({ content: otro ? t(idioma, `${nombre} aún no tiene mascotas.`, `${nombre} has no pets yet.`) : compis.textoFallo('sin', idioma), allowedMentions: { parse: [] } });
         }
         return interaction.editReply(await compis.vista({ ownerId: quien.id, duenoNombre: nombre, idioma, res, ajeno: quien.id !== interaction.user.id, cfg }));
     },

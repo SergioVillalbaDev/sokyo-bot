@@ -228,7 +228,7 @@ export default function InstalacionGuiada({ guildId, canales = [], roles = [], o
                 <div className="ml-4 mt-2 flex flex-wrap gap-2">
                   {p.modulos.map((m) => (
                     <button key={m} type="button" onClick={() => alternar(m)} aria-pressed={modulos.includes(m)}
-                      className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${modulos.includes(m) ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted'}`}>
+                      className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${modulos.includes(m) ? 'sk-chip-activo' : 'border-line text-muted'}`}>
                       {EMOJI[m]} {t(`dashboard.setup.paso.${m}`)}
                     </button>
                   ))}
@@ -252,7 +252,7 @@ export default function InstalacionGuiada({ guildId, canales = [], roles = [], o
                 <p className="text-base font-bold text-fg">{t(`dashboard.guia.donde.${c.clave}`)}</p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   <button type="button" onClick={() => setDonde((d) => ({ ...d, [c.clave]: 'auto' }))} aria-pressed={v === 'auto'}
-                    className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left text-sm ${v === 'auto' ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted'}`}>
+                    className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left text-sm ${v === 'auto' ? 'sk-chip-activo' : 'border-line text-muted'}`}>
                     <Sparkles size={16} className="shrink-0 text-brand" />
                     <span><b>{t('dashboard.guia.crealo')}</b><span className="block text-xs text-muted">#{nombreCanal(c)}</span></span>
                   </button>

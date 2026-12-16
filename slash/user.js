@@ -4,8 +4,8 @@ const { crearSlashDesdePrefijo } = require('../utils/puenteSlash.js');
 module.exports = crearSlashDesdePrefijo({
     prefijo: require('../comandos/user.js'),
     nombre: 'user',
-    desc: 'Ticket stats of a member',
-    descEs: 'Estadísticas de tickets de un miembro',
+    desc: 'Support tickets a member has opened',
+    descEs: 'Tickets de soporte que ha abierto un miembro',
     nombreEs: 'usuario',
     opciones: [
         {

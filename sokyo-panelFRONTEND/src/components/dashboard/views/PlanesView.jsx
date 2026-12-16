@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Crown, Check, Sparkles, ExternalLink, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
 import { getStaffSession, apiFetch } from '../../../lib/api';
 import i18nPanel from '../../../i18n';
+import InvitaYGana from './InvitaYGana';
 
 // Precios de ESCAPARATE (deben coincidir con los precios que crees en Stripe).
 const PRECIO = {
@@ -374,6 +375,8 @@ export default function PlanesView({ dash }) {
           <p className="text-xs text-muted">{t('dashboard.planes_v.notConfigured')}</p>
         </div>
       )}
+
+      <InvitaYGana />
 
       {/* Gestionar suscripción (si ya hay cliente en Stripe) */}
       {tieneSuscripcion && (

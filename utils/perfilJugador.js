@@ -64,7 +64,7 @@ async function tarjeta(d, { nombre, avatarUrl = null, idioma = 'es' }) {
         ctx.fillText(`${rz.emoji} ${(idioma === 'en' ? rz.en : rz.es).toUpperCase()} · ${'★'.repeat(d.eq.estrellas || 1)} · ${idioma === 'en' ? 'Lv' : 'Nv'} ${P.nivel(d.eq.afinidad || 0)}`, 180, 444);
     } else {
         ctx.fillStyle = '#94a3b8'; ctx.font = `bold 18px ${FUENTE}`; ctx.textAlign = 'center';
-        ctx.fillText(idioma === 'en' ? 'No companion yet' : 'Aún sin compañero', 180, 250);
+        ctx.fillText(idioma === 'en' ? 'No pet yet' : 'Aún sin mascota', 180, 250);
     }
     // Avatar y nombre
     const X0 = 380;
@@ -110,7 +110,7 @@ async function vista(interaction, idioma, usuario = null) {
     else e.setDescription([`🪙 ${fmt(d.oro, idioma)} · 🐾 ${d.distintas} · 🃏 ${d.cartas}`, `${C.rangoDe(d.elo).emoji} ${d.elo} ELO · 🗼 ${d.torre} · 🏅 ${d.logros}`].join('\n'));
     if (d.mejorCarta) e.setFooter({ text: t(idioma, `Mejor carta: ${K.def(d.mejorCarta.id).es} ${'★'.repeat(d.mejorCarta.estrellas || 1)}`, `Best card: ${K.def(d.mejorCarta.id).en} ${'★'.repeat(d.mejorCarta.estrellas || 1)}`) });
     const fila = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`cmp:ver:${quien.id}:${d.eq?.id || 'x'}`).setEmoji('🐾').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Compañero', 'Companion')).setDisabled(!d.eq || !!usuario),
+        new ButtonBuilder().setCustomId(`cmp:ver:${quien.id}:${d.eq?.id || 'x'}`).setEmoji('🐾').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Mascota', 'Pet')).setDisabled(!d.eq || !!usuario),
         new ButtonBuilder().setCustomId(`cbt_perfil:${quien.id}`).setEmoji('⚔️').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Combate', 'Battle')).setDisabled(!!usuario),
     );
     return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'perfil.png' })] : [], components: [fila], allowedMentions: { parse: [] } };

@@ -149,7 +149,7 @@ export default function BienvenidaView({ dash }) {
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('dashboard.bienvenida_v.varias.titulo')}>
             {[{ id: 'principal', nombre: t('dashboard.bienvenida_v.varias.principal'), activo: b.activo }, ...extras].map((m) => (
               <button key={m.id} type="button" aria-pressed={sel === m.id} onClick={() => { setSel(m.id); setPrueba(''); }}
-                className={`flex max-w-[14rem] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-semibold transition-colors ${sel === m.id ? 'border-brand bg-brand/15 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>
+                className={`flex max-w-[14rem] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-semibold transition-colors ${sel === m.id ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>
                 {m.id === 'principal' && <Star size={13} className="shrink-0" />}
                 <span className={`h-2 w-2 shrink-0 rounded-full ${m.activo ? 'bg-success' : 'bg-line'}`} title={m.activo ? t('dashboard.bienvenida_v.varias.encendido') : t('dashboard.bienvenida_v.varias.apagado')} />
                 <span className="truncate">{m.nombre || '—'}</span>

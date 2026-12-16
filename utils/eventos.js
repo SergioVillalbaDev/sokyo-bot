@@ -1,6 +1,6 @@
 // Eventos de temporada (1.32.0). Fechas fijas cada año (UTC). Mientras dura uno:
 //   · /diario da un `bonusDiario` más de oro
-//   · en el 🎀 Armario de /compi se puede comprar su accesorio exclusivo (solo durante el evento)
+//   · en el 🎀 Armario de /mascotas ver se puede comprar su accesorio exclusivo (solo durante el evento)
 //   · el jefe de la semana sale «disfrazado» (su nombre lleva el emoji del evento)
 // Puro: sin base de datos.
 const EVENTOS = [
@@ -41,7 +41,7 @@ function proximo(ahora = Date.now()) {
     return mejor;
 }
 const textoEvento = (ev, idioma = 'es', ahora = Date.now()) => (ev ? (idioma === 'en'
-    ? `${ev.emoji} **${ev.en}** until <t:${Math.floor(finDe(ev, ahora).getTime() / 1000)}:D>: +${Math.round(ev.bonusDiario * 100)}% gold on /daily and an exclusive accessory in /companion → 🎀 Wardrobe`
-    : `${ev.emoji} **${ev.es}** hasta el <t:${Math.floor(finDe(ev, ahora).getTime() / 1000)}:D>: +${Math.round(ev.bonusDiario * 100)} % de oro en /diario y un accesorio exclusivo en /compi → 🎀 Armario`) : '');
+    ? `${ev.emoji} **${ev.en}** until <t:${Math.floor(finDe(ev, ahora).getTime() / 1000)}:D>: +${Math.round(ev.bonusDiario * 100)}% gold on /daily and an exclusive accessory in /pets view → 🎀 Wardrobe`
+    : `${ev.emoji} **${ev.es}** hasta el <t:${Math.floor(finDe(ev, ahora).getTime() / 1000)}:D>: +${Math.round(ev.bonusDiario * 100)} % de oro en /diario y un accesorio exclusivo en /mascotas ver → 🎀 Armario`) : '');
 
 module.exports = { EVENTOS, eventoActivo, finDe, proximo, dentro, textoEvento };

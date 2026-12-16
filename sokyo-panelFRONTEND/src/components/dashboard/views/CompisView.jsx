@@ -139,7 +139,7 @@ function PackAnime({ dash, info, onCambio }) {
               <option value="todas">{t('dashboard.compis_v.anime.todas')}</option>
               {ORDEN_R.map((r) => <option key={r} value={r}>{t(`dashboard.casino_v.rareza.${r}`)}</option>)}
             </select>
-            <button type="button" onClick={() => setSeries((v) => !v)} aria-pressed={series} className={`rounded-xl border px-3 py-2 text-sm font-bold ${series ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted hover:text-fg'}`}>
+            <button type="button" onClick={() => setSeries((v) => !v)} aria-pressed={series} className={`rounded-xl border px-3 py-2 text-sm font-bold ${series ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
               {t('dashboard.compis_v.anime.series', { n: porSerie.length, fuera: fuera.size })}
             </button>
           </div>
@@ -240,7 +240,7 @@ export default function CompisView({ dash }) {
     if (r.retirado) setError(t('dashboard.compis_v.retirado', { n: c.nombre }));
     recargar();
   };
-  // Subir muchas fotos de golpe: cada una es un compañero con el nombre del archivo.
+  // Subir muchas fotos de golpe: cada una es una mascota con el nombre del archivo.
   const subirVarias = async (e) => {
     const archivos = [...(e.target.files || [])];
     e.target.value = '';
@@ -498,7 +498,7 @@ export default function CompisView({ dash }) {
         <div className="mt-3 flex flex-wrap gap-2">
           {['todos', 'personajes', 'animales'].map((f) => (
             <button key={f} type="button" onClick={() => setFiltro(f)} aria-pressed={filtro === f}
-              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filtro === f ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted hover:text-fg'}`}>
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filtro === f ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
               {t(`dashboard.compis_v.filtro.${f}`)}
             </button>
           ))}

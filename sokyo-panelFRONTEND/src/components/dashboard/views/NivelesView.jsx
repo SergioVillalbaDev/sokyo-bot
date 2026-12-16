@@ -28,7 +28,7 @@ function Chips({ items, seleccion, onToggle, prefijo = '' }) {
       {items.map((it) => {
         const activo = seleccion.includes(it.id);
         return (
-          <button key={it.id} onClick={() => onToggle(it.id)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${activo ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>
+          <button key={it.id} onClick={() => onToggle(it.id)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${activo ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>
             {prefijo}{it.nombre}
           </button>
         );
@@ -245,7 +245,7 @@ export default function NivelesView({ dash }) {
 <h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Megaphone size={18} className="text-brand" /> {t('dashboard.niveles_v.announce')}</h3>
           <div className="mb-3 grid grid-cols-3 gap-2">
             {ANUNCIOS.map((a) => (
-              <button key={a} onClick={() => set('anuncioTipo', a)} className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${f.anuncioTipo === a ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}>{t(`dashboard.niveles_v.announce_${a}`)}</button>
+              <button key={a} onClick={() => set('anuncioTipo', a)} className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${f.anuncioTipo === a ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>{t(`dashboard.niveles_v.announce_${a}`)}</button>
             ))}
           </div>
           {f.anuncioTipo === 'canal' && (

@@ -176,7 +176,7 @@ function menuJuegos(idioma, cfg, actual = null) {
                 label: nombreDe(j, idioma).slice(0, 100), value: j, emoji: GUIA[j].emoji, default: j === actual,
                 description: `${GUIA[j].grupo ? '👥 ' : GUIA[j].facil ? '⭐ ' : ''}${t(idioma, GUIA[j].corto[0], GUIA[j].corto[1])}`.slice(0, 100),
             })),
-            { label: t(idioma, 'Cofres de mascotas', 'Pet chests'), value: 'cofres', emoji: '🎁', default: actual === 'cofres', description: t(idioma, 'Abre cofres y consigue compañeros con ventajas.', 'Open chests and get companions with perks.') },
+            { label: t(idioma, 'Cofres de mascotas', 'Pet chests'), value: 'cofres', emoji: '🎁', default: actual === 'cofres', description: t(idioma, 'Abre cofres y consigue compañeros con ventajas.', 'Open chests and get pets with perks.') },
         ].slice(0, 25)));
 }
 
@@ -233,8 +233,8 @@ async function guiaJuego(juego, idioma, cfg, { canalId = null, guildId = null } 
         const icono = V.iconoJuego('🎁', '#a855f7');
         const e = new EmbedBuilder().setColor('#a855f7').setTitle(t(idioma, '🎁 Cofres de mascotas', '🎁 Pet chests'))
             .setDescription(t(idioma,
-                `Abres un cofre y sale un **compañero** al azar. El que llevas equipado te da ventajas: más XP, más oro en \`/diario\` y vuelta en el casino. Los repetidos suben estrellas ★. Hay una **DIVINA** rarísima.`,
-                `Open a chest and get a random **companion**. The one you wear gives you perks: more XP, more gold on \`/daily\` and casino cashback. Duplicates add stars ★. There’s an ultra-rare **DIVINE** one.`))
+                `Abres un cofre y sale una **mascota** al azar. La que llevas contigo te da ventajas: más XP, más oro en \`/diario\` y vuelta en el casino. Los repetidos suben estrellas ★. Hay una **DIVINA** rarísima.`,
+                `Open a chest and get a random **pet**. The one you have with you gives you perks: more XP, more gold on \`/daily\` and casino cashback. Duplicates add stars ★. There’s an ultra-rare **DIVINE** one.`))
             .addFields(
                 { name: t(idioma, '💰 Precios', '💰 Prices'), value: `📦 ${fmt(K.COFRES.basico.precio, idioma)} · 💜 ${fmt(K.COFRES.epico.precio, idioma)} · 👑 ${fmt(K.COFRES.legendario.precio, idioma)}`, inline: true },
                 { name: t(idioma, '✍️ Escríbelo así', '✍️ Type it like this'), value: t(idioma, '`/jugar cofre abrir` · `/jugar cofre coleccion`', '`/games chest open` · `/games chest collection`'), inline: true },

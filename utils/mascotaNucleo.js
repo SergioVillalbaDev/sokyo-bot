@@ -1,4 +1,4 @@
-// Reglas puras de la mascota del servidor (1.14.0): especies, niveles y fases,
+// Reglas puras de la guardiana del servidor (1.14.0): especies, niveles y fases,
 // cómo cambian sus barras con el tiempo, su forma de adulta, sus ventajas y su
 // fuerza en los combates. Sin base de datos ni Discord: lo prueban los tests
 // (test/oroSocial.test.js) y lo usan utils/mascota.js y utils/liga.js.

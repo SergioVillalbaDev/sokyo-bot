@@ -410,7 +410,7 @@ function BulkModal({ dash, onClose, onDone }) {
                 <button
                   key={a.id}
                   onClick={() => setAccion(a.id)}
-                  className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${accion === a.id ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}
+                  className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${accion === a.id ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}
                 >
                   <a.icon size={15} style={{ color: a.color }} /> {t(`dashboard.mod_v.actions.${a.id}`)}
                 </button>

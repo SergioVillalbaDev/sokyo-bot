@@ -10,17 +10,17 @@ const { t } = require('../utils/i18n.js');
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 const MEDALLAS = ['🥇', '🥈', '🥉'];
 
-// /comunidad mascota ver · alimentar · acariciar · jugar · cuidadores · proteger
+// /comunidad guardiana ver · alimentar · acariciar · jugar · cuidadores · proteger
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('pet')
         .setNameLocalizations(ES('mascota'))
-        .setDescription('🐉 Server pet: you all look after it together')
-        .setDescriptionLocalizations(ES('🐉 Mascota del servidor: la cuidáis entre todos'))
+        .setDescription('🐉 Server guardian: you all look after it together')
+        .setDescriptionLocalizations(ES('🐉 Guardiana del servidor: la cuidáis entre todos'))
         .setContexts(InteractionContextType.Guild)
         .addSubcommand((s) => s.setName('view').setNameLocalizations(ES('ver'))
-            .setDescription('How the pet is doing and what it unlocks')
-            .setDescriptionLocalizations(ES('Cómo está la mascota y qué desbloquea')))
+            .setDescription('How the guardian is doing and what it unlocks')
+            .setDescriptionLocalizations(ES('Cómo está la guardiana y qué desbloquea')))
         .addSubcommand((s) => s.setName('feed').setNameLocalizations(ES('alimentar'))
             .setDescription('Feed it with gold (10 gold = 1% food)')
             .setDescriptionLocalizations(ES('Dale de comer con oro (10 de oro = 1 % de comida)'))
@@ -40,8 +40,8 @@ module.exports = {
             .addStringOption((o) => o.setName('stat').setNameLocalizations(ES('atributo')).setDescription('What to train').setDescriptionLocalizations(ES('Qué entrenar')).setRequired(true)
                 .addChoices(...Object.entries(X.STATS).map(([id, v]) => ({ name: `${v.emoji} ${v.en}`, name_localizations: ES(`${v.emoji} ${v.es}`), value: id })))))
         .addSubcommand((s) => s.setName('shop').setNameLocalizations(ES('tienda'))
-            .setDescription('Special food, accessories and habitats for the pet')
-            .setDescriptionLocalizations(ES('Comida especial, accesorios y hábitats para la mascota')))
+            .setDescription('Special food, accessories and habitats for the guardian')
+            .setDescriptionLocalizations(ES('Comida especial, accesorios y hábitats para la guardiana')))
         .addSubcommand((s) => s.setName('dress').setNameLocalizations(ES('vestir'))
             .setDescription('(Staff) Change its accessory or habitat (among the ones it has)')
             .setDescriptionLocalizations(ES('(Staff) Cambia su accesorio o su hábitat (de los que tiene)'))
@@ -56,8 +56,8 @@ module.exports = {
             .setDescription('Its memories and achievements')
             .setDescriptionLocalizations(ES('Sus recuerdos y sus logros')))
         .addSubcommand((s) => s.setName('protect').setNameLocalizations(ES('proteger'))
-            .setDescription('(Level 15) The pet protects someone from pranks for 6 h')
-            .setDescriptionLocalizations(ES('(Nivel 15) La mascota protege a alguien de las bromas 6 h'))
+            .setDescription('(Level 15) The guardian protects someone from pranks for 6 h')
+            .setDescriptionLocalizations(ES('(Nivel 15) La guardiana protege a alguien de las bromas 6 h'))
             .addUserOption((o) => o.setName('member').setNameLocalizations(ES('miembro')).setDescription('Who').setDescriptionLocalizations(ES('A quién')).setRequired(true))),
 
     async execute(interaction, client, cfg) {
@@ -66,7 +66,7 @@ module.exports = {
         const gid = interaction.guildId;
         const uid = interaction.user.id;
         const privado = (content) => interaction.reply({ content, flags: 64 });
-        if (!cfg?.mascota?.activo) return privado(t(idioma, '🐾 Este servidor no tiene mascota. El staff puede activarla en el panel (Diversión → Mascota).', '🐾 This server has no pet. The staff can turn it on in the panel (Fun → Pet).'));
+        if (!cfg?.mascota?.activo) return privado(t(idioma, '🛡️ Este servidor aún no tiene guardiana (una mascota que cuida todo el servidor). Un admin puede activarla en el panel (Diversión → Guardiana del servidor).', '🛡️ This server has no guardian yet (a pet the whole server looks after). An admin can turn it on in the panel (Fun → Server guardian).'));
 
         if (sub === 'view') {
             const m = await Mascota.findOne({ guildId: gid });
@@ -119,18 +119,18 @@ module.exports = {
         }
         if (sub === 'shop') {
             const m = await Mascota.findOne({ guildId: gid, estado: 'viva' });
-            if (!m) return privado(t(idioma, 'Todavía no hay mascota (o sigue en el huevo).', 'There’s no pet yet (or it’s still an egg).'));
+            if (!m) return privado(t(idioma, 'Todavía no hay guardiana (o sigue en el huevo).', 'There’s no guardian yet (or it’s still an egg).'));
             return interaction.reply({ embeds: [vida.embedTienda(m, idioma)], components: [vida.menuTienda(m, idioma)], flags: 64 });
         }
         if (sub === 'dress') {
-            if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) return privado(t(idioma, 'Solo el staff (con «Gestionar servidor») puede cambiarle el aspecto. Si le compras algo en `/comunidad mascota tienda`, se lo pone al momento.', 'Only staff (with “Manage Server”) can change its look. If you buy it something in `/community pet shop`, it wears it right away.'));
+            if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) return privado(t(idioma, 'Solo el staff (con «Gestionar servidor») puede cambiarle el aspecto. Si le compras algo en `/comunidad guardiana tienda`, se lo pone al momento.', 'Only staff (with “Manage Server”) can change its look. If you buy it something in `/community guardian shop`, it wears it right away.'));
             const acc = interaction.options.getString('accessory');
             const hab = interaction.options.getString('habitat');
             if (!acc && !hab) return privado(t(idioma, 'Elige un accesorio o un hábitat.', 'Pick an accessory or a habitat.'));
             for (const [tipo, id] of [['accesorio', acc === 'ninguno' ? null : acc], ['habitat', hab]]) {
                 if ((tipo === 'accesorio' && acc === null) || (tipo === 'habitat' && !hab)) continue;
                 const r = await vida.vestir(gid, tipo, id);
-                if (r.fallo) return privado(r.fallo === 'noTiene' ? t(idioma, 'Todavía no lo tiene: se compra en `/comunidad mascota tienda`.', 'It doesn’t have that yet: buy it in `/community pet shop`.') : t(idioma, 'Todavía no hay mascota.', 'There’s no pet yet.'));
+                if (r.fallo) return privado(r.fallo === 'noTiene' ? t(idioma, 'Todavía no lo tiene: se compra en `/comunidad guardiana tienda`.', 'It doesn’t have that yet: buy it in `/community guardian shop`.') : t(idioma, 'Todavía no hay guardiata.', 'There’s no pet yet.'));
             }
             const m = await Mascota.findOne({ guildId: gid });
             await interaction.deferReply();
@@ -144,7 +144,7 @@ module.exports = {
         }
         if (sub === 'diary') {
             const m = await Mascota.findOne({ guildId: gid, estado: 'viva' }).lean();
-            if (!m) return privado(t(idioma, 'Todavía no hay mascota (o sigue en el huevo).', 'There’s no pet yet (or it’s still an egg).'));
+            if (!m) return privado(t(idioma, 'Todavía no hay guardiana (o sigue en el huevo).', 'There’s no guardian yet (or it’s still an egg).'));
             return interaction.reply({ embeds: [vida.embedDiario(m, idioma)], allowedMentions: { parse: [] } });
         }
         if (sub === 'protect') {

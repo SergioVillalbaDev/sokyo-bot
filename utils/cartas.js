@@ -15,7 +15,7 @@ const filtroAlbum = (col) => (Array.isArray(col?.cartas) ? { cartas: col.cartas 
 const fmt = (n, idioma) => Math.round(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
 const rz = (r, idioma) => `${K.RAREZAS[r].emoji} ${t(idioma, K.RAREZAS[r].es, K.RAREZAS[r].en)}`;
 const activas = (cfg) => !!cfg?.compis?.anime;
-const textoApagadas = (idioma) => t(idioma, '🃏 Las cartas de anime no están activadas en este servidor (panel → Diversión → Compañeros → Cartas de anime).', '🃏 Anime cards aren’t turned on on this server (panel → Fun → Companions → Anime cards).');
+const textoApagadas = (idioma) => t(idioma, '🃏 Las cartas de anime no están activadas en este servidor (panel → Diversión → Mascotas → Cartas de anime).', '🃏 Anime cards aren’t turned on on this server (panel → Fun → Pets → Anime cards).');
 
 // 1.32.0: cuánto falta para la épica segura (la piedad, a la vista).
 const textoPiedad = (sinEpica, idioma) => { const f = S.PIEDAD - (sinEpica || 0); return f <= 1 ? t(idioma, '🍀 ¡El próximo trae épica segura!', '🍀 Next one has a guaranteed epic!') : t(idioma, `🍀 Épica segura en ${f} sobres`, `🍀 Guaranteed epic in ${f} packs`); };
@@ -100,7 +100,7 @@ async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
                 ...lineas,
                 r.piedad ? t(idioma, '🍀 ¡Sobre de la suerte! (épica asegurada)', '🍀 Lucky pack! (epic guaranteed)') : '',
                 ...r.series.map((n) => t(idioma, `📚 **¡Colección completa: ${n.serie}!** +🪙 ${fmt(n.oro, idioma)} y sus ${n.cartas} cartas son un 25 % más fuertes.`, `📚 **Collection complete: ${n.serie}!** +🪙 ${fmt(n.oro, idioma)} and its ${n.cartas} cards are 25% stronger.`)),
-                t(idioma, 'Úsalas sobre tu mascota con `/compi` → 🃏 o `/jugar carta usar`.', 'Use them on your pet with `/companion` → 🃏 or `/games card use`.'),
+                t(idioma, 'Úsalas sobre tu mascota con `/mascotas ver` → 🃏 o `/jugar carta usar`.', 'Use them on your pet with `/pets view` → 🃏 or `/games card use`.'),
                 ticket ? t(idioma, '🎫 Abierto con un ticket del pase: ¡gratis!', '🎫 Opened with a pass ticket: free!') : '',
                 ...delPase,
             ].filter(Boolean).join('\n'))
@@ -185,7 +185,7 @@ async function guia(interaction, cfg, idioma) {
         partes: [
             [t(idioma, '★ Estrellas', '★ Stars'), t(idioma, 'Cada repetida sube una (hasta 5).', 'Each duplicate adds one (up to 5).'), t(idioma, 'Más estrellas, carta más fuerte.', 'More stars, stronger card.')],
             [t(idioma, '📺 Serie', '📺 Series'), t(idioma, 'Completa una serie entera:', 'Complete a whole series:'), t(idioma, 'oro y +25 % de fuerza.', 'gold and +25% power.')],
-            [t(idioma, '✨ Poder', '✨ Power'), t(idioma, 'Úsala en tu mascota (/compi → 🃏).', 'Use it on your pet (/companion → 🃏).'), t(idioma, `${S.CARTAS_DIA} al día · recarga en ${S.ESPERA_CARTA_H} h.`, `${S.CARTAS_DIA} a day · recharges in ${S.ESPERA_CARTA_H}h.`)],
+            [t(idioma, '✨ Poder', '✨ Power'), t(idioma, 'Úsala en tu mascota (/mascotas ver → 🃏).', 'Use it on your pet (/pets view → 🃏).'), t(idioma, `${S.CARTAS_DIA} al día · recarga en ${S.ESPERA_CARTA_H} h.`, `${S.CARTAS_DIA} a day · recharges in ${S.ESPERA_CARTA_H}h.`)],
             [t(idioma, '⚔ Técnica', '⚔ Technique'), t(idioma, 'Llévala en tu mazo de combate', 'Put it in your battle deck'), t(idioma, `(hasta ${require('./combateNucleo.js').MAZO_MAX}): una vez por combate.`, `(up to ${require('./combateNucleo.js').MAZO_MAX}): once per battle.`)],
         ],
         fuentes: { titulo: t(idioma, 'CÓMO SE CONSIGUEN', 'HOW TO GET THEM'), lista: [
@@ -208,7 +208,7 @@ async function guia(interaction, cfg, idioma) {
         .setDescription([
             t(idioma, `Son **${K.ANIME.size} personajes** de anime para coleccionar. Cada carta tiene un **poder** para tu mascota y una **técnica** para los combates.`, `**${K.ANIME.size} anime characters** to collect. Each card has a **power** for your pet and a **technique** for battles.`),
             t(idioma, `**🎁 Gratis cada día:** \`/jugar carta diaria\` · **🃏 Sobres:** \`/jugar carta abrir\` (3 cartas; como mucho cada ${S.PIEDAD} sobres sale una épica o mejor).`, `**🎁 Free every day:** \`/games card daily\` · **🃏 Packs:** \`/games card open\` (3 cards; at least one epic or better every ${S.PIEDAD} packs).`),
-            t(idioma, '**Usarlas:** `/compi` → 🃏 Cartas, o `/jugar carta usar` · **Mazo de combate:** `/jugar combate mazo`.', '**Use them:** `/companion` → 🃏 Cards, or `/games card use` · **Battle deck:** `/games fight deck`.'),
+            t(idioma, '**Usarlas:** `/mascotas ver` → 🃏 Cartas, o `/jugar carta usar` · **Mazo de combate:** `/jugar combate mazo`.', '**Use them:** `/pets view` → 🃏 Cards, or `/games card use` · **Battle deck:** `/games fight deck`.'),
             t(idioma, '**Repetidas:** suben ★. Con 5 ★ dan polvo: desencanta las que sobren (`/jugar carta desencantar`) y **crea la que quieras** (`/jugar carta crear`). También puedes `/jugar carta intercambiar`, regalar o vender en `/jugar mercado`.', '**Duplicates:** add ★. At 5 ★ they give dust: disenchant spares (`/games card disenchant`) and **craft any card** (`/games card craft`). You can also `/games card trade`, gift or sell in `/games market`.'),
             activas(cfg) ? (falta ? t(idioma, `🎁 Tu próxima carta gratis: en **${textoHoras(falta, idioma)}**.`, `🎁 Your next free card: in **${textoHoras(falta, idioma)}**.`) : t(idioma, '🎁 **¡Tu carta gratis de hoy te está esperando!**', '🎁 **Today’s free card is waiting for you!**')) : textoApagadas(idioma),
         ].join('\n\n'));
@@ -261,7 +261,7 @@ async function verCarta(guildId, userId, id, idioma) {
             t(idioma, `⚔️ **En combate:** ${tec.es} — ${C.textoTecnica(tec, 'es')}`, `⚔️ **In battle:** ${tec.en} — ${C.textoTecnica(tec, 'en')}`),
             (col.mazo || []).includes(id) ? t(idioma, '🎴 Está en tu mazo de combate.', '🎴 It’s in your battle deck.') : t(idioma, '🎴 Ponla en tu mazo con `/jugar combate mazo`.', '🎴 Put it in your deck with `/games fight deck`.'),
             holo ? t(idioma, '🌈 **Holográfica** (+5 % en combate)', '🌈 **Holographic** (+5% in battle)') : '',
-            f ? t(idioma, `⏳ Se recarga en ${Math.ceil(f / 60)} h`, `⏳ Recharges in ${Math.ceil(f / 60)} h`) : t(idioma, '✅ Lista para usar en tu mascota (`/compi` → 🃏).', '✅ Ready to use on your pet (`/companion` → 🃏).'),
+            f ? t(idioma, `⏳ Se recarga en ${Math.ceil(f / 60)} h`, `⏳ Recharges in ${Math.ceil(f / 60)} h`) : t(idioma, '✅ Lista para usar en tu mascota (`/mascotas ver` → 🃏).', '✅ Ready to use on your pet (`/pets view` → 🃏).'),
         ].filter(Boolean).join('\n'));
     if (png) e.setImage('attachment://carta.png');
     return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'carta.png' })] : [] };

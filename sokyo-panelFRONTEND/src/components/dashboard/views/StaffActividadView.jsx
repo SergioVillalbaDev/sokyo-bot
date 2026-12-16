@@ -58,7 +58,7 @@ export default function StaffActividadView({ dash }) {
         <div className="flex gap-1 rounded-xl border border-line bg-card p-1">
           {[7, 30, 90].map((d) => (
             <button key={d} type="button" onClick={() => setDias(d)} aria-pressed={dias === d}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${dias === d ? 'bg-brand/15 text-fg' : 'text-muted hover:text-fg'}`}>
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${dias === d ? 'sk-pestana-activa' : 'text-muted hover:text-fg'}`}>
               {t('dashboard.staff_v.lastDays', { n: d })}
             </button>
           ))}

@@ -146,7 +146,7 @@ async function datosServidor(client, slug) {
 }
 
 // 1.33.0: vitrina del servidor (10 min en caché): los compañeros más raros que hay, cuántas especies, brillantes,
-// la mascota del servidor, los mejores coleccionistas (solo con nombres si el servidor enseña el top) y los clanes.
+// la guardiana del servidor, los mejores coleccionistas (solo con nombres si el servidor enseña el top) y los clanes.
 const cacheVitrina = new Map();
 async function vitrinaDe(guild, cfg, conNombres) {
     const c = cacheVitrina.get(guild.id);
@@ -248,12 +248,12 @@ const TEXTO = {
         copiado: '¡Enlace copiado!',
         eventos: 'Próximos eventos',
         ranking: 'Los más activos',
-        vitrina: 'Vitrina de compañeros',
+        vitrina: 'Vitrina de mascotas',
         especies: (a, b) => `${a} de ${b} especies`,
         brillantes: (n) => `✨ ${n} brillante${n === 1 ? '' : 's'}`,
-        mascotaSrv: (n, l) => `Mascota del servidor: ${n} (nivel ${l})`,
+        mascotaSrv: (n, l) => `Guardiana del servidor: ${n} (nivel ${l})`,
         coleccionistas: 'Mejores coleccionistas',
-        compas: (n) => `${n} compañero${n === 1 ? '' : 's'}`,
+        compas: (n) => `${n} mascota${n === 1 ? '' : 's'}`,
         clanesTop: 'Clanes con más copas',
         nivel: (n) => `Nivel ${n}`,
         explorar: 'Explorar servidores',
@@ -286,12 +286,12 @@ const TEXTO = {
         copiado: 'Link copied!',
         eventos: 'Upcoming events',
         ranking: 'Most active',
-        vitrina: 'Companion showcase',
+        vitrina: 'Pet showcase',
         especies: (a, b) => `${a} of ${b} species`,
         brillantes: (n) => `✨ ${n} shiny`,
-        mascotaSrv: (n, l) => `Server pet: ${n} (level ${l})`,
+        mascotaSrv: (n, l) => `Server guardian: ${n} (level ${l})`,
         coleccionistas: 'Top collectors',
-        compas: (n) => `${n} companion${n === 1 ? '' : 's'}`,
+        compas: (n) => `${n} pet${n === 1 ? '' : 's'}`,
         clanesTop: 'Clans with the most cups',
         nivel: (n) => `Level ${n}`,
         explorar: 'Browse servers',

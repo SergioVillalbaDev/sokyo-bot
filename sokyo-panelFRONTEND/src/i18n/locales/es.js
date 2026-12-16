@@ -666,7 +666,7 @@ export default {
       primerCofre: 'Abre tu primer cofre para conseguir una mascota.',
       ahorrar: 'Ahorra {{falta}} de oro más para tu primer cofre.',
       sinCofres: 'Los cofres están apagados aquí: pídeselo a un admin.',
-      tickets: 'Tienes un ticket gratis: úsalo en /jugar pase.',
+      tickets: 'Tienes un regalo sin abrir (cofre o sobre): ábrelo en /jugar pase.',
       granjaEmpezar: 'Pon en marcha tu granja: tus mascotas producen oro.',
       granjaRecoger: 'Recoge tu granja: tienes {{oro}} de oro esperando.',
       volvio: 'Tu mascota ha vuelto de la expedición: recoge el botín.',

@@ -1,5 +1,5 @@
 // Granja, álbum de mascotas y misiones semanales (1.28.0) en Discord. Reglas en utils/granjaNucleo.js.
-// Botones: grj:ver:<owner> · grj:rec:<owner> · grj:alb:<owner>. Se abre desde /compi, el cofre y el lobby del casino.
+// Botones: grj:ver:<owner> · grj:rec:<owner> · grj:alb:<owner>. Se abre desde /mascotas ver, el cofre y el lobby del casino.
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require('discord.js');
 const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const K = require('./cofresNucleo.js');

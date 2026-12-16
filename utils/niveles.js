@@ -106,7 +106,7 @@ function multiplicadorDe(member, cfg) {
 // Núcleo: suma `ganada` XP a un miembro, detecta subida de nivel y actúa.
 async function aplicarXp(guild, member, ganada, cfg, canalFallback) {
     const dif = cfg.dificultad || 1;
-    // Ventaja de la mascota del servidor (+5 % / +10 % / +15 % para todos).
+    // Ventaja de la guardiana del servidor (+5 % / +10 % / +15 % para todos).
     const extraMascota = cfg.mascota?.activo ? require('./mascota.js').bonusXpServidor(guild.id) : 0;
     if (extraMascota > 0) ganada = Math.round(ganada * (1 + extraMascota));
     // Compañero equipado de los cofres (1.16.0): más XP para quien lo lleva.

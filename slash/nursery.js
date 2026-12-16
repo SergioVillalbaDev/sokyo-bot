@@ -8,7 +8,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('nursery')
         .setNameLocalizations(ES('guarderia'))
-        .setDescription('🥚 Breed two of your companions and hatch their egg')
+        .setDescription('🥚 Breed two of your pets and hatch their egg')
         .setDescriptionLocalizations(ES('🥚 Cría a dos de tus compañeros y abre su huevo'))
         .setContexts(InteractionContextType.Guild),
 

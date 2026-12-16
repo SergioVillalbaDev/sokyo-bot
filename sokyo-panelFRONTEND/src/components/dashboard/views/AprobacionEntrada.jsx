@@ -214,7 +214,7 @@ export default function AprobacionEntrada({ dash, rolAccesoId, sinTitulo = false
             <div className="mb-2 flex flex-wrap gap-1.5" role="tablist" aria-label={t('dashboard.verif_v.ap.preview')}>
               {['staff', 'rechazo', 'aceptada'].map((v) => (
                 <button key={v} type="button" role="tab" aria-selected={vista === v} onClick={() => setVista(v)}
-                  className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors ${vista === v ? 'border-brand bg-brand/10 text-brand' : 'border-line text-muted hover:text-fg'}`}>
+                  className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors ${vista === v ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
                   {t(`dashboard.verif_v.ap.prev_${v}`)}
                 </button>
               ))}

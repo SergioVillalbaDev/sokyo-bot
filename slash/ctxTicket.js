@@ -9,7 +9,7 @@ const { t } = require('../utils/i18n.js');
 module.exports = {
     data: new ContextMenuCommandBuilder()
         .setName('Open ticket about this')
-        .setNameLocalizations({ 'es-ES': 'Abrir ticket con esto', 'es-419': 'Abrir ticket con esto' })
+        .setNameLocalizations({ 'es-ES': 'Pedir ayuda con esto', 'es-419': 'Pedir ayuda con esto' })
         .setType(ApplicationCommandType.Message)
         .setContexts(InteractionContextType.Guild),
 
@@ -31,6 +31,6 @@ module.exports = {
             descripcion: t(idioma, `**Mensaje:** ${texto}\n[Ir al mensaje](${msg.url})`, `**Message:** ${texto}\n[Go to the message](${msg.url})`),
         });
         if (!res.ok) throw new Error(res.error || 'ticket');
-        await interaction.editReply(t(idioma, `✅ Ticket abierto: ${res.canal}. Cuéntale ahí al staff lo que necesitas.`, `✅ Ticket opened: ${res.canal}. Tell the staff what you need there.`));
+        await interaction.editReply(t(idioma, `✅ Ticket abierto: ${res.canal}. Cuéntale ahí al equipo del servidor (moderadores) lo que necesitas.`, `✅ Ticket opened: ${res.canal}. Tell the server team (moderators) what you need there.`));
     },
 };

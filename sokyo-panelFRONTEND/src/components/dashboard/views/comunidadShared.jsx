@@ -171,11 +171,11 @@ export function CierrePicker({ value, onChange, titulo }) {
       <span className={label}>{titulo ?? t('dashboard.shared.whenCloses')}</span>
       <div className="mb-2 flex gap-2">
         <button type="button" onClick={() => setModo('preset')}
-          className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${modo === 'preset' ? 'border-brand bg-brand/10 text-brand' : 'border-line text-muted hover:text-fg'}`}>
+          className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${modo === 'preset' ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
           ⏱️ {t('dashboard.shared.duration')}
         </button>
         <button type="button" onClick={() => setModo('custom')}
-          className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${modo === 'custom' ? 'border-brand bg-brand/10 text-brand' : 'border-line text-muted hover:text-fg'}`}>
+          className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${modo === 'custom' ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
           📅 {t('dashboard.shared.exactDate')}
         </button>
       </div>

@@ -921,12 +921,12 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso }) => {
     router.post(ruta('compis'), async (req, res) => {
         try {
             const guild = guildDe(req, res); if (!guild) return;
-            if (await CompaneroServidor.countDocuments({ guildId: guild.id }) >= MAX_COMPIS) return res.status(400).json({ error: 'Ya tienes 100 compañeros propios: borra alguno antes' });
+            if (await CompaneroServidor.countDocuments({ guildId: guild.id }) >= MAX_COMPIS) return res.status(400).json({ error: 'Ya tienes 100 mascotas propias: borra alguna antes' });
             const topeFree = require('../../utils/limites.js').limite(await cfgDe(guild.id), 'compisPropios');
             if (await CompaneroServidor.countDocuments({ guildId: guild.id }) >= topeFree) return res.status(402).json({ error: 'Con el plan Free puedes tener 5 mascotas propias. Con Pro, hasta 100.', codigo: 'pro', tope: topeFree });
             const r = camposCompi({ rareza: 'rara', ...(req.body || {}) }, true);
             if (r.error) return res.status(400).json({ error: r.error });
-            if (!r.set.imagenBuffer) return res.status(400).json({ error: 'Sube una foto para tu compañero' });
+            if (!r.set.imagenBuffer) return res.status(400).json({ error: 'Sube una foto para tu mascota' });
             const { imagenBuffer, ...set } = r.set;
             set.imagen = guardarFoto(guild.id, imagenBuffer);
             const cid = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;

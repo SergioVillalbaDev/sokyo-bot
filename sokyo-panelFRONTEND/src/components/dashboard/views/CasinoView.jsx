@@ -256,7 +256,7 @@ export default function CasinoView({ dash }) {
         <p className="mt-1 text-xs text-muted">{t('dashboard.casino_v.chestsIntro', { n: PIEDAD })}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {Object.entries(COFRES).map(([id, c]) => (
-            <button key={id} type="button" onClick={() => setCofre(id)} className={`rounded-2xl border px-4 py-2 text-sm font-bold ${cofre === id ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted hover:text-fg'}`}>
+            <button key={id} type="button" onClick={() => setCofre(id)} className={`rounded-2xl border px-4 py-2 text-sm font-bold ${cofre === id ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
               {c.emoji} {t(`dashboard.casino_v.cofre.${id}`)} · 🪙 {n(c.precio)}
             </button>
           ))}

@@ -313,7 +313,7 @@ export default function OrdenarCanales({ estructura, foco = null, compactoInicia
           <button
             type="button" onClick={() => setCompacto((v) => !v)} aria-pressed={compacto}
             className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors sm:flex-none',
-              compacto ? 'border-brand bg-brand/15 text-fg' : 'border-line text-fg hover:bg-elevated')}
+              compacto ? 'sk-chip-activo' : 'border-line text-fg hover:bg-elevated')}
             title={t('dashboard.canales_v.onlyCategoriesHint')}
           >
             <ListCollapse size={15} /> {t('dashboard.canales_v.onlyCategories')}

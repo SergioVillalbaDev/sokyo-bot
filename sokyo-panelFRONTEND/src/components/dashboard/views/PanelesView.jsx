@@ -233,7 +233,7 @@ function PanelModal({ panel, canales, emojis, subirImagen, roles, onClose, onGua
           {TIPOS.map((x) => (
             <button
               key={x.id} onClick={() => setTipo(x.id)}
-              className={`flex flex-col items-center gap-1.5 rounded-2xl border px-3 py-3 text-xs font-semibold transition-colors ${tipo === x.id ? 'border-brand bg-brand/10 text-fg' : 'border-line bg-bg text-muted hover:text-fg'}`}
+              className={`flex flex-col items-center gap-1.5 rounded-2xl border px-3 py-3 text-xs font-semibold transition-colors ${tipo === x.id ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}
             >
               <x.icon size={18} /> {t(`dashboard.paneles_v.types.${x.id}`)}
             </button>

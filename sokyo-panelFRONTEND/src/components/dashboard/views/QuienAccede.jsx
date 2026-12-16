@@ -161,7 +161,7 @@ export default function QuienAccede({ guildId, roles = [], cfgVivo, recarga, onV
       {/* Filtro por área: «¿quién puede abrir Tickets?» */}
       <div className="mt-4 flex flex-wrap gap-1.5">
         <button type="button" onClick={() => setFiltroArea('')} aria-pressed={!filtroArea}
-          className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${!filtroArea ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted hover:text-fg'}`}>
+          className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${!filtroArea ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
           {t('dashboard.acceso_v.quien.all')}
         </button>
         {AREAS.map((a) => {

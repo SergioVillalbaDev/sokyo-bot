@@ -1,5 +1,5 @@
 // 🥚 Guardería de compañeros (1.33.0). Reglas en utils/compisNucleo.js (CRIA, rarezaCria…).
-// `/mascotas guarderia` (o «🥚 Guardería» en el menú de /compi) abre en privado: dos desplegables para elegir los padres
+// `/mascotas guarderia` (o «🥚 Guardería» en el menú de /mascotas ver) abre en privado: dos desplegables para elegir los padres
 // (grd_a:<dueño>, grd_b:<dueño>), «Criar» (grd_criar:<dueño>) y los huevos que tienes (grd_abrir:<dueño>:<uid>
 // cuando ya están listos). Lo que sale del huevo entra en la colección como en un cofre (nuevo o ★).
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, AttachmentBuilder } = require('discord.js');
@@ -22,11 +22,18 @@ async function vista(guildId, userId, idioma, aviso = '') {
     const sel = elegidos.get(clave(guildId, userId)) || {};
     const a = mascotas.find((m) => m.id === sel.a); const b = mascotas.find((m) => m.id === sel.b);
     const huevos = col?.huevos || [];
+    // 2.7.0: si aún no se puede usar, lo primero que se lee es qué falta y cómo conseguirlo.
+    const nivelMax = mascotas.reduce((x, m) => Math.max(x, P.nivel(m.afinidad || 0)), 0);
+    const listas = mascotas.filter((m) => P.nivel(m.afinidad || 0) >= P.CRIA.nivel).length;
+    const bloqueo = listas < 2 ? t(idioma,
+        `🔒 **Aún no puedes usarla.** Necesitas **2 mascotas de nivel ${P.CRIA.nivel}** (tienes ${listas}; la más alta va por el nivel ${nivelMax}). Súbelas cuidándolas cada día en /mascotas ver: 🍖 comer, 🎾 jugar y 🤗 mimar.`,
+        `🔒 **You can’t use it yet.** You need **2 pets at level ${P.CRIA.nivel}** (you have ${listas}; your highest is level ${nivelMax}). Level them up by caring for them every day in /pets view: 🍖 feed, 🎾 play and 🤗 cuddle.`) : null;
     const e = new EmbedBuilder().setColor('#f59e0b').setTitle(t(idioma, '🥚 Guardería', '🥚 Nursery'))
         .setDescription([
             aviso,
-            t(idioma, `Elige **dos compañeros de nivel ${P.CRIA.nivel} o más** y tendrán un huevo. Sale de la rareza del mejor de los dos y **a veces una más** (más fácil si los dos son de la misma rareza). El huevo se abre a las **${P.CRIA.incubarH} h** y los padres descansan **${P.CRIA.descansoH / 24} días**.`,
-                `Pick **two companions at level ${P.CRIA.nivel} or higher** and they’ll have an egg. It hatches at the better parent’s rarity and **sometimes one higher** (likelier if both share a rarity). The egg hatches in **${P.CRIA.incubarH} h** and the parents rest for **${P.CRIA.descansoH / 24} days**.`),
+            bloqueo,
+            t(idioma, `Elige **dos mascotas de nivel ${P.CRIA.nivel} o más** y tendrán un huevo. Sale de la rareza del mejor de los dos y **a veces una más** (más fácil si los dos son de la misma rareza). El huevo se abre a las **${P.CRIA.incubarH} h** y los padres descansan **${P.CRIA.descansoH / 24} días**.`,
+                `Pick **two pets at level ${P.CRIA.nivel} or higher** and they’ll have an egg. It hatches at the better parent’s rarity and **sometimes one higher** (likelier if both share a rarity). The egg hatches in **${P.CRIA.incubarH} h** and the parents rest for **${P.CRIA.descansoH / 24} days**.`),
             t(idioma, `✨ Si uno de los padres es brillante, es más fácil que el bebé brille (1 de ${Math.round(1 / P.CRIA.brillantePadre)} en vez de 1 de ${Math.round(1 / P.CRIA.brillante)}).`, `✨ If a parent is shiny, the baby is likelier to shine (1 in ${Math.round(1 / P.CRIA.brillantePadre)} instead of 1 in ${Math.round(1 / P.CRIA.brillante)}).`),
         ].filter(Boolean).join('\n\n'));
     if (huevos.length) {
@@ -65,21 +72,21 @@ async function vista(guildId, userId, idioma, aviso = '') {
         botones.push(new ButtonBuilder().setCustomId(`grd_abrir:${userId}:${h.uid}`).setEmoji('🐣').setStyle(ButtonStyle.Primary).setLabel(t(idioma, `Abrir huevo ${t(idioma, K.RAREZAS[h.rareza].es, K.RAREZAS[h.rareza].en).toLowerCase()}`, `Hatch ${K.RAREZAS[h.rareza].en.toLowerCase()} egg`).slice(0, 80)));
     }
     if (botones.length) filas.push(new ActionRowBuilder().addComponents(botones.slice(0, 5)));
-    if (!mascotas.length) e.setDescription(t(idioma, 'Aún no tienes compañeros. Consíguelos en los cofres: `/jugar cofre`.', 'You have no companions yet. Get them from chests: `/games chest`.'));
+    if (!mascotas.length) e.setDescription(t(idioma, 'Aún no tienes mascotas. Consíguelas en los cofres: `/jugar cofre`.', 'You have no pets yet. Get them from chests: `/games chest`.'));
     return { embeds: [e], components: filas, files: [], attachments: [] };
 }
 
 // Cría: cobra, pone a descansar a los padres y deja un huevo. Todo o nada.
 async function criar(guildId, userId, idioma, cfg) {
     const sel = elegidos.get(clave(guildId, userId)) || {};
-    if (!sel.a || !sel.b || sel.a === sel.b) return { error: t(idioma, 'Elige dos compañeros distintos.', 'Pick two different companions.') };
+    if (!sel.a || !sel.b || sel.a === sel.b) return { error: t(idioma, 'Elige dos mascotas distintas.', 'Pick two different pets.') };
     const col = await ColeccionMascotas.findOne({ guildId, userId }).lean();
     const a = col?.mascotas.find((m) => m.id === sel.a); const b = col?.mascotas.find((m) => m.id === sel.b);
-    if (!a || !b) return { error: t(idioma, 'Ya no tienes uno de esos compañeros.', 'You no longer have one of those companions.') };
+    if (!a || !b) return { error: t(idioma, 'Ya no tienes una de esas mascotas.', 'You no longer have one of those pets.') };
     const ahora = Date.now();
     for (const m of [a, b]) {
         const mot = P.motivoNoCria(m, ahora);
-        if (mot) return { error: mot === 'nivel' ? t(idioma, `${nombre(m, idioma)} necesita nivel ${P.CRIA.nivel} (cuídalo con \`/compi\`).`, `${nombre(m, idioma)} needs level ${P.CRIA.nivel} (look after it with \`/companion\`).`) : mot === 'descansa' ? t(idioma, `${nombre(m, idioma)} está descansando: podrá <t:${Math.floor(new Date(m.criaHasta).getTime() / 1000)}:R>.`, `${nombre(m, idioma)} is resting: ready <t:${Math.floor(new Date(m.criaHasta).getTime() / 1000)}:R>.`) : t(idioma, `${nombre(m, idioma)} está de expedición.`, `${nombre(m, idioma)} is on an expedition.`) };
+        if (mot) return { error: mot === 'nivel' ? t(idioma, `${nombre(m, idioma)} necesita nivel ${P.CRIA.nivel} (cuídalo con \`/mascotas ver\`).`, `${nombre(m, idioma)} needs level ${P.CRIA.nivel} (look after it with \`/pets view\`).`) : mot === 'descansa' ? t(idioma, `${nombre(m, idioma)} está descansando: podrá <t:${Math.floor(new Date(m.criaHasta).getTime() / 1000)}:R>.`, `${nombre(m, idioma)} is resting: ready <t:${Math.floor(new Date(m.criaHasta).getTime() / 1000)}:R>.`) : t(idioma, `${nombre(m, idioma)} está de expedición.`, `${nombre(m, idioma)} is on an expedition.`) };
     }
     if ((col.huevos || []).length >= P.CRIA.maxHuevos) return { error: t(idioma, `Ya tienes ${P.CRIA.maxHuevos} huevos: abre alguno antes.`, `You already have ${P.CRIA.maxHuevos} eggs: hatch one first.`) };
     const coste = P.costeCria(a, b);

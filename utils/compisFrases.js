@@ -25,7 +25,7 @@ const GENERAL = {
         ['Contigo todo es más divertido, {d}.', 'Everything is more fun with you, {d}.'],
         ['Tengo la barriga llena y el corazón también.', 'My tummy is full and so is my heart.'],
         ['¿Has visto qué día? Perfecto para una expedición.', 'Look at this day! Perfect for an expedition.'],
-        ['Soy el compañero más feliz de todo Discord.', 'I’m the happiest companion on all of Discord.'],
+        ['Soy el compañero más feliz de todo Discord.', 'I’m the happiest pet on all of Discord.'],
         ['*se acurruca a tu lado*', '*snuggles up next to you*'],
         ['Me siento con energía para mil aventuras.', 'I feel ready for a thousand adventures.'],
         ['Si fuese una barra de vida, estaría llena.', 'If I were a health bar, I’d be full.'],
@@ -80,7 +80,7 @@ const GENERAL = {
         ['Ahora sí puedo pensar con claridad.', 'Now I can think clearly.'],
         ['Cinco estrellas. Volvería a este restaurante.', 'Five stars. Would eat here again.'],
         ['Mmm… huele a hogar.', 'Mmm… smells like home.'],
-        ['Barriga llena, compañero contento.', 'Full tummy, happy companion.'],
+        ['Barriga llena, compañero contento.', 'Full tummy, happy pet.'],
     ],
     jugar: [
         ['¡Otra vez, otra vez!', 'Again, again!'],

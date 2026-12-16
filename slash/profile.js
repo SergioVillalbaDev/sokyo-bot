@@ -8,7 +8,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('profile')
         .setNameLocalizations(ES('perfil'))
-        .setDescription('Your player card: companion, collection, battle rank and more')
+        .setDescription('Your player card: pet, collection, battle rank and more')
         .setDescriptionLocalizations(ES('Tu tarjeta de jugador: compañero, colección, rango de combate y más'))
         .setContexts(InteractionContextType.Guild)
         .addUserOption((o) => o.setName('member').setNameLocalizations(ES('miembro')).setDescription('Whose').setDescriptionLocalizations(ES('De quién'))),
