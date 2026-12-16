@@ -99,3 +99,19 @@ DEMO_PUERTO=3150 PANEL_VISTAS=movil node scripts/simulador/panel.js &      # ~7 
 DEMO_PUERTO=3150 PANEL_VISTAS=escritorio node scripts/simulador/panel.js   # → panel-informe-<vista>.txt
 ```
 Transcripción de lo que ve el usuario nuevo: `docs/agentes/transcripcion.txt` (137 pantallas, 27 KB).
+
+## Arreglado (agente arreglador, 5 de 8 — versión 2.6.9)
+- ❌1 Bromas de oro rompía el panel → `BromasView.jsx` lee `form?.duracionMin`; la sección abre bien.
+- ⚠️1 Botón/menú desconocido sin respuesta → `events/interactionCreate.js`: si nadie contesta en ~2 s, aviso efímero «Este botón es de una versión antigua… vuelve a abrir el menú (`/menu`)». Simulador: 0 fallos (antes 14).
+- ⚠️2 Colores autoguardaba filas sin nombre → `useModulo(…, { limpiar })` + `soloCompletos` en `ColoresNombreView.jsx`: solo se envían colores completos.
+- ⚠️3 Secciones de propietario por URL → `Dashboard.jsx` pinta «Esta sección es solo para el propietario del bot» + «Volver al inicio» (`esSoloPropietario` en `navConfig.js`); ya no hay 403 en cadena.
+- ⚠️4 `Unknown Message` en reacciones → `messageReactionAdd/Remove` ignoran 10008/10007 sin ensuciar el registro.
+- ⚠️5 Botones «sin efecto» → no arreglado: son pestañas ya activas, vistas previas de Discord o «Subir archivo» (abre el selector del sistema, que Playwright no cuenta). Que el estado activo se note más es trabajo del agente de intuición.
+- ⚠️6 Botones tapados (`roles-gestion`, `mod-centro`) → la causa era la ventana que abre el primer botón («Crear rol», «Acción masiva») y que no se cerraba con Escape. Nuevo `hooks/useCerrarConEscape.js` en las 7 ventanas de Roles, Centro de mando, Canales, Paneles y Tipos de sanción. Repetido con `panel.js`: 0 tapados.
+- ⚠️7 Secciones lentas → no lo eran: `panel.js` contaba como «carga» también los clics de los botones (cada botón tapado sumaba 2 s). Ahora mide hasta que la sección deja de decir «Cargando»: todas < 1 s en la demo. La precarga de vistas ya es de una en una y en ratos libres.
+- ⚠️8–10 (automod suave, auto-respuestas, login en la demo) → informativos, sin cambio.
+- Novato · comandos sugeridos (/clan salir, /cumple guardar, /votar, /casino diaria, /referidos canjear, /comunidad mascota tienda) → todos EXISTEN con ese nombre en Discord en español (es-ES y es-419); el novato los vio en inglés porque su Discord estaba en inglés. Nuevo test en `test/referenciasComandos.test.js` que comprueba cada subcomando nombrado en los textos de TODOS los comandos (no solo las puertas): 0 incorrectos. Pendiente (intuición): usar menciones clicables `</comando:id>`, que Discord traduce al idioma de cada uno.
+- Novato · cofre «gratis» que pedía 🪙 500 → `utils/cofres.js#abrir` usa primero un cofre gratis del mismo tipo (bienvenida, voto, pase) antes de cobrar; el mensaje dice «Era un cofre gratis: no te ha costado oro».
+- Novato · «Lo básico: Lo básico» en /ayuda → si la zona tiene una sola función con su mismo nombre, sale su frase. `{🔥: 🔥 Serie…}` en la guía de cartas → campo «📅 Esta semana». /cuenta dice a dónde entras («tu cuenta de la web de Sokyo»).
+- Novato · `<t:…:R>`, «VENTANA Buscar grupo», `/level` solo con botones, «…»/«---» → no son fallos: en Discord salen como fecha relativa, ventana emergente e imagen; la transcripción no los pinta.
+- Tests: `test/arreglos269.test.js` (7 pruebas) + el de comandos. `npm test` 1307 ok · lint y build ok · simulador 1347 interacciones, 0 fallos.
