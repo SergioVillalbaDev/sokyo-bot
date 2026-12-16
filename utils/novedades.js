@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.2': [
+        { tab: 'inicio', es: '💡 Si algo falla («Algo ha ido mal»), el bot te dice qué hacer: probar otra vez en unos segundos o volver a abrir /menu.', en: '💡 If something fails (“Something went wrong”), the bot now tells you what to do: try again in a few seconds or reopen /menu.' },
+        { interna: true, es: '📝 Informe del agente de intuición en docs/agentes/intuicion.md: qué se ha cambiado en cada función y qué queda.', en: '📝 Intuition agent report in docs/agentes/intuicion.md: what changed per feature and what’s left.' },
+    ],
     '2.7.1': [
         { es: '🎁 La ventana de probabilidades de los cofres empieza con tres frases claras: qué sale, qué pasa con las repetidas y que la mala suerte nunca dura.', en: '🎁 The chest odds window now starts with three clear lines: what you get, what happens with duplicates, and that bad luck never lasts.' },
         { es: '💞 «Afinidad» ahora se llama «cariño» en español: es lo que gana tu mascota cuando la cuidas y lo que la sube de nivel.', en: '💞 In Spanish, “afinidad” is now “cariño” (how much your pet loves you, which levels it up).' },
