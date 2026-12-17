@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.21': [
+        { tab: 'inicio', es: '🖋️ **Web principal nueva:** más clara y más corta. Enseña el panel de verdad en grande, lo que hace Sokyo por quien lleva el servidor, los juegos tal como salen en Discord, los precios y las dudas de siempre.', en: '🖋️ **New home page:** clearer and shorter. It shows the real panel up front, what Sokyo does for whoever runs the server, the games as they appear in Discord, pricing and the usual questions.' },
+        { tab: 'com-compis', es: '🃏 **Carta de muestra con Sokyo:** la carta que sale en la web ahora es de Sokyo, la mascota del bot.', en: '🃏 **Sample card with Sokyo:** the card on the website now features Sokyo, the bot’s mascot.' },
+    ],
     '2.7.20': [
         { tab: 'inicio', es: '🎮 **Los juegos, a la vista en la web:** la página principal enseña combates, cartas, mascotas y la casa tal como salen en Discord, con las imágenes que dibuja el propio bot.', en: '🎮 **Games on show on the website:** the home page now shows battles, cards, pets and the pet house just as they appear in Discord, with the images the bot itself draws.' },
         { tab: 'mod-reportes', es: '🎬 **Más vídeos «cómo se hace»:** ahora también para Reportes, Sugerencias, Encuestas y Confesiones, en el recorrido de la web y en el botón ▶ de cada sección.', en: '🎬 **More “how to” videos:** now also for Reports, Suggestions, Polls and Confessions, in the website tour and in the ▶ button of each section.' },

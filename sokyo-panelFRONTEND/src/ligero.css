@@ -10,12 +10,9 @@ html.sk-ligero *, html.sk-ligero *::before, html.sk-ligero *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-html.sk-ligero .lx-estelas, html.sk-ligero .gx-estelas, html.sk-ligero .sk-estelas { animation: none !important; will-change: auto !important; }
-html.sk-ligero .lx-estelas [filter], html.sk-ligero .gx-estelas [filter], html.sk-ligero .sk-estelas [filter] { display: none; }
+html.sk-ligero .gx-estelas, html.sk-ligero .sk-estelas { animation: none !important; will-change: auto !important; }
+html.sk-ligero .gx-estelas [filter], html.sk-ligero .sk-estelas [filter] { display: none; }
 
-/* Web principal */
-html.sk-ligero .lx-card { background: var(--lx-vidrio), rgba(14, 12, 32, .7); }
-html.sk-ligero .lx-halo { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 30px 60px -35px rgba(0, 0, 0, .9); }
 
 /* Panel de admin */
 html.sk-ligero .sk-dash .sk-glass,

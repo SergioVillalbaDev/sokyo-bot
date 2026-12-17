@@ -1,99 +1,64 @@
-// Hero de la landing: qué es Sokyo, las dos acciones de quien gestiona un
-// servidor (añadir el bot / abrir el panel de control) y, para los miembros, el
-// enlace a «Mi cuenta». Al lado, capturas reales: el panel de control en el
-// navegador y, delante, «Mi cuenta» en el móvil. Textos vía i18n.
+// Portada: qué es Sokyo en una frase, el botón de añadirlo y, debajo, el panel
+// de verdad en grande (se sale por la derecha en el ordenador) con «Mi cuenta»
+// en el móvil delante. Textos vía i18n (landing.hero).
 import { useTranslation } from 'react-i18next';
-import { Plus, ArrowRight, Zap, CreditCard, Gift, Star, LayoutDashboard, CircleUserRound, MousePointerClick } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { inviteUrl, URL_CUENTA } from '../../lib/landingConfig';
-import { EnlacePanel, Ventana, Movil } from './Marcos';
+import { Movil } from './Marcos';
 import { captura, capturaMovil, ANCHO, ALTO } from './capturas';
 
-const ICONOS_CONFIANZA = [Zap, CreditCard, Gift];
-
-export default function Hero({ onEnterDashboard }) {
-  const { t } = useTranslation();
-  const confianza = t('landing.hero.trust', { returnObjects: true });
-
+// Logo de Discord (para el botón de añadir el bot).
+export function LogoDiscord({ size = 18 }) {
   return (
-    <section id="top" className="relative">
-      <div className="relative mx-auto grid max-w-3xl grid-cols-1 items-center gap-14 px-5 pb-16 pt-10 sm:px-6">
-        <div className="text-center">
-          <a href="#app" style={{ '--i': 0 }} className="lx-etiqueta sk-entra transition-colors hover:border-violet-300/50">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px] shadow-emerald-400" />
-            {t('landing.hero.badge')} <ArrowRight size={13} />
-          </a>
-
-          {/* Titular y subtítulo solo se deslizan (sin transparencia): se ven desde el primer pintado. */}
-          <h1 style={{ '--i': 1 }} className="sk-entra-suave mt-6 font-extrabold leading-[1.04] tracking-tight text-fg text-[clamp(2.1rem,6.6vw,4.1rem)]">
-            <span className="block">{t('landing.hero.titleLine1')}</span>
-            <span className="lx-texto block pb-1">{t('landing.hero.titleLine2')}</span>
-          </h1>
-
-          <p style={{ '--i': 2 }} className="sk-entra-suave mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            {t('landing.hero.subtitle')}
-          </p>
-
-          <div style={{ '--i': 3 }} className="sk-entra mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
-            <a href={inviteUrl} target="_blank" rel="noreferrer" className="lx-btn lx-btn-discord px-7 py-4 text-base">
-              <Plus size={19} /> {t('landing.hero.ctaPrimary')}
-            </a>
-            <EnlacePanel onEnterDashboard={onEnterDashboard} className="lx-btn lx-btn-panel px-7 py-4 text-base">
-              <LayoutDashboard size={19} /> {t('landing.hero.ctaPanel')}
-            </EnlacePanel>
-          </div>
-          <a href={URL_CUENTA} style={{ '--i': 4 }} className="sk-entra group mt-5 inline-flex items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-fg">
-            <CircleUserRound size={16} className="text-fuchsia-300" /> {t('landing.hero.ctaAccount')} <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-          </a>
-
-          <ul style={{ '--i': 5 }} className="sk-entra mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
-            {(Array.isArray(confianza) ? confianza : []).map((txt, i) => {
-              const Icono = ICONOS_CONFIANZA[i] || Star;
-              return <li key={txt} className="flex items-center gap-1.5"><Icono size={15} className="text-violet-300" /> {txt}</li>;
-            })}
-          </ul>
-        </div>
-
-        <Capturas />
-      </div>
-    </section>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z" />
+    </svg>
   );
 }
 
-// El panel de control (captura real) y, delante, «Mi cuenta» en el móvil.
-function Capturas() {
+export default function Hero() {
   const { t, i18n } = useTranslation();
-  const p = t('landing.hero.preview', { returnObjects: true });
   const panel = captura(i18n.language, 'inicio');
 
   return (
-    <div style={{ '--i': 4 }} className="sk-entra relative mx-auto w-full max-w-[680px] pb-12 pr-8 sm:pr-16">
-      {/* Halo: degradado radial (un filtro blur grande cuesta mucho al pintar en el móvil). */}
-      <div className="sk-halo pointer-events-none absolute left-1/2 top-1/2 h-3/4 w-[110%] -translate-x-1/2 -translate-y-1/2" style={{ '--halo': 'rgba(124, 58, 237, .32)' }} />
+    <section id="top" className="overflow-x-clip pb-20 lg:pb-28">
+      <div className="sl-caja pt-12 sm:pt-16 lg:pt-24">
+        <p className="sl-mono sl-gris">{t('landing.hero.kicker')}</p>
+        {/* Sin animación de entrada: el titular es lo primero que se pinta (LCP). */}
+        <h1 className="sl-titular mt-5 max-w-[17ch] text-[clamp(2.6rem,7.2vw,6rem)]">
+          {t('landing.hero.title1')} <span className="sl-marca">{t('landing.hero.titleMark')}</span>{t('landing.hero.title2')}
+        </h1>
 
-      <Ventana url={p.url}>
-        <img
-          src={panel.src} srcSet={panel.srcSet} sizes="(min-width: 768px) 600px, 84vw"
-          width={ANCHO} height={ALTO} alt={p.alt} fetchPriority="high" decoding="async" className="lx-captura"
-        />
-      </Ventana>
-
-      <Movil imagen={capturaMovil(i18n.language, 'cuenta')} sizes="(min-width: 1024px) 190px, 28vw" alt={p.altPhone} cargar="eager" className="absolute -bottom-1 right-0 w-[29%] max-w-[190px]" />
-
-      {/* Avisos flotantes */}
-      <div style={{ '--retraso': '1s', '--flota': '-8px' }} className="sk-flota lx-card absolute -top-6 right-14 hidden items-center gap-2 rounded-2xl px-3 py-2 sm:flex" aria-hidden="true">
-        <span className="lx-orbe h-8 w-8 rounded-xl" style={{ '--orbe': '#34d399' }}><Star size={15} /></span>
-        <div>
-          <p className="text-[11px] font-bold text-fg">{p.chip1Title}</p>
-          <p className="text-[10px] text-amber-300">★★★★★</p>
+        <div className="mt-8 grid gap-8 lg:mt-12 lg:grid-cols-12 lg:items-end">
+          <p className="sl-texto max-w-[36rem] text-[17px] sm:text-lg lg:col-span-6">{t('landing.hero.subtitle')}</p>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+              <a href={inviteUrl} target="_blank" rel="noreferrer" className="sl-btn"><LogoDiscord /> {t('landing.hero.cta')}</a>
+              <a href="#panel" className="sl-enlace inline-flex items-center gap-1.5 text-[15px] font-medium">{t('landing.hero.see')} <ArrowDown size={15} /></a>
+            </div>
+            <p className="sl-mono sl-gris mt-4">{t('landing.hero.note')}</p>
+          </div>
         </div>
       </div>
-      <div style={{ '--retraso': '1.3s', '--flota': '8px' }} className="sk-flota lx-card absolute -left-2 bottom-3 hidden items-center gap-2 rounded-2xl px-3 py-2 sm:flex " aria-hidden="true">
-        <span className="lx-orbe h-8 w-8 rounded-xl" style={{ '--orbe': '#a855f7' }}><MousePointerClick size={15} /></span>
-        <div>
-          <p className="font-mono text-[11px] font-bold text-fg">{p.chip2Title}</p>
-          <p className="text-[10px] text-muted">{p.chip2Sub}</p>
-        </div>
+
+      <div className="sl-caja relative mt-14 lg:mt-20">
+        <figure className="relative pb-0 sm:ml-[12%] lg:-mr-[10%] lg:ml-[16%]">
+          <div className="sl-figura">
+            <img src={panel.src} srcSet={panel.srcSet} sizes="(min-width: 1024px) 1100px, (min-width: 640px) 80vw, 92vw"
+              width={ANCHO} height={ALTO} alt={t('landing.hero.alt')} fetchPriority="high" decoding="async" />
+          </div>
+          <figcaption className="sl-mono sl-pie-foto">{t('landing.hero.caption')}</figcaption>
+        </figure>
+        <Movil imagen={capturaMovil(i18n.language, 'cuenta')} sizes="(min-width: 1024px) 220px, 26vw" alt={t('landing.hero.altPhone')}
+          className="absolute bottom-10 left-5 hidden w-[24%] max-w-[230px] sm:left-8 sm:block lg:left-12" />
       </div>
-    </div>
+
+      <div className="sl-caja mt-10 sm:mt-14">
+        <p className="text-[15px]">
+          <span className="sl-gris">{t('landing.hero.member')}</span>{' '}
+          <a href={URL_CUENTA} className="sl-enlace whitespace-nowrap font-medium">{t('landing.hero.memberCta')} <ArrowRight size={14} className="inline align-[-2px]" /></a>
+        </p>
+      </div>
+    </section>
   );
 }

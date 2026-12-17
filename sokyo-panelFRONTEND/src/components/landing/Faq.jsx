@@ -1,8 +1,8 @@
-// Preguntas frecuentes — resuelve las objeciones típicas antes del CTA final
-// (¿sé programar?, ¿cómo entran mis miembros?, ¿gratis?, ¿y si cancelo?). Acordeón de cristal.
+// Preguntas: título a la izquierda y acordeón con filetes a la derecha.
+// Textos vía i18n (landing.faq).
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 export default function Faq() {
   const { t } = useTranslation();
@@ -11,35 +11,33 @@ export default function Faq() {
   const [abierto, setAbierto] = useState(0);
 
   return (
-    <section id="faq" className="lx-diferido relative mx-auto max-w-3xl px-5 py-24 sm:px-6">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-4xl font-extrabold tracking-tight text-fg sm:text-5xl">
-          {t('landing.faq.title')} <span className="lx-texto">{t('landing.faq.titleHighlight')}</span>
-        </h2>
-        <p className="mt-4 text-lg text-muted">{t('landing.faq.subtitle')}</p>
-      </div>
-
-      <div className="mt-12 flex flex-col gap-3">
-        {lista.map((item, i) => {
-          const open = abierto === i;
-          return (
-            <div key={item.q} className={`lx-card overflow-hidden rounded-2xl transition-shadow ${open ? 'lx-halo' : ''}`}>
-              <button
-                onClick={() => setAbierto(open ? -1 : i)}
-                aria-expanded={open}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
-              >
-                <span className="text-sm font-semibold text-fg sm:text-base">{item.q}</span>
-                <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180 text-violet-300' : ''}`} />
-              </button>
-              <div className={`sk-plegable ${open ? 'sk-abierto' : ''}`} aria-hidden={!open}>
-                <div>
-                  <p className="px-5 pb-5 text-sm leading-relaxed text-muted">{item.a}</p>
+    <section id="faq" className="sl-diferido sl-seccion sl-filete">
+      <div className="sl-caja grid gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <p className="sl-indice sl-mono"><b>05</b> {t('landing.faq.eyebrow')}</p>
+          <h2 className="sl-titular mt-5 text-[clamp(2.1rem,4.4vw,3.4rem)]">{t('landing.faq.title')}</h2>
+          <p className="sl-texto mt-5 max-w-sm">
+            {t('landing.faq.subtitle')} <a href="mailto:soporte@sokyo.studio" className="sl-enlace text-[var(--tinta)]">soporte@sokyo.studio</a>
+          </p>
+        </div>
+        <ul className="sl-lista lg:col-span-7 lg:col-start-6">
+          {lista.map((item, i) => {
+            const open = abierto === i;
+            return (
+              <li key={item.q}>
+                <button type="button" onClick={() => setAbierto(open ? -1 : i)} aria-expanded={open} className="sl-pregunta">
+                  <span>{item.q}</span>
+                  <Plus size={20} strokeWidth={1.75} className="sl-mas" />
+                </button>
+                <div className={`sk-plegable ${open ? 'sk-abierto' : ''}`} inert={!open}>
+                  <div>
+                    <p className="sl-texto max-w-2xl pb-6 text-[15px]">{item.a}</p>
+                  </div>
                 </div>
-              </div>
-            </div>
-          );
-        })}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

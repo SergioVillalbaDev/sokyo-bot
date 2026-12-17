@@ -29,7 +29,13 @@ todas tengan 8 o más.
 Cada despliegue sube la versión y deja en `utils/novedades.js` TODO lo que cambió (claro, sin
 tecnicismos): así el aviso «Bot actualizado» le llega al servidor y por privado con el detalle.
 
-## Dónde lo dejamos (17-12-2026, versión 2.7.20)
+## Dónde lo dejamos (17-12-2026, versión 2.7.21)
+**Landing rehecha para que no parezca hecha por una IA (2.7.21):** dirección «papel y tinta» (fondo claro cálido, tinta,
+azul hielo del logo como único color, Bricolage Grotesque en titulares, retícula asimétrica, listas con filetes en vez de
+tarjetas). 7 partes: portada con el panel real → vídeos del panel → lo que te quita de encima + índice del menú → juegos
+(banda oscura) → precios → preguntas → añadirlo. Fuera: degradados, cristal, contadores inventados, comparativa, pasos,
+seguridad y app como secciones sueltas. Carta de muestra con Sokyo (mascota propia) en vez de Gojo. Diagnóstico, dirección y
+capturas antes/después en `docs/agentes/landing.md` y `capturas/landing-*.png`. JS de la portada 132 → 119 KB (gzip).
 **Pulido de la landing (2.7.20) hecho:** sección «Juegos» (`components/landing/Juegos.jsx`, tras «Funciones») con combates, cartas, mascotas y casa
 como mensajes de Discord con el texto y botones reales y las imágenes que dibuja el propio bot (`scripts/landing/generarJuegos.js` → webp en
 `public/juegos/`, 15-35 KB cada una); 4 vídeos nuevos en el recorrido del panel (Reportes, Sugerencias, Encuestas, Confesiones; `grabarVideo.js`).

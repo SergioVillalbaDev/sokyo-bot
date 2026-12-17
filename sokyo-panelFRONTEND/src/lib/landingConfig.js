@@ -9,12 +9,6 @@ export const inviteUrl = 'https://discord.com/oauth2/authorize?client_id=1512125
 // «Mi cuenta» de cada miembro (main.jsx la abre en /cuenta).
 export const URL_CUENTA = '/cuenta';
 
-// Color de cada cifra, en el mismo orden que landing.stats.
-export const statsAccent = ['#b4d8fc', '#c4b5fd', '#f0abfc', '#f9a8d4'];
-
-// Colores de las barras de prioridad del tile grande de Features (por orden).
-export const prioridadBar = ['bg-red-400', 'bg-amber-400', 'bg-brand', 'bg-emerald-400'];
-
 // Redes sociales del pie de página. Solo se muestran las que tengan enlace:
 // añade aquí { icono: 'discord' | 'email' | 'x', href: 'https://…', label: '…' }.
 export const redes = [];
