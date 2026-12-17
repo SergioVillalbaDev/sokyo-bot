@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.13': [
+        { es: '📈 `/nivel` dice tu nivel, la XP que te falta y tu puesto también en texto, y cómo se gana la XP (hablando y en voz).', en: '📈 `/level` also shows your level, the XP you need and your rank as text, and how XP is earned (chatting and voice).' },
+        { es: '🤝 `/referidos` aclara que los días de Pro van al servidor que elijas, y `/ayuda` nombra el botón «🏠 Abrir mi menú».', en: '🤝 `/referrals` makes clear the Pro days go to the server you pick, and `/help` names the «🏠 Open my menu» button.' },
+        { tab: 'com-bromas', es: '🃏 Al salirte de las bromas se explica mejor qué pasa con las que ya gastaste. La mascota del servidor se llama siempre «guardiana».', en: '🃏 Opting out of pranks explains better what happens to the ones you already pulled. The server pet is always called the «guardian».' },
+    ],
     '2.7.12': [
         { tab: 'com-compis', es: '⚔️ **Combates sin atascos**: si ya estás en un combate, el aviso trae «⚔️ Ir al combate» y «🏳️ Abandonar». La torre explica en una frase cómo va, y tu perfil de combate vacío te lleva a «Practicar» o «Subir la torre».', en: '⚔️ **No more stuck battles**: if you’re already in one, the notice has «⚔️ Go to the battle» and «🏳️ Leave it». The tower explains itself in one line, and an empty battle profile takes you to «Practice» or «Climb the tower».' },
         { tab: 'com-compis', es: '🎴 **Mazo con un clic**: `/jugar combate mazo` enseña un desplegable con tus cartas; ya no hay que escribir nombres.', en: '🎴 **Deck in one click**: `/games fight deck` shows a menu with your cards; no more typing names.' },

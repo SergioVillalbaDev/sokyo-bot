@@ -31,7 +31,8 @@ module.exports = {
                 nombre: member ? member.displayName : target.username,
                 nivel, rank, xpActual: actual, xpNecesaria: necesaria,
             });
-            if (adjunto) return message.reply({ files: [adjunto], components: filaTarjeta(cfg, target, message) });
+            // 3A: una línea de texto con lo esencial (por si la imagen no carga) y qué es la XP.
+            if (adjunto) return message.reply({ content: t(cfg, `📈 **Nivel ${nivel}** · ${actual}/${necesaria} XP para el siguiente · puesto #${rank}\n-# La XP se gana hablando en el servidor y en canales de voz.`, `📈 **Level ${nivel}** · ${actual}/${necesaria} XP to the next · rank #${rank}\n-# XP is earned by chatting in the server and in voice channels.`), files: [adjunto], components: filaTarjeta(cfg, target, message), allowedMentions: { parse: [] } });
         }
 
         // Respaldo en embed.

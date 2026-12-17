@@ -10,7 +10,7 @@ const X = require('./mascotaExtras.js');
 const { t } = require('./i18n.js');
 
 const nombreArt = (a, idioma) => (a ? `${a.emoji || ''} ${t(idioma, a.es, a.en)}`.trim() : '?');
-const sinMascota = (idioma) => ({ error: t(idioma, 'Todavía no hay mascota (o sigue en el huevo).', 'There’s no pet yet (or it’s still an egg).') });
+const sinMascota = (idioma) => ({ error: t(idioma, 'Todavía no hay guardiana del servidor (o sigue en el huevo).', 'There’s no server guardian yet (or it’s still an egg).') });
 
 // Apunta un recuerdo en el diario (se guardan los últimos MAX_DIARIO).
 async function recordar(guildId, tipo, datos = {}) {

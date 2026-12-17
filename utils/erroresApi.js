@@ -408,6 +408,7 @@ const EN = {
     'Elige un canal donde publicarlo': 'Pick a channel to post it in',
     'Espera un par de segundos': 'Wait a couple of seconds',
     'Todavía no hay mascota': 'There’s no pet yet',
+    'Todavía no hay guardiana del servidor': 'There’s no server guardian yet',
     // CAL-0109: eventos de Discord (utils/eventosDiscord.js) y avisos de directos (utils/directos.js)
     'Elige un canal de escenario para el evento de Discord': 'Pick a stage channel for the Discord event',
     'Elige un canal de voz para el evento de Discord': 'Pick a voice channel for the Discord event',

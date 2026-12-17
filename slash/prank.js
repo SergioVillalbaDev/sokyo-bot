@@ -62,7 +62,7 @@ module.exports = {
             const activa = await bromas.salir(interaction.guildId, interaction.user.id, sub === 'optout');
             if (activa) await bromas.finalizar(client, activa);
             return privado(sub === 'optout'
-                ? t(idioma, '👋 Ya no juegas a las bromas: nadie podrá gastártelas (ni tú a los demás). Las que ya gastaste aún te las pueden devolver mientras duren. Para volver: `/comunidad broma volver`.', '👋 You’re out of pranks: nobody can prank you (and you can’t prank others). Pranks you already pulled can still be paid back while they last. To come back: `/community prank rejoin`.')
+                ? t(idioma, '👋 Ya no juegas a las bromas: nadie podrá gastártelas (ni tú a los demás). Ojo: las bromas que tú gastaste antes de salir aún te las pueden devolver mientras duren. Para volver: `/comunidad broma volver`.', '👋 You’re out of pranks: nobody can prank you (and you can’t prank others). Note: pranks you pulled before leaving can still be paid back to you while they last. To come back: `/community prank rejoin`.')
                 : t(idioma, '🃏 ¡Vuelves a jugar a las bromas!', '🃏 You’re back in the prank game!'));
         }
         const tipo = { nickname: 'apodo', clown: 'payaso', reaction: 'reaccion', parrot: 'loro' }[sub];

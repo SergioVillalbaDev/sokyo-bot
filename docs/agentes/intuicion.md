@@ -113,3 +113,27 @@
 - Otros 20 `Vacio` del panel aún sin botón de empezar (añadir `accion` donde tenga sentido).
 - Botones de muestra en vistas previas («Sancionar», «Reportar mensaje») y «Subir» en canales/copia siguen saliendo en el probador.
 - IA: NO tocar (apagada por decisión del dueño).
+
+## Vuelta 3A (bot en Discord, 2.7.12-2.7.13)
+**Hecho:**
+- Combates: «Ya estás en un combate» trae «⚔️ Ir al combate» + «🏳️ Abandonar» (torre, práctica, retos); la torre se explica en una
+  frase; 🏳️ con texto «Rendirse»; perfil de combate siempre con rango/victorias en texto y, si está vacío, «Practicar»/«Subir la
+  torre»; `/jugar combate mazo` con desplegable de tus cartas (`cbt_mz:<userId>`). Simulador: prueba de abandonar la torre a medias.
+- Granja: frase «qué es y qué hacer», botón «Empezar a producir» / «Recoger» (sin «Recoger 🪙 0»), 🔄/❔ con texto.
+- Guardería en 3 pasos; el menú y el desbloqueo (`utils/progreso.js`, `nivel10`) piden DOS mascotas de nivel 10 (como ella).
+- Premios tapados con «👆 toca para ver» (`tapado()` en `utils/i18n.js`); probabilidades de cofres en 3 líneas + «📋 Ver todo» (`cof_prob`).
+- Cartas: «No tienes esa carta» / «No encuentro esa carta» con la salida; mercado vacío explica cómo vender.
+- Pase → «Pase del mes» con qué da subir y XP que falta; «Leyenda del pase»; perfil explica cada cifra; ⚡ y ✨ brillante explicados;
+  «Va contigo» en vez de «Equipado»; «vuelta del casino» explicada.
+- Casino: botón «🧵 Ir a la partida» en partidas en hilo; «⭐ FÁCIL» en el desplegable; `/casino pausa` → `/casino descanso` (solo el nombre en español).
+- Música: sin nada sonando, todos dicen «empieza con `/play`». Bromas: la apagada dice cuáles hay; «salir» explicado.
+- `/premium` avisa a miembros de que es para administradores; `/cuenta` con título; `/nivel` con una línea de texto y qué es la XP;
+  `/referidos` aclara que los días de Pro van al servidor que elijas; `/ayuda` nombra el botón «🏠 Abrir mi menú»; «guardiana del servidor».
+- `/actividad`: NO se borra. Es la herramienta del equipo (mensajes/voz/invitaciones de un miembro), no la «Actividad de Discord»
+  retirada; ahora solo la ve quien puede moderar (`permisos: ModerateMembers`).
+
+**Pendiente:**
+- Menciones clicables: ya existían (`utils/menciones.js`); falta comprobar en Discord real que salen en azul en todos los mensajes.
+- «…» al principio de algunas respuestas (deferReply) en la transcripción: revisar si es del simulador o real.
+- Nombres mezclados en inglés (/Translate, /account-panel, /quicksetup…) y el mismo icono ⚪ para cosas distintas en `/ayuda`.
+- Directos, contadores, sorteos y reportes/solicitudes en Discord: sin quejas del novato; su parte de panel va en el paquete B.
