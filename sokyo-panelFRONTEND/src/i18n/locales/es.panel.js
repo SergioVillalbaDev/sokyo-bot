@@ -125,6 +125,7 @@ export default {
       },
     },
     nav: {
+      subs: { conocerse: 'Conocerse', juntos: 'Jugar juntos', competir: 'Competir' },
       verTodas: 'Ver todas las secciones ({{n}} más)', verBasicas: 'Ver solo lo básico',
       groups: { tickets: 'Tickets', moderacion: 'Moderación', entrada: 'Llegada de miembros', roles: 'Roles', participacion: 'Participación', comunidad: 'Comunidad', diversion: 'Juegos y economía', crecimiento: 'Crecimiento', musica: 'Música y voz', mensajes: 'Mensajes y anuncios', datos: 'Estadísticas y registros', config: 'Servidor y ajustes', propietario: 'Propietario', cuenta: 'Plan', logs: 'Registro', voz: 'Voz' },
       sections: { diario: 'Día a día', comunidad: 'Tu comunidad', admin: 'Administración' },
@@ -2639,6 +2640,7 @@ export default {
         role: 'Rol a mencionar',
         message: 'Mensaje de directo', messageVideo: 'Mensaje de vídeo nuevo (YouTube)', messageHint: 'Puedes usar {streamer}, {title}, {url} y {platform}.',
         shorts: 'Avisar también de los Shorts de YouTube',
+        eligeTipo: 'Vas a añadir un canal de {{tipo}}. Escribe abajo su nombre o enlace y pulsa Añadir.',
         sourcesTitle: 'Canales que sigues ({{n}}/{{max}})', add: 'Añadir', adding: 'Buscando…', placeholderTwitch: 'Nombre o enlace del canal (p. ej. ibai)', placeholderYoutube: 'Enlace, @usuario o ID del canal',
         live: 'En directo', offline: 'Desconectado', lastAlert: 'Último aviso: {{fecha}}', neverAlerted: 'Aún sin avisos',
         scheduled: '{{n}} directo(s) programado(s) a la espera', error: 'Error: {{e}}',
@@ -2664,6 +2666,8 @@ export default {
     sorteos_v: {
       plantillas: 'Empieza con una plantilla',
       plantillasAyuda: 'Rellena todo de golpe. Cambia lo que quieras y mira abajo cómo quedará en Discord.',
+      plAplicada_one: 'Plantilla «{{nombre}}» aplicada: acaba en {{count}} día. Cambia lo que quieras y pulsa Crear.',
+      plAplicada_other: 'Plantilla «{{nombre}}» aplicada: acaba en {{count}} días. Cambia lo que quieras y pulsa Crear.',
       pl: {
         nitro: { boton: 'Nitro', nombre: 'Sorteo de Nitro', premio: 'Discord Nitro (1 mes)' },
         vip: { boton: 'Rol VIP', nombre: 'Rol VIP por una semana', premio: 'Rol VIP durante 7 días' },
@@ -3082,6 +3086,7 @@ export default {
       noRecentSub: 'Aquí verás las bromas que vayan haciendo, de la más nueva a la más antigua.',
     },
     mascota_v: {
+      noCarersBtn: 'Ver cómo se cuida',
       tabs: { estado: 'Estado', aspecto: 'Aspecto', combate: 'Combate', diario: 'Diario', ajustes: 'Ajustes' },
       energy: 'Energía',
       pers: {
@@ -3173,6 +3178,7 @@ export default {
       reset: 'Empezar de cero',
     },
     liga_v: {
+      vacioAjustes: 'Ir a los ajustes de la liga', vacioEncender: 'Encender la liga',
       comoTitulo: 'Cómo funciona la Liga', comoVer: 'Ver',
       como1: 'Activa la Liga abajo, en «Ajustes de la Liga». Es gratis y los puntos cuentan desde ese momento.',
       como2: 'Sumáis puntos de tres formas: +{{v}} por cada voto en top.gg, 1 punto cada {{o}} de oro con /comunidad liga impulsar y +{{w}} por cada combate que gane la mascota.',
@@ -3196,6 +3202,7 @@ export default {
       fights: 'Combates diarios', fightsHint: 'La mascota lucha cada día contra otra de fuerza parecida.',
     },
     casino_v: {
+      prevTitle: 'Así lo ve el miembro', prevHint: 'El mensaje del casino con los juegos que tienes encendidos. Al elegir uno en el desplegable, se abre la partida.', prevEmbed: '🎰 Casino', prevNone: 'No hay ningún juego encendido.', prevFooter: 'Apuestas de 🪙 {{min}} a 🪙 {{max}} · juega con calma', prevMenu: 'Elige un juego…',
       howTitle: 'Cómo se juega',
       how: {
         p1: 'Consigue oro: /diario cada día, votando por el bot, hablando… (y una tirada gratis al día con /casino diaria).',
@@ -3554,6 +3561,7 @@ export default {
       published: '✅ ¡Listo! Los colores ya están en Discord.', saveFirst: 'No se ha podido guardar antes de publicar. Prueba otra vez.',
     },
     tienda_v: {
+      prevSample: '*(Ejemplo: así saldrían dos productos. Añade los tuyos arriba.)*', sample1: 'Color rosa', sample2: 'VIP 7 días',
       proHint: 'El plan Free tiene 3 productos. Con Pro, hasta 25: colores, títulos, VIP por días…',
       intro: 'Pon a la venta roles cosméticos (un color, un título, un canal VIP…). Tus miembros los compran con el oro que ganan jugando: /tienda en Discord o «Mi cuenta» en la web. Así el oro tiene un uso que se ve en todo el servidor.',
       title: 'Tienda del servidor', products: 'Productos', add: 'Añadir producto',
@@ -3630,6 +3638,8 @@ export default {
       save: 'Guardar', create: 'Crear y publicar', cancel: 'Cancelar', saved: 'Guardado y publicado',
     },
     contadores_v: {
+      tipicosSinHueco: 'No caben los 3: has llegado al máximo de contadores. Borra alguno si quieres los que faltan.', tipicosFallo: 'No se pudieron crear todos. Revisa la lista y prueba otra vez.',
+      tipicosTitle: 'Plantilla: los 3 contadores más usados', tipicosSub: 'Crea «Miembros», «En voz» y «Boosts» arriba del todo, de un clic. Luego cambias el texto de cada uno.', tipicosBtn: 'Crear los 3',
       prevLabel: 'Así se verá el nombre del canal (con un ejemplo)',
       intro: 'Canales de voz cerrados (se ven, pero no se entra) arriba del todo, con una cifra en el nombre que el bot pone al día: «👥 Miembros: 1.234».',
       limit: 'Discord solo deja cambiar el nombre de un canal 2 veces cada 10 minutos, así que las cifras se actualizan cada 10 minutos.',

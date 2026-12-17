@@ -241,7 +241,7 @@ export default function MascotaView({ dash }) {
               <span className="text-sm text-fg">{t('dashboard.mascota_v.carerOfMonth', { n: m.cuidador.nombre })}</span>
             </div>
           )}
-          {datos.cuidadores.length === 0 ? <Vacio icono={Heart} titulo={t('dashboard.mascota_v.noCarers')} sub={t('dashboard.mascota_v.noCarersSub')} /> : (
+          {datos.cuidadores.length === 0 ? <Vacio icono={Heart} titulo={t('dashboard.mascota_v.noCarers')} sub={t('dashboard.mascota_v.noCarersSub')} accion={{ texto: t('dashboard.mascota_v.noCarersBtn'), onClick: () => irA('mascota-como') }} /> : (
             <ul className="mt-4 space-y-2">
               {datos.cuidadores.map((p, i) => (
                 <li key={p.id} className="flex items-center gap-3">

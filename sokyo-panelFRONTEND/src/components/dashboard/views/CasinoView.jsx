@@ -13,6 +13,7 @@ import { useModulo } from '../../../hooks/useModulo';
 import { SIMBOLOS, JUEGOS, RAREZAS, COMPANEROS, COFRES, PIEDAD, VUELTA_MAX } from '../../../lib/casino';
 import { svgMascota, spriteCompanero } from '../../../lib/mascota';
 import { API_URL } from '../../../lib/api';
+import VistaDiscord from '../VistaDiscord';
 
 const EMOJI_JUEGO = { tragaperras: '🎰', ruleta: '🎡', blackjack: '🃏', crash: '🚀', minas: '💣', moneda: '🪙', hilo: '🔼', rasca: '🎟️', duelo: '⚔️', carrera: '🏇', plinko: '🔻', rueda: '🎡', loteria: '🎫', dados: '🎲', baccarat: '🂠', bingo: '🎱', poker: '♠️' };
 const ORDEN_R = ['comun', 'rara', 'epica', 'legendaria', 'mitica', 'divina'];
@@ -211,6 +212,22 @@ export default function CasinoView({ dash }) {
           <span className="text-xs text-muted">{form.canalId ? t('dashboard.casino_v.postGuideHint') : t('dashboard.casino_v.postGuideNeed')}</span>
         </div>
         {guia && <div className="mt-3"><Aviso tipo={guia.tipo}>{guia.texto}</Aviso></div>}
+      </div>
+
+      {/* Qué ve el miembro (B6): el lobby con los juegos que hay encendidos ahora mismo */}
+      <div data-help="casino-previa" className={tarjeta}>
+        <CabeceraTarjeta icono={Dices} titulo={t('dashboard.casino_v.prevTitle')} />
+        <p className="mt-1 text-xs text-muted">{t('dashboard.casino_v.prevHint')}</p>
+        <div className="mt-3">
+          <VistaDiscord
+            embed={{
+              titulo: t('dashboard.casino_v.prevEmbed'), color: '#c9a227',
+              descripcion: JUEGOS.filter((j) => juegos[j] !== false).map((j) => `${EMOJI_JUEGO[j]} **${t(`dashboard.casino_v.juegos.${j}.n`)}**`).join('  ·  ') || t('dashboard.casino_v.prevNone'),
+              pie: t('dashboard.casino_v.prevFooter', { min: form.apuestaMin ?? 10, max: form.apuestaMax ?? 5000 }),
+            }}
+            menu={{ placeholder: t('dashboard.casino_v.prevMenu') }}
+          />
+        </div>
       </div>
 
       <Plegable id="casino-stats" emoji="📊" titulo={t('dashboard.plegable.casinoStats')} sub={t('dashboard.plegable.casinoStatsSub')}>

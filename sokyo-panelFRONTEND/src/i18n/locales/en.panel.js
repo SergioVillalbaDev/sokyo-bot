@@ -125,6 +125,7 @@ export default {
       },
     },
     nav: {
+      subs: { conocerse: 'Get to know each other', juntos: 'Play together', competir: 'Compete' },
       verTodas: 'Show all sections ({{n}} more)', verBasicas: 'Show only the basics',
       groups: { tickets: 'Tickets', moderacion: 'Moderation', entrada: 'New members', roles: 'Roles', participacion: 'Participation', comunidad: 'Community', diversion: 'Games & economy', crecimiento: 'Growth', musica: 'Music & voice', mensajes: 'Messages & announcements', datos: 'Stats & logs', config: 'Server & settings', propietario: 'Owner', cuenta: 'Plan', logs: 'Log', voz: 'Voice' },
       sections: { diario: 'Day to day', comunidad: 'Your community', admin: 'Administration' },
@@ -2633,6 +2634,7 @@ export default {
         role: 'Role to ping',
         message: 'Live message', messageVideo: 'New video message (YouTube)', messageHint: 'You can use {streamer}, {title}, {url} and {platform}.',
         shorts: 'Also post YouTube Shorts',
+        eligeTipo: 'You are adding a {{tipo}} channel. Type its name or link below and press Add.',
         sourcesTitle: 'Channels you follow ({{n}}/{{max}})', add: 'Add', adding: 'Looking it up…', placeholderTwitch: 'Channel name or link (e.g. ibai)', placeholderYoutube: 'Channel link, @handle or ID',
         live: 'Live', offline: 'Offline', lastAlert: 'Last alert: {{fecha}}', neverAlerted: 'No alerts yet',
         scheduled: '{{n}} scheduled stream(s) waiting', error: 'Error: {{e}}',
@@ -2658,6 +2660,8 @@ export default {
     sorteos_v: {
       plantillas: 'Start from a template',
       plantillasAyuda: 'It fills everything in at once. Change what you like and see below how it will look in Discord.',
+      plAplicada_one: 'Template "{{nombre}}" applied: ends in {{count}} day. Change anything you like and press Create.',
+      plAplicada_other: 'Template "{{nombre}}" applied: ends in {{count}} days. Change anything you like and press Create.',
       pl: {
         nitro: { boton: 'Nitro', nombre: 'Nitro giveaway', premio: 'Discord Nitro (1 month)' },
         vip: { boton: 'VIP role', nombre: 'VIP role for a week', premio: 'VIP role for 7 days' },
@@ -3076,6 +3080,7 @@ export default {
       noRecentSub: 'You\'ll see the pranks as they happen, newest first.',
     },
     mascota_v: {
+      noCarersBtn: 'See how to care for it',
       tabs: { estado: 'Status', aspecto: 'Look', combate: 'Battle', diario: 'Diary', ajustes: 'Settings' },
       energy: 'Energy',
       pers: {
@@ -3167,6 +3172,7 @@ export default {
       reset: 'Start over',
     },
     liga_v: {
+      vacioAjustes: 'Go to the league settings', vacioEncender: 'Switch the league on',
       comoTitulo: 'How the League works', comoVer: 'Show',
       como1: 'Turn on the League below, in «League settings». It’s free and points count from that moment.',
       como2: 'You earn points three ways: +{{v}} per top.gg vote, 1 point per {{o}} gold with /comunidad liga impulsar and +{{w}} for each fight your pet wins.',
@@ -3190,6 +3196,7 @@ export default {
       fights: 'Daily battles', fightsHint: 'The pet fights another one of similar strength every day.',
     },
     casino_v: {
+      prevTitle: 'What members see', prevHint: 'The casino message with the games you have switched on. Picking one in the menu opens the game.', prevEmbed: '🎰 Casino', prevNone: 'No game is switched on.', prevFooter: 'Bets from 🪙 {{min}} to 🪙 {{max}} · play responsibly', prevMenu: 'Pick a game…',
       howTitle: 'How to play',
       how: {
         p1: 'Get gold: /daily every day, voting for the bot, chatting… (plus a free spin a day with /casino daily).',
@@ -3548,6 +3555,7 @@ export default {
       published: '✅ Done! The colours are now in Discord.', saveFirst: 'Couldn’t save before publishing. Try again.',
     },
     tienda_v: {
+      prevSample: '*(Example: this is how two products would look. Add yours above.)*', sample1: 'Pink colour', sample2: 'VIP 7 days',
       proHint: 'The Free plan has 3 products. With Pro, up to 25: colours, titles, VIP for days…',
       intro: 'Put cosmetic roles up for sale (a colour, a title, a VIP channel…). Your members buy them with the gold they earn by playing: /shop on Discord or “My account” on the web. That gives gold a use the whole server can see.',
       title: 'Server shop', products: 'Products', add: 'Add product',
@@ -3624,6 +3632,8 @@ export default {
       save: 'Save', create: 'Create and post', cancel: 'Cancel', saved: 'Saved and posted',
     },
     contadores_v: {
+      tipicosSinHueco: 'The 3 do not fit: you reached the maximum number of counters. Delete one if you want the missing ones.', tipicosFallo: 'Not all of them could be created. Check the list and try again.',
+      tipicosTitle: 'Template: the 3 most used counters', tipicosSub: 'Creates "Members", "In voice" and "Boosts" at the top, in one click. You can change each text afterwards.', tipicosBtn: 'Create the 3',
       prevLabel: 'How the channel name will look (with an example)',
       intro: 'Locked voice channels (visible, but nobody can join) at the top, with a number in the name that the bot keeps up to date: “👥 Members: 1,234”.',
       limit: 'Discord only lets a channel be renamed twice every 10 minutes, so the numbers update every 10 minutes.',

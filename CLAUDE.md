@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.13.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.15.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -68,6 +68,8 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
   # + rs.initiate (conjunto de réplicas de un nodo)
   node scripts/simulador/simular.js
   ```
+- Pruebas por API de «Crear mensaje», auto-respuestas y copias: `DEMO_PUERTO=3150 node scripts/simulador/crearMensaje.js` (contra la demo
+  `scripts/demo-panel/demo.js`). Vídeos de la landing: `scripts/demo-panel/grabarVideo.js <id>` (ffmpeg; mp4+webm+póster).
 - Seguridad de la API: `utils/areasRutas.js` (tabla de áreas por ruta) y `test/areasRutas.test.js` vigilan las rutas nuevas.
 - Prueba real: `api/server.js` con cliente de Discord simulado + Mongo en Docker y Playwright (instalado) en móvil y escritorio.
 

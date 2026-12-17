@@ -3,7 +3,7 @@
 // menú del panel. Textos vía i18n (landing.tour); vídeos en public/videos.
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, Ticket, ShieldCheck, TrendingUp, BarChart3, Search, Check, MapPin, Crown, Sparkles, Gift, FolderTree, CircleUserRound } from 'lucide-react';
+import { LayoutDashboard, Ticket, ShieldCheck, TrendingUp, BarChart3, Search, Check, MapPin, Crown, Sparkles, Gift, FolderTree, CircleUserRound, ClipboardCheck } from 'lucide-react';
 import Revelar from './Revelar';
 import { EnlacePanel, Ventana } from './Marcos';
 import VideoDemo from '../VideoDemo';
@@ -16,6 +16,7 @@ const PESTANAS = [
   { id: 'bienvenidas', video: 'bienvenidas', ruta: '#dashboard/prod-bienvenidas', Icono: Sparkles, color: '#34d399' },
   { id: 'niveles', video: 'niveles', ruta: '#dashboard/config-niveles', Icono: TrendingUp, color: '#a855f7' },
   { id: 'sorteos', video: 'sorteos', ruta: '#dashboard/com-sorteos', Icono: Gift, color: '#f472b6' },
+  { id: 'solicitudes', video: 'solicitudes', ruta: '#dashboard/com-solicitudes', Icono: ClipboardCheck, color: '#8b5cf6' },
   { id: 'canales', video: 'canales', ruta: '#dashboard/config-canales', Icono: FolderTree, color: '#94a3b8' },
   { id: 'micuenta', video: 'micuenta', ruta: '#dashboard/com-micuenta', Icono: CircleUserRound, color: '#d946ef' },
   { id: 'analitica', video: 'analitica', ruta: '#dashboard/datos-analitica', Icono: BarChart3, color: '#818cf8', pro: true },

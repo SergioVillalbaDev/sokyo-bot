@@ -2,7 +2,7 @@
 // ("Día a día", "Tu comunidad", "Administración"). Arriba, el servidor que se
 // gestiona y un buscador de funciones; dentro de cada grupo, sus secciones con
 // el estado del módulo (encendido/apagado) y un candado si es de pago.
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Home, LayoutDashboard, LayoutGrid, LogOut, Crown, X, Search, Smartphone, Star, Eye, EyeOff } from 'lucide-react';
@@ -281,13 +281,16 @@ export default function Sidebar({
                               transition={{ duration: 0.18 }} className="overflow-hidden"
                             >
                               <div className="mb-1.5 ml-[26px] mt-0.5 flex flex-col gap-0.5 border-l border-line pl-2.5">
-                                {g.items.map((item) => {
+                                {g.items.map((item, ix) => {
                                   const act = tabMenu === item.tab;
                                   const bloqueado = bloqueadoPorPlan(item, esPremium, esOwner);
                                   const estado = Object.prototype.hasOwnProperty.call(moduleStatus, item.tab) ? moduleStatus[item.tab] : undefined;
                                   const favorito = favoritos.includes(item.tab);
+                                  const cabecera = item.sub && item.sub !== g.items[ix - 1]?.sub;
                                   return (
-                                    <div key={item.tab} className="group relative flex">
+                                    <Fragment key={item.tab}>
+                                    {cabecera && <p className="mt-1.5 px-2.5 text-[10px] font-bold uppercase tracking-wider text-muted/70">{t(`dashboard.nav.subs.${item.sub}`)}</p>}
+                                    <div className="group relative flex">
                                     <button
                                       onClick={() => (bloqueado ? onRequestUpgrade?.(item.tab) : irA(item.tab))}
                                       aria-current={act ? 'page' : undefined}
@@ -322,6 +325,7 @@ export default function Sidebar({
                                       <Star size={13} className={favorito ? 'fill-current' : ''} />
                                     </button>
                                     </div>
+                                    </Fragment>
                                   );
                                 })}
                               </div>

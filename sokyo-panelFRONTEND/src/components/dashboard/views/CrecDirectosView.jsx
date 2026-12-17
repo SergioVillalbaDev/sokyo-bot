@@ -152,6 +152,7 @@ export default function CrecDirectosView({ dash }) {
                 <button key={tp} type="button" aria-pressed={tipo === tp} className={`${pestana(tp)} shrink-0 whitespace-nowrap`} onClick={() => { setTipo(tp); setErrorAlta(''); }}>{NOMBRE[tp]}</button>
               ))}
             </div>
+            <p role="status" className="text-xs font-semibold text-success">✓ {t('dashboard.crec_v.directos.eligeTipo', { tipo: NOMBRE[tipo] })}</p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input value={entrada} onChange={(e) => setEntrada(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') anadir(); }}
                 placeholder={t(`dashboard.crec_v.directos.${PLACEHOLDER[tipo]}`)}

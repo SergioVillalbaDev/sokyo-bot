@@ -64,6 +64,7 @@ export default function SorteosView({ dash }) {
   const [entradasPorInvitacion, setEntradasPorInvitacion] = useState(0);
   const [maxEntradasExtra, setMaxEntradasExtra] = useState(10);
   const [estado, setEstado] = useState('');
+  const [plUsada, setPlUsada] = useState(null); // plantilla elegida: se marca y se confirma debajo
 
   const addMulti = () => setMultiplicadores((p) => [...p, { rolId: '', multiplicador: 2 }]);
   const setMulti = (i, k, v) => setMultiplicadores((p) => p.map((m, idx) => (idx === i ? { ...m, [k]: v } : m)));
@@ -85,7 +86,7 @@ export default function SorteosView({ dash }) {
   const vaciar = () => {
     setNombre(''); setPremio(''); setCanalId(''); setFechaFin('');
     setGanadores(1); setNivelMin(0); setRolRequerido(''); setImagen(''); setMultiplicadores([]);
-    setInvitacionesMin(0); setEntradasPorInvitacion(0); setMaxEntradasExtra(10); setEditando(null);
+    setInvitacionesMin(0); setEntradasPorInvitacion(0); setMaxEntradasExtra(10); setEditando(null); setPlUsada(null);
   };
   // «Editar» un sorteo en marcha: vuelve al formulario (su mensaje se actualiza al guardar).
   const editar = (s) => {
@@ -97,7 +98,7 @@ export default function SorteosView({ dash }) {
     document.querySelector('[data-help="sorteos-crear"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const usarPlantilla = (p) => {
-    setEstado('');
+    setEstado(''); setPlUsada(p);
     setNombre(t(`dashboard.sorteos_v.pl.${p.id}.nombre`)); setPremio(t(`dashboard.sorteos_v.pl.${p.id}.premio`));
     setGanadores(p.ganadores); setFechaFin(dentroDeDias(p.dias));
     setNivelMin(p.nivelMin || 0); setInvitacionesMin(0);
@@ -308,13 +309,14 @@ export default function SorteosView({ dash }) {
             <p className="mb-1.5 text-sm font-semibold text-fg">✨ {t('dashboard.sorteos_v.plantillas')}</p>
             <div className="flex flex-wrap gap-2">
               {PLANTILLAS_SORTEO.map((p) => (
-                <button key={p.id} type="button" onClick={() => usarPlantilla(p)}
-                  className="sk-foco rounded-xl border border-line px-3 py-1.5 text-left text-xs font-bold text-fg transition-colors hover:border-brand/60">
+                <button key={p.id} type="button" aria-pressed={plUsada?.id === p.id} onClick={() => usarPlantilla(p)}
+                  className={`sk-foco rounded-xl border px-3 py-1.5 text-left text-xs font-bold text-fg transition-colors hover:border-brand/60 ${plUsada?.id === p.id ? 'border-brand bg-brand/10' : 'border-line'}`}>
                   {p.emoji} {t(`dashboard.sorteos_v.pl.${p.id}.boton`)}
                 </button>
               ))}
             </div>
             <p className="mt-1.5 text-xs text-muted">{t('dashboard.sorteos_v.plantillasAyuda')}</p>
+            {plUsada && <p role="status" className="mt-1.5 text-xs font-semibold text-success">✓ {t('dashboard.sorteos_v.plAplicada', { nombre: t(`dashboard.sorteos_v.pl.${plUsada.id}.boton`), count: plUsada.dias })}</p>}
           </div>
         )}
         <div className="grid gap-4 sm:grid-cols-2">

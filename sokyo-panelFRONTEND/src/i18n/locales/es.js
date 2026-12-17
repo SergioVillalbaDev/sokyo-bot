@@ -152,6 +152,13 @@ export default {
           where: 'Tu comunidad › Comunidad › Sorteos',
           alt: 'Vídeo: se rellena el formulario de un sorteo y se lanza',
         },
+        solicitudes: {
+          label: 'Solicitudes', short: 'Formularios para entrar al equipo',
+          title: 'Solicitudes al staff con un formulario listo',
+          points: ['Plantillas de un clic: staff, alianzas, creadores o torneo', 'Cada solicitud llega al staff con «Aceptar» y «Rechazar»', 'Al aceptar, el bot da el rol y avisa por privado'],
+          where: 'Tu comunidad › Participación › Solicitudes al staff',
+          alt: 'Vídeo: se elige una plantilla de formulario y se ve cómo quedará el mensaje en Discord',
+        },
         canales: {
           label: 'Canales', short: 'Muévelos arrastrando',
           title: 'Ordena tus canales arrastrando',

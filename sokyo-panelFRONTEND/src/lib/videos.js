@@ -23,6 +23,7 @@ export const VIDEOS_PANEL = {
   'config-niveles': 'niveles',
   'datos-analitica': 'analitica',
   'com-sorteos': 'sorteos',
+  'com-solicitudes': 'solicitudes',
   'prod-bienvenidas': 'bienvenidas',
   'config-canales': 'canales',
   'com-micuenta': 'micuenta',

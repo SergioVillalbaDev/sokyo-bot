@@ -61,6 +61,22 @@ export default function ContadoresView({ dash }) {
     setDatos((d) => ({ ...d, contadores: r.contadores }));
     setNuevo({ tipo: 'miembros', plantilla: '', categoriaId: '' });
   };
+  // Plantilla de un clic: los 3 contadores que casi todos los servidores quieren (los que aún no existen).
+  const crearTipicos = async () => {
+    setOcupado('tipicos'); setError('');
+    let lista = datos.contadores;
+    try {
+      for (const tipo of ['miembros', 'enVoz', 'boosts']) {
+        if (lista.some((c) => c.tipo === tipo)) continue;
+        if (lista.length >= datos.max) { setError(t('dashboard.contadores_v.tipicosSinHueco')); break; }
+        const r = await accionModulo('contadores', 'POST', { tipo, plantilla: plantillaDe(tipo), categoriaId: nuevo.categoriaId || null });
+        if (r.error) { setError(r.error); break; }
+        lista = r.contadores;
+      }
+    } catch { setError(t('dashboard.contadores_v.tipicosFallo')); }
+    setOcupado('');
+    setDatos((d) => ({ ...d, contadores: lista }));
+  };
   const guardarPlantilla = async (c) => {
     setOcupado(c.canalId); setError('');
     const r = await accionModulo(`contadores/${c.canalId}`, 'PUT', { plantilla: plantillas[c.canalId] });
@@ -80,6 +96,19 @@ export default function ContadoresView({ dash }) {
       <p className="text-sm text-muted">{t('dashboard.contadores_v.intro')}</p>
       <Aviso>{t('dashboard.contadores_v.limit')}</Aviso>
       {error && <Aviso tipo="alerta">{error}</Aviso>}
+
+      {datos.contadores.length < datos.max && !['miembros', 'enVoz', 'boosts'].every((x) => datos.contadores.some((c) => c.tipo === x)) && (
+        <div className={`${tarjeta} flex flex-wrap items-center gap-3`}>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-fg">✨ {t('dashboard.contadores_v.tipicosTitle')}</p>
+            <p className="text-xs text-muted">{t('dashboard.contadores_v.tipicosSub')}</p>
+          </div>
+          <button type="button" onClick={crearTipicos} disabled={ocupado === 'tipicos'}
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2 text-sm font-bold text-on-brand shadow-soft hover:opacity-90 disabled:opacity-50">
+            {ocupado === 'tipicos' ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />} {t('dashboard.contadores_v.tipicosBtn')}
+          </button>
+        </div>
+      )}
 
       <div data-help="contadores-lista" className={tarjeta}>
         <CabeceraTarjeta icono={Hash} titulo={t('dashboard.contadores_v.title', { n: datos.contadores.length, max: datos.max })} />

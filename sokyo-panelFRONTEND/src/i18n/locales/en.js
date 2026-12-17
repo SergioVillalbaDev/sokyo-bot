@@ -152,6 +152,13 @@ export default {
           where: 'Your community › Community › Giveaways',
           alt: 'Video: a giveaway form is filled in and launched',
         },
+        solicitudes: {
+          label: 'Applications', short: 'Forms to join the team',
+          title: 'Staff applications with a ready-made form',
+          points: ['One-click templates: staff, partnerships, creators or tournament', 'Every application reaches the staff with "Accept" and "Reject"', 'On accept, the bot gives the role and sends a DM'],
+          where: 'Your community › Participation › Staff applications',
+          alt: 'Video: a form template is chosen and the Discord message preview updates',
+        },
         canales: {
           label: 'Channels', short: 'Move them by dragging',
           title: 'Sort your channels by dragging',

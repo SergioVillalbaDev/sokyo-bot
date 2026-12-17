@@ -148,5 +148,14 @@
 - «…» al inicio de respuestas: es del simulador (`simular.js`, marcador del «pensando…»); en Discord real no existe.
 - Panel simulador móvil+escritorio sin fallos nuevos; simulador del bot 0 fallos; 1313 tests OK.
 
-**Pendiente:** B3 (ejemplo y captura en la landing), B4-B6 (plantilla de contadores, confirmación Twitch/Duración, ejemplo de casino/tienda),
-B7 (pruebas de «Crear mensaje» por API). Botones «Subir»/«Subir archivo» del simulador del panel (sin efecto: son selectores de archivo, falso aviso).
+**Vuelta 3B, segunda parte (2.7.15):**
+- B3: pestaña «Solicitudes» en el recorrido de la landing (vídeo es/en grabado con `scripts/demo-panel/grabarVideo.js`) y «Ver cómo se hace» en la sección.
+- B4: «Crear los 3 contadores más usados» de un clic; plantilla de sorteo marcada + «acaba en N días»; Twitch/Kick/YouTube confirman «vas a añadir un canal de X».
+- B5: menú de Comunidad en 3 grupos (Conocerse / Jugar juntos / Competir, campo `sub` en `navConfig.js`). Las secciones ya tenían vista previa en Discord
+  y las bromas ya traían su caja de reglas; NO se añadió «aviso al equipo» al activar bromas (el bot no lo hace, sería prometer algo falso).
+- B6: tarjeta «Así lo ve el miembro» en el casino (lobby con los juegos encendidos); la tienda vacía enseña 2 productos de muestra.
+- B7: `scripts/simulador/crearMensaje.js` (24 pruebas por API: guardar/editar/borrar mensajes, programar, auto-respuestas, exportar/restaurar, copias).
+- Liga: rankings vacíos con «Encender la liga» / «Ir a los ajustes»; mascota: cuidadores vacíos con «Ver cómo se cuida».
+
+**Pendiente:** botones «Subir»/«Subir archivo» del simulador del panel (sin efecto: son selectores de archivo, falso aviso). Captura de la landing de
+Reportes/Sugerencias/Encuestas (solo está Solicitudes). Diario de mascota vacío sin botón (no hay acción útil).

@@ -8,6 +8,7 @@ import { Trophy, Swords, Rocket, Vote, Settings2, Crown, CalendarClock } from 'l
 import { Toggle } from '../../ui/primitives';
 import { tarjeta, CabeceraTarjeta, Campo, SelectCanal, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import { ESPECIES, spriteEspecie } from '../../../lib/mascota';
 
@@ -59,6 +60,10 @@ export default function CrecLigaView({ dash }) {
   const hasta = datos.siguiente ? desde + (datos.puntos - desde) + datos.siguiente.faltan : null;
   const pct = hasta ? Math.min(100, ((datos.puntos - desde) / (hasta - desde)) * 100) : 100;
   const dias = datos.diasRestantes ?? 0;
+  // Vacíos con botón: apagada → «Encender la liga»; encendida → lleva a los ajustes.
+  const accionLiga = form.activo
+    ? { texto: t('dashboard.liga_v.vacioAjustes'), onClick: () => irA('liga-config') }
+    : { texto: t('dashboard.liga_v.vacioEncender'), onClick: () => set('activo')(true) };
 
   return (
     <div className="space-y-5">
@@ -125,7 +130,7 @@ export default function CrecLigaView({ dash }) {
         {/* Clasificación */}
         <div data-help="liga-clasificacion" className={tarjeta}>
           <CabeceraTarjeta icono={Trophy} titulo={t('dashboard.liga_v.standings')} />
-          {datos.top.length === 0 ? <Vacio icono={Trophy} titulo={t('dashboard.liga_v.emptyTitle')} sub={t('dashboard.liga_v.emptySub')} /> : (
+          {datos.top.length === 0 ? <Vacio icono={Trophy} titulo={t('dashboard.liga_v.emptyTitle')} sub={t('dashboard.liga_v.emptySub')} accion={accionLiga} /> : (
             <ol className="mt-4 space-y-2">
               {datos.top.map((s) => {
                 const d = DIV[s.division] || DIV.bronce;
@@ -149,7 +154,7 @@ export default function CrecLigaView({ dash }) {
         <div data-help="liga-combates" className={tarjeta}>
           <CabeceraTarjeta icono={Swords} titulo={t('dashboard.liga_v.battles')} />
           <p className="mt-1 text-xs text-muted">{t('dashboard.liga_v.battlesHint', { h: reglas.horaCombate })}</p>
-          {datos.combates.length === 0 ? <Vacio icono={Swords} titulo={t('dashboard.liga_v.noBattles')} sub={t('dashboard.liga_v.noBattlesSub')} /> : (
+          {datos.combates.length === 0 ? <Vacio icono={Swords} titulo={t('dashboard.liga_v.noBattles')} sub={t('dashboard.liga_v.noBattlesSub')} accion={accionLiga} /> : (
             <ul className="mt-4 space-y-2">
               {datos.combates.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-line bg-bg px-3 py-2">
