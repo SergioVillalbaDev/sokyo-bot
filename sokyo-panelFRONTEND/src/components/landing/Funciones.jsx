@@ -97,7 +97,7 @@ export default function Funciones() {
   );
 
   return (
-    <section id="features" className="sl-diferido sl-seccion sl-banda-2">
+    <section id="features" className="sl-diferido sl-seccion sl-banda-2 sl-seccion-mapa">
       <div className="sl-caja">
         <div className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-7">
@@ -135,7 +135,7 @@ export default function Funciones() {
           <div id="func-panel" role="tabpanel" aria-labelledby={`func-tab-${p.id}`} className="min-w-0 lg:order-1 lg:col-span-7">
             <span id="mi-cuenta" className="relative -top-24 block h-0" aria-hidden="true" /><span id="app" className="relative -top-24 block h-0" aria-hidden="true" />
             <Escena key={`${p.id}-${lng}`} p={p} alt={x.alt || ''} lng={lng} />
-            <div className="mt-6 flex flex-col gap-3 lg:mt-10">
+            <div className={`mt-6 flex flex-col gap-3 ${x.detail || enlace ? 'lg:mt-10' : 'lg:mt-0'}`}>
               <h3 className="sl-titular text-[22px] leading-[1.15] lg:hidden">{x.title}</h3>
               <p className="sl-texto text-[16px] lg:hidden">{x.desc}</p>
               {x.detail && <p className="sl-mono sl-hielo">{x.detail}</p>}

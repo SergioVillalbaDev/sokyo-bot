@@ -43,7 +43,7 @@ export default function Mapa() {
   const [abierto, setAbierto] = useState(false);
   const total = Object.values(GRUPOS).reduce((n, g) => n + g.items.filter((it) => !it.soloOwner).length, 0);
   return (
-    <div id="mapa" className="sl-caja scroll-mt-24 pt-10 lg:pt-14">
+    <div id="mapa" className="sl-caja scroll-mt-24 pt-7">
       <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-controls="mapa-indice"
         className="sl-btn sl-btn-borde sl-btn-chico">
         {t(abierto ? 'landing.map.hide' : 'landing.map.show', { n: total })}

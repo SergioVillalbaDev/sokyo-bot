@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.24': [
+        { tab: 'inicio', es: '📐 **Retoque de espacios en la web:** el botón de todas las funciones del panel queda pegado a la imagen y ya no hay un hueco enorme debajo.', en: '📐 **Spacing touch-up on the website:** the button for all panel features now sits right under the image, with no huge gap below.' },
+    ],
     '2.7.23': [
         { tab: 'inicio', es: '📋 **Web principal más ligera:** la lista con todas las funciones del panel ahora se abre con un botón, y la página ya no parece acabarse antes de tiempo.', en: '📋 **Lighter home page:** the full list of panel features now opens with a button, so the page no longer looks like it ends too early.' },
     ],

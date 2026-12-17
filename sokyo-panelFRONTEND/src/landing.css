@@ -86,7 +86,9 @@
 
   .sl-filete { border-top: 1px solid var(--linea); }
   .sl-seccion { position: relative; padding-block: 88px; }
-  @media (min-width: 1024px) { .sl-seccion { padding-block: 120px; } }
+  /* Funciones acaba en el botón del índice plegado: menos relleno abajo para que no parezca un hueco. */
+  .sl-seccion-mapa { padding-bottom: 56px; }
+  @media (min-width: 1024px) { .sl-seccion { padding-block: 120px; } .sl-seccion-mapa { padding-bottom: 72px; } }
   /* Banda más clara para alternar secciones. */
   .sl-banda-2 { background: var(--noche-2); }
   /* Trama de puntos (una imagen de fondo fija: no cuesta al desplazarse). */
