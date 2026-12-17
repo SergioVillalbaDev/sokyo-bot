@@ -217,7 +217,10 @@ async function main() {
         await new Promise((r) => setTimeout(r, 30));
         if (process.env.SIM_TRANSCRIPCION && / \((leo|nora)\)$/.test(nombre)) {
             const resumen = (m) => [m.content, ...(m.embeds || []).map((e) => `[${e.title || ''}] ${e.description || ''} ${(e.fields || []).map((f) => `{${f.name}: ${f.value}}`).join(' ')}`), ...(m.components || []).map((f) => (f.components || []).map((c) => `(${c.label || c.placeholder || c.emoji?.name || c.custom_id})`).join(''))].filter(Boolean).join(' ').replace(/\s+/g, ' ');
-            fs.appendFileSync(path.join(__dirname, 'transcripcion.txt'), `\n### ${nombre}\n${i._modal ? `VENTANA ${i._modal.title}` : i._salidas.map(resumen).join('\n---\n').slice(0, 1500)}\n`);
+            // 2.7.9: en Discord en español cada comando se ve UNA sola vez, con su nombre en español (/votar, no /vote);
+            // el simulador usa el nombre base (inglés), así que en la transcripción se muestra el que vería quien juega en español.
+            const nombreEs = nombre.replace(/^\/([\w-]+)/, (m0, n) => { const loc = client.slashCommands.get(n)?.data?.name_localizations?.['es-ES']; return loc ? `/${loc}` : m0; });
+            fs.appendFileSync(path.join(__dirname, 'transcripcion.txt'), `\n### ${nombreEs}\n${i._modal ? `VENTANA ${i._modal.title}` : i._salidas.map(resumen).join('\n---\n').slice(0, 1500)}\n`);
         }
         if (i._primera == null && !i._modal && i._salidas.length === 0) fallo('sin respuesta', `no contestó (${Date.now() - t0} ms): Discord diría «La aplicación no ha respondido»`);
         hechas++;

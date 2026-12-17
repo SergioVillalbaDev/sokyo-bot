@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.18': [
+        { tab: 'inicio', es: '📦 **El cofre gratis, más claro:** en `/menu` el botón dice «Abrir mi cofre gratis» (ya no parece que cuesta 🪙 500) y, cuando lo abres, el paso queda ✅ y el botón pasa a «Mis cofres».', en: '📦 **The free chest, clearer:** in `/menu` the button says “Open my free chest” (it no longer looks like it costs 🪙 500) and once opened the step turns ✅ and the button becomes “My chests”.' },
+        { tab: 'com-compis', es: '🍖 **Cuidar a tu mascota ahora se nota:** al dar de comer, jugar o hacer mimos te dice qué ha pasado y lo que ha subido.', en: '🍖 **Caring for your pet now shows:** feeding, playing or cuddling tells you what happened and what went up.' },
+        { tab: 'com-casino', es: '🎰 **La tragaperras dice cómo te ha ido:** además del resultado oculto, una frase clara («Has ganado 🪙 X» o «Esta vez no ha habido suerte») y qué hacer después.', en: '🎰 **Slots tell you how it went:** besides the hidden result, a clear line (“You won 🪙 X” or “No luck this time”) and what to do next.' },
+        { tab: 'com-compis', es: '🐉 **Jefe de la semana:** ahora se lee qué tipos de mascota le hacen más daño, con su nombre.', en: '🐉 **Boss of the week:** it now says which pet types hurt it most, by name.' },
+    ],
     '2.7.17': [
         { es: '🐾 **Tu primera mascota, sin líos:** mientras está a nivel 1, su ficha enseña solo «Dar de comer» y «Jugar» (y su granja). Al subir a nivel 2 aparece todo lo demás: mimos, expediciones, comidas, trucos y armario.', en: '🐾 **Your first pet, no fuss:** while it’s level 1, its card shows only “Feed” and “Play” (and its farm). At level 2 everything else shows up: cuddles, expeditions, food, tricks and wardrobe.' },
         { es: '🃏 **Cartas más claras:** cada carta sirve para dos cosas, y ahora se llaman así: «✨ En tu mascota» y «⚔️ En combate» (antes «poder» y «técnica»). Más ★, más fuerte.', en: '🃏 **Clearer cards:** each card does two things, and now they’re named that way: “✨ On your pet” and “⚔️ In battle” (formerly “power” and “technique”). More ★, stronger.' },

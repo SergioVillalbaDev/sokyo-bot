@@ -280,6 +280,9 @@ function vistaInicial(e, userId, nombre, idioma, { resultado = [], pista = null 
     const fila = [bt(`menu:hoy:diario:${userId}`, '🎁', 'Oro gratis', 'Free gold', 'diario')];
     if (e.cofresOn) {
         if (cofreGratis) fila.push(bt(`pse:tk:${cofreGratis}:${userId}`, '📦', 'Abrir mi cofre gratis', 'Open my free chest', 'cofre'));
+        // 2.7.9: el botón dice la verdad: gratis si hay cofre de regalo; ya abierto → «Mis cofres»; sin oro del día aún → espera al paso 1.
+        else if (e.mascotas) fila.push(bt(`menu:z:cofres:${userId}`, '📚', 'Mis cofres', 'My chests', 'cofre'));
+        else if (e.nuncaDiario) fila.push(bt('menu:vacio', '📦', 'Tu cofre gratis (tras el paso 1)', 'Your free chest (after step 1)', 'cofre').setDisabled(true));
         else fila.push(bt('cof_otro:basico', '📦', `Abrir un cofre (🪙 ${fmt(precio, idioma)})`, `Open a chest (🪙 ${fmt(precio, idioma)})`, 'cofre').setDisabled(e.oro < precio));
     }
     fila.push(bt(`menu:z:mascotas:${userId}`, '🐾', 'Mi mascota', 'My pet', 'mascota'));

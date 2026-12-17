@@ -11,6 +11,8 @@ module.exports = async function recorrido({ sim, personas, casino, interaccionBa
         await ejecutar(i, `/${nombre}${sub ? ` ${sub}` : ''} (nora)`);
         return i;
     };
+    const etiquetas = (prev) => [...prev._salidas].flatMap((m) => (m.components || []).flatMap((f) => (f.components || []).map((c) => c.label || '')));
+    const textos = (prev) => [...prev._salidas].map((m) => [m.content, ...(m.embeds || []).map((e) => `${e.title || ''} ${e.description || ''}`)].join(' ')).join(' ');
     // Busca en lo último que ha salido un botón cuyo id encaje y lo pulsa.
     const pulsar = async (prev, patron, paso) => {
         for (const m of [...prev._salidas].reverse()) {
@@ -31,14 +33,24 @@ module.exports = async function recorrido({ sim, personas, casino, interaccionBa
     // Primera pantalla: solo 4 botones de juego + «Más cosas», glosario y ayuda.
     const ids = i._salidas.flatMap((m) => (m.components || []).flatMap((f) => (f.components || []).map((c) => c.custom_id)));
     if (ids.length > 8) fallo('recorrido virgen', `la 1.ª pantalla tiene ${ids.length} botones (meta: 4 + Más cosas)`);
+    // 2.7.9: antes del oro del día el cofre es «gratis»: ningún botón puede pedir 🪙 500.
+    if (etiquetas(i).some((l) => /🪙\s*500/.test(l))) fallo('recorrido virgen', 'el paso 2 dice «gratis» pero su botón pide 🪙 500');
     i = await pulsar(i, /^menu:hoy:diario:/, '1. oro gratis') || i;
     i = await pulsar(i, /^(pse:tk:cofre_|cof_otro:)/, '2. cofre') || i;
     i = await comando('menu');
+    // Con el cofre ya abierto el paso 2 está hecho y su botón ya no ofrece abrir otro de pago.
+    if (!/✅\s*\*\*2\./.test(textos(i))) fallo('recorrido virgen', 'tras abrir el cofre el paso 2 no sale ✅');
+    if (etiquetas(i).some((l) => /cofre\s*\(🪙|chest\s*\(🪙/i.test(l))) fallo('recorrido virgen', 'tras abrir el cofre el botón sigue pidiendo 🪙');
     i = await pulsar(i, /^menu:z:mascotas:/, '3. mi mascota') || i;
     const ver = await pulsar(i, /^menu:a:mascotas:ver:/, '3b. ver y cuidar');
-    if (ver) await pulsar(ver, /^cmp:comer:/, '3c. dar de comer');
+    if (ver) {
+        const comer = await pulsar(ver, /^cmp:comer:/, '3c. dar de comer');
+        if (comer && !/ha comido|ñam/i.test(textos(comer))) fallo('recorrido virgen', 'dar de comer no dice qué ha pasado');
+    }
     i = await comando('menu');
-    await pulsar(i, /^menu:facil:/, '4. un juego fácil');
+    const facil = await pulsar(i, /^menu:facil:/, '4. un juego fácil');
+    // Una tirada: el resultado (aunque vaya en spoiler) dice claro si ha ganado o no, y qué hacer después.
+    if (facil && !/Has ganado|You won|no ha habido suerte|Recuperas|No luck|no has gastado|ni ganas ni pierdes/i.test(textos(facil))) fallo('recorrido virgen', 'la tragaperras no dice si has ganado o perdido');
     i = await comando('menu');
     await pulsar(i, /^menu:glo:/, '5. glosario');
     await comando('start');

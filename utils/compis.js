@@ -104,6 +104,14 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
             const r = P.cuidar(m, que, ahora);
             if (r.fallo) { fallo = r.fallo; falloMin = r.min || 0; }
             else {
+                // 2.7.9: decir qué ha pasado y lo que ha subido (antes la ficha volvía igual y no se notaba nada).
+                const sube = (k, ant) => { const d = Math.round(r[k] - (ant ?? 80)); return d > 0 ? ` +${d}` : ''; };
+                const barras = [t(idioma, '🍖 barriga', '🍖 tummy') + sube('hambre', m.hambre), t(idioma, '💖 alegría', '💖 joy') + sube('alegria', m.alegria), t(idioma, '⚡ energía', '⚡ energy') + sube('energia', m.energia)].filter((x) => /\+/.test(x));
+                const nombreM = nombreDe(m, idioma);
+                const cab = que === 'comer' ? t(idioma, `🍖 ¡Ñam! **${nombreM}** ha comido y se ha quedado a gusto.`, `🍖 Yum! **${nombreM}** ate and is happier.`)
+                    : que === 'jugar' ? t(idioma, `🎾 ¡**${nombreM}** se lo ha pasado genial jugando!`, `🎾 **${nombreM}** had a great time playing!`)
+                        : t(idioma, `🤗 **${nombreM}** ha disfrutado de tus mimos.`, `🤗 **${nombreM}** loved the cuddles.`);
+                mensajes.push(`${cab}${barras.length ? ` (${barras.join(' · ')})` : ''}${r.afinidad ? ` · 💞 +${r.afinidad}` : ''}`);
                 Object.assign(m, { hambre: r.hambre, alegria: r.alegria, energia: r.energia, actualizado: new Date(ahora) });
                 m.afinidad = (m.afinidad || 0) + r.afinidad;
                 m.cuidados = (m.cuidados || 0) + 1;

@@ -42,12 +42,12 @@ async function vista(guild, j, idioma) {
         nadie: t(idioma, 'Nadie le ha pegado aún. ¡Sé el primero!', 'Nobody has hit it yet. Be the first!'), muerto: !!j.muerto,
     }).catch(() => null);
     const el = C.ELEMENTOS[def.el];
-    const debil = Object.entries(C.GANA_A).filter(([, bs]) => bs.includes(def.el)).map(([a]) => C.ELEMENTOS[a].emoji).join(' ');
+    const debil = Object.entries(C.GANA_A).filter(([, bs]) => bs.includes(def.el)).map(([a]) => `${C.ELEMENTOS[a].emoji} ${t(idioma, C.ELEMENTOS[a].es, C.ELEMENTOS[a].en)}`).join(', ');
     const e = new EmbedBuilder().setColor(j.muerto ? '#64748b' : '#a21caf').setTitle(`🐉 ${t(idioma, def.es, def.en)} ${el.emoji}`)
         .setDescription([
             j.muerto ? t(idioma, `💀 **¡Derrotado!**${j.matador ? ` Golpe final de <@${j.matador}>.` : ''} El lunes llega otro.`, `💀 **Defeated!**${j.matador ? ` Final blow by <@${j.matador}>.` : ''} Another one arrives on Monday.`)
                 : t(idioma, `Todo el servidor contra él: **${C.ATAQUES_JEFE_DIA} ataques al día** cada uno con tu mascota y tu mazo. Si cae antes de <t:${Math.floor(finSemana(j.semana).getTime() / 1000)}:R>, premios para todos los que le hayan pegado (y más para los que más).`, `The whole server against it: **${C.ATAQUES_JEFE_DIA} attacks a day** each with your pet and deck. If it falls before <t:${Math.floor(finSemana(j.semana).getTime() / 1000)}:R>, rewards for everyone who hit it (and more for the top hitters).`),
-            debil ? t(idioma, `💡 Le hacen más daño: ${debil}`, `💡 Extra damage from: ${debil}`) : '',
+            debil ? t(idioma, `💡 Le hacen más daño las mascotas de tipo: ${debil}.`, `💡 It takes extra damage from these pet types: ${debil}.`) : '',
             !png ? `❤️ ${fmt(j.vida, idioma)} / ${fmt(j.max, idioma)}` : '',
         ].filter(Boolean).join('\n'));
     if (png) e.setImage('attachment://jefe.png');

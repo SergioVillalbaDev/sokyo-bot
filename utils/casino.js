@@ -166,6 +166,13 @@ const saldoDe = async (guildId, userId) => (await require('./economia.js').en(gu
 // 1.31.1: el resultado también en texto, oculto como spoiler (‖…‖): no destripa la animación y lo ve
 // quien tiene los GIF en pausa en Discord (ahí solo se ve el primer fotograma) pulsando encima.
 const oculto = (s) => `||${s}||`;
+// 2.7.9: frase clara de cómo ha ido (dentro del spoiler, para no destripar la animación) + una línea visible que
+// dice qué hacer: antes quien juega por primera vez veía solo emojis ocultos y no sabía si había ganado.
+const veredicto = (premio, apuesta, idioma) => (premio > apuesta ? t(idioma, `🎉 ¡Has ganado 🪙 ${fmt(premio - apuesta, idioma)}!`, `🎉 You won 🪙 ${fmt(premio - apuesta, idioma)}!`)
+    : premio > 0 && premio === apuesta ? t(idioma, '😅 Recuperas lo apostado: ni ganas ni pierdes.', '😅 You get your bet back: no win, no loss.')
+        : premio > 0 ? t(idioma, `😅 Recuperas 🪙 ${fmt(premio, idioma)} de lo apostado.`, `😅 You get 🪙 ${fmt(premio, idioma)} of your bet back.`)
+            : apuesta ? t(idioma, '💨 Esta vez no ha habido suerte.', '💨 No luck this time.') : t(idioma, '💨 Esta vez no ha habido premio, pero no has gastado nada.', '💨 No prize this time, but it cost you nothing.'));
+const pistaResultado = (idioma, gratis = false) => t(idioma, `👆 Toca el recuadro oscuro para ver cómo te ha ido. Para seguir: **«${gratis ? 'Seguir jugando' : 'Otra vez'}»**, o \`/menu\` para volver al inicio.`, `👆 Tap the dark box to see how it went. To keep going: **“${gratis ? 'Keep playing' : 'Again'}”**, or \`/menu\` to go back.`);
 const masMenos = (premio, apuesta, idioma) => (premio > apuesta ? `+🪙 ${fmt(premio, idioma)}` : premio > 0 ? `↩ 🪙 ${fmt(premio, idioma)}` : apuesta ? `−🪙 ${fmt(apuesta, idioma)}` : '💨');
 
 // 1.31.1: los premios gordos se anuncian cuando la animación ya ha acabado (si no, el canal de
@@ -214,7 +221,7 @@ async function tragaperras({ interaction, client, cfg, idioma, cantidad, gratis 
     if (gif) {
         const boteAhora = r.bote ? BOTE_INICIAL : bote.bote; // si lo acaba de ganar, vuelve a empezar
         e.setImage('attachment://tragaperras.gif')
-            .setDescription(oculto(`${r.rodillos.map((id) => C.simbolo(id).emoji).join(' ')}  ${r.bote ? `💎 ${t(idioma, 'BOTE', 'JACKPOT')} +🪙 ${fmt(premio, idioma)}` : masMenos(premio, gratis ? 0 : base, idioma)} · 🪙 ${fmt(saldo, idioma)}`))
+            .setDescription(oculto(`${r.rodillos.map((id) => C.simbolo(id).emoji).join(' ')}  ${r.bote ? `💎 ${t(idioma, 'BOTE', 'JACKPOT')} +🪙 ${fmt(premio, idioma)}` : masMenos(premio, gratis ? 0 : base, idioma)} · 🪙 ${fmt(saldo, idioma)}\n${veredicto(premio, gratis ? 0 : base, idioma)}`) + `\n${pistaResultado(idioma, gratis)}`)
             .setFooter({ text: t(idioma, `💎 Bote 🪙 ${fmt(boteAhora, idioma)} · /casino descanso`, `💎 Jackpot 🪙 ${fmt(boteAhora, idioma)} · /casino pause`) });
     } else {
         const simb = r.rodillos.map((id) => C.simbolo(id).emoji).join(' │ ');
