@@ -1,4 +1,4 @@
-# Decisiones y notas del agente de calidad — notas de la vuelta 3 (versión 2.7.15)
+# Decisiones y notas del agente de calidad — notas de la vuelta 4 (versión 2.7.18)
 
 ## 1. Promesas comprobadas
 Revisado: landing (`locales/{es,en}.js`), planes del panel (`{es,en}.panel.js`), `COBRO.md`, `README.md`, `/ayuda`
@@ -68,7 +68,7 @@ puertas de entrada, no de sobra.
 
 **Se va:** nada entero. Se van las promesas falsas de arriba.
 
-## 3. Notas — vuelta 3 del bucle (versión 2.7.15)
+## 3. Notas — vuelta 4 del bucle (versión 2.7.18)
 I = intuitiva · C = completa · F = fácil de usar · M = marketing/interfaz. Nota = media redondeada. «Antes» = nota de la vuelta 2.
 Fuentes: probador (1313 tests, simulador 1367 interacciones, panel 70 secciones, crearMensaje 24/24: 0 fallos), novato (4,8; antes 5) y lo
 hecho en 3A/3B. Ojo con artefactos: en la prueba el usuario ya tenía oro y mascota (por eso `/empezar` no enseñó la guía) y el novato solo
@@ -130,7 +130,7 @@ bien explicada por separado, pero juntas abruman. La solución no es más texto,
 | Verificación y entrada | 8 | **8** | 8 | 9 | 7 | 8 | Gratis | (opcional) selector único «¿cómo entra la gente?». |
 | Bienvenidas | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | (opcional) galería de plantillas visuales. |
 | Roles (paneles, autorol, colores, temporales) | 8 | **8** | 8 | 9 | 7 | 7 | Gratis (límites) | (opcional) vista previa del panel antes de publicar. |
-| Reportes / solicitudes / sugerencias / encuestas | 7 | **8** | 8 | 8 | 8 | 7 | Gratis | Vacíos con botón y «Ver cómo se hace» hechos. (opcional) captura en la landing de Reportes/Sugerencias/Encuestas (B4). |
+| Reportes / solicitudes / sugerencias / encuestas | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | Vacíos con botón y «Ver cómo se hace» hechos. (opcional) captura en la landing de Reportes/Sugerencias/Encuestas (B4). |
 | Anuncios, embeds, fijos, auto-respuestas («Crear mensaje») | 8 | **8** | 8 | 9 | 7 | 7 | Gratis (límites) | Crear mensaje probado 24/24. Auto-respuesta con palabra clave real sin probar en el simulador (B4). |
 | Registros, analítica, parte diario | 8 | **8** | 8 | 8 | 7 | 8 | Pro (registros Gratis) | (opcional) «ver ejemplo» del parte diario. |
 | Copia de seguridad | 8 | **8** | 8 | 8 | 8 | 7 | Pro | (opcional) captura en la landing. |
@@ -138,33 +138,44 @@ bien explicada por separado, pero juntas abruman. La solución no es más texto,
 | App Android | 8 | **8** | 8 | 7 | 8 | 7 | Gratis | (opcional) aclarar iPhone = «añadir a inicio». |
 | Invitaciones | 8 | **8** | 8 | 9 | 7 | 8 | Gratis | (opcional) ranking de invitadores en Mi cuenta. |
 | Bump, página pública, directorio, Red | 8 | **8** | 7 | 8 | 7 | 8 | Gratis | (opcional) `/s/<slug>` más vistosa. |
-| Directos, contadores, sorteos, votos | 7 | **8** | 8 | 8 | 8 | 7 | Gratis | Contadores de un clic, confirmaciones y vacíos hechos. |
+| Directos, contadores, sorteos, votos | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | Contadores de un clic, confirmaciones y vacíos hechos. |
 | Liga Sokyo | 8 | **8** | 8 | 7 | 8 | 7 | Gratis | Rankings vacíos con botón hecho. Unificar nombre «Liga» (A3). |
 | Referidos | 8 | **8** | 8 | 7 | 8 | 7 | Gratis | Novato: «demasiado texto» (B2). |
 | Niveles y tarjetas | 8 | **8** | 8 | 9 | 8 | 8 | Gratis (animadas Pro) | `/nivel` con una línea y qué es la XP hecho (B1). |
-| Comunidad (cumpleaños, grupos, clanes, salón, eventos, temporadas, voz temporal, presentaciones) | 7 | **8** | 8 | 8 | 8 | 7 | Gratis | Menú en 3 grupos y vacíos con botón hechos. Renombrar «temporada» (A3). |
+| Comunidad (cumpleaños, grupos, clanes, salón, eventos, temporadas, voz temporal, presentaciones) | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | Menú en 3 grupos y vacíos con botón hechos. Renombrar «temporada» (A3). |
 | Confesiones | 8 | **8** | 8 | 8 | 8 | 6 | Gratis | Decir dónde se publica (B1); captura para marketing. |
-| Bromas de oro | 7 | **8** | 8 | 8 | 8 | 7 | Gratis (apagada de serie) | Mensajes que explican y reglas visibles hechos. (opcional) «a quién se aplica» en apodo/reacción/loro. |
+| Bromas de oro | 8 | **8** | 8 | 8 | 8 | 7 | Gratis (apagada de serie) | Mensajes que explican y reglas visibles hechos. (opcional) «a quién se aplica» en apodo/reacción/loro. |
 | Ausente, traducir, recordatorios | 8 | **8** | 8 | 7 | 8 | 6 | Gratis | (opcional) nombres con espacios/mayúsculas (B1). |
-| Música | 7 | **8** | 8 | 8 | 8 | 7 | Gratis (24/7 y filtros Pro) | «Empieza con `/play`» hecho. Sonido no verificable desde la nube. |
+| Música | 8 | **8** | 8 | 8 | 8 | 7 | Gratis (24/7 y filtros Pro) | «Empieza con `/play`» hecho. Sonido no verificable desde la nube. |
 | Oro, diario, tienda del servidor | 8 | **8** | 8 | 8 | 8 | 7 | Gratis (tienda 3/25) | `/tienda` sin «cómo comprar» (B1); el oro sin definir en el primer menú (A4). |
-| Casino + cofres | 7 | **7** | 7 | 9 | 6 | 8 | Gratis | Novato 4 (cofres 6). Falta: cómo apostar y qué significa ×N en 2 líneas la 1.ª vez (A6); solo juegos ⭐ fáciles al inicio (A1); descanso reversible (A6); glosario (A4). |
-| Mascotas de los miembros (compis, expediciones) | 7 | **7** | 7 | 9 | 7 | 8 | Gratis (propias 5/100) | Novato 5. Falta: cariño+energía en «Ánimo», mostrar solo comer/jugar al inicio (A2-A3), «Le encanta: ❔» y «Armario» sin explicar, glosario. |
-| Granja, casa y guardería | 5 | **7** | 7 | 7 | 6 | 7 | Gratis | Hechos: frase, 3 pasos, botón claro. Falta: ocultar todo hasta nivel 10 y unificar «Casa de mascotas» (A2-A3); la guía de desbloqueo «🔒 1/3» confunde. |
-| Cartas + mercado | 6 | **7** | 7 | 9 | 6 | 7 | Gratis | Novato 4. Falta: poder vs técnica → «Fuerza», ★ único, ×N explicado, «Serie de la semana»/«épica» sin definir (A3-A4); sobre gratis con la 1.ª mascota (A2); mercado/fusionar escondidos hasta 5 cartas. |
-| Combates, torre, jefe | 5 | **7** | 7 | 8 | 6 | 6 | Gratis | Novato 4. Falta: mazo automático por defecto (A2), torre/jefe tras ganar una práctica, iconos 🌿⚡ del jefe explicados, «3 ataques» contradictorio (A7). |
-| Pase y perfil | 6 | **7** | 7 | 7 | 7 | 6 | Gratis | Novato 5. Falta: aparecer solo tras 3 días/primer voto (A2), un solo nombre «puntos/Pase del mes» (A3), `pase nivel 0 (🪙 55)` explicado, perfil con tarjeta de imagen. |
+| Casino + cofres | 7 | **8** | 8 | 9 | 7 | 8 | Gratis | Menú de 4 pasos, cofre gratis con su botón, cómo apostar en 2 líneas, veredicto en la tragaperras y descanso explicado. (opcional) ×N en lenguaje llano; `/casino menu` sin oro negativo en el ranking (no sale ya en la transcripción nueva). |
+| Mascotas de los miembros (compis, expediciones) | 7 | **8** | 8 | 9 | 7 | 8 | Gratis (propias 5/100) | Ficha sencilla a nivel 1, confirmación al cuidar, glosario. (opcional) barra única «Ánimo» (rehacer arte); explicar «Armario» y «Le encanta». |
+| Granja, casa y guardería | 7 | **7** | 7 | 7 | 7 | 7 | Gratis | FALTA: «Casa de mascotas» con pestañas (casa + guardería + armario, hoy tres pantallas con nombres distintos); explicar «mimos», «criar» y «Armario» la 1.ª vez (glosario no los cubre); frase de desbloqueo con el nivel concreto («sube a nivel 10»); granja: dejar claro cuánto da por hora sin entrar en el detalle. |
+| Cartas + mercado | 7 | **7** | 7 | 9 | 7 | 7 | Gratis | FALTA: ★/×N/«rareza» siguen con varios símbolos en pantallas no tocadas (unificar a ★ con color); «Serie de la semana» y «épica» sin definir; botones de poder con tiempo («Poder en 20 h») sin explicar; sobre gratis o carta de regalo con la 1.ª mascota (decidir si se da). |
+| Combates, torre, jefe | 7 | **7** | 7 | 8 | 7 | 6 | Gratis | FALTA: mazo automático («tus mejores cartas»; hoy sin mazo se pelea sin cartas y el novato no sabe qué es el mazo); ELO, «pisos» y «mazo» sin glosario en el combate; iconos 🌿⚡ del jefe sin leyenda; imagen/captura de combate para marketing (M 6). |
+| Pase y perfil | 7 | **7** | 7 | 7 | 7 | 7 | Gratis | FALTA: XP/ELO sin explicar en el propio pase (solo en glosario); formato roto en el perfil («1000 puntos de rango 0 victorias» sin separación); botón sin texto («❔», «🔄») en pase/perfil; `pase nivel 0 (🪙 55)` sin explicar; perfil con tarjeta de imagen. |
 | Guardiana del servidor | 8 | **8** | 7 | 8 | 8 | 8 | Gratis | (opcional) «quién cambia el aspecto» claro (A7). |
-| Inicio: /menu, /empezar, /ayuda | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | Novato 5 (menú) y 5 (ayuda). Subirlo con A1/A5: menú de 4 botones y guía real para usuario nuevo. |
+| Inicio: /menu, /empezar, /ayuda | 8 | **8** | 8 | 8 | 8 | 8 | Gratis | Lo mejor del recorrido (novato: «lo mejor de todo»). (opcional) quitar la lista completa de botones que salta al terminar los 4 pasos, `/ayuda` más corta sin llaves { } visibles, avisar que «Votar» abre otra web. |
 | Planes y cobro (Stripe) | 8 | **8** | 8 | 8 | 8 | 7 | – | Dueño: Stripe real y precios (B3). `/premium` recortar (B2). |
 
-**Nota media: 7,8** (antes 7,5; 34 funciones puntuadas, sin IA ni Actividad; **28 con 8 o más**).
-Por debajo de 8 (6, todas del juego, todas en 7): casino + cofres 7, mascotas 7, granja/casa/guardería 7, cartas + mercado 7,
-combates/torre/jefe 7, pase y perfil 7. Nota prudente: el novato las ve en 4-6; el 7 refleja que el probador no encuentra fallos y las
-pantallas sueltas están explicadas, pero que no llegan al 8 mientras la cantidad de conceptos siga abrumando (paquete A).
+**Nota media: 7,9** (antes 7,8; 34 funciones puntuadas, sin IA ni Actividad; **30 con 8 o más**). Suben a 8: casino + cofres y mascotas.
+No todas están en 8 todavía: **siguen por debajo 4, todas del juego, en 7**: granja/casa/guardería, cartas + mercado, combates/torre/jefe,
+pase y perfil. Honestidad sobre el novato (Haiku, solo texto): su 4,9 lleva 4 vueltas plano porque juzga cada concepto suelto; su informe
+sí sirvió para encontrar fallos reales (cofre «500», cuidar sin confirmación, tragaperras sin veredicto), ya arreglados en 2.7.18. El
+resto de su lista («VENTANA» en `/group`, «🪙 -383») es del simulador o ya no sale en la transcripción nueva.
 
-**Orden de ataque (vuelta 4):** A5 + A1 (menú de 4 botones y `/empezar` real) → A2 (desbloqueo y mazo automático) → A3 + A4 (renombrar y glosario)
-→ A6-A7 → B. Después: novato con usuario virgen; si todas las zonas de juego ≥ 7 en su nota, subir las seis a 8.
+### Vuelta 5: qué hacer
+Meta: subir esas 4 a 8 sin tocar reglas. Por orden de impacto:
+1. **Combates:** mazo automático («Practicar» usa tus mejores cartas; mazo a mano en «Avanzado»), leyenda del jefe (🌿⚡) y ELO/pisos/mazo explicados en la misma pantalla. Es la que más pesa (nota M 6).
+2. **Pase y perfil:** arreglar el formato del perfil (separadores), poner texto a los botones sueltos («❔»/«🔄» → «Ayuda»/«Actualizar»), explicar XP/ELO/`nivel 0 (🪙 55)` en la propia pantalla.
+3. **Cartas:** un solo símbolo ★ con color y ×N explicado en todas las pantallas (no solo en las tocadas); definir «Serie de la semana»/«épica»; explicar «Poder en N h».
+4. **Granja/casa/guardería:** «Casa de mascotas» con pestañas; glosario para «mimos», «criar», «Armario»; frase de desbloqueo con el nivel exacto.
+5. **Pequeño:** `/ayuda` sin llaves { }; «Votar» avisa de que abre otra web; no cambiar el nombre de los comandos con dos idiomas (es cosa de Discord).
+Después: simulador + novato otra vez (esperable 5-6 por su dureza); si el probador sigue con 0 fallos y estas 4 cierran su lista, pasan a 8.
+
+**Pulido opcional (para llevar lo que ya está en 8 hacia 9):** barra única «Ánimo» (rehacer arte), capturas de Reportes/Sugerencias/Encuestas
+y Confesiones en la landing, vista previa de paneles de roles, asistente de tickets en 3 pasos, plantillas de automod, buscador fijo en móvil,
+galería de bienvenidas, captura de copia de seguridad, `/s/<slug>` más vistosa.
 
 ## 4. Pendientes para los siguientes agentes
 - **Dueño:** confirmar `ANTHROPIC_API_KEY` en la Pi (si no, quitar la IA de landing y planes). Confirmar si Stripe
