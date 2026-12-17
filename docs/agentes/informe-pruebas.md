@@ -1,94 +1,56 @@
-# Informe del probador (3 de 8) — versión 2.6.8
+# Informe del probador (vuelta 2 de 8) — versión 2.7.8
 
-Rama `claude/blissful-gauss-clbpwf` (+ `feature/frontend-redesign`, ya al día). No se ha tocado el bot.
+Rama `claude/blissful-gauss-clbpwf` (al día con `feature/frontend-redesign`). No se ha tocado el bot (no hay fallos que arreglar).
 
-## Resultados generales
-- `npm test`: **1275 ok, 0 fallos, 24 omitidos** (1299). Lint del panel: limpio. Build del panel: ok.
-- Simulador (`node scripts/simulador/simular.js`): **1349 interacciones, 62 comandos, 15 «fallos» = 2 tipos** (ver ⚠️ abajo). El
-  recorrido clásico (comandos + botones/menús/ventanas en cadena como usuario nuevo y con oro) da **0 fallos**.
-- Ampliado en esta pasada (`scripts/simulador/eventos.js`, lo lanza `simular.js`; `SIM_EVENTOS=0` lo salta; resultado por prueba
-  en `scripts/simulador/cobertura.txt`): 177 pruebas nuevas — 172 ✅, 2 ❌ (ambas ⚠️ de abajo), 1 ⚠️, 2 informativas.
-- Panel (`scripts/simulador/panel.js`, usa `scripts/demo-panel/demo.js`): 69 secciones × (móvil 390 + escritorio 1440) + páginas
-  públicas. Sin desbordes horizontales, sin textos cortados, sin pantallas vacías. Capturas: ninguna (no hubo fallos de aspecto).
+## Resultados
+- `npm test`: **1313 ok, 0 fallos** (404 suites). Lint del panel: limpio. Build del panel: ok.
+- Simulador (`SIM_TRANSCRIPCION=1 node scripts/simulador/simular.js`, Discord en es-ES): **1353 interacciones, 61 comandos, 0 fallos**.
+  Eventos y caminos tontos: 176 pruebas · 173 ok · 0 fallan · 1 rara (auto-respuesta real: el setup rápido no deja ninguna) · 2 informativas.
+- Panel (`panel.js`, demo con Discord simulado): 70 secciones × (móvil 390 + escritorio 1440) + 8 páginas públicas (`/`, `/servidores`, `/estado`,
+  `/novedades`, `/cuenta`, `/panel`, ruta inexistente, `/s/no-existe`): **sin errores de consola propios, sin desbordes, sin textos cortados,
+  sin pantallas vacías, todas las secciones cargan < 15 s (ninguna lenta)**. Solo quedan las incidencias de ⚠️ de abajo.
+- Transcripción nueva: `docs/agentes/transcripcion.txt` (139 pantallas de 216, repeticiones quitadas, ~31 KB), empieza por
+  /menu → /start → /pets menu → casino.
 
 ## ❌ Fallos graves
-1. **Panel · Bromas de oro se rompe al abrirla** (`com-bromas`, móvil y escritorio): sale «No se ha podido cargar esta parte».
-   Consola: `TypeError: Cannot read properties of null (reading 'duracionMin')`. Causa: `form` es `null` mientras carga y la línea 27 lee
-   `form.duracionMin` antes del `if (!datos)`. Reproducir: `#dashboard/com-bromas` en un servidor con la configuración recién cargada.
-   Archivo: `sokyo-panelFRONTEND/src/components/dashboard/views/BromasView.jsx:27` (usar `form?.duracionMin`). El mismo error
-   aparece al pasar por Economía e Invitaciones porque la vista de Bromas se precarga.
-   **Nota:** ninguno de los otros fallos del bot, el simulador y los tests lo detectan; solo el navegador.
-
-(No he encontrado más fallos graves: todos los comandos, botones, eventos y caminos tontos responden sin excepciones.)
+Ninguno. Todos los comandos, botones, menús, eventos y caminos tontos responden sin excepciones; no hay errores de código en el panel.
 
 ## ⚠️ Raros / mejorables
-1. **Botón o menú antiguo/desconocido no contesta nada** (Discord enseña «La aplicación no ha respondido»): `events/interactionCreate.js`
-   no tiene respuesta final para un `custom_id` que nadie reconoce (p. ej. un botón de un mensaje de una versión anterior).
-   Reproducir: pulsar un botón con id inventado (`x`, `tk:cerrar:123`, `shop:buy:zzz`). Propuesta: al final del manejador,
-   `interaction.reply({ content: 'Este botón ya no vale, ábrelo de nuevo con /menu', flags: 64 })`.
-2. **Panel · «Colores»**: pulsar el botón de añadir color y salir sin escribir nombre manda `PUT /api/config/…/modulos/colores` con 400
-   («Cada color necesita un nombre.»). Prueba: `roles-paneles` (clic en sus primeros botones). Probablemente el autoguardado
-   no debería enviar filas vacías (`ColoresView` / `useAutoguardado`).
-3. **Panel · pantallas de Propietario por URL** (`#dashboard/owner-soporte`, `owner-subs`, `owner-entrada`, `config-perfil-bot`) abiertas
-   por alguien que no es propietario: la pantalla se pinta entera y la API contesta 403 en cada petición. No se ven en el menú, pero
-   por enlace se llega. Mejor: mostrar «solo para el propietario del bot».
-4. **Reacción a un mensaje que ya no existe**: `messageReactionAdd` deja `console.error: Error en reacción (añadir rol): Unknown Message`
-   (solo ruido en el log; no rompe nada). `events/messageReactionAdd.js`.
-5. **Panel · botones sin efecto visible** (pulsados y no cambian nada ni piden nada): `Sancionar`/`Reportar mensaje` (chips de «cómo
-   se ve» en Miembros y Reportes), `Todas` (Registro), `Todos` (Acceso), `Bienvenida`, `Mensual` (Plan), `Twitch` (Directos),
-   `Subir`/`Subir archivo` (Canales, Copia), `⏱️ Duración` (Sorteos). Casi seguro son pestañas ya activas o selectores sin hueco; revisar
-   que se note el estado.
-6. **Panel · botones tapados**: en `roles-gestion` (filas «Admin/Staff/VIP … miembro(s)») y `mod-centro` («Crea tu primer tipo de
-   sanción») no se pueden pulsar tal como se ven en la demo (los tapa otro elemento o están fuera de pantalla). Revisar en un móvil real.
-7. **Lentas** (8–15 s en la demo, con ~37 miembros): `roles-gestion` 14 s, `com-dinamicas` 9 s, `tickets-config` 9 s, `datos-analitica` 9 s.
-8. **Automod con los valores del setup rápido**: borra enlaces de invitación y `@everyone`, pero deja pasar mayúsculas gritadas,
-   enlaces cualquiera y 80 palabras de relleno. Puede ser intencional (Free/valores suaves); solo se anota.
-9. **Auto-respuestas**: el setup rápido no deja ninguna, así que no se ha probado una real por mensaje.
-10. Demo sin Discord: `/panel` sin sesión → 500 «El login con Discord no está configurado» (esperado en la demo, no en la Pi).
+1. **`/actividad` sigue registrada**: `slash/actividad.js` existe y el simulador la lista (`/activity` responde «Necesitas permiso de moderación…»).
+   Si «Actividad» se quitó del producto, falta quitar el comando (o confirmar que se queda como herramienta de staff).
+2. **«Sancionar» (Miembros) y «Reportar mensaje» (Reportes)** siguen sin efecto visible: son los chips de comandos de clic derecho (🖱️) de la guía
+   «cómo se usa»; al pulsarlos no pasa nada ni sale «cópialo / se usa con clic derecho en Discord». Reproducir: `#dashboard/mod-miembros` y
+   `#dashboard/mod-reportes`, pulsar el chip. Sugerencia para intuición: pequeño aviso al pulsarlos. (En esta pasada «Reportar mensaje» solo salió en móvil.)
+3. **«Subir» (Canales) y «Subir archivo» (Copia de seguridad)** sin efecto visible para Playwright: abren el selector de archivos del sistema
+   (no es un fallo real; no hay forma de comprobar el resultado en la demo). `#dashboard/config-canales`, `#dashboard/seg-backup`.
+4. **«📋 Preguntas sueltas» (Preséntate, `com-presentaciones`)**, solo en escritorio: botón de la lista de tipos de pregunta sin cambio visible al pulsarlo
+   (probablemente ya activo). Revisar que el estado activo se note.
+5. **Panel · `owner-subs` abierta por una cuenta que no es propietaria**: la demo (usuario dueño) genera un 403 en `/api/owner/servidores`; la pantalla
+   avisa «solo para el propietario» (arreglado en vuelta 1), pero la petición se sigue lanzando. Solo ruido.
+6. **20 estados vacíos del panel sin botón de empezar** (`<Vacio>` sin `accion`; ahí un usuario nuevo solo ve texto):
+   - Casino: «Sin ranking» (`CasinoView.jsx:220`) y «Sin premios gordos» (`:235`)
+   - Tienda: tienda vacía (`TiendaView:64`) y sin ventas (`:126`)
+   - Bromas de oro: ninguna activa (`BromasView:143`), sin ranking (`:166`), sin recientes (`:181`)
+   - Clanes (`ClanesView:77`), Contadores (`ContadoresView:86`), Salón de la fama (`SalonFamaView:73`), Solicitudes (`SolicitudesView:208`)
+   - Ausente (`AusenteView:68`), Votos (`CrecVotosView:97`), Mensajes fijos (`MensajesFijosView:74`), Confesiones (`ConfesionesView:119`)
+   - Grupos (`GruposView:103`), Cumpleaños (`CumpleanosView:80`), Colores (`ColoresNombreView:106`), Temporadas (`TemporadasView:99`)
+   - Liga: sin ranking (`CrecLigaView:128`) y sin combates (`:152`)
+   - Mascota: sin mascota/huevo (`MascotaView:118`), sin cuidadores (`:242`), sin diario (`:419`)
+   (Los de ranking/historial no necesitan botón; los de configuración —Tienda, Clanes, Contadores, Salón, Solicitudes, Fijos, Colores, Temporadas,
+   Cumpleaños, Grupos, Votos, Confesiones, Ausente— sí lo agradecerían.)
+7. **Simulador sin cobertura propia de lo nuevo de la vuelta 1**: `/menu` y «Empieza aquí» sí se recorren en cadena (botones del menú, casino,
+   mascotas), pero «Crear mensaje», plantillas, automod con ejemplos y copias de seguridad solo se comprueban abriendo su sección del panel
+   (`prod-crear`, `mod-automod`, `seg-backup`: cargan sin errores); no se ha probado crear/guardar/restaurar a través de la API.
+8. Un usuario con 43 de oro (leo, tras el bono de bienvenida) ya no ve «Empieza aquí» en el `/menu`; sale en el casino («¿Nuevo? Empieza aquí»).
+   Correcto, solo se anota.
+9. Sigue sin poderse probar: música real (Lavalink/YouTube), Spotify, Twitch, Stripe e IA (servicios de fuera).
+10. Aviso del entorno de pruebas: si queda un `demo.js` viejo en el puerto, el panel da 401 en todo («lenta 15 s» en las 70 secciones). Matarlo antes.
 
-## Por función (nombres de `decisiones.md`)
-Leyenda: ✅ funciona · ❌ falla · ⚠️ raro (número = punto de arriba). «sim» = simulador (comandos + botones en cadena), «ev» = eventos y
-caminos tontos, «web» = Playwright (secciones del panel).
-
-- ✅ **Tickets** (+ IA, por privado, ayuda previa): sim, mensaje en canal `ticket-…`, mensaje por privado, web (3 secciones).
-- ✅ **Moderación y sanciones, registro**: sim (`/ban /kick /timeout /warn /sanction /history`), `!ban`…, sin permisos (16 comandos de
-  admin como miembro normal: todos rechazados), web. ⚠️ 5, 6.
-- ✅ **Automod + anti-raid + IA**: mensajes con enlace/@everyone/spam, 15 entradas de cuentas nuevas a la vez, web. ⚠️ 8.
-- ✅ **Verificación y entrada**: `guildMemberAdd` (normal, cuenta nueva, bot, oleada), web.
-- ✅ **Bienvenidas, autorol, paneles de roles, colores**: `guildMemberAdd`, `guildMemberUpdate`, reacciones, web. ⚠️ 2.
-- ✅ **Reportes, solicitudes, sugerencias, encuestas**: sim, canal de sugerencias (texto y vacío), web.
-- ✅ **Anuncios, embeds, mensajes fijos, auto-respuestas**: sim, web, mensaje fijo al escribir. ⚠️ 9.
-- ✅ **Registros, analítica, parte diario, uso de funciones**: web (4 secciones). ⚠️ 7.
-- ✅ **Copia de seguridad**: web (`seg-backup`). Restaurar/borrar no se pulsaron (peligroso).
-- ✅ **Panel web + Acceso por roles + app Android (página de descarga)**: 69 secciones en móvil y escritorio. ⚠️ 3, 5, 6.
-- ✅ **Mi cuenta** (`/cuenta`, `/account`, `/account-panel`): sim y página `/cuenta` (HTTP 200, sin desbordes).
-- ✅ **Actividad de Discord** (`/activity`, `!activity`): sim y `!`.
-- ✅ **Invitaciones, bump, página pública, directorio, Red**: sim, `inviteCreate/Delete`, mensaje de DISBOARD, `/`, `/servidores`,
-  `/s/<slug>` (404 correcto si no existe), `/estado`, `/novedades`.
-- ✅ **Directos, contadores, sorteos, votos**: sim y web (`crec-directos`, `crec-contadores`, `com-sorteos`, `crec-votos`).
-- ✅ **Liga Sokyo · Referidos** (`/referrals`): sim y web.
-- ✅ **Niveles y tarjetas** (`/level`, `/ranking`, XP al charlar): ev (3 mensajes + 12 de spam) y `!level !ranking !xp`.
-- ❌ **Comunidad: Bromas de oro** — grave 1 (panel). El bot en sí (comandos/mensajes) ✅.
-- ✅ **Comunidad: cumpleaños, grupos, clanes, salón de la fama, eventos, temporadas, voz temporal, presentaciones**: sim, web, reacción ⭐ (salón),
-  voz (entrar/cambiar/salir, bot que se queda solo sale).
-- ✅ **Confesiones**: `/confess`, escribir directo en el canal de confesiones.
-- ✅ **Ausente, traducir, recordatorios**: `/afk`, mención de un ausente, `!remind`, clic derecho «Traducir» y «Reportar mensaje».
-- ✅ **Música** (`/play /queue /skip /pause …`): responde sin Lavalink (sin sonido); el bot se va si se queda solo. El sonido real no se puede probar.
-- ✅ **Oro, diario, tienda del servidor** (`/daily /rich /shop`): sim, usuario nuevo sin oro (1.000.000 de apuesta: rechazado), tienda.
-- ✅ **Casino + cofres** (17 juegos): sim en cadena como leo (nuevo) y ana (con oro), doble pulsación a la vez, apuestas absurdas, sin oro.
-- ✅ **Mascotas de los miembros, granja, expediciones, casa y guardería**: sim (`/companion /pets`), botones en cadena (hasta 6 niveles).
-- ✅ **Cartas + mercado, combates, torre, jefe**: sim en cadena (álbum, ver carta, jefe, perfil).
-- ✅ **Pase y perfil**, **Mascota del servidor** (`/community`): sim.
-- ✅ **Planes y cobro** (`/premium`, `cuenta-plan`): sim y web. Stripe no configurado en la demo.
-- ✅ **Entrada del bot a un servidor** (`guildCreate`, también repetido): crea configuración y los 7 días de Pro.
-- ✅ **Mensajes**: vacío, 4000 letras, emojis/markdown/caracteres raros, mención al bot (saludo con botones), otro bot, por privado,
-  editar (`messageUpdate`), borrar (`messageDelete`, también sin guardar), `typingStart`.
-- ✅ **Comandos «!»** (`comandos/*.js`, 25 comandos × miembro y staff × 5 formas de uso, incluido `@everyone`, números gigantes y 1900 letras): 50/50 sin errores.
-- ✅ **Caminos tontos**: datos absurdos en todas las opciones de texto y número de los 62 comandos (70 pruebas), pulsar dos veces
-  a la vez (comandos y botones de `/menu`, `/casino`, `/companion`, `/shop`, `/pets`, `/start`), ventanas enviadas vacías/enormes/con
-  `@everyone`, botones inventados. ⚠️ 1.
-- ⚠️ No probado a fondo: **volver atrás** más allá de lo que hace la cadena automática (los botones «Volver» se pulsan, pero no
-  se comprueba que lleven al sitio anterior); **Spotify/YouTube/Twitch/Stripe/IA** (necesitan servicios de fuera).
+## Por función
+Todo ✅ como en la vuelta 1 (tickets, moderación, automod, verificación, bienvenidas, roles, reportes, sugerencias, anuncios, registros, copias,
+panel y acceso, Mi cuenta, invitaciones, directos, liga, niveles, bromas de oro —el panel ya abre—, comunidad, confesiones, música (sin sonido),
+oro/tienda, casino y cofres, mascotas, cartas, pase, planes, mensajes y comandos «!»). ⚠️: Actividad (1), Sancionar/Reportar mensaje (2),
+Preséntate (4), estados vacíos (6).
 
 ## Cómo repetirlo
 ```
@@ -98,7 +60,7 @@ DEMO_PUERTO=3150 node scripts/demo-panel/demo.js &             # panel con Disco
 DEMO_PUERTO=3150 PANEL_VISTAS=movil node scripts/simulador/panel.js &      # ~7 min; en paralelo:
 DEMO_PUERTO=3150 PANEL_VISTAS=escritorio node scripts/simulador/panel.js   # → panel-informe-<vista>.txt
 ```
-Transcripción de lo que ve el usuario nuevo: `docs/agentes/transcripcion.txt` (137 pantallas, 27 KB).
+Transcripción de lo que ve el usuario nuevo: `docs/agentes/transcripcion.txt` (139 pantallas, 31 KB).
 
 ## Arreglado (agente arreglador, 5 de 8 — versión 2.6.9)
 - ❌1 Bromas de oro rompía el panel → `BromasView.jsx` lee `form?.duracionMin`; la sección abre bien.
