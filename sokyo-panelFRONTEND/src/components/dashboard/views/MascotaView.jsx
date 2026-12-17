@@ -12,6 +12,7 @@ import {
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo } from '../../../hooks/useModulo';
 import {
   ESPECIES, FORMAS, FASES, VENTAJAS, PERSONALIDADES, STATS, COMIDAS, ACCESORIOS, HABITATS, TAM_ACCESORIO,
@@ -115,7 +116,8 @@ export default function MascotaView({ dash }) {
   if (!m) {
     principal = (
       <div className={tarjeta}>
-        <Vacio icono={Egg} titulo={t(form.activo ? 'dashboard.mascota_v.eggSoon' : 'dashboard.mascota_v.noPet')} sub={t(form.activo ? 'dashboard.mascota_v.eggSoonSub' : 'dashboard.mascota_v.noPetSub')} />
+        <Vacio icono={Egg} titulo={t(form.activo ? 'dashboard.mascota_v.eggSoon' : 'dashboard.mascota_v.noPet')} sub={t(form.activo ? 'dashboard.mascota_v.eggSoonSub' : 'dashboard.mascota_v.noPetSub')}
+          accion={form.activo ? undefined : { texto: t('dashboard.mascota_v.noPetBtn'), onClick: () => { setPestana('ajustes'); setTimeout(() => irA('mascota-config'), 150); } }} />
       </div>
     );
   } else if (m.estado === 'huevo') {
@@ -416,7 +418,7 @@ export default function MascotaView({ dash }) {
     <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
       <div data-help="mascota-diario" className={tarjeta}>
         <CabeceraTarjeta icono={BookOpen} titulo={t('dashboard.mascota_v.diary', { n: m.nombre })} />
-        {m.diario.length === 0 ? <Vacio icono={BookOpen} titulo={t('dashboard.mascota_v.noDiary')} /> : (
+        {m.diario.length === 0 ? <Vacio icono={BookOpen} titulo={t('dashboard.mascota_v.noDiary')} sub={t('dashboard.mascota_v.noDiarySub')} /> : (
           <ol className="relative mt-5 space-y-4 border-l-2 border-line pl-5">
             {m.diario.map((r, i) => (
               <li key={i} className="relative">

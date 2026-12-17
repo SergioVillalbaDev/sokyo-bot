@@ -29,14 +29,16 @@ todas tengan 8 o más.
 Cada despliegue sube la versión y deja en `utils/novedades.js` TODO lo que cambió (claro, sin
 tecnicismos): así el aviso «Bot actualizado» le llega al servidor y por privado con el detalle.
 
-## Dónde lo dejamos (17-12-2026, versión 2.7.13)
+## Dónde lo dejamos (17-12-2026, versión 2.7.14)
+**Vuelta 3B (panel, 2.7.14):** 15 vacíos con botón, chips 🖱️ explicados, owner/servidores sin 403, ⚪ de `/ayuda` una vez; falta B3-B7 (detalle en `intuicion.md` → «Vuelta 3B»). **Siguiente: probador + novato + notas (vuelta 3).**
+
 **Hecho:** Vuelta 3A (bot en Discord, 2.7.12-2.7.13): combates sin atascos (ir al combate / abandonar, perfil y mazo con botones),
 granja y guardería claras (y el menú pide lo mismo), premios tapados con «toca para ver», cofres en 3 líneas, cartas sin
 callejones, pase del mes explicado, casino con «Ir a la partida» y ⭐ FÁCIL, música/bromas/premium/cuenta/nivel más claros.
 Detalle en `docs/agentes/intuicion.md` → «Vuelta 3A».
 
 **Siguientes pasos, en este orden:**
-1. **Paquete B del panel** (`decisiones.md` → «Vuelta 3: qué hacer», B1-B7).
+1. **Resto del paquete B** (B3-B7) si las notas lo piden.
 2. Probador + novato otra vez y nueva tabla de notas; seguir el bucle hasta que todo tenga 8 o más.
 
 **Pendiente del dueño:** crear los precios de Pro en Stripe (modo real).

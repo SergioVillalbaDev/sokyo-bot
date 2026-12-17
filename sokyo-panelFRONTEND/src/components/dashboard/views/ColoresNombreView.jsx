@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Palette, Plus, Trash2, ArrowUp, ArrowDown, Send, ExternalLink, Users } from 'lucide-react';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 
@@ -103,7 +104,7 @@ export default function ColoresNombreView({ dash }) {
           </div>
         )}
         {colores.length === 0 ? (
-          <Vacio icono={Palette} titulo={t('dashboard.colores_v.emptyTitle')} sub={t('dashboard.colores_v.emptySub')} />
+          <Vacio icono={Palette} titulo={t('dashboard.colores_v.emptyTitle')} sub={t('dashboard.colores_v.emptySub')} accion={{ texto: t('dashboard.colores_v.emptyBtn'), onClick: () => irA('colores-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {colores.map((c, i) => (

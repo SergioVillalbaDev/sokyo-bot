@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { BookOpen, Copy, Check, Stethoscope } from 'lucide-react';
 import { useCatalogo, modulosDeTab } from '../../lib/catalogo';
 import { apiFetch, procesarRespuesta } from '../../lib/api';
+import { esMenuClic, textoMenuClic } from '../../lib/menuClic';
 
 const diagCache = new Map(); // guildId → { t, promesa }
 function diagnostico(guildId) {
@@ -24,6 +25,7 @@ export default function CabeceraSeccion({ tab, dash }) {
   const catalogo = useCatalogo(guildId, idioma, estadoModulos[tab] ? 1 : 0);
   const [diag, setDiag] = useState(null);
   const [copiado, setCopiado] = useState('');
+  const [explica, setExplica] = useState(null); // comando 🖱️ que se está explicando
   useEffect(() => {
     let vivo = true;
     if (guildId) diagnostico(guildId).then((d) => { if (vivo) setDiag(d); });
@@ -52,7 +54,12 @@ export default function CabeceraSeccion({ tab, dash }) {
         <span className="hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
         <span className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.cabecera.enDiscord')}</span>
         <span className="flex min-w-0 flex-wrap gap-1.5">
-          {[...new Set(mods.flatMap((m) => m.comandos))].slice(0, 8).map((c) => (
+          {[...new Set(mods.flatMap((m) => m.comandos))].slice(0, 8).map((c) => esMenuClic(c) ? (
+            <button key={c} type="button" aria-expanded={explica === c} onClick={() => setExplica(explica === c ? null : c)}
+              className={`sk-foco inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[12px] font-semibold text-fg hover:border-brand/50 ${explica === c ? 'border-brand bg-brand/10' : 'border-line bg-elevated/60'}`}>
+              {c}
+            </button>
+          ) : (
             <button key={c} type="button" onClick={() => copiar(c)} title={t('dashboard.cabecera.copiar')}
               className="sk-foco inline-flex items-center gap-1 rounded-lg border border-line bg-elevated/60 px-2 py-0.5 font-mono text-[12px] text-fg hover:border-brand/50">
               {copiado === c ? <Check size={12} className="text-success" /> : <Copy size={11} className="opacity-50" />} {c}
@@ -63,6 +70,9 @@ export default function CabeceraSeccion({ tab, dash }) {
           <BookOpen size={13} /> {t('dashboard.cabecera.guia')}
         </a>
       </div>
+      {explica && (
+        <p role="status" className="mt-2 rounded-xl border border-brand/30 bg-brand/5 px-3 py-2 text-xs text-fg">{t(textoMenuClic(explica).clave, { nombre: textoMenuClic(explica).nombre })}</p>
+      )}
       {mods.length === 1 && <p className="mt-1.5 text-xs text-muted">{mods[0].emoji} {mods[0].frase}</p>}
     </div>
   );

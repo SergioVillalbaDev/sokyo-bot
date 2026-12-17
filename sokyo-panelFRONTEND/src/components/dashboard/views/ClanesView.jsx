@@ -7,6 +7,7 @@ import { Shield, Trophy, Trash2 } from 'lucide-react';
 import { Avatar } from '../../ui/primitives';
 import { tarjeta, CabeceraTarjeta, Campo, SelectCanal, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 import { preguntar } from '../../../lib/preguntar';
@@ -74,7 +75,7 @@ export default function ClanesView({ dash }) {
       <div data-help="clanes-lista" className={tarjeta}>
         <CabeceraTarjeta icono={Trophy} titulo={t('dashboard.clanes_v.ranking')} />
         {datos.clanes.length === 0 ? (
-          <Vacio icono={Shield} titulo={t('dashboard.clanes_v.emptyTitle')} sub={t('dashboard.clanes_v.emptySub')} />
+          <Vacio icono={Shield} titulo={t('dashboard.clanes_v.emptyTitle')} sub={t('dashboard.clanes_v.emptySub')} accion={{ texto: t('dashboard.clanes_v.emptyBtn'), onClick: () => irA('clanes-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {datos.clanes.map((c, i) => (

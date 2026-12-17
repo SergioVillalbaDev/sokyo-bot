@@ -5,6 +5,7 @@ import { Star, Trophy, ExternalLink } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 
@@ -70,7 +71,7 @@ export default function SalonFamaView({ dash }) {
       <div data-help="salon-lista" className={tarjeta}>
         <CabeceraTarjeta icono={Trophy} titulo={t('dashboard.salon_v.latest')} />
         {datos.ultimos.length === 0 ? (
-          <Vacio icono={Star} titulo={t('dashboard.salon_v.emptyTitle')} sub={t('dashboard.salon_v.emptySub', { n: form.minimo ?? 3, emoji: form.emoji || '⭐' })} />
+          <Vacio icono={Star} titulo={t('dashboard.salon_v.emptyTitle')} sub={t('dashboard.salon_v.emptySub', { n: form.minimo ?? 3, emoji: form.emoji || '⭐' })} accion={{ texto: t('dashboard.salon_v.emptyBtn'), onClick: () => irA('salon-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {datos.ultimos.map((x) => (

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Vote, Trophy, ExternalLink } from 'lucide-react';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { Avatar, Toggle } from '../../ui/primitives';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import VistaDiscord from '../VistaDiscord';
@@ -94,7 +95,7 @@ export default function CrecVotosView({ dash }) {
       <div data-help="votos-top" className={tarjeta}>
         <CabeceraTarjeta icono={Trophy} titulo={t('dashboard.votos_v.top', { n: datos.total30d })} />
         {datos.top.length === 0 ? (
-          <Vacio icono={Vote} titulo={t('dashboard.votos_v.emptyTitle')} sub={t('dashboard.votos_v.emptySub')} />
+          <Vacio icono={Vote} titulo={t('dashboard.votos_v.emptyTitle')} sub={t('dashboard.votos_v.emptySub')} accion={{ texto: t('dashboard.votos_v.emptyBtn'), onClick: () => irA('votos-config') }} />
         ) : (
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {datos.top.map((p) => (

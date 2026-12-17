@@ -40,7 +40,12 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null } = 
                 const zona = t(idioma, C.ZONAS[z].es, C.ZONAS[z].en);
                 // 2.6.9: una zona con una sola función del mismo nombre («Lo básico: Lo básico») enseña su frase.
                 const solo = ms.length === 1 && t(idioma, ms[0].es, ms[0].en) === zona;
-                const valor = solo ? `${on(ms[0]) ? '' : '⚪ '}${t(idioma, ms[0].frase.es, ms[0].frase.en)}` : ms.map((m) => `${on(m) ? '' : '⚪ '}${t(idioma, m.es, m.en)}`).join(' · ');
+                const valor = solo ? `${on(ms[0]) ? '' : '⚪ '}${t(idioma, ms[0].frase.es, ms[0].frase.en)}` : (() => { // 2.7.14: el ⚪ sale una sola vez por zona («⚪ apagado: A, B»), no delante de cada nombre
+                    const nom = (m) => t(idioma, m.es, m.en);
+                    const encendidas = ms.filter(on).map(nom).join(' · ');
+                    const apagadas = ms.filter((m) => !on(m)).map(nom).join(', ');
+                    return [encendidas, apagadas && `⚪ ${t(idioma, 'apagado', 'off')}: ${apagadas}`].filter(Boolean).join(' · ');
+                })();
                 return { name: `${C.ZONAS[z].emoji} ${zona}`, value: valor.slice(0, 1024), inline: false };
             }));
         if (cfg) embed.setFooter({ text: t(idioma, '⚪ = apagado en este servidor (un admin puede encenderlo con /configurar)', '⚪ = off on this server (an admin can turn it on with /configure)') });

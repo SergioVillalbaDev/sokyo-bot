@@ -6,6 +6,7 @@ import { Moon, Languages, MousePointerClick, Users, X } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, CabeceraTarjeta, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 
@@ -65,7 +66,7 @@ export default function AusenteView({ dash }) {
       <div data-help="ausente-lista" className={tarjeta}>
         <CabeceraTarjeta icono={Users} titulo={t('dashboard.ausente_v.now', { count: datos.ausentes.length })} />
         {datos.ausentes.length === 0 ? (
-          <Vacio icono={Moon} titulo={t('dashboard.ausente_v.emptyTitle')} sub={t('dashboard.ausente_v.emptySub')} />
+          <Vacio icono={Moon} titulo={t('dashboard.ausente_v.emptyTitle')} sub={t('dashboard.ausente_v.emptySub')} accion={{ texto: t('dashboard.ausente_v.emptyBtn'), onClick: () => irA('ausente-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {datos.ausentes.map((a) => (

@@ -217,7 +217,7 @@ export default function CasinoView({ dash }) {
       <div className="grid gap-5 lg:grid-cols-2">
         <div data-help="casino-top" className={tarjeta}>
           <CabeceraTarjeta icono={Trophy} titulo={t('dashboard.casino_v.top')} />
-          {datos.top.length === 0 ? <Vacio icono={Trophy} titulo={t('dashboard.casino_v.noTop')} /> : (
+          {datos.top.length === 0 ? <Vacio icono={Trophy} titulo={t('dashboard.casino_v.noTop')} sub={t('dashboard.casino_v.noTopSub')} /> : (
             <ul className="mt-4 space-y-2">
               {datos.top.map((p, i) => (
                 <li key={p.id} className="flex items-center gap-3">
@@ -232,7 +232,7 @@ export default function CasinoView({ dash }) {
         </div>
         <div data-help="casino-grandes" className={tarjeta}>
           <CabeceraTarjeta icono={TrendingUp} titulo={t('dashboard.casino_v.big')} />
-          {datos.grandes.length === 0 ? <Vacio icono={Sparkles} titulo={t('dashboard.casino_v.noBig')} /> : (
+          {datos.grandes.length === 0 ? <Vacio icono={Sparkles} titulo={t('dashboard.casino_v.noBig')} sub={t('dashboard.casino_v.noBigSub')} /> : (
             <ul className="mt-4 space-y-2">
               {datos.grandes.map((g, i) => (
                 <li key={i} className="flex items-center gap-3 rounded-2xl border border-line bg-bg px-3 py-2">

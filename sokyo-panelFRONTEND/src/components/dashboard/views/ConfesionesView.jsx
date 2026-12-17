@@ -8,6 +8,7 @@ import { MessageSquareHeart, Inbox, Check, Trash2, Eye, Loader2 } from 'lucide-r
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, CabeceraTarjeta, Campo, SelectCanal, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 import { preguntar } from '../../../lib/preguntar';
@@ -116,7 +117,7 @@ export default function ConfesionesView({ dash }) {
         </div>
         {error && <div className="mt-3"><Aviso tipo="alerta">{error}</Aviso></div>}
         {lista.length === 0 ? (
-          <Vacio icono={MessageSquareHeart} titulo={t('dashboard.confes_v.emptyTitle')} sub={t('dashboard.confes_v.emptySub')} />
+          <Vacio icono={MessageSquareHeart} titulo={t('dashboard.confes_v.emptyTitle')} sub={t('dashboard.confes_v.emptySub')} accion={{ texto: t('dashboard.confes_v.emptyBtn'), onClick: () => irA('confes-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {lista.map((c) => (

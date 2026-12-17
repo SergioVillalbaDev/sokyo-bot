@@ -8,6 +8,7 @@ import { Laugh, Coins, Shield, Timer, X, History, Trophy } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor, Fichas } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 
@@ -140,7 +141,7 @@ export default function BromasView({ dash }) {
       <div data-help="bromas-activas" className={tarjeta}>
         <CabeceraTarjeta icono={Timer} titulo={t('dashboard.bromas_v.active', { n: datos.activas.length })} />
         {datos.activas.length === 0 ? (
-          <Vacio icono={Laugh} titulo={t('dashboard.bromas_v.noneActive')} sub={t('dashboard.bromas_v.noneActiveSub')} />
+          <Vacio icono={Laugh} titulo={t('dashboard.bromas_v.noneActive')} sub={t('dashboard.bromas_v.noneActiveSub')} accion={{ texto: t('dashboard.bromas_v.emptyBtn'), onClick: () => irA('bromas-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {datos.activas.map((b) => (
@@ -163,7 +164,7 @@ export default function BromasView({ dash }) {
       <div className="grid gap-5 lg:grid-cols-2">
         <div data-help="bromas-top" className={tarjeta}>
           <CabeceraTarjeta icono={Trophy} titulo={t('dashboard.bromas_v.top')} />
-          {datos.top.length === 0 ? <Vacio icono={Trophy} titulo={t('dashboard.bromas_v.noTop')} /> : (
+          {datos.top.length === 0 ? <Vacio icono={Trophy} titulo={t('dashboard.bromas_v.noTop')} sub={t('dashboard.bromas_v.noTopSub')} /> : (
             <ul className="mt-4 space-y-2">
               {datos.top.map((p, i) => (
                 <li key={p.id} className="flex items-center gap-3">
@@ -178,7 +179,7 @@ export default function BromasView({ dash }) {
         </div>
         <div data-help="bromas-recientes" className={tarjeta}>
           <CabeceraTarjeta icono={History} titulo={t('dashboard.bromas_v.recent')} />
-          {datos.recientes.length === 0 ? <Vacio icono={History} titulo={t('dashboard.bromas_v.noRecent')} /> : (
+          {datos.recientes.length === 0 ? <Vacio icono={History} titulo={t('dashboard.bromas_v.noRecent')} sub={t('dashboard.bromas_v.noRecentSub')} /> : (
             <ul className="mt-4 space-y-1.5">
               {datos.recientes.slice(0, 10).map((b) => (
                 <li key={b.id} className="flex items-center gap-2 text-sm">

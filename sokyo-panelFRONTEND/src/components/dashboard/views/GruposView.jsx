@@ -7,6 +7,7 @@ import { Gamepad2, Users, Lock, ExternalLink, Loader2 } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 import VentanaDiscord from '../VentanaDiscord';
@@ -100,7 +101,7 @@ export default function GruposView({ dash }) {
       <div data-help="grupos-lista" className={tarjeta}>
         <CabeceraTarjeta icono={Users} titulo={t('dashboard.grupos_v.latest')} />
         {datos.grupos.length === 0 ? (
-          <Vacio icono={Gamepad2} titulo={t('dashboard.grupos_v.emptyTitle')} sub={t('dashboard.grupos_v.emptySub')} />
+          <Vacio icono={Gamepad2} titulo={t('dashboard.grupos_v.emptyTitle')} sub={t('dashboard.grupos_v.emptySub')} accion={{ texto: t('dashboard.grupos_v.emptyBtn'), onClick: () => irA('grupos-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {datos.grupos.map((g) => (

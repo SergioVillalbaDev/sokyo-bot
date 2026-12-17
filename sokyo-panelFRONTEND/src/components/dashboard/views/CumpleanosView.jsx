@@ -7,6 +7,7 @@ import { Cake, CalendarHeart, Send, Loader2 } from 'lucide-react';
 import { Avatar } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 
@@ -77,7 +78,7 @@ export default function CumpleanosView({ dash }) {
         <CabeceraTarjeta icono={CalendarHeart} titulo={t('dashboard.cumple_v.upcoming')} />
         <p className="mt-1 text-xs text-muted">{t('dashboard.cumple_v.upcomingHint')}</p>
         {datos.proximos.length === 0 ? (
-          <Vacio icono={Cake} titulo={t('dashboard.cumple_v.emptyTitle')} sub={t('dashboard.cumple_v.emptySub')} />
+          <Vacio icono={Cake} titulo={t('dashboard.cumple_v.emptyTitle')} sub={t('dashboard.cumple_v.emptySub')} accion={{ texto: t('dashboard.cumple_v.emptyBtn'), onClick: () => irA('cumple-config') }} />
         ) : (
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {datos.proximos.map((p) => (

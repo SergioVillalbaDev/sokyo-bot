@@ -7,6 +7,7 @@ import { ClipboardCheck, FileText, Plus, Trash2, Send, Loader2, Check, X, Chevro
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 import { preguntar } from '../../../lib/preguntar';
@@ -205,7 +206,7 @@ export default function SolicitudesView({ dash }) {
         <CabeceraTarjeta icono={ClipboardCheck} titulo={t('dashboard.solic_v.inbox', { count: pendientes })} />
         {aviso && <div className="mt-3"><Aviso tipo="alerta">{aviso}</Aviso></div>}
         {datos.solicitudes.length === 0 ? (
-          <Vacio icono={ClipboardCheck} titulo={t('dashboard.solic_v.emptyTitle')} sub={t('dashboard.solic_v.emptySub')} />
+          <Vacio icono={ClipboardCheck} titulo={t('dashboard.solic_v.emptyTitle')} sub={t('dashboard.solic_v.emptySub')} accion={{ texto: t('dashboard.solic_v.emptyBtn'), onClick: () => irA('solic-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {datos.solicitudes.map((s) => (

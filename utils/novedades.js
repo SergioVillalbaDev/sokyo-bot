@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.14': [
+        { tab: null, es: '🧭 **Pantallas vacías con salida**: tienda, clanes, contadores, salón de la fama, solicitudes, ausentes, votos, confesiones, grupos, cumpleaños, colores, temporadas, bromas y mascota ahora dicen qué es, por qué están vacías y traen un botón para empezar. Los rankings e historiales vacíos dicen cuándo se llenarán.', en: '🧭 **Empty screens now point the way**: shop, clans, counters, hall of fame, applications, away list, votes, confessions, groups, birthdays, colours, seasons, pranks and pet now say what they are, why they are empty and have a button to get started. Empty rankings and histories say when they will fill up.' },
+        { tab: 'config-textos', es: '🖱️ En la guía de comandos, los que se usan con clic derecho («Sancionar», «Reportar mensaje»…) se pueden pulsar y explican dónde están en Discord.', en: '🖱️ In the command guide, right-click commands (“Sanction”, “Report message”…) can be pressed and explain where to find them in Discord.' },
+        { tab: null, es: '✅ En «Preséntate», la opción elegida (preguntas sueltas o plantilla) se ve marcada como «activo».', en: '✅ In “Introductions”, the chosen option (separate questions or template) is clearly marked as “active”.' },
+        { es: '📖 `/ayuda`: el ⚪ de «apagado» sale una sola vez por zona, en vez de repetirse delante de cada función.', en: '📖 `/help`: the ⚪ “off” mark shows once per area instead of in front of every feature.' },
+    ],
     '2.7.13': [
         { es: '📈 `/nivel` dice tu nivel, la XP que te falta y tu puesto también en texto, y cómo se gana la XP (hablando y en voz).', en: '📈 `/level` also shows your level, the XP you need and your rank as text, and how XP is earned (chatting and voice).' },
         { es: '🤝 `/referidos` aclara que los días de Pro van al servidor que elijas, y `/ayuda` nombra el botón «🏠 Abrir mi menú».', en: '🤝 `/referrals` makes clear the Pro days go to the server you pick, and `/help` names the «🏠 Open my menu» button.' },

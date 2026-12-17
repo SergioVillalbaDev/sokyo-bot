@@ -1728,7 +1728,7 @@ export function useDashboard() {
     else if (activeTab === 'seg-reportes' || activeTab === 'mod-reportes') { cargarConfiguracion(); cargarCanales(); cargarRoles(); cargarReportes(); }
     else if (activeTab === 'seg-backup') { cargarConfiguracion(); }
     else if (activeTab === 'cuenta-plan') { cargarConfiguracion(); cargarEstadoBilling(); }
-    else if (activeTab === 'owner-subs') { cargarOwnerServidores(); }
+    else if (activeTab === 'owner-subs') { if (getStaffSession()?.owner) cargarOwnerServidores(); } // solo el propietario (a los demás la ruta responde 403)
     else if (activeTab === 'datos-analitica') { cargarConfiguracion(); cargarAnalitica(); }
     else if (activeTab === 'datos-resumen') { cargarConfiguracion(); cargarCanales(); }
     else if (activeTab === 'com-sorteos') { cargarSorteos(); cargarCanales(); cargarRoles(); cargarConfiguracion(); }

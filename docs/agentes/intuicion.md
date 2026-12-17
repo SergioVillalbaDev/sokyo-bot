@@ -137,3 +137,16 @@
 - «…» al principio de algunas respuestas (deferReply) en la transcripción: revisar si es del simulador o real.
 - Nombres mezclados en inglés (/Translate, /account-panel, /quicksetup…) y el mismo icono ⚪ para cosas distintas en `/ayuda`.
 - Directos, contadores, sorteos y reportes/solicitudes en Discord: sin quejas del novato; su parte de panel va en el paquete B.
+
+## Vuelta 3B (panel web, 2.7.14)
+**Hecho:**
+- 15 estados vacíos de configuración con botón (`irA()` en `src/lib/irA.js` lleva a la tarjeta de ajustes y la resalta; tienda → «+ Añadir producto»;
+  mascota apagada → abre «Ajustes»). Rankings/historiales vacíos (casino, bromas, mascota) con frase de «aparecerá cuando…».
+- Chips 🖱️ («Sancionar», «Reportar mensaje», «Pedir ayuda…»): en la cabecera de cada sección y en «Comandos y prefijo» se pulsan y explican
+  «clic derecho → Apps → …» (`src/lib/menuClic.js`); antes copiaban el texto. «Preséntate»: la opción elegida lleva marca «✓ activo».
+- `/api/owner/servidores` ya no se pide si no eres propietario (el simulador del panel ya no da 403). `/ayuda`: ⚪ una vez por zona.
+- «…» al inicio de respuestas: es del simulador (`simular.js`, marcador del «pensando…»); en Discord real no existe.
+- Panel simulador móvil+escritorio sin fallos nuevos; simulador del bot 0 fallos; 1313 tests OK.
+
+**Pendiente:** B3 (ejemplo y captura en la landing), B4-B6 (plantilla de contadores, confirmación Twitch/Duración, ejemplo de casino/tienda),
+B7 (pruebas de «Crear mensaje» por API). Botones «Subir»/«Subir archivo» del simulador del panel (sin efecto: son selectores de archivo, falso aviso).

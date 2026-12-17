@@ -7,6 +7,7 @@ import { ShoppingBag, Plus, Trash2, ArrowUp, ArrowDown, Receipt } from 'lucide-r
 import { Avatar } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 
@@ -61,7 +62,7 @@ export default function TiendaView({ dash }) {
           </div>
         )}
         {productos.length === 0 ? (
-          <Vacio icono={ShoppingBag} titulo={t('dashboard.tienda_v.emptyTitle')} sub={t('dashboard.tienda_v.emptySub')} />
+          <Vacio icono={ShoppingBag} titulo={t('dashboard.tienda_v.emptyTitle')} sub={t('dashboard.tienda_v.emptySub')} accion={{ texto: `+ ${t('dashboard.tienda_v.add')}`, onClick: anadir }} />
         ) : (
           <ul className="mt-4 space-y-3">
             {productos.map((p, i) => (
@@ -123,7 +124,7 @@ export default function TiendaView({ dash }) {
       <div data-help="tienda-ventas" className={tarjeta}>
         <CabeceraTarjeta icono={Receipt} titulo={t('dashboard.tienda_v.sales')} />
         {(datos.ultimas || []).length === 0 ? (
-          <Vacio icono={Receipt} titulo={t('dashboard.tienda_v.noSales')} sub={t('dashboard.tienda_v.noSalesSub')} />
+          <Vacio icono={Receipt} titulo={t('dashboard.tienda_v.noSales')} sub={t('dashboard.tienda_v.noSalesSub')} accion={{ texto: t('dashboard.tienda_v.noSalesBtn'), onClick: () => irA('tienda-productos') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {datos.ultimas.map((c, i) => (

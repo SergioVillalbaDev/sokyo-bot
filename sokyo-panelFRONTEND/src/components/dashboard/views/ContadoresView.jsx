@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Hash, Plus, Trash2, Loader2, Save, AlertTriangle, Volume2 } from 'lucide-react';
 import { tarjeta, campo, CabeceraTarjeta, Campo, Aviso } from './crecimientoShared';
 import { Vacio } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { preguntar } from '../../../lib/preguntar';
 
 // Cifras de ejemplo para la vista previa de cada tipo de contador.
@@ -83,7 +84,7 @@ export default function ContadoresView({ dash }) {
       <div data-help="contadores-lista" className={tarjeta}>
         <CabeceraTarjeta icono={Hash} titulo={t('dashboard.contadores_v.title', { n: datos.contadores.length, max: datos.max })} />
         {datos.contadores.length === 0 ? (
-          <Vacio icono={Hash} titulo={t('dashboard.contadores_v.emptyTitle')} sub={t('dashboard.contadores_v.emptySub')} />
+          <Vacio icono={Hash} titulo={t('dashboard.contadores_v.emptyTitle')} sub={t('dashboard.contadores_v.emptySub')} accion={{ texto: t('dashboard.contadores_v.emptyBtn'), onClick: () => irA('contadores-nuevo') }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {datos.contadores.map((c) => (

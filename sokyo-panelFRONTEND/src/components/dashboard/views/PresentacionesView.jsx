@@ -225,14 +225,14 @@ export default function PresentacionesView({ dash }) {
         <EnVistazo titulo={t('dashboard.presentaciones_v.formatTitle')} emoji="📝" resumen={modo === 'plantilla' ? t('dashboard.presentaciones_v.modeTemplate') : t('dashboard.presentaciones_v.modeQuestions')} />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.presentaciones_v.formatTitle')}</h3>
         <div className="grid gap-2 sm:grid-cols-2">
-          <button type="button" onClick={() => setModo('preguntas')}
+          <button type="button" aria-pressed={modo === 'preguntas'} onClick={() => setModo('preguntas')}
             className={`rounded-2xl border p-3 text-left transition-colors ${modo === 'preguntas' ? 'border-brand bg-brand/10' : 'border-line hover:border-brand/50'}`}>
-            <p className="text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.modeQuestions')}</p>
+            <p className="flex items-center justify-between gap-2 text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.modeQuestions')}{modo === 'preguntas' && <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-on-brand">✓ {t('dashboard.presentaciones_v.modeActive')}</span>}</p>
             <p className="mt-0.5 text-xs text-muted">{t('dashboard.presentaciones_v.modeQuestionsDesc')}</p>
           </button>
-          <button type="button" onClick={() => setModo('plantilla')}
+          <button type="button" aria-pressed={modo === 'plantilla'} onClick={() => setModo('plantilla')}
             className={`rounded-2xl border p-3 text-left transition-colors ${modo === 'plantilla' ? 'border-brand bg-brand/10' : 'border-line hover:border-brand/50'}`}>
-            <p className="text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.modeTemplate')}</p>
+            <p className="flex items-center justify-between gap-2 text-sm font-semibold text-fg">{t('dashboard.presentaciones_v.modeTemplate')}{modo === 'plantilla' && <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-on-brand">✓ {t('dashboard.presentaciones_v.modeActive')}</span>}</p>
             <p className="mt-0.5 text-xs text-muted">{t('dashboard.presentaciones_v.modeTemplateDesc')}</p>
           </button>
         </div>

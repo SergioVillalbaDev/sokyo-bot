@@ -7,6 +7,7 @@ import { Trophy, Medal, Flag, Loader2 } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor, Fichas } from './modulosShared';
+import { irA } from '../../../lib/irA';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 import { preguntar } from '../../../lib/preguntar';
@@ -96,7 +97,7 @@ export default function TemporadasView({ dash }) {
         {cierre === 'ok' && <p className="mt-2 text-sm font-semibold text-success">{t('dashboard.temp_v.closed')}</p>}
         {cierre && cierre !== 'ok' && cierre !== 'cerrando' && <p className="mt-2 text-sm font-semibold text-danger">{cierre}</p>}
         {datos.ranking.length === 0 ? (
-          <Vacio icono={Trophy} titulo={t('dashboard.temp_v.emptyTitle')} sub={t('dashboard.temp_v.emptySub')} />
+          <Vacio icono={Trophy} titulo={t('dashboard.temp_v.emptyTitle')} sub={t('dashboard.temp_v.emptySub')} accion={{ texto: t('dashboard.temp_v.emptyBtn'), onClick: () => irA('temp-config') }} />
         ) : (
           <ol className="mt-4 grid gap-2 sm:grid-cols-2">
             {datos.ranking.map((p, i) => (

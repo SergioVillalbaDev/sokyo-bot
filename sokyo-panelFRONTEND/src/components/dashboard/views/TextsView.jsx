@@ -1,15 +1,18 @@
 // Comandos y prefijo — cambia el prefijo de los comandos de texto del bot y
 // muestra la guía completa de comandos (slash y de texto), agrupada por
 // categoría. Los textos del panel de tickets se movieron a Tickets > Ajustes.
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Terminal, BookOpen, Languages } from 'lucide-react';
 import { Card } from '../../ui/primitives';
 import BotonGuardar from '../BotonGuardar';
 import { useCatalogo } from '../../../lib/catalogo';
+import { esMenuClic, textoMenuClic } from '../../../lib/menuClic';
 
 // CAL-0025: la guía de comandos sale del catálogo del bot (GET /api/catalogo, utils/catalogo.js) en el idioma del
 // panel, agrupada por zonas. Antes era una lista fija con nombres que no existían en español y le faltaban comandos.
 function GuiaComandos({ catalogo, t }) {
+  const [clic, setClic] = useState(null); // el comando 🖱️ que se está explicando
   if (!catalogo) return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
   const zonas = Object.entries(catalogo.zonas || {});
   return (
@@ -28,10 +31,18 @@ function GuiaComandos({ catalogo, t }) {
                     {m.activo === false && <span className="ml-1.5 rounded-full bg-elevated px-1.5 py-0.5 text-[10px] font-semibold text-muted">{t('dashboard.commands_v.apagado')}</span>}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1.5">
-                    {m.comandos.map((c) => (
+                    {m.comandos.map((c) => (esMenuClic(c) ? (
+                      <button key={c} type="button" aria-expanded={clic === c} onClick={() => setClic(clic === c ? null : c)}
+                        className={`rounded-lg border px-2 py-1 text-xs font-semibold text-brand hover:border-brand ${clic === c ? 'border-brand bg-brand/10' : 'border-line bg-card'}`}>{c}</button>
+                    ) : (
                       <span key={c} className="rounded-lg border border-line bg-card px-2 py-1 font-mono text-xs text-brand">{c}</span>
-                    ))}
+                    )))}
                   </div>
+                  {m.comandos.includes(clic) && (
+                    <p role="status" className="mt-2 rounded-xl border border-brand/30 bg-brand/5 px-3 py-2 text-xs text-fg">
+                      {t(textoMenuClic(clic).clave, { nombre: textoMenuClic(clic).nombre })}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
