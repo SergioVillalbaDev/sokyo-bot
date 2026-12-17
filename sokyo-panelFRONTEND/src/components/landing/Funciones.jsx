@@ -1,6 +1,6 @@
 // «Lo que te quita de encima»: seis funciones para quien lleva el servidor. A un lado el
 // selector (nombre y una línea); al otro, el producto de verdad en grande (vídeos y capturas
-// reales) que cambia al elegir o pasar el ratón. En el móvil, fichas deslizables y debajo la
+// reales) que cambia al elegir o pasar el ratón. En el móvil, textos deslizables y debajo la
 // frase. Debajo, el índice real del menú (Mapa.jsx). Textos vía i18n (landing.features).
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -110,7 +110,7 @@ export default function Funciones() {
         <div className="mt-10 grid gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-14">
           <div className="min-w-0 lg:order-2 lg:col-span-5">
             <div role="tablist" aria-label={t('landing.features.eyebrow')} onKeyDown={alTeclado}
-              className="sl-deslizable -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0">
+              className="sl-deslizable -mx-5 flex gap-5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0">
               {PUNTOS.map((q, i) => {
                 const y = t(`landing.features.items.${q.id}`, { returnObjects: true, mb }) || {};
                 return (
