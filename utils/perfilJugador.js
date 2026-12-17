@@ -81,7 +81,7 @@ async function tarjeta(d, { nombre, avatarUrl = null, idioma = 'es' }) {
         ['🪙', fmt(d.oro, idioma), idioma === 'en' ? 'Gold' : 'Oro'],
         ['🐾', `${d.distintas}/${Object.keys(K.COMPANEROS).length}`, idioma === 'en' ? 'Pets' : 'Mascotas'],
         ['🃏', `${d.cartas}${d.holos ? ` · 🌈${d.holos}` : ''}`, idioma === 'en' ? 'Cards' : 'Cartas'],
-        [rango.emoji, String(d.elo), `${idioma === 'en' ? 'ELO' : 'ELO'} · ${d.victorias}${idioma === 'en' ? 'W' : 'V'}`],
+        [rango.emoji, String(d.elo), idioma === 'en' ? 'Rank points' : 'Puntos de rango'],
         ['🗼', String(d.torre), idioma === 'en' ? `Tower (best ${d.mejorTorre})` : `Torre (mejor ${d.mejorTorre})`],
         ['🎟️', String(d.nivelPase), idioma === 'en' ? 'Pass level' : 'Nivel del pase'],
         ['🏅', `${d.logros}/${X.LOGROS.length}`, idioma === 'en' ? 'Achievements' : 'Logros'],
@@ -109,9 +109,14 @@ async function vista(interaction, idioma, usuario = null) {
     if (png) {
         // 3A: qué es cada cifra, en una línea (la tarjeta no lo explica).
         e.setImage('attachment://perfil.png').setDescription(t(idioma,
-            '-# 🎟️ Nivel del pase: sube jugando (`/jugar pase`) · ELO: tus puntos de rango en combates · 🗼 Torre: pisos subidos este mes · 🔥 Racha: días seguidos cobrando `/diario`',
-            '-# 🎟️ Pass level: goes up as you play (`/games pass`) · ELO: your battle rank points · 🗼 Tower: floors climbed this month · 🔥 Streak: days in a row claiming `/daily`'));
-    } else e.setDescription([`🪙 ${fmt(d.oro, idioma)} · 🐾 ${d.distintas} · 🃏 ${d.cartas}`, `${C.rangoDe(d.elo).emoji} ${d.elo} ELO · 🗼 ${d.torre} · 🏅 ${d.logros}`].join('\n'));
+            // Vuelta 5: una línea por dato (antes iban todos seguidos en una).
+            '**Qué es cada número:**\n-# 🎟️ **Nivel del pase:** sube jugando (`/jugar pase`).\n-# 🏅 **Puntos de rango:** tu nota en los retos contra otras personas (empiezas con 1000).\n-# 🗼 **Torre:** pisos subidos este mes.\n-# 🔥 **Racha:** días seguidos cobrando `/diario`.',
+            '**What each number means:**\n-# 🎟️ **Pass level:** goes up as you play (`/games pass`).\n-# 🏅 **Rank points:** your score in challenges against other people (you start at 1000).\n-# 🗼 **Tower:** floors climbed this month.\n-# 🔥 **Streak:** days in a row claiming `/daily`.'));
+    } else {
+        e.setDescription(t(idioma,
+            `🪙 **${fmt(d.oro, idioma)}** de oro\n🐾 **${d.distintas}** mascotas distintas · 🃏 **${d.cartas}** cartas\n${C.rangoDe(d.elo).emoji} **${d.elo}** puntos de rango · 🗼 piso **${d.torre}** · 🏅 **${d.logros}** logros`,
+            `🪙 **${fmt(d.oro, idioma)}** gold\n🐾 **${d.distintas}** different pets · 🃏 **${d.cartas}** cards\n${C.rangoDe(d.elo).emoji} **${d.elo}** rank points · 🗼 floor **${d.torre}** · 🏅 **${d.logros}** achievements`));
+    }
     if (d.mejorCarta) e.setFooter({ text: t(idioma, `Mejor carta: ${K.def(d.mejorCarta.id).es} ${'★'.repeat(d.mejorCarta.estrellas || 1)}`, `Best card: ${K.def(d.mejorCarta.id).en} ${'★'.repeat(d.mejorCarta.estrellas || 1)}`) });
     const fila = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`cmp:ver:${quien.id}:${d.eq?.id || 'x'}`).setEmoji('🐾').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Mascota', 'Pet')).setDisabled(!d.eq || !!usuario),

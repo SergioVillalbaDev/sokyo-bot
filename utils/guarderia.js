@@ -28,10 +28,12 @@ async function vista(guildId, userId, idioma, aviso = '') {
     const bloqueo = listas < 2 ? t(idioma,
         `🔒 **Aún no puedes usarla:** tienes **${listas} de 2** mascotas de nivel ${P.CRIA.nivel} (la más alta va por el nivel ${nivelMax}).`,
         `🔒 **Not available yet:** you have **${listas} of 2** pets at level ${P.CRIA.nivel} (your highest is level ${nivelMax}).`) : null;
+    const pista = await require('./glosario.js').pistaDe(guildId, userId, ['criar'], idioma, col?.etapasVistas || []);
     const e = new EmbedBuilder().setColor('#f59e0b').setTitle(t(idioma, '🥚 Guardería', '🥚 Nursery'))
         .setDescription([
             aviso,
             bloqueo,
+            pista,
             // 3A: en 3 pasos (antes, un muro de texto).
             [
                 t(idioma, `1️⃣ Sube **dos mascotas a nivel ${P.CRIA.nivel}** cuidándolas cada día (\`/mascotas ver\`).`, `1️⃣ Get **two pets to level ${P.CRIA.nivel}** by caring for them daily (\`/pets view\`).`),

@@ -192,6 +192,14 @@ function prepararMazo(mazo = [], cartas = [], seriesCompletas = [], holos = []) 
     });
 }
 
+// Vuelta 5: quien no ha elegido mazo lleva sus cartas más fuertes (solo la elección por defecto; la fuerza de
+// cada carta se calcula igual que con un mazo hecho a mano). Devuelve hasta MAZO_MAX ids.
+function mejorMazo(cartas = [], seriesCompletas = [], holos = []) {
+    const extra = (id) => (seriesCompletas.includes(K.def(id).serie) ? 0.25 : 0) + (holos.includes(id) ? 0.05 : 0);
+    return [...cartas].filter((c) => c && K.def(c.id)).sort((a, b) => fuerzaCarta(b.id, b.estrellas || 1, extra(b.id)) - fuerzaCarta(a.id, a.estrellas || 1, extra(a.id)))
+        .slice(0, MAZO_MAX).map((c) => c.id);
+}
+
 // ---------------------------------------------------------------------------
 // Luchadores y combate
 // ---------------------------------------------------------------------------
@@ -516,7 +524,7 @@ function premiosJefe(ranking, muerto, vidaMax = 10000) {
 module.exports = {
     ELEMENTOS, GANA_A, VENTAJA, DESVENTAJA, factorElemento, elementoDe, ELEMENTO_DE,
     BASE, MULT_RAREZA, ESTILO, stats, poder,
-    textoTecnica, ENERGIA_MAX, ENERGIA_INICIO, ENERGIA_ESPECIAL, ESPECIALES, TECNICAS, MAZO_MAX, SINERGIA_MAZO, fuerzaCarta, tecnicaDe, prepararMazo,
+    textoTecnica, ENERGIA_MAX, ENERGIA_INICIO, ENERGIA_ESPECIAL, ESPECIALES, TECNICAS, MAZO_MAX, SINERGIA_MAZO, fuerzaCarta, tecnicaDe, prepararMazo, mejorMazo,
     luchador, nuevoCombate, opciones, valida, eleccionIA, ronda, simular, MAX_RONDAS, danio,
     ELO_INICIO, ELO_K, RANGOS, rangoDe, elo, ELO_MISMA_PAREJA_DIA, PREMIO_VICTORIA, VICTORIAS_PREMIADAS, COMISION_APUESTA, RONDAS_MIN_PREMIO, victoriaPremiada,
     TORRE_INTENTOS_DIA, enemigoTorre, premioPiso, semillaNum,

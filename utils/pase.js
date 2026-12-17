@@ -123,9 +123,10 @@ async function vistaPase(guildId, userId, idioma, mensajes = [], ahora = Date.no
     // 3A: «pase del mes» (la «temporada» es la de Comunidad) y qué da subir y cuánto falta, en una línea.
     const mesTxt = new Date(ahora).toLocaleString(idioma === 'en' ? 'en-GB' : 'es-ES', { month: 'long', timeZone: 'UTC' });
     const sigPremio = nivel < X.NIVEL_MAX ? X.premio(nivel + 1) : null;
+    // Vuelta 5: «puntos» en vez de «XP» suelto, y el premio del siguiente nivel dicho con palabras.
     const queDa = t(idioma,
-        `🎟️ **El pase:** jugando ganas XP; cada ${X.XP_NIVEL} XP subes un nivel y ganas oro, y cada 5 niveles un regalo (sobres o cofres). Te faltan **${X.XP_NIVEL - enNivel} XP** para el nivel ${nivel + 1}${sigPremio ? ` (🪙 ${fmt(sigPremio.oro, idioma)})` : ''}.`,
-        `🎟️ **The pass:** playing earns XP; every ${X.XP_NIVEL} XP you level up and get gold, and every 5 levels a gift (packs or chests). **${X.XP_NIVEL - enNivel} XP** to level ${nivel + 1}${sigPremio ? ` (🪙 ${fmt(sigPremio.oro, idioma)})` : ''}.`);
+        `🎟️ **El pase:** todo lo que haces en el bot suma **puntos (XP)**. Cada ${X.XP_NIVEL} puntos subes un nivel y ganas oro; cada 5 niveles, un regalo (un sobre o un cofre).\n👉 Te faltan **${X.XP_NIVEL - enNivel} puntos** para el **nivel ${nivel + 1}**${sigPremio ? `, que te regala **🪙 ${fmt(sigPremio.oro, idioma)}**` : ''}.`,
+        `🎟️ **The pass:** everything you do in the bot adds **points (XP)**. Every ${X.XP_NIVEL} points you level up and get gold; every 5 levels, a gift (a pack or a chest).\n👉 **${X.XP_NIVEL - enNivel} points** to **level ${nivel + 1}**${sigPremio ? `, which gives you **🪙 ${fmt(sigPremio.oro, idioma)}**` : ''}.`);
     const e = new EmbedBuilder().setColor('#8b5cf6')
         .setTitle(t(idioma, `🎟️ Pase del mes · ${mesTxt}`, `🎟️ Monthly pass · ${mesTxt}`))
         .setDescription([
@@ -138,7 +139,7 @@ async function vistaPase(guildId, userId, idioma, mensajes = [], ahora = Date.no
         ].filter(Boolean).join('\n'))
         .addFields(
             { name: t(idioma, '🎁 Próximos premios', '🎁 Next rewards'), value: proximos.join('\n') || t(idioma, `Cada nivel extra: 🪙 ${X.ORO_EXTRA}`, `Each extra level: 🪙 ${X.ORO_EXTRA}`), inline: false },
-            { name: t(idioma, '⚡ Cómo se gana XP', '⚡ How to earn XP'), value: t(idioma,
+            { name: t(idioma, '⚡ Cómo se ganan puntos (XP)', '⚡ How to earn points (XP)'), value: t(idioma,
                 `🤗 Cuidar ${X.XP.cuidar} · 🧭 Expedición ${X.XP.expedicion} · 🧺 Granja ${X.XP.granja} · 🃏 Usar carta ${X.XP.carta}\n📦 Cofre ${X.XP.cofre} · 🎴 Sobre ${X.XP.sobre} · 📋 Misión ${X.XP.mision} · 📅 Semanal ${X.XP.misionSemanal}\n📖 Hito ${X.XP.hito} · 📺 Serie ${X.XP.serie} · 🏅 Logro ${X.XP.logro} · 🎰 Partida ${X.XP.casino} (${hoyCasino}/${X.TOPE_CASINO_DIA} hoy)`,
                 `🤗 Care ${X.XP.cuidar} · 🧭 Expedition ${X.XP.expedicion} · 🧺 Farm ${X.XP.granja} · 🃏 Use card ${X.XP.carta}\n📦 Chest ${X.XP.cofre} · 🎴 Pack ${X.XP.sobre} · 📋 Mission ${X.XP.mision} · 📅 Weekly ${X.XP.misionSemanal}\n📖 Milestone ${X.XP.hito} · 📺 Series ${X.XP.serie} · 🏅 Achievement ${X.XP.logro} · 🎰 Game ${X.XP.casino} (${hoyCasino}/${X.TOPE_CASINO_DIA} today)`), inline: false },
             { name: t(idioma, '🎁 Tus regalos sin abrir', '🎁 Your unopened gifts'), value: tk || t(idioma, 'Ninguno aún: salen cada 5 niveles.', 'None yet: they come every 5 levels.'), inline: false },
@@ -165,8 +166,8 @@ async function vistaPase(guildId, userId, idioma, mensajes = [], ahora = Date.no
     filas.push(new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`pse:log:${userId}`).setEmoji('🏅').setStyle(ButtonStyle.Primary).setLabel(t(idioma, 'Logros', 'Achievements')),
         new ButtonBuilder().setCustomId(`grj:abrir:${userId}`).setEmoji('🧺').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Granja', 'Farm')),
-        new ButtonBuilder().setCustomId(`pse:ver:${userId}`).setEmoji('🔄').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`pse:info:${userId}`).setEmoji('❔').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`pse:ver:${userId}`).setEmoji('🔄').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Actualizar', 'Refresh')),
+        new ButtonBuilder().setCustomId(`pse:info:${userId}`).setEmoji('⚡').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Cómo ganar puntos', 'How to earn points')),
     ));
     return { content: null, embeds: [e], components: filas, files: png ? [new AttachmentBuilder(png, { name: 'pase.png' })] : [], attachments: [], allowedMentions: { parse: [] } };
 }
@@ -185,11 +186,11 @@ async function vistaLogros(guildId, userId, idioma) {
     return { content: null, embeds: [e], components: [fila], files: png ? [new AttachmentBuilder(png, { name: 'logros.png' })] : [], attachments: [], allowedMentions: { parse: [] } };
 }
 
-// «Cómo se gana XP» (antes, siempre debajo del pase): ahora con el botón ❔.
+// «Cómo se gana XP» (antes, siempre debajo del pase): ahora con el botón «⚡ Cómo ganar puntos».
 function textoXp(idioma) {
     return t(idioma,
-        `**⚡ Cómo se gana XP del pase** (${X.XP_NIVEL} XP = 1 nivel, todo gratis)\n🤗 Cuidar ${X.XP.cuidar} · 🧭 Expedición ${X.XP.expedicion} · 🧺 Granja ${X.XP.granja} · 🃏 Usar carta ${X.XP.carta}\n📦 Cofre ${X.XP.cofre} · 🎴 Sobre ${X.XP.sobre} · 📋 Misión ${X.XP.mision} · 📅 Semanal ${X.XP.misionSemanal}\n📖 Hito ${X.XP.hito} · 📺 Serie ${X.XP.serie} · 🏅 Logro ${X.XP.logro} · 🎰 Partida ${X.XP.casino} (hasta ${X.TOPE_CASINO_DIA} al día)\n🎁 Cada 5 niveles, un regalo (un cofre o un sobre).`,
-        `**⚡ How to earn pass XP** (${X.XP_NIVEL} XP = 1 level, all free)\n🤗 Care ${X.XP.cuidar} · 🧭 Expedition ${X.XP.expedicion} · 🧺 Farm ${X.XP.granja} · 🃏 Use card ${X.XP.carta}\n📦 Chest ${X.XP.cofre} · 🎴 Pack ${X.XP.sobre} · 📋 Mission ${X.XP.mision} · 📅 Weekly ${X.XP.misionSemanal}\n📖 Milestone ${X.XP.hito} · 📺 Series ${X.XP.serie} · 🏅 Achievement ${X.XP.logro} · 🎰 Game ${X.XP.casino} (up to ${X.TOPE_CASINO_DIA} a day)\n🎁 A gift (a chest or a pack) every 5 levels.`);
+        `**⚡ Cómo se ganan puntos (XP) del pase** (${X.XP_NIVEL} puntos = 1 nivel, todo gratis)\n🤗 Cuidar ${X.XP.cuidar} · 🧭 Expedición ${X.XP.expedicion} · 🧺 Granja ${X.XP.granja} · 🃏 Usar carta ${X.XP.carta}\n📦 Cofre ${X.XP.cofre} · 🎴 Sobre ${X.XP.sobre} · 📋 Misión ${X.XP.mision} · 📅 Semanal ${X.XP.misionSemanal}\n📖 Hito ${X.XP.hito} · 📺 Serie ${X.XP.serie} · 🏅 Logro ${X.XP.logro} · 🎰 Partida ${X.XP.casino} (hasta ${X.TOPE_CASINO_DIA} al día)\n🎁 Cada 5 niveles, un regalo (un cofre o un sobre).`,
+        `**⚡ How to earn pass points (XP)** (${X.XP_NIVEL} points = 1 level, all free)\n🤗 Care ${X.XP.cuidar} · 🧭 Expedition ${X.XP.expedicion} · 🧺 Farm ${X.XP.granja} · 🃏 Use card ${X.XP.carta}\n📦 Chest ${X.XP.cofre} · 🎴 Pack ${X.XP.sobre} · 📋 Mission ${X.XP.mision} · 📅 Weekly ${X.XP.misionSemanal}\n📖 Milestone ${X.XP.hito} · 📺 Series ${X.XP.serie} · 🏅 Achievement ${X.XP.logro} · 🎰 Game ${X.XP.casino} (up to ${X.TOPE_CASINO_DIA} a day)\n🎁 A gift (a chest or a pack) every 5 levels.`);
 }
 
 async function manejar(interaction, client) {

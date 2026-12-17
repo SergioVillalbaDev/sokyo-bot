@@ -163,7 +163,7 @@ function lineasHoy(e, idioma) {
     if (h.cuidar) fila(!h.cuidar.listo, t(idioma, '🐾 Cuidar a tu mascota (racha)', '🐾 Care for your pet (streak)'), h.cuidar.listo && e.equipada?.humor === 'fuera' ? t(idioma, ' · está de expedición', ' · it’s on an expedition') : '');
     // 4A (A7): «ataques HOY», igual que en el combate (antes parecía que eran 3 en toda la semana).
     if (e.jefe && e.abiertas.has('combates')) fila(e.jefe.quedan <= 0, t(idioma, `🐉 Jefe de la semana: ${e.jefe.quedan > 0 ? `te ${e.jefe.quedan === 1 ? 'queda 1 ataque' : `quedan ${e.jefe.quedan} ataques`} hoy` : 'ya le has pegado hoy'}`, `🐉 Weekly boss: ${e.jefe.quedan > 0 ? `${e.jefe.quedan} attack${e.jefe.quedan === 1 ? '' : 's'} left today` : 'done for today'}`));
-    if (h.voto) fila(!h.voto.listo, t(idioma, '🗳️ Votar (oro y cofre gratis)', '🗳️ Vote (gold and free chest)'), !h.voto.listo ? t(idioma, ` · otra vez ${cuandoTxt(h.voto.cuando)}`, ` · again ${cuandoTxt(h.voto.cuando)}`) : '');
+    if (h.voto) fila(!h.voto.listo, t(idioma, '🗳️ Votar (oro y cofre gratis; se abre la web top.gg)', '🗳️ Vote (gold and free chest; opens the top.gg website)'), !h.voto.listo ? t(idioma, ` · otra vez ${cuandoTxt(h.voto.cuando)}`, ` · again ${cuandoTxt(h.voto.cuando)}`) : '');
     const hechas = l.filter((x) => x.startsWith('✅')).length;
     return { titulo: t(idioma, `📅 **Hoy** · ${hechas}/${l.length}${hechas === l.length ? ' ¡todo hecho! 🎉' : ''}`, `📅 **Today** · ${hechas}/${l.length}${hechas === l.length ? ' all done! 🎉' : ''}`), lineas: l };
 }
@@ -186,7 +186,7 @@ function botonesHoy(e, userId, idioma, { excluir = [], clientId = null, canalId 
         l.push(b(`menu:a:casino:diaria:${userId}`, '🎰', 'Tirada gratis', 'Free spin', ButtonStyle.Primary));
     }
     if (h.cuidar?.listo && e.equipada && e.equipada.humor !== 'fuera' && !excluir.includes('cuidar')) l.push(b(`cmp:ver:${userId}:${e.equipada.id}`, e.equipada.emoji || '🐾', `Cuidar a ${String(e.equipada.nombre).slice(0, 20)}`, `Care for ${String(e.equipada.nombreEn).slice(0, 20)}`, ButtonStyle.Primary));
-    if (h.voto?.listo && clientId && !excluir.includes('voto')) l.push(new ButtonBuilder().setURL(require('./votos.js').urlVoto(clientId)).setEmoji('🗳️').setStyle(ButtonStyle.Link).setLabel(t(idioma, 'Votar', 'Vote')));
+    if (h.voto?.listo && clientId && !excluir.includes('voto')) l.push(new ButtonBuilder().setURL(require('./votos.js').urlVoto(clientId)).setEmoji('🗳️').setStyle(ButtonStyle.Link).setLabel(t(idioma, 'Votar (abre otra web)', 'Vote (opens a website)')));
     return l.slice(0, 5);
 }
 // Hace lo del día pedido (o todo lo que se puede de golpe). Devuelve líneas para enseñar arriba del menú
@@ -401,14 +401,15 @@ async function vistaMascotas(interaction, cfg, idioma) {
         if (e.vuelta.length) lineas.push(t(idioma, `🧭 ${e.vuelta.length} ${e.vuelta.length === 1 ? 'ha vuelto' : 'han vuelto'} de expedición: ábrela para ver lo que trae.`, `🧭 ${e.vuelta.length} back from an expedition: open it to see what it brought.`));
         else if (e.fuera.length) lineas.push(t(idioma, `🧭 ${e.fuera.length} de expedición ahora mismo.`, `🧭 ${e.fuera.length} on an expedition right now.`));
         abiertos.push(b('mascotas', 'ver', '🐾', 'Ver y cuidar', 'See and care', ButtonStyle.Success));
-        abiertos.push(b('mascotas', 'granja', '🧺', 'Granja', 'Farm'));
         abiertos.push(b('mascotas', 'expedicion', '🧭', 'Expedición en grupo', 'Group expedition'));
-        if (e.huevos.length && !e.abiertas.has('nivel10')) abiertos.push(b('mascotas', 'guarderia', '🥚', 'Mis huevos', 'My eggs'));
         if (on('cofres')) abiertos.push(b('cofres', 'abrir', '📦', 'Más mascotas (cofre)', 'More pets (chest)', ButtonStyle.Secondary));
     }
     if (e.mascotas) {
-        poner('tresMascotas', b('mascotas', 'casa', '🏠', 'Mi casa', 'My house'), '🏠', 'Casa (más oro en la granja)', 'House (more farm gold)', `${Math.min(d.mascotas || 0, 3)}/3`);
-        poner('nivel10', b('mascotas', 'guarderia', '🥚', 'Guardería y huevos', 'Nursery and eggs'), '🥚', 'Guardería (huevos nuevos)', 'Nursery (new eggs)', `${Math.min(d.nivel10 || 0, 2)}/2`);
+        // Vuelta 5: granja, casa, guardería y armario van juntos en «🏡 Casa de mascotas» (una fila de pestañas).
+        // Casa y guardería se pueden mirar aunque no estén abiertas: su pestaña dice qué falta, con el número exacto.
+        lineas.push('', require('./casaMascotas.js').resumen(idioma));
+        if (!e.abiertas.has('tresMascotas')) lineas.push(t(idioma, `-# 🏠 La casa se abre con **3 mascotas distintas** (tienes ${Math.min(d.mascotas || 0, 3)}).`, `-# 🏠 The house opens with **3 different pets** (you have ${Math.min(d.mascotas || 0, 3)}).`));
+        if (!e.abiertas.has('nivel10')) lineas.push(t(idioma, `-# 🥚 La guardería se abre con **2 mascotas en nivel 10** (tienes ${Math.min(d.nivel10 || 0, 2)}; la más alta va por el nivel ${d.nivelMax || 1}).`, `-# 🥚 The nursery opens with **2 pets at level 10** (you have ${Math.min(d.nivel10 || 0, 2)}; your highest is level ${d.nivelMax || 1}).`));
         if (on('combates')) poner('conMascota', b('combates', 'practica', '🥊', 'Practicar un combate', 'Practice a battle'), '🥊', 'Combates', 'Battles', null);
         if (on('cartas')) poner('dosDias', b('cartas', 'album', '🃏', 'Cartas (poderes)', 'Cards (powers)'), '🃏', 'Cartas: dan poderes a tus mascotas', 'Cards: give your pets powers', null);
     }
@@ -420,6 +421,7 @@ async function vistaMascotas(interaction, cfg, idioma) {
         .setFooter({ text: t(idioma, 'Todo lo de tus mascotas está aquí. Vuelve con /mascotas menu o desde /menu.', 'Everything about your pets is here. Come back with /pets menu or from /menu.') });
     const filas = [];
     for (let i = 0; i < Math.min(10, abiertos.length); i += 5) filas.push(new ActionRowBuilder().addComponents(abiertos.slice(i, i + 5)));
+    if (e.mascotas) filas.push(require('./casaMascotas.js').fila(userId, null, idioma, { volver: false }));
     filas.push(filaZonas(userId, idioma, 'mascotas'));
     return { embeds: [emb], components: sinRepetidos(filas).slice(0, 5), files: [], attachments: [] };
 }
@@ -588,6 +590,13 @@ async function manejar(interaction, client) {
     if (tipo === 'mas') {
         if (enMiMenu) await interaction.deferUpdate().catch(() => {}); else await interaction.deferReply({ flags: 64 }).catch(() => {});
         await interaction.editReply(await vistaMenu(interaction, cfg, idioma, { completo: true }));
+        return true;
+    }
+    // Vuelta 5: «🏡 Casa de mascotas» (granja, casa, guardería y armario en pestañas).
+    if (tipo === 'casa') {
+        if (!mio) { await interaction.reply({ content: t(idioma, 'Esa casa es de otra persona. Abre la tuya con `/mascotas menu`.', 'That house belongs to someone else. Open yours with `/pets menu`.'), flags: 64 }); return true; }
+        if (enMiMenu) await interaction.deferUpdate().catch(() => {}); else await interaction.deferReply({ flags: 64 }).catch(() => {});
+        await interaction.editReply(await require('./casaMascotas.js').vista(interaction, idioma, partes[2]));
         return true;
     }
     if (tipo === 'glo') { await responder(require('./glosario.js').vista(idioma, interaction.user.id)); return true; }

@@ -431,6 +431,8 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
     const faltaP = P.faltaPoder(col, ahora);
     const recs = (m.recuerdos || []).map((i) => P.RECUERDOS[i]?.[0]).filter(Boolean);
     const racha = col.ultimoDiaCuidado === dia || col.ultimoDiaCuidado === new Date(Date.parse(`${dia}T00:00:00Z`) - 86400000).toISOString().slice(0, 10) ? (col.racha || 0) : 0;
+    // Vuelta 5: «💡 mimos / poder / armario» la 1.ª vez que se ve la ficha completa.
+    const pistaFicha = !ajeno && !sencilla && col.guildId ? await require('./glosario.js').pistaDe(col.guildId, ownerId, ['mimos', 'poder', 'armario'], idioma, col.etapasVistas || []) : null;
     const emb = new EmbedBuilder().setColor(rz.color)
         .setTitle(`${def.emoji} ${nombreDe(m, idioma)}`)
         .setDescription((sencilla ? [
@@ -459,6 +461,7 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
             K.habilidad(m.id) ? t(idioma, `🌟 **Habilidad exclusiva:** ${K.habilidad(m.id).es}`, `🌟 **Exclusive ability:** ${K.habilidad(m.id).en}`) : '',
             col.potencia && col.potencia.mascota === m.id && new Date(col.potencia.hasta) > new Date(ahora) ? t(idioma, `💥 **Potenciada +${Math.round(col.potencia.valor * 100)} %** por una carta hasta <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`, `💥 **Boosted +${Math.round(col.potencia.valor * 100)}%** by a card until <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`) : '',
             m.botinX ? t(idioma, `🍀 Su próxima expedición trae ×${String(m.botinX).replace('.', ',')} de oro`, `🍀 Its next expedition brings ×${m.botinX} gold`) : '',
+            pistaFicha || '',
             poder.nombre && !(res.mensajes || []).some((x) => x.includes(t(idioma, poder.nombre.es, poder.nombre.en))) ? t(idioma, `${poder.emoji} **${poder.nombre.es}** — ${P.textoEfecto(poder.efecto, 'es')}`, `${poder.emoji} **${poder.nombre.en}** — ${P.textoEfecto(poder.efecto, 'en')}`) : '',
         ]).filter(Boolean).join('\n') || null)
         .addFields(
@@ -510,7 +513,7 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
         new ButtonBuilder().setCustomId(cid('mimar')).setEmoji('🤗').setLabel(t(idioma, 'Mimar', 'Cuddle')).setStyle(ButtonStyle.Primary).setDisabled(fuera),
         new ButtonBuilder().setCustomId(cid('hablar')).setEmoji('💬').setLabel(t(idioma, 'Hablar', 'Talk')).setStyle(ButtonStyle.Secondary).setDisabled(fuera),
         new ButtonBuilder().setCustomId(cid('poder')).setEmoji(poder.emoji).setStyle(faltaP ? ButtonStyle.Secondary : ButtonStyle.Danger).setDisabled(!!faltaP)
-            .setLabel(faltaP ? t(idioma, `Poder en ${tiempo(faltaP * 60000, idioma)}`, `Power in ${tiempo(faltaP * 60000, idioma)}`)
+            .setLabel(faltaP ? t(idioma, `Poder listo en ${tiempo(faltaP * 60000, idioma)}`, `Power ready in ${tiempo(faltaP * 60000, idioma)}`)
                 : poder.nombre ? t(idioma, poder.nombre.es, poder.nombre.en).split(':')[0].slice(0, 40) : t(idioma, '¡Poder!', 'Power!')),
     )];
     if (!fuera) {
@@ -867,4 +870,4 @@ async function resumenServidor(client, guildId) {
     return { personas: cols.length, top };
 }
 
-module.exports = { cargarPersonalizados, idServidor, accion, vista, manejar, resumenServidor, textoFallo };
+module.exports = { cargarPersonalizados, idServidor, accion, vista, manejar, resumenServidor, textoFallo, armario };

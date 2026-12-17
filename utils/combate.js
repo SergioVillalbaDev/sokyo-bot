@@ -44,8 +44,13 @@ async function luchadorDe(guildId, userId, nombre, cfg) {
     let m = (col.mascotas || []).find((x) => x.id === col.equipada);
     if (!m) m = [...col.mascotas].sort((a, b) => C.poder(C.stats(b, ahora)) - C.poder(C.stats(a, ahora)))[0];
     const s = C.stats(m, ahora);
-    const mazo = cfg?.compis?.anime ? C.prepararMazo(col.mazo || [], col.cartas || [], col.seriesCompletas || [], col.holos || []) : [];
+    const anime = !!cfg?.compis?.anime;
+    let mazo = anime ? C.prepararMazo(col.mazo || [], col.cartas || [], col.seriesCompletas || [], col.holos || []) : [];
+    // Vuelta 5: sin mazo elegido, el bot lleva sus cartas más fuertes (no se guarda: quien elige el suyo lo conserva).
+    const mazoAuto = anime && !mazo.length && (col.cartas || []).length > 0;
+    if (mazoAuto) mazo = C.prepararMazo(C.mejorMazo(col.cartas, col.seriesCompletas || [], col.holos || []), col.cartas, col.seriesCompletas || [], col.holos || []);
     const l = C.luchador({ nombre, id: m.id, s, mazo, dueno: userId });
+    if (mazoAuto && mazo.length) l.mazoAuto = true;
     l.nivel = s.nivel; l.variante = m.variante || null; l.mascota = m.apodo || K.def(m.id).es;
     return { l, col, m, s };
 }
@@ -133,9 +138,11 @@ function textoInicio(p, idioma) {
     const fe = C.factorElemento(p.c.a.el, p.c.b.el);
     return [
         fila('a'), fila('b'),
-        fe > 1 ? t(idioma, `💡 ${C.ELEMENTOS[p.c.a.el].emoji} tiene ventaja sobre ${C.ELEMENTOS[p.c.b.el].emoji}`, `💡 ${C.ELEMENTOS[p.c.a.el].emoji} has the edge over ${C.ELEMENTOS[p.c.b.el].emoji}`) : fe < 1 ? t(idioma, `💡 ${C.ELEMENTOS[p.c.b.el].emoji} tiene ventaja sobre ${C.ELEMENTOS[p.c.a.el].emoji}`, `💡 ${C.ELEMENTOS[p.c.b.el].emoji} has the edge over ${C.ELEMENTOS[p.c.a.el].emoji}`) : '',
+        // Vuelta 5: el icono del tipo, con su nombre (🔥 Fuego), para que se entienda quién gana a quién.
+        fe !== 1 ? (() => { const [g, p2] = fe > 1 ? ['a', 'b'] : ['b', 'a']; const n = (k) => `${C.ELEMENTOS[p.c[k].el].emoji} ${t(idioma, C.ELEMENTOS[p.c[k].el].es, C.ELEMENTOS[p.c[k].el].en)}`; return t(idioma, `💡 Tipos: ${n(g)} gana a ${n(p2)} (pega más fuerte).`, `💡 Types: ${n(g)} beats ${n(p2)} (hits harder).`); })() : '',
         p.jugadores.b ? t(idioma, `<@${p.jugadores.a}> y <@${p.jugadores.b}>: elegid vuestra jugada a la vez.`, `<@${p.jugadores.a}> and <@${p.jugadores.b}>: pick your moves at the same time.`) : t(idioma, `<@${p.jugadores.a}>, elige tu jugada.`, `<@${p.jugadores.a}>, pick your move.`),
         t(idioma, `*⚔️ ataque (+1⚡) · 🛡️ defensa (menos daño, +1⚡) · ✨ especial (${C.ENERGIA_ESPECIAL}⚡) · 🃏 cada carta del mazo, una vez*`, `*⚔️ attack (+1⚡) · 🛡️ defend (less damage, +1⚡) · ✨ special (${C.ENERGIA_ESPECIAL}⚡) · 🃏 each deck card, once*`),
+        ...['a', 'b'].filter((k) => p.c[k].mazoAuto && p.jugadores[k]).map((k) => (p.jugadores.b ? `<@${p.jugadores[k]}>: ` : '') + t(idioma, '🃏 He elegido tu mejor mazo (tus cartas más fuertes). Puedes cambiarlo en **🃏 Mi mazo**.', '🃏 I picked your best deck (your strongest cards). You can change it in **🃏 My deck**.')),
     ].filter(Boolean).join('\n');
 }
 function armarTemporizador(p) {
@@ -475,7 +482,8 @@ async function torre(interaction, cfg, idioma) {
             t(idioma, `🗼 Piso ${piso}${en.jefe ? ' · ¡JEFE!' : ''} · intento ${usados + 1}/${C.TORRE_INTENTOS_DIA} de hoy`, `🗼 Floor ${piso}${en.jefe ? ' · BOSS!' : ''} · try ${usados + 1}/${C.TORRE_INTENTOS_DIA} today`),
             t(idioma, `*La torre: subes un piso por cada victoria con tu mascota y tu mazo; ${C.TORRE_INTENTOS_DIA} intentos al día y se reinicia cada mes.*`, `*The tower: you climb a floor for every win with your pet and deck; ${C.TORRE_INTENTOS_DIA} tries a day, resets monthly.*`),
             t(idioma, 'El combate está en este canal: pulsa «⚔️ Ir al combate» y elige tu jugada. Si quieres dejarlo, «🏳️ Rendirse».', 'The battle is in this channel: press «⚔️ Go to the battle» and pick your move. To quit, «🏳️ Give up».'),
-        ].join('\n'),
+            await require('./glosario.js').pistaDe(guildId, userId, ['torre', 'mazo', 'tipo'], idioma, yo.col.etapasVistas || []) || '',
+        ].filter(Boolean).join('\n'),
         components: botonesCombate(partida.id, idioma),
     };
 }
@@ -493,7 +501,8 @@ async function practica(interaction, cfg, idioma) {
     b.nivel = s.nivel;
     let partida;
     try { partida = await empezar({ canal: interaction.channel, guildId, tipo: 'practica', a: yo.l, b, jugadores: { a: userId, b: null }, idioma }); } catch (e) { const id = enJuego.get(`${guildId}:${userId}`); if (id) partidas.delete(id); enJuego.delete(`${guildId}:${userId}`); return { error: t(idioma, 'No he podido empezar el combate aquí (¿me falta permiso para escribir?).', 'I couldn’t start the battle here (missing permission to post?).') }; }
-    return { ok: true, texto: t(idioma, '🎯 ¡A practicar! Sin premios ni riesgo. El combate está en este canal: pulsa «⚔️ Ir al combate» y elige tu jugada.', '🎯 Let’s practice! No rewards or risk. The battle is in this channel: press «⚔️ Go to the battle» and pick your move.'), components: botonesCombate(partida.id, idioma) };
+    const pista = await require('./glosario.js').pistaDe(guildId, userId, ['practica', 'mazo', 'tipo'], idioma, yo.col.etapasVistas || []);
+    return { ok: true, texto: t(idioma, '🎯 ¡A practicar! Sin premios ni riesgo. El combate está en este canal: pulsa «⚔️ Ir al combate» y elige tu jugada.', '🎯 Let’s practice! No rewards or risk. The battle is in this channel: press «⚔️ Go to the battle» and pick your move.') + (pista ? `\n${pista}` : ''), components: botonesCombate(partida.id, idioma) };
 }
 async function mazo(guildId, userId, ids, idioma, cfg) {
     const col = await ColeccionMascotas.findOne({ guildId, userId }).select('cartas mazo holos seriesCompletas').lean();
@@ -508,7 +517,8 @@ async function mazo(guildId, userId, ids, idioma, cfg) {
     const m = C.prepararMazo(col?.mazo || [], cartas, col?.seriesCompletas || [], col?.holos || []);
     const e = new EmbedBuilder().setColor('#7c3aed').setTitle(t(idioma, '🎴 Tu mazo de combate', '🎴 Your battle deck'))
         .setDescription(m.length ? m.map((c, i) => `**${i + 1}.** ${(col.holos || []).includes(c.id) ? '🌈 ' : ''}**${K.def(c.id).es}** (${K.RAREZAS[K.def(c.id).rareza].emoji} ${'★'.repeat((cartas.find((x) => x.id === c.id) || {}).estrellas || 1)})\n　⚔️ ${t(idioma, c.tecnica.es, c.tecnica.en)}: ${C.textoTecnica(c.tecnica, idioma)}`).join('\n')
-            : cartas.length ? t(idioma, 'Aún no tienes mazo. **Elige hasta 3 cartas en el desplegable de abajo** 👇', 'No deck yet. **Pick up to 3 cards in the menu below** 👇')
+            : cartas.length && !cfg?.compis?.anime ? t(idioma, '🃏 Las cartas de anime no están activadas en este servidor, así que los combates se juegan sin cartas.', '🃏 Anime cards aren’t turned on on this server, so battles are played without cards.')
+            : cartas.length ? t(idioma, `Aún no has elegido mazo, así que **en cada combate llevas tus cartas más fuertes**: ${C.mejorMazo(cartas, col?.seriesCompletas || [], col?.holos || []).map((id) => `**${K.def(id).es}**`).join(', ')}.\nSi prefieres otras, **elige hasta 3 en el desplegable de abajo** 👇`, `You haven’t picked a deck, so **every battle uses your strongest cards**: ${C.mejorMazo(cartas, col?.seriesCompletas || [], col?.holos || []).map((id) => `**${K.def(id).en || K.def(id).es}**`).join(', ')}.\nIf you prefer others, **pick up to 3 in the menu below** 👇`)
                 : t(idioma, 'Aún no tienes cartas. Consíguelas con `/jugar carta diaria` (gratis cada día) o `/jugar carta abrir`, y vuelve aquí para elegir 3.', 'You have no cards yet. Get them with `/games card daily` (free every day) or `/games card open`, then come back to pick 3.'))
         .setFooter({ text: t(idioma, `Cada carta se usa una vez por combate. Dos de la misma serie: +${Math.round(C.SINERGIA_MAZO * 100)} % de fuerza. Más estrellas = más fuerte.`, `Each card is used once per battle. Two from the same series: +${Math.round(C.SINERGIA_MAZO * 100)}% power. More stars = stronger.`) });
     // 3A: elegir el mazo con un desplegable de TUS cartas (sin teclear nombres).
@@ -545,9 +555,12 @@ async function verPerfil(interaction, cfg, idioma, usuario = null) {
     const e = new EmbedBuilder().setColor(rango.color).setTitle(t(idioma, `📊 Combate · ${nombre}`, `📊 Battle · ${nombre}`));
     if (img) e.setImage('attachment://perfil.png');
     // 3A: el resumen va siempre en texto (la imagen puede no cargar) y, sin combates, qué hacer.
+    // Vuelta 5: cada dato en su línea con su icono (antes «1000 puntos de rango 0 victorias» se leía junto) y qué es el rango.
     const lineas = [
-        `${rango.emoji} ${t(idioma, rango.es, rango.en)} · ${t(idioma, `${pf.elo} puntos de rango`, `${pf.elo} rank points`)}`,
-        t(idioma, `${pf.victorias} victorias · ${pf.derrotas} derrotas · ${torreTxt}`, `${pf.victorias} W · ${pf.derrotas} L · ${torreTxt}`),
+        t(idioma, `${rango.emoji} **Rango: ${rango.es}** · **${pf.elo}** puntos de rango`, `${rango.emoji} **Rank: ${rango.en}** · **${pf.elo}** rank points`),
+        t(idioma, `⚔️ **${pf.victorias}** ${pf.victorias === 1 ? 'victoria' : 'victorias'} · **${pf.derrotas}** ${pf.derrotas === 1 ? 'derrota' : 'derrotas'}`, `⚔️ **${pf.victorias}** ${pf.victorias === 1 ? 'win' : 'wins'} · **${pf.derrotas}** ${pf.derrotas === 1 ? 'loss' : 'losses'}`),
+        t(idioma, `${torreTxt} (los pisos que has subido este mes)`, `${torreTxt} (floors climbed this month)`),
+        t(idioma, '-# 🏅 Puntos de rango: tu nota contra otras personas. Empiezas con 1000; ganar un reto suma y perder resta.', '-# 🏅 Rank points: your score against other people. You start at 1000; winning a challenge adds, losing takes away.'),
     ];
     const propio = !usuario || usuario.id === interaction.user.id;
     const components = [];

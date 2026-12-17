@@ -33,12 +33,14 @@ function moduloDe(interaction) {
 }
 
 const tieneMenu = (comps = []) => comps.some((f) => (f.components || f.data?.components || []).some((c) => String(c.data?.custom_id || c.custom_id || '').startsWith('menu:')));
-function filaNav(mod, userId, idioma) {
+// Vuelta 5: «❔» con su texto; si la pantalla ya trae su propio botón ❔, no se repite.
+function filaNav(mod, userId, idioma, conAyuda = true) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`menu:abrir:${userId}`).setEmoji('🏠').setLabel(t(idioma, 'Menú', 'Menu')).setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`menu:ayuda:${mod.id}:${userId}`).setEmoji('❔').setStyle(ButtonStyle.Secondary),
+        ...(conAyuda ? [new ButtonBuilder().setCustomId(`menu:ayuda:${mod.id}:${userId}`).setEmoji('❔').setLabel(t(idioma, 'Ayuda', 'Help')).setStyle(ButtonStyle.Secondary)] : []),
     );
 }
+const traeAyuda = (comps = []) => comps.some((f) => (f.components || f.data?.components || []).some((c) => (c.data?.emoji?.name || c.emoji?.name) === '❔'));
 // Añade la fila al mensaje si toca. Devuelve el mismo mensaje (o uno nuevo con la fila).
 function decorar(payload, mod, userId, idioma, nuevo = true) {
     if (!payload || !mod) return payload;
@@ -53,7 +55,7 @@ function decorar(payload, mod, userId, idioma, nuevo = true) {
     if (p.components === undefined && !nuevo) return p;
     const fila = error
         ? new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`menu:ayuda:${mod.id}:${userId}`).setEmoji('❔').setLabel(t(idioma, '¿Cómo funciona?', 'How does it work?')).setStyle(ButtonStyle.Secondary))
-        : filaNav(mod, userId, idioma);
+        : filaNav(mod, userId, idioma, !traeAyuda(comps));
     return { ...p, components: [...comps, fila] };
 }
 
@@ -77,7 +79,9 @@ async function envolverCon(interaction, mod) {
         if (typeof original !== 'function') continue;
         interaction[metodo] = function (payload, ...resto) {
             // Los mensajes que se editan en directo (crash, póker…) ya se mandaron con la fila: se mantiene.
-            return original.call(this, decorar(payload, mod, userId, idioma, metodo === 'reply' || metodo === 'followUp'), ...resto);
+            // Vuelta 5: dentro de la «Casa de mascotas» se conservan sus pestañas (utils/casaMascotas.js).
+            const p = require('./casaMascotas.js').conPestanas(interaction, payload, metodo);
+            return original.call(this, decorar(p, mod, userId, idioma, metodo === 'reply' || metodo === 'followUp'), ...resto);
         };
     }
 }

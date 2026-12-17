@@ -19,7 +19,9 @@ const textoApagadas = (idioma) => t(idioma, '🃏 Las cartas de anime no están 
 
 // 1.32.0: cuánto falta para la épica segura (la piedad, a la vista).
 const textoPiedad = (sinEpica, idioma) => { const f = S.PIEDAD - (sinEpica || 0); return f <= 1 ? t(idioma, '🍀 ¡El próximo trae épica segura!', '🍀 Next one has a guaranteed epic!') : t(idioma, `🍀 Épica segura en ${f} sobres`, `🍀 Guaranteed epic in ${f} packs`); };
-const textoDestacada = (idioma) => { const d = S.serieDestacada(require('./combateNucleo.js').semanaDe()); return d ? t(idioma, `🔥 Serie de la semana: **${d}** (sus cartas salen ×${S.SERIE_DESTACADA_X})`, `🔥 Series of the week: **${d}** (its cards drop ×${S.SERIE_DESTACADA_X})`) : ''; };
+// Vuelta 5: ×N dicho con palabras («el triple de a menudo») y qué es la serie de la semana.
+const vecesTxt = (x, idioma) => ({ 2: t(idioma, 'el doble', 'twice as'), 3: t(idioma, 'el triple', 'three times as') })[x] || `×${x}`;
+const textoDestacada = (idioma) => { const d = S.serieDestacada(require('./combateNucleo.js').semanaDe()); return d ? t(idioma, `🔥 Serie de la semana: **${d}**. Hasta el lunes, sus cartas salen ${vecesTxt(S.SERIE_DESTACADA_X, idioma)} de a menudo en los sobres.`, `🔥 Series of the week: **${d}**. Until Monday, its cards show up ${vecesTxt(S.SERIE_DESTACADA_X, idioma)} often in packs.`) : ''; };
 
 async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
     if (!activas(cfg)) return { error: textoApagadas(idioma) };
@@ -64,7 +66,7 @@ async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
     const lineas = r.cartas.map((c) => {
         if (c.quitada) return t(idioma, `🪙 Carta de una serie desactivada aquí → **+${c.devuelto}** de oro`, `🪙 Card from a series turned off here → **+${c.devuelto}** gold`);
         const d = K.def(c.id);
-        const estado = c.nuevo ? t(idioma, '🆕', '🆕') : c.devuelto ? t(idioma, `(5★: +🪙 ${c.devuelto})`, `(5★: +🪙 ${c.devuelto})`) : `★${c.estrellas}`;
+        const estado = c.nuevo ? t(idioma, '🆕', '🆕') : c.devuelto ? t(idioma, `(★★★★★: +🪙 ${c.devuelto})`, `(★★★★★: +🪙 ${c.devuelto})`) : '★'.repeat(c.estrellas || 1);
         return `${rz(c.rareza, idioma)} · **${d.es}** — ${d.serie} ${estado}`;
     });
     const divina = r.cartas.find((c) => c.rareza === 'divina');
@@ -165,7 +167,7 @@ async function cartaDiaria({ interaction, cfg, idioma, sinGif = false }) {
     const gif = sinGif ? null : await require('./cartasArte.js').gifSobre('normal', [r.carta], { idioma, color: '#16a34a', emoji: '🎁', nombre: t(idioma, 'CARTA GRATIS', 'FREE CARD'), sub: t(idioma, 'DE HOY · 1 CARTA', 'TODAY · 1 CARD') }).catch((e) => { console.error('GIF carta gratis:', e.message); return null; });
     const c = r.carta; const d = c.id ? K.def(c.id) : null;
     const linea = c.quitada ? t(idioma, `🪙 Era de una serie desactivada aquí → **+${c.devuelto}** de oro`, `🪙 It was from a series turned off here → **+${c.devuelto}** gold`)
-        : `${rz(c.rareza, idioma)} · **${t(idioma, d.es, d.en || d.es)}** — ${d.serie} ${c.nuevo ? '🆕' : c.polvo ? t(idioma, `(5★: +✨ ${c.polvo} de polvo)`, `(5★: +✨ ${c.polvo} dust)`) : `★${c.estrellas}`}${c.holo ? ' 🌈' : ''}`;
+        : `${rz(c.rareza, idioma)} · **${t(idioma, d.es, d.en || d.es)}** — ${d.serie} ${c.nuevo ? '🆕' : c.polvo ? t(idioma, `(★★★★★: +✨ ${c.polvo} de polvo)`, `(★★★★★: +✨ ${c.polvo} dust)`) : '★'.repeat(c.estrellas || 1)}${c.holo ? ' 🌈' : ''}`;
     const e = new EmbedBuilder().setColor('#16a34a').setTitle(t(idioma, '🎁 Tu carta gratis de hoy', '🎁 Your free card for today'))
         .setDescription([
             gif ? tapado(idioma, linea) : linea,
@@ -234,6 +236,8 @@ async function verAlbum(interaction, idioma, usuario = null) {
         .setDescription([
             t(idioma, `**${cartas.length}** de ${K.ANIME.size} cartas · ${col.sobresAbiertos || 0} sobres abiertos`, `**${cartas.length}** of ${K.ANIME.size} cards · ${col.sobresAbiertos || 0} packs opened`),
             Object.keys(K.RAREZAS).filter((r) => porRareza[r]).map((r) => `${rz(r, idioma)} ${porRareza[r]}`).join(' · '),
+            cartas.length ? t(idioma, `-# Rareza, de menos a más: ${require('./glosario.js').leyendaRarezas(idioma)} · ★ = estrellas (más ★, carta más fuerte; suben con las repetidas)`, `-# Rarity, lowest to highest: ${require('./glosario.js').leyendaRarezas(idioma)} · ★ = stars (more ★, stronger card; duplicates add them)`) : '',
+            !usuario && cartas.length ? await require('./glosario.js').pistaDe(interaction.guildId, quien.id, ['carta', 'serie', 'estrella'], idioma) : '',
             cartas.length ? '' : t(idioma, 'Consigue cartas gratis cada día con `/jugar carta diaria` o en sobres con `/jugar carta abrir`.', 'Get a free card every day with `/games card daily` or packs with `/games card open`.'),
             (col.seriesCompletas || []).length ? t(idioma, `📚 Colecciones completas (${col.seriesCompletas.length}): ${col.seriesCompletas.slice(0, 8).join(', ')}${col.seriesCompletas.length > 8 ? '…' : ''}`, `📚 Complete collections (${col.seriesCompletas.length}): ${col.seriesCompletas.slice(0, 8).join(', ')}${col.seriesCompletas.length > 8 ? '…' : ''}`) : '',
         ].filter(Boolean).join('\n'));

@@ -195,3 +195,15 @@ test('los sobres a veces traen holográficas y las repetidas al máximo dan polv
     assert.ok(holos > 10 && holos < 80, `holos ${holos}`);
     assert.ok(polvo > 0);
 });
+
+test('vuelta 5: sin mazo elegido se llevan las cartas más fuertes (como mucho MAZO_MAX)', () => {
+    const ids = [...K.ANIME.keys()];
+    const porRareza = (r) => ids.find((id) => K.def(id).rareza === r);
+    const cartas = [{ id: porRareza('comun'), estrellas: 1 }, { id: porRareza('legendaria'), estrellas: 1 }, { id: porRareza('rara'), estrellas: 5 }, { id: porRareza('epica'), estrellas: 2 }].filter((c) => c.id);
+    const m = C.mejorMazo(cartas);
+    assert.ok(m.length <= C.MAZO_MAX && m.length === Math.min(C.MAZO_MAX, cartas.length));
+    const f = (id) => C.fuerzaCarta(id, cartas.find((c) => c.id === id).estrellas);
+    const fuera = cartas.filter((c) => !m.includes(c.id));
+    for (const c of fuera) assert.ok(m.every((id) => f(id) >= f(c.id)));
+    assert.deepStrictEqual(C.mejorMazo([]), []);
+});

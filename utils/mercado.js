@@ -136,15 +136,17 @@ async function vista(guildId, userId, idioma, { buscar = '' } = {}) {
     const e = new EmbedBuilder().setColor('#0ea5e9').setTitle(t(idioma, '🏪 Mercado de cartas', '🏪 Card market'))
         .setDescription(lista.length ? lista.slice(0, 15).map((o) => {
             const d = K.def(o.carta); const tec = C.tecnicaDe(o.carta);
-            return `${rz(o.carta).emoji} ${o.holo ? '🌈 ' : ''}**${nombreCarta(o.carta, idioma)}** · ${d.serie} · ⚔ ${t(idioma, tec.es, tec.en)} — **🪙 ${fmt(o.precio, idioma)}** · <@${o.vendedor}>`;
+            return `${rz(o.carta).emoji} **${nombreCarta(o.carta, idioma)}**${o.holo ? t(idioma, ' (holográfica)', ' (holographic)') : ''} · ${d.serie} · ⚔ ${t(idioma, tec.es, tec.en)} — **🪙 ${fmt(o.precio, idioma)}** · <@${o.vendedor}>`;
         }).join('\n') + (ofertas.length > 15 ? t(idioma, `\n…y ${ofertas.length - 15} más (búscalas por nombre).`, `\n…and ${ofertas.length - 15} more (search by name).`) : '')
             : t(idioma, q ? 'No hay nada con ese nombre a la venta.' : 'No hay nada a la venta todavía.\n**Para vender una carta tuya:** escribe `/jugar mercado vender`, elige la carta de la lista y ponle precio. Cuando alguien la compre, el oro te llega solo.', q ? 'Nothing with that name is for sale.' : 'Nothing for sale yet.\n**To sell one of your cards:** type `/games market sell`, pick the card from the list and set a price. When someone buys it, the gold comes to you automatically.'))
         .setFooter({ text: t(idioma, `Comisión del ${Math.round(COMISION * 100)} % para quien vende · las ofertas caducan en ${CADUCA_DIAS} días`, `${Math.round(COMISION * 100)}% fee for the seller · listings expire in ${CADUCA_DIAS} days`) });
+    // Vuelta 5: qué es cada color (la rareza) y el 🌈, a la vista.
+    if (lista.length) e.setDescription(`${e.data.description}\n${t(idioma, `-# Rareza: ${require('./glosario.js').leyendaRarezas(idioma)} · «holográfica» = brilla y vale más`, `-# Rarity: ${require('./glosario.js').leyendaRarezas(idioma)} · “holographic” = shiny, worth more`)}`.slice(0, 4096));
     const comps = [];
     const compr = lista.filter((o) => o.vendedor !== userId);
     if (compr.length) {
         comps.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('mkt_ver').setPlaceholder(t(idioma, '🛒 Comprar una carta…', '🛒 Buy a card…'))
-            .addOptions(compr.map((o) => ({ value: String(o._id), emoji: rz(o.carta).emoji, label: `${o.holo ? '🌈 ' : ''}${nombreCarta(o.carta, idioma)} · 🪙 ${fmt(o.precio, idioma)}`.slice(0, 100), description: `${K.def(o.carta).serie}`.slice(0, 100) })))));
+            .addOptions(compr.map((o) => ({ value: String(o._id), emoji: rz(o.carta).emoji, label: `${nombreCarta(o.carta, idioma)}${o.holo ? t(idioma, ' (holo)', ' (holo)') : ''} · 🪙 ${fmt(o.precio, idioma)}`.slice(0, 100), description: `${K.def(o.carta).serie}`.slice(0, 100) })))));
     }
     return { embeds: [e], components: comps, allowedMentions: { parse: [] } };
 }

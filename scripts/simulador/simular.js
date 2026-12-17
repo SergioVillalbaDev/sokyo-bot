@@ -216,7 +216,7 @@ async function main() {
         try { await interactionCreate.execute(i, client); } catch (e) { fallo('excepción', e?.stack?.split('\n').slice(0, 3).join(' | ') || e); }
         await new Promise((r) => setTimeout(r, 30));
         if (process.env.SIM_TRANSCRIPCION && / \((leo|nora)\)$/.test(nombre)) {
-            const resumen = (m) => [m.content, ...(m.embeds || []).map((e) => `[${e.title || ''}] ${e.description || ''} ${(e.fields || []).map((f) => `{${f.name}: ${f.value}}`).join(' ')}`), ...(m.components || []).map((f) => (f.components || []).map((c) => `(${c.label || c.placeholder || c.emoji?.name || c.custom_id})`).join(''))].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+            const resumen = (m) => [m.content, ...(m.embeds || []).map((e) => `[${e.title || ''}] ${e.description || ''} ${(e.fields || []).map((f) => `▸ ${f.name}: ${f.value}`).join(' ')}`), ...(m.components || []).map((f) => (f.components || []).map((c) => `(${c.label || c.placeholder || c.emoji?.name || c.custom_id})`).join(''))].filter(Boolean).join(' ').replace(/\s*\n\s*/g, ' | ').replace(/\s+/g, ' ');
             // 2.7.9: en Discord en español cada comando se ve UNA sola vez, con su nombre en español (/votar, no /vote);
             // el simulador usa el nombre base (inglés), así que en la transcripción se muestra el que vería quien juega en español.
             const nombreEs = nombre.replace(/^\/([\w-]+)/, (m0, n) => { const loc = client.slashCommands.get(n)?.data?.name_localizations?.['es-ES']; return loc ? `/${loc}` : m0; });
@@ -232,7 +232,8 @@ async function main() {
             for (const fila of m.components || []) {
                 for (const c of fila.components || []) {
                     if (c.disabled || !c.custom_id || c.style === 5) continue;
-                    const pref = c.custom_id.split(':')[0];
+                    // Los botones del menú se cuentan por tipo (menu:casa, menu:z…): si no, los primeros 20 tapaban al resto.
+                    const pref = c.custom_id.split(':').slice(0, c.custom_id.startsWith('menu:') ? 2 : 1).join(':');
                     const n = porPrefijo.get(pref) || 0;
                     const firma = `${actor.id}|${c.custom_id.replace(/\d{15,}/g, '#').replace(/:[0-9a-f]{10}(?=:|$)/g, ':*')}`;
                     if (vistos.has(firma) || n >= 20) continue;

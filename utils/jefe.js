@@ -47,7 +47,8 @@ async function vista(guild, j, idioma) {
         .setDescription([
             j.muerto ? t(idioma, `💀 **¡Derrotado!**${j.matador ? ` Golpe final de <@${j.matador}>.` : ''} El lunes llega otro.`, `💀 **Defeated!**${j.matador ? ` Final blow by <@${j.matador}>.` : ''} Another one arrives on Monday.`)
                 : t(idioma, `Todo el servidor contra él: **${C.ATAQUES_JEFE_DIA} ataques al día** cada uno con tu mascota y tu mazo. Si cae antes de <t:${Math.floor(finSemana(j.semana).getTime() / 1000)}:R>, premios para todos los que le hayan pegado (y más para los que más).`, `The whole server against it: **${C.ATAQUES_JEFE_DIA} attacks a day** each with your pet and deck. If it falls before <t:${Math.floor(finSemana(j.semana).getTime() / 1000)}:R>, rewards for everyone who hit it (and more for the top hitters).`),
-            debil ? t(idioma, `💡 Le hacen más daño las mascotas de tipo: ${debil}.`, `💡 It takes extra damage from these pet types: ${debil}.`) : '',
+            // Vuelta 5: qué es el icono junto a su nombre (su tipo) y qué tipos le pegan más fuerte.
+            t(idioma, `${el.emoji} junto a su nombre = su **tipo: ${el.es}**.${debil ? ` Le hacen más daño las mascotas de tipo ${debil}.` : ''}`, `${el.emoji} next to its name = its **type: ${el.en}**.${debil ? ` Pets of these types hit it harder: ${debil}.` : ''}`),
             !png ? `❤️ ${fmt(j.vida, idioma)} / ${fmt(j.max, idioma)}` : '',
         ].filter(Boolean).join('\n'));
     if (png) e.setImage('attachment://jefe.png');
