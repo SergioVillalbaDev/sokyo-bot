@@ -95,12 +95,12 @@ export default {
       title: 'What it takes off your plate',
       subtitle: 'The day-to-day stuff, tidied into one panel. Every part switches on and off on its own.',
       items: {
-        tickets: { title: 'Tickets', desc: 'Each ticket is a private channel with its own priority, notes the member can’t see and a rating when it closes. You can reply from the web without opening Discord.', detail: 'Transcript on close · Staff assignment' },
-        moderacion: { title: 'Moderation', desc: 'An automod that stops spam, suspicious links and invites to other servers. Every sanction is logged with who gave it and why.', detail: 'Warnings · Timeouts · Kicks · Bans' },
-        entrada: { title: 'Welcomes and verification', desc: 'A message or an image for newcomers, roles handed out automatically and a verification step to keep fake accounts out.' },
-        staff: { title: 'Your staff, with permissions', desc: 'Choose which roles get into the panel and which parts they see. Every change is logged, and anyone who stops being staff loses access straight away.' },
-        cuenta: { title: 'An account for every member', desc: 'Post a button and every member gets their own page, no passwords: their tickets with staff, their gold, the shop, the music and their level card.', link: 'See My account' },
-        movil: { title: 'On your phone too', desc: 'The panel fits a phone screen. There’s an app for Android; on iPhone you add it to your home screen from Safari.', detail: 'Android app · {{mb}} MB', link: 'Download the app' },
+        tickets: { title: 'Tickets', desc: 'Each ticket is a private channel with notes the member can’t see. Reply from the web.', alt: 'The panel’s ticket inbox' },
+        moderacion: { title: 'Moderation', desc: 'Stops spam and invites to other servers, and logs every sanction.', alt: 'The panel’s automod' },
+        entrada: { title: 'Welcomes and verification', desc: 'A message for newcomers, roles handed out on their own, fake accounts kept out.', alt: 'The panel’s welcome settings' },
+        staff: { title: 'Your staff, with permissions', desc: 'Pick who gets into the panel and which parts. Everything is logged.', alt: 'Panel access by role and by person' },
+        cuenta: { title: 'An account per member', desc: 'Each member gets their own page, no passwords: tickets, gold, shop and level card.', link: 'See My account', alt: 'A member’s My account, on desktop and on a phone' },
+        movil: { title: 'On your phone too', desc: 'The panel fits the screen; an Android app, and on iPhone via Safari.', detail: 'Android app · {{mb}} MB', link: 'Download the app', alt: 'The panel on a phone' },
       },
     },
     map: {

@@ -157,8 +157,30 @@
   .sl-deslizable { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .sl-deslizable::-webkit-scrollbar { display: none; }
 
-  /* Número grande de cada punto (funciones). */
-  .sl-num { font-family: 'Dela Gothic One', 'Inter', sans-serif; font-size: 40px; line-height: 1; color: var(--oro); }
+  /* Selector de funciones: fichas; la elegida, en hielo con relieve de oro. */
+  .sl-func { display: flex; align-items: flex-start; gap: 16px; width: 100%; padding: 14px 20px; border-radius: 14px; text-align: left; color: var(--gris); box-shadow: inset 0 0 0 1px var(--linea); transition: transform .15s ease, box-shadow .15s ease; }
+  .sl-func:hover { color: var(--texto); transform: translateX(-4px); }
+  .sl-func[aria-selected='true'] { background: var(--hielo); color: var(--tinta); transform: translate(-6px, -6px); box-shadow: 6px 6px 0 var(--oro); }
+  .sl-func-n { padding-top: 5px; font-size: 12px; opacity: .7; }
+  .sl-func-t { display: block; font-family: 'Dela Gothic One', 'Inter', sans-serif; font-size: 19px; line-height: 1.2; color: var(--texto); }
+  .sl-func[aria-selected='true'] .sl-func-t { color: var(--tinta); }
+  .sl-func-d { display: none; margin-top: 6px; font-size: 15px; line-height: 1.45; }
+  .sl-func[aria-selected='true'] .sl-func-d { display: block; }
+  .sl-func[aria-selected='true'] .sl-func-d { color: #0b2a40; }
+  @media (max-width: 1023px) {
+    .sl-func { width: auto; flex-shrink: 0; align-items: center; padding: 9px 16px; border-radius: 999px; white-space: nowrap; }
+    .sl-func:hover, .sl-func[aria-selected='true'] { transform: none; }
+    .sl-func[aria-selected='true'] { box-shadow: none; }
+    .sl-func-t { font-size: 14px; font-family: 'Inter', sans-serif; font-weight: 600; color: inherit; }
+  }
+  /* Escena de cada función: siempre del mismo alto, para que nada salte al cambiar. */
+  .sl-escena { aspect-ratio: 1280 / 800; }
+  .sl-escena-moviles { display: flex; align-items: center; justify-content: center; gap: 6%; background: var(--hielo-osc); }
+  .sl-movil-escena { height: 86%; aspect-ratio: 390 / 664; box-shadow: 0 0 0 1.5px var(--hielo), 8px 8px 0 var(--oro); }
+  .sl-movil-escena img { height: 100%; object-fit: cover; }
+  .sl-movil-2 { transform: translateY(6%); }
+  .sl-movil-encima { position: absolute; right: -10px; bottom: -28px; width: 24%; min-width: 84px; box-shadow: 0 0 0 1.5px var(--hielo), 6px 6px 0 var(--hielo); }
+  @media (min-width: 1024px) { .sl-movil-encima { right: -34px; bottom: -40px; } }
   .sl-punto { transition: transform .2s ease; }
 
   /* ---- Juegos: la parte con más color ---- */

@@ -95,12 +95,12 @@ export default {
       title: 'Lo que te quita de encima',
       subtitle: 'Lo de cada día, ordenado en un panel. Cada cosa se enciende y se apaga por separado.',
       items: {
-        tickets: { title: 'Tickets', desc: 'Cada ticket es un canal privado con su prioridad, notas que el miembro no ve y una valoración al cerrar. Puedes contestar desde la web sin abrir Discord.', detail: 'Transcripción al cerrar · Asignación al staff' },
-        moderacion: { title: 'Moderación', desc: 'Un automoderador que frena spam, enlaces sospechosos e invitaciones de otros servidores. Cada sanción queda apuntada con quién la puso y por qué.', detail: 'Avisos · Silencios · Expulsiones · Baneos' },
-        entrada: { title: 'Bienvenidas y verificación', desc: 'Un mensaje o una imagen para quien llega, roles que se dan solos y un paso de verificación para dejar fuera a las cuentas falsas.' },
-        staff: { title: 'Tu staff, con permisos', desc: 'Eliges qué roles entran al panel y a qué partes. Cada cambio queda en el historial, y quien deja de ser staff pierde el acceso al momento.' },
-        cuenta: { title: 'Una cuenta para cada miembro', desc: 'Publicas un botón y cada miembro entra a su propia web, sin contraseñas: sus tickets con el staff, su oro, la tienda, la música y su tarjeta de nivel.', link: 'Ver Mi cuenta' },
-        movil: { title: 'También en el móvil', desc: 'El panel se adapta a la pantalla del móvil. En Android hay app; en iPhone lo añades a la pantalla de inicio desde Safari.', detail: 'App para Android · {{mb}} MB', link: 'Descargar la app' },
+        tickets: { title: 'Tickets', desc: 'Cada ticket, un canal privado con notas que el miembro no ve. Contestas desde la web.', alt: 'Bandeja de tickets del panel' },
+        moderacion: { title: 'Moderación', desc: 'Frena el spam y las invitaciones ajenas, y deja apuntada cada sanción.', alt: 'Automoderador del panel' },
+        entrada: { title: 'Bienvenidas y verificación', desc: 'Un mensaje para quien llega, roles que se dan solos y fuera cuentas falsas.', alt: 'Configuración de bienvenidas del panel' },
+        staff: { title: 'Tu staff, con permisos', desc: 'Eliges quién entra al panel y a qué partes. Todo queda en el historial.', alt: 'Acceso al panel por roles y por persona' },
+        cuenta: { title: 'Una cuenta por miembro', desc: 'Cada miembro entra a su web sin contraseñas: tickets, oro, tienda y su tarjeta.', link: 'Ver Mi cuenta', alt: 'Mi cuenta de un miembro, en el escritorio y en el móvil' },
+        movil: { title: 'También en el móvil', desc: 'Panel adaptado a la pantalla; app en Android y, en iPhone, desde Safari.', detail: 'App para Android · {{mb}} MB', link: 'Descargar la app', alt: 'El panel en el móvil' },
       },
     },
     map: {
