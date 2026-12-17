@@ -301,6 +301,7 @@ export default function PlanesView({ dash }) {
             key={iv}
             type="button"
             onClick={() => setIntervalo(iv)}
+            aria-pressed={intervalo === iv}
             className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
               intervalo === iv ? 'bg-gradient-brand text-on-brand' : 'text-muted hover:text-fg'
             }`}

@@ -341,6 +341,22 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
         </div>
       </div>
 
+      {/* Invita y gana Pro: antes solo se encontraba dentro de «Plan y facturación» */}
+      {(() => { const u = ubicacion('cuenta-plan'); return u && itemVisible(u.item, misPermisos); })() && (
+        <button type="button" onClick={() => {
+          setActiveTab('cuenta-plan');
+          let n = 0; const buscar = () => { const el = document.getElementById('invita-titulo'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); else if (n++ < 20) setTimeout(buscar, 150); };
+          setTimeout(buscar, 150);
+        }} className="flex w-full items-center gap-3 rounded-3xl border border-brand/40 bg-brand/5 px-5 py-4 text-left shadow-soft transition-colors hover:border-brand">
+          <span className="text-2xl" aria-hidden="true">🎁</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-fg">{t('dashboard.inicio_v.invitaTitulo')}</span>
+            <span className="block text-xs text-muted">{t('dashboard.inicio_v.invitaSub')}</span>
+          </span>
+          <span className="shrink-0 rounded-full bg-gradient-brand px-3 py-1.5 text-xs font-bold text-on-brand">{t('dashboard.inicio_v.invitaBtn')}</span>
+        </button>
+      )}
+
       <Plegable id="inicio-equipo" emoji="👥" titulo={t('dashboard.inicio_v.team')} sub={t('dashboard.plegable.equipoSub')}>
       {/* 6 · Equipo de soporte */}
       <div data-help="inicio-team" className={card}>

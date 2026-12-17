@@ -9,6 +9,7 @@ import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, Aviso } from './cr
 import { Vacio, FilaInterruptor } from './modulosShared';
 import VistaDiscord from '../VistaDiscord';
 import { preguntar } from '../../../lib/preguntar';
+import { PasosMensaje } from './CrearMensajeView';
 
 const NUEVO = { canalId: '', titulo: '', texto: '', color: '#a855f7', comoEmbed: true, activo: true };
 
@@ -61,6 +62,7 @@ export default function MensajesFijosView({ dash }) {
 
   return (
     <div className="space-y-5">
+      <PasosMensaje actual="prod-fijos" dash={dash} />
       <p className="text-sm text-muted">{t('dashboard.fijos_v.intro')}</p>
 
       <div data-help="fijos-lista" className={tarjeta}>

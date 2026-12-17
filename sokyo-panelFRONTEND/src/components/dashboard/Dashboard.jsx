@@ -95,6 +95,7 @@ const CARGAR_VISTA = {
   ConfesionesView: () => import('./views/ConfesionesView'),
   AusenteView: () => import('./views/AusenteView'),
   MensajesFijosView: () => import('./views/MensajesFijosView'),
+  CrearMensajeView: () => import('./views/CrearMensajeView'),
   ContadoresView: () => import('./views/ContadoresView'),
   CrecVotosView: () => import('./views/CrecVotosView'),
   CrecRedView: () => import('./views/CrecRedView'),
@@ -375,6 +376,7 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
     if (activeTab === 'seg-backup') return <V.BackupView dash={dash} />;
     if (activeTab === 'prod-autorespuestas') return <V.AutoRespuestasView dash={dash} />;
     if (activeTab === 'prod-embeds') return <V.EmbedsView dash={dash} />;
+    if (activeTab === 'prod-crear') return <V.CrearMensajeView dash={dash} />;
     if (activeTab === 'prod-anuncios') return <V.AnunciosView dash={dash} />;
     if (activeTab === 'prod-bienvenidas') return <V.BienvenidaView dash={dash} />;
     if (activeTab === 'cuenta-plan') return <V.PlanesView dash={dash} />;

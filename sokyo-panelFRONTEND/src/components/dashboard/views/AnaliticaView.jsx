@@ -138,6 +138,32 @@ function VarianteEmbudo({ v, esGanadora, t }) {
   );
 }
 
+// Cifra clave con su comparativa frente a los mismos días de antes («↑ 12 % frente a los 30 días anteriores»).
+// `antes` null = no hay con qué comparar (los mensajes solo se guardan 90 días).
+function CifraClave({ emoji, label, valor, antes, dias, signo }) {
+  const { t } = useTranslation();
+  let chip = null;
+  if (antes != null && valor != null) {
+    const dif = valor - antes;
+    const pct = antes !== 0 ? Math.round((dif / Math.abs(antes)) * 100) : null;
+    const tono = dif > 0 ? 'bg-success/15 text-success' : dif < 0 ? 'bg-danger/15 text-danger' : 'bg-elevated text-muted';
+    const txt = dif === 0 ? t('dashboard.analitica_v.cmpIgual')
+      : `${dif > 0 ? '↑' : '↓'} ${pct != null ? `${Math.abs(pct)} %` : Math.abs(dif)}`;
+    chip = <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${tono}`}>{txt}</span>;
+  }
+  const mostrar = valor == null ? '—' : (signo && valor > 0 ? `+${valor}` : valor);
+  return (
+    <div className="rounded-3xl border border-line bg-card p-5 shadow-soft">
+      <p className="flex items-center gap-2 text-sm font-semibold text-muted"><span aria-hidden="true">{emoji}</span> {label}</p>
+      <p className="mt-1 text-4xl font-extrabold tracking-tight text-fg">{mostrar}</p>
+      <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
+        {chip}
+        <span>{antes != null ? t('dashboard.analitica_v.cmpVs', { dias, n: signo && antes > 0 ? `+${antes}` : antes }) : t('dashboard.analitica_v.cmpSin')}</span>
+      </p>
+    </div>
+  );
+}
+
 export default function AnaliticaView({ dash }) {
   const { t } = useTranslation();
   const { analitica, setActiveTab, cargarAnalitica, informeIA } = dash;
@@ -215,14 +241,26 @@ export default function AnaliticaView({ dash }) {
         </div>
       )}
 
+      {/* Las 3 cifras que importan, comparadas con el periodo anterior */}
+      <div data-help="analitica-clave">
+        <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-muted">{t('dashboard.analitica_v.claveTitulo')}</h3>
+        <div className="grid gap-4 md:grid-cols-3">
+          <CifraClave emoji="👋" label={t('dashboard.analitica_v.claveEntradas')} valor={r.entradas} antes={r.anterior?.entradas} dias={a.dias} />
+          <CifraClave emoji="📈" label={t('dashboard.analitica_v.claveNeto')} valor={r.crecimientoNeto} antes={r.anterior?.crecimientoNeto} dias={a.dias} signo />
+          <CifraClave emoji="💬" label={t('dashboard.analitica_v.claveMensajes')} valor={r.mensajes} antes={r.anterior?.mensajes} dias={a.dias} />
+        </div>
+      </div>
+
       {/* KPIs */}
+      <div>
+      <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-muted">{t('dashboard.analitica_v.masCifras')}</h3>
       <div data-help="analitica-kpis" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Users} label={t('dashboard.analitica_v.members')} value={v(r.miembros)} sub={sv.boosts != null ? t('dashboard.analitica_v.boosts', { n: sv.boosts }) : null} color="var(--accent-color)" />
-        <Stat icon={TrendingUp} label={t('dashboard.analitica_v.growth')} value={r.crecimientoNeto > 0 ? `+${r.crecimientoNeto}` : v(r.crecimientoNeto)} sub={t('dashboard.analitica_v.inDays', { dias: a.dias })} color="var(--success)" />
-        <Stat icon={MessageSquare} label={t('dashboard.analitica_v.messages')} value={v(r.mensajes)} sub={r.pctActivos != null ? t('dashboard.analitica_v.activePct', { pct: r.pctActivos }) : null} color="#8ab4ff" />
+        <Stat icon={MessageSquare} label={t('dashboard.analitica_v.activos')} value={v(r.activos)} sub={r.pctActivos != null ? t('dashboard.analitica_v.activePct', { pct: r.pctActivos }) : null} color="#8ab4ff" />
         <Stat icon={Star} label={t('dashboard.analitica_v.csat')} value={r.csat != null ? `${r.csat}★` : '—'} sub={t('dashboard.analitica_v.ticketsN', { n: r.ticketsTotales || 0 })} color="#f59e0b" />
         <Stat icon={Gauge} label={t('dashboard.analitica_v.msgsPerActive')} value={v(r.mensajesPorActivo)} color="var(--accent-color)" />
         <Stat icon={Mic} label={t('dashboard.analitica_v.voiceActive')} value={v(r.vozActivos)} color="#a78bfa" />
+      </div>
       </div>
 
       {/* Insights de crecimiento */}

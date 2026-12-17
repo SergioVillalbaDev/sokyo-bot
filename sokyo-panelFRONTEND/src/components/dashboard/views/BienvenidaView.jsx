@@ -137,7 +137,7 @@ export default function BienvenidaView({ dash }) {
       {/* Pestañas bienvenida / despedida */}
       <div data-help="bienvenida-tabs" className="flex items-center gap-1 rounded-2xl border border-line bg-elevated p-1">
         {[['bienvenida', LogIn], ['despedida', LogOut]].map(([id, Icon]) => (
-          <button key={id} type="button" onClick={() => { setTab(id); setPrueba(''); }}
+          <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); setPrueba(''); }}
             className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${tab === id ? 'bg-gradient-brand text-on-brand' : 'text-muted hover:text-fg'}`}>
             <Icon size={16} /> {t(`dashboard.bienvenida_v.${id === 'bienvenida' ? 'tabWelcome' : 'tabFarewell'}`)}
           </button>

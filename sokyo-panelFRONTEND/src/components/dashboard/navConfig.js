@@ -144,6 +144,7 @@ export const navGroups = [
     icon: Megaphone,
     color: '#22d3ee',
     items: [
+      { tab: 'prod-crear', icon: Sparkles, area: 'mensajes', kw: 'crear mensaje nuevo publicar escribir enviar plantilla create message post new' },
       { tab: 'prod-anuncios', icon: Megaphone, area: 'mensajes', kw: 'anuncios programados repetir publicar announcements schedule' },
       { tab: 'prod-embeds', icon: LayoutTemplate, area: 'mensajes', kw: 'embeds creador de mensajes plantillas embed builder' },
       { tab: 'prod-autorespuestas', icon: MessagesSquare, area: 'mensajes', kw: 'auto respuestas faq respuestas automaticas palabras clave autoresponder' },
@@ -247,7 +248,7 @@ export const OBJETIVOS = {
   juegos: { emoji: '🎮', color: '#fb923c', destacados: ['config-niveles', 'com-casino', 'com-mascota'], tabs: ['config-niveles', 'com-dinamicas', 'com-mascota', 'com-compis', 'com-casino', 'com-tienda', 'com-economia', 'com-bromas', 'com-clanes', 'com-temporadas', 'com-grupos', 'roles-colores', 'crec-liga'] },
   musica: { emoji: '🎵', color: '#ec4899', destacados: ['musica', 'voz-temporal'], tabs: ['musica', 'voz-temporal'] },
   participar: { emoji: '🙋', color: '#facc15', destacados: ['com-sorteos', 'com-sugerencias', 'com-encuestas'], tabs: ['com-sugerencias', 'com-encuestas', 'com-sorteos', 'com-eventos', 'com-solicitudes', 'mod-reportes', 'com-cumpleanos', 'com-salon', 'com-confesiones'] },
-  mensajes: { emoji: '📢', color: '#22d3ee', destacados: ['prod-anuncios', 'prod-embeds', 'prod-fijos'], tabs: ['prod-anuncios', 'prod-embeds', 'prod-autorespuestas', 'prod-fijos', 'prod-ausente'] },
+  mensajes: { emoji: '📢', color: '#22d3ee', destacados: ['prod-crear', 'prod-anuncios', 'prod-embeds'], tabs: ['prod-crear', 'prod-anuncios', 'prod-embeds', 'prod-autorespuestas', 'prod-fijos', 'prod-ausente'] },
   crecer: { emoji: '🚀', color: '#fbbf24', destacados: ['crec-invitaciones', 'crec-pagina', 'crec-directos'], tabs: ['crec-invitaciones', 'crec-bump', 'crec-pagina', 'crec-directos', 'crec-contadores', 'crec-votos', 'crec-red', 'crec-liga', 'datos-analitica', 'datos-resumen', 'datos-uso'] },
 };
 export function gruposVisibles(permisos, esOwner, { sencillo = false, extra = null, objetivo = null } = {}) {

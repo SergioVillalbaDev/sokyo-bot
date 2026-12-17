@@ -78,6 +78,8 @@ const apunta = (v, tab, tipo, txt) => informe.push({ v, tab, tipo, txt: String(t
                 const bt = p.locator('main button:visible, [role=main] button:visible').nth(k);
                 const etiqueta = ((await bt.innerText({ timeout: 1000 }).catch(() => '')) || (await bt.getAttribute('aria-label', { timeout: 1000 }).catch(() => '')) || '').trim().slice(0, 40);
                 if (PELIGRO.test(etiqueta) || await bt.isDisabled({ timeout: 1000 }).catch(() => true)) continue;
+                // Pestaña u opción ya elegida (aria-pressed / aria-current): pulsarla no tiene que hacer nada.
+                if (await bt.evaluate((e) => e.getAttribute('aria-pressed') === 'true' || !!e.getAttribute('aria-current')).catch(() => false)) continue;
                 const antes = await p.evaluate(() => ({ m: window.__mut, h: location.hash }));
                 const pet = peticiones;
                 const clic = await bt.click({ timeout: 2000 }).then(() => true, () => false);
@@ -95,7 +97,8 @@ const apunta = (v, tab, tipo, txt) => informe.push({ v, tab, tipo, txt: String(t
     // Páginas públicas y portal
     const ctx = await b.newContext({ viewport: VISTAS.movil, deviceScaleFactor: 1 });
     const p = await ctx.newPage(); let tabActual = 'publicas';
-    p.on('console', (m) => m.type() === 'error' && apunta('movil', tabActual, 'consola', m.text()));
+    // /panel sin sesión manda al login de Discord, que en la demo no tiene claves (503): es lo esperado, no se apunta.
+    p.on('console', (m) => m.type() === 'error' && !(tabActual === '/panel' && /status of 503/.test(m.text())) && apunta('movil', tabActual, 'consola', m.text()));
     p.on('pageerror', (e) => apunta('movil', tabActual, 'error de página', e.message));
     for (const ruta of (vistas.includes('movil') ? ['/', '/servidores', '/estado', '/novedades', '/cuenta', '/panel', '/ruta-que-no-existe', '/s/no-existe'] : [])) {
         tabActual = ruta;

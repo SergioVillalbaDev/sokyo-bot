@@ -13,6 +13,7 @@ import { PRESETS } from '../../../automodPresets';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
+import VistaDiscord from '../VistaDiscord';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const colorVisible = (c) => (!c || c === '#000000' ? '#99AAB5' : c);
@@ -130,7 +131,34 @@ function AccionSelect({ opciones, accion, timeoutMin, onAccion, onTimeout }) {
 }
 
 // Tarjeta de un módulo: cabecera con toggle + (si activo) extras y acción.
-function ModuloCard({ icon: Icon, titulo, desc, modulo, onChange, accionOpciones, children, danger }) {
+// «Esto se bloquearía: …» (siempre visible, para entender la regla de un vistazo) y, con el filtro encendido,
+// el aviso tal como sale en Discord (el texto es el de utils/automod.js). Las reglas de entrada (anti-raid,
+// cuentas nuevas) no mandan aviso al canal: solo llevan el ejemplo.
+function EjemploRegla({ regla, activo, avisar, palabra }) {
+  const { t } = useTranslation();
+  const k = `dashboard.automod_v.ej.${regla}`;
+  const p = palabra || t(`${k}.palabra`, { defaultValue: '' });
+  const aviso = t(`${k}.aviso`, { palabra: p, defaultValue: '' });
+  return (
+    <div className="mt-3 space-y-2">
+      <div className="rounded-xl border border-danger/30 bg-danger/5 px-3 py-2">
+        <p className="text-[11px] font-bold uppercase tracking-wide text-danger">🚫 {t('dashboard.automod_v.ejTitulo')}</p>
+        <p className="mt-1 break-words text-sm text-fg">
+          {aviso && <span className="mr-1.5 font-semibold text-muted">{t('dashboard.automod_v.ejUsuario')}:</span>}
+          {t(`${k}.msg`, { palabra: p })}
+        </p>
+      </div>
+      {activo && aviso && (avisar ? (
+        <div>
+          <p className="mb-1.5 text-xs text-muted">{t('dashboard.automod_v.ejAviso')}</p>
+          <VistaDiscord texto={`**@${t('dashboard.automod_v.ejUsuario')}** ⚠️ ${aviso}.`} />
+        </div>
+      ) : <p className="text-xs text-muted">{t('dashboard.automod_v.ejSinAviso')}</p>)}
+    </div>
+  );
+}
+
+function ModuloCard({ icon: Icon, titulo, desc, modulo, onChange, accionOpciones, children, danger, ejemplo }) {
   return (
     <div className={card}>
       <div className="flex items-start justify-between gap-3">
@@ -142,6 +170,7 @@ function ModuloCard({ icon: Icon, titulo, desc, modulo, onChange, accionOpciones
         </div>
         <Toggle on={modulo.activo} onChange={(v) => onChange({ ...modulo, activo: v })} etiqueta={typeof titulo === 'string' ? titulo : undefined} />
       </div>
+      {ejemplo}
       {modulo.activo && (
         <div className="mt-4 space-y-3 border-t border-line pt-4">
           {children}
@@ -341,7 +370,7 @@ export default function AutomodView({ dash }) {
       {/* === DEFENSA DE ENTRADAS === */}
       <h4 data-help="automod-entradas" className="px-1 pt-2 text-xs font-bold uppercase tracking-wider text-muted">{t('dashboard.automod_v.groupGuard')}</h4>
 
-      <ModuloCard icon={Siren} danger titulo={t('dashboard.automod_v.raidTitle')} desc={t('dashboard.automod_v.raidDesc')} modulo={am.antiRaid} onChange={(m) => set('antiRaid', m)} accionOpciones={ACC_RAID}>
+      <ModuloCard icon={Siren} danger titulo={t('dashboard.automod_v.raidTitle')} desc={t('dashboard.automod_v.raidDesc')} modulo={am.antiRaid} onChange={(m) => set('antiRaid', m)} ejemplo={<EjemploRegla regla="antiRaid" activo={am.antiRaid.activo} avisar={am.avisarEnCanal} />} accionOpciones={ACC_RAID}>
         <div className="flex flex-wrap gap-4">
           <NumField label={t('dashboard.automod_v.raidJoins')} value={am.antiRaid.uniones} min={2} onChange={(v) => set('antiRaid', { ...am.antiRaid, uniones: v })} />
           <NumField label={t('dashboard.automod_v.raidSeconds')} value={am.antiRaid.enSegundos} onChange={(v) => set('antiRaid', { ...am.antiRaid, enSegundos: v })} />
@@ -351,7 +380,7 @@ export default function AutomodView({ dash }) {
         <p className="text-xs text-muted">{t('dashboard.automod_v.raidHint')}</p>
       </ModuloCard>
 
-      <ModuloCard icon={UserPlus} titulo={t('dashboard.automod_v.newTitle')} desc={t('dashboard.automod_v.newDesc')} modulo={am.cuentasNuevas} onChange={(m) => set('cuentasNuevas', m)} accionOpciones={ACC_MIEMBRO}>
+      <ModuloCard icon={UserPlus} titulo={t('dashboard.automod_v.newTitle')} desc={t('dashboard.automod_v.newDesc')} modulo={am.cuentasNuevas} onChange={(m) => set('cuentasNuevas', m)} ejemplo={<EjemploRegla regla="cuentasNuevas" activo={am.cuentasNuevas.activo} avisar={am.avisarEnCanal} />} accionOpciones={ACC_MIEMBRO}>
         <NumField label={t('dashboard.automod_v.newAgeHours')} value={am.cuentasNuevas.edadMinHoras} onChange={(v) => set('cuentasNuevas', { ...am.cuentasNuevas, edadMinHoras: v })} />
         <ToggleRow label={t('dashboard.automod_v.newNoAvatar')} on={am.cuentasNuevas.sinAvatar} onChange={(v) => set('cuentasNuevas', { ...am.cuentasNuevas, sinAvatar: v })} />
         <SelectUno
@@ -436,7 +465,7 @@ export default function AutomodView({ dash }) {
       </div>
       )}
 
-      <ModuloCard icon={Banknote} danger titulo={t('dashboard.automod_v.scamTitle')} desc={t('dashboard.automod_v.scamDesc')} modulo={am.estafas} onChange={(m) => set('estafas', m)} accionOpciones={ACC_MSG}>
+      <ModuloCard icon={Banknote} danger titulo={t('dashboard.automod_v.scamTitle')} desc={t('dashboard.automod_v.scamDesc')} modulo={am.estafas} onChange={(m) => set('estafas', m)} ejemplo={<EjemploRegla regla="estafas" activo={am.estafas.activo} avisar={am.avisarEnCanal} />} accionOpciones={ACC_MSG}>
         <ToggleRow label={t('dashboard.automod_v.scamNitro')} on={am.estafas.nitroFalso} onChange={(v) => set('estafas', { ...am.estafas, nitroFalso: v })} />
         <ToggleRow label={t('dashboard.automod_v.scamLinkOnly')} on={am.estafas.conEnlace} onChange={(v) => set('estafas', { ...am.estafas, conEnlace: v })} />
         <ToggleRow label={t('dashboard.automod_v.scamImage')} on={am.estafas.conImagen} onChange={(v) => set('estafas', { ...am.estafas, conImagen: v })} />
@@ -454,7 +483,7 @@ export default function AutomodView({ dash }) {
         <p className="text-xs text-muted">{t('dashboard.automod_v.scamKeywordsHint')}</p>
       </ModuloCard>
 
-      <ModuloCard icon={MessageSquareWarning} titulo={t('dashboard.automod_v.wordsTitle')} desc={t('dashboard.automod_v.wordsDesc')} modulo={am.palabras} onChange={(m) => set('palabras', m)} accionOpciones={ACC_MSG}>
+      <ModuloCard icon={MessageSquareWarning} titulo={t('dashboard.automod_v.wordsTitle')} desc={t('dashboard.automod_v.wordsDesc')} modulo={am.palabras} onChange={(m) => set('palabras', m)} ejemplo={<EjemploRegla regla="palabras" activo={am.palabras.activo} avisar={am.avisarEnCanal} palabra={am.palabras.lista?.[0]} />} accionOpciones={ACC_MSG}>
         <textarea
           value={textoLista(am.palabras.lista)}
           onChange={(e) => set('palabras', { ...am.palabras, lista: parseLista(e.target.value) })}
@@ -465,9 +494,9 @@ export default function AutomodView({ dash }) {
         <p className="text-xs text-muted">{t('dashboard.automod_v.wordsHint')}</p>
       </ModuloCard>
 
-      <ModuloCard icon={Link2} titulo={t('dashboard.automod_v.invitesTitle')} desc={t('dashboard.automod_v.invitesDesc')} modulo={am.invitaciones} onChange={(m) => set('invitaciones', m)} accionOpciones={ACC_MSG} />
+      <ModuloCard icon={Link2} titulo={t('dashboard.automod_v.invitesTitle')} desc={t('dashboard.automod_v.invitesDesc')} modulo={am.invitaciones} onChange={(m) => set('invitaciones', m)} ejemplo={<EjemploRegla regla="invitaciones" activo={am.invitaciones.activo} avisar={am.avisarEnCanal} />} accionOpciones={ACC_MSG} />
 
-      <ModuloCard icon={Link} titulo={t('dashboard.automod_v.linksTitle')} desc={t('dashboard.automod_v.linksDesc')} modulo={am.enlaces} onChange={(m) => set('enlaces', m)} accionOpciones={ACC_MSG}>
+      <ModuloCard icon={Link} titulo={t('dashboard.automod_v.linksTitle')} desc={t('dashboard.automod_v.linksDesc')} modulo={am.enlaces} onChange={(m) => set('enlaces', m)} ejemplo={<EjemploRegla regla="enlaces" activo={am.enlaces.activo} avisar={am.avisarEnCanal} />} accionOpciones={ACC_MSG}>
         <p className="text-sm font-semibold text-fg">{t('dashboard.automod_v.whitelist')}</p>
         <textarea
           value={textoLista(am.enlaces.listaBlanca)}
@@ -479,7 +508,7 @@ export default function AutomodView({ dash }) {
         <p className="text-xs text-muted">{t('dashboard.automod_v.whitelistHint')}</p>
       </ModuloCard>
 
-      <ModuloCard icon={Repeat2} titulo={t('dashboard.automod_v.spamTitle')} desc={t('dashboard.automod_v.spamDesc')} modulo={am.spam} onChange={(m) => set('spam', m)} accionOpciones={ACC_MSG}>
+      <ModuloCard icon={Repeat2} titulo={t('dashboard.automod_v.spamTitle')} desc={t('dashboard.automod_v.spamDesc')} modulo={am.spam} onChange={(m) => set('spam', m)} ejemplo={<EjemploRegla regla="spam" activo={am.spam.activo} avisar={am.avisarEnCanal} />} accionOpciones={ACC_MSG}>
         <div className="flex flex-wrap gap-4">
           <NumField label={t('dashboard.automod_v.spamMax')} value={am.spam.maxMensajes} min={2} onChange={(v) => set('spam', { ...am.spam, maxMensajes: v })} />
           <NumField label={t('dashboard.automod_v.spamSeconds')} value={am.spam.enSegundos} onChange={(v) => set('spam', { ...am.spam, enSegundos: v })} />
@@ -487,12 +516,12 @@ export default function AutomodView({ dash }) {
         <ToggleRow label={t('dashboard.automod_v.spamRepeated')} on={am.spam.repetidos} onChange={(v) => set('spam', { ...am.spam, repetidos: v })} />
       </ModuloCard>
 
-      <ModuloCard icon={AtSign} titulo={t('dashboard.automod_v.mentionsTitle')} desc={t('dashboard.automod_v.mentionsDesc')} modulo={am.menciones} onChange={(m) => set('menciones', m)} accionOpciones={ACC_MSG}>
+      <ModuloCard icon={AtSign} titulo={t('dashboard.automod_v.mentionsTitle')} desc={t('dashboard.automod_v.mentionsDesc')} modulo={am.menciones} onChange={(m) => set('menciones', m)} ejemplo={<EjemploRegla regla="menciones" activo={am.menciones.activo} avisar={am.avisarEnCanal} />} accionOpciones={ACC_MSG}>
         <NumField label={t('dashboard.automod_v.mentionsMax')} value={am.menciones.max} onChange={(v) => set('menciones', { ...am.menciones, max: v })} />
         <ToggleRow label={t('dashboard.automod_v.mentionsEveryone')} on={am.menciones.bloquearEveryone} onChange={(v) => set('menciones', { ...am.menciones, bloquearEveryone: v })} />
       </ModuloCard>
 
-      <ModuloCard icon={CaseUpper} titulo={t('dashboard.automod_v.capsTitle')} desc={t('dashboard.automod_v.capsDesc')} modulo={am.mayusculas} onChange={(m) => set('mayusculas', m)} accionOpciones={ACC_MSG}>
+      <ModuloCard icon={CaseUpper} titulo={t('dashboard.automod_v.capsTitle')} desc={t('dashboard.automod_v.capsDesc')} modulo={am.mayusculas} onChange={(m) => set('mayusculas', m)} ejemplo={<EjemploRegla regla="mayusculas" activo={am.mayusculas.activo} avisar={am.avisarEnCanal} />} accionOpciones={ACC_MSG}>
         <div className="flex flex-wrap gap-4">
           <NumField label={t('dashboard.automod_v.capsPercent')} value={am.mayusculas.porcentaje} max={100} onChange={(v) => set('mayusculas', { ...am.mayusculas, porcentaje: v })} />
           <NumField label={t('dashboard.automod_v.capsMinLen')} value={am.mayusculas.minLongitud} onChange={(v) => set('mayusculas', { ...am.mayusculas, minLongitud: v })} />

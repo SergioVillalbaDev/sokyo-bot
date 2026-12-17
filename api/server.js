@@ -740,7 +740,7 @@ module.exports = (client) => {
     // 1. Inicio del login: redirige a Discord
     app.get('/api/auth/discord', (req, res) => {
         if (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET) {
-            return res.status(500).send('El login con Discord no está configurado en el servidor.');
+            return res.status(503).send('El login con Discord no está configurado en el servidor.'); // solo en la demo local (sin claves de Discord)
         }
         const tipo = ['staff', 'tienda'].includes(req.query.state) ? req.query.state : 'portal'; // staff / tienda / portal
         // Nonce anti-CSRF: viaja en el `state` firmado y en una cookie httpOnly. Si la
@@ -2787,24 +2787,66 @@ app.get('/api/stats/uso', async (req, res) => {
         }
         return c;
     };
+    const { areaDeCampo, areasDeCampos } = require('../utils/areasConfig.js');
     app.get('/api/config/:guildId/export', exigeArea('config'), async (req, res) => {
         try {
             if (!(await exigeProBackup(req, res, req.params.guildId))) return;
             const cfg = await ServidorConfig.findOne({ guildId: req.params.guildId }).lean();
             if (!cfg) return res.status(404).json({ error: 'Sin configuración' });
-            res.json({ version: 1, exportado: new Date().toISOString(), config: limpiarBackup(cfg) });
+            // `areas`: las secciones que trae el archivo (al importar se puede elegir cuáles, 2.7.10).
+            const config = limpiarBackup(cfg);
+            res.json({ version: 1, exportado: new Date().toISOString(), areas: [...areasDeCampos(Object.keys(config))], config });
         } catch (error) {
             console.error('Error al exportar config:', error);
             res.status(500).json({ error: 'No se pudo exportar' });
         }
     });
 
+    // Copias automáticas semanales de los servidores Pro (utils/copiasServidor.js, 2.7.10): la lista y cada una, para
+    // descargarla o restaurarla (se restaura con /import, igual que un archivo).
+    const copiasServidor = require('../utils/copiasServidor.js');
+    app.get('/api/config/:guildId/copias', exigeArea('config'), async (req, res) => {
+        try {
+            if (!(await exigeProBackup(req, res, req.params.guildId))) return;
+            const lista = await copiasServidor.listar(req.params.guildId);
+            res.json({ copias: lista.map((c) => ({ id: String(c._id), fecha: c.fecha })), cadaDias: 7, max: copiasServidor.MAX });
+        } catch (error) {
+            console.error('Error al listar copias:', error);
+            res.status(500).json({ error: 'No se pudieron cargar las copias' });
+        }
+    });
+    app.get('/api/config/:guildId/copias/:id', exigeArea('config'), async (req, res) => {
+        try {
+            if (!(await exigeProBackup(req, res, req.params.guildId))) return;
+            if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(404).json({ error: 'Esa copia ya no existe' });
+            const c = await require('../models/CopiaServidor.js').findOne({ _id: req.params.id, guildId: req.params.guildId }).lean();
+            if (!c) return res.status(404).json({ error: 'Esa copia ya no existe' });
+            res.json({ version: 1, exportado: new Date(c.fecha).toISOString(), areas: [...areasDeCampos(Object.keys(c.config || {}))], config: c.config });
+        } catch (error) {
+            console.error('Error al leer la copia:', error);
+            res.status(500).json({ error: 'No se pudo leer la copia' });
+        }
+    });
+    if (client && process.env.NODE_ENV !== 'test') {
+        const tickCopias = () => copiasServidor.hacerCopias(client, limpiarBackup)
+            .then((n) => { if (n) console.log(`💾 Copia semanal de ${n} servidor(es) Pro.`); })
+            .catch((e) => console.error('Copias semanales:', e.message));
+        setTimeout(tickCopias, 15 * 60 * 1000).unref?.();
+        setInterval(tickCopias, 60 * 60 * 1000).unref?.();
+    }
+
     // Aplica una configuración (de un archivo o copiada de otro servidor) a un
     // servidor, con las mismas reglas que al configurarlo a mano. Devuelve
     // { status, cuerpo } para responder.
-    async function aplicarImportacion(req, guildId, entrante) {
+    async function aplicarImportacion(req, guildId, entrante, { soloAreas = null } = {}) {
         if (!entrante || typeof entrante !== 'object' || Array.isArray(entrante)) return { status: 400, cuerpo: { error: 'Formato no válido' } };
+        // Importar solo algunas secciones (2.7.10): lo demás ni se mira (tampoco sus roles), se queda como está.
+        if (Array.isArray(soloAreas)) {
+            entrante = Object.fromEntries(Object.entries(entrante).filter(([k]) => soloAreas.includes(areaDeCampo(k))));
+            if (!Object.keys(entrante).length) return { status: 400, cuerpo: { error: 'No has elegido ninguna sección que esté en la copia.' } };
+        }
         const cambios = { ...entrante };
+        delete cambios.soloAreas;
         for (const k of CAMPOS_NO_BACKUP) delete cambios[k];
         // Quién entra al panel y quién modera solo lo cambia un administrador (igual
         // que en Acceso y permisos): importando tampoco se lo puede dar nadie más.
@@ -2847,6 +2889,9 @@ app.get('/api/stats/uso', async (req, res) => {
             return { status: 403, cuerpo: { error: 'No tienes acceso a esta sección del panel', codigo: 'area', omitidas } };
         }
         delete planos['webhooksSalientes.secret'];
+        if (Array.isArray(soloAreas)) {
+            for (const k of Object.keys(planos)) if (!soloAreas.includes(areaDeCampo(k))) delete planos[k];
+        }
         const rolesQuitados = quitarRolesPeligrosos(planos, client.guilds.cache.get(guildId));
         let config = await ServidorConfig.findOneAndUpdate(
             { guildId },
@@ -2864,7 +2909,8 @@ app.get('/api/stats/uso', async (req, res) => {
     app.post('/api/config/:guildId/import', exigeArea('config'), async (req, res) => {
         try {
             if (!(await exigeProBackup(req, res, req.params.guildId))) return;
-            const r = await aplicarImportacion(req, req.params.guildId, (req.body && (req.body.config || req.body)) || {});
+            const soloAreas = Array.isArray(req.body?.soloAreas) ? req.body.soloAreas.map(String).slice(0, 30) : null;
+            const r = await aplicarImportacion(req, req.params.guildId, (req.body && (req.body.config || req.body)) || {}, { soloAreas });
             res.status(r.status).json(r.cuerpo);
         } catch (error) {
             console.error('Error al importar config:', error);
@@ -4721,6 +4767,8 @@ app.get('/api/stats/uso', async (req, res) => {
             if (!precio) return res.status(400).json({ error: 'Ese plan o periodo no está disponible todavía' });
 
             const cfg = await ServidorConfig.findOne({ guildId });
+            // Agencia ya no se vende (decisión de marketing, 2.7.x): solo la renueva quien ya la tiene.
+            if (plan === 'agency' && billing.nivel(cfg) !== 'agency') return res.status(400).json({ error: 'Ese plan o periodo no está disponible todavía' });
             // compradorId = quién pulsa "comprar" en el panel (su sesión de staff). Lo
             // guardamos en los metadatos de Stripe para saber a quién dar/quitar el
             // acceso al servidor de soporte prioritario (Premium).
@@ -4772,6 +4820,10 @@ app.get('/api/stats/uso', async (req, res) => {
             if (!billing.getStripe()) return res.status(503).json({ error: 'Los pagos no están configurados.' });
             const { guildId, plan, intervalo } = req.body || {};
             if (!guildId) return res.status(400).json({ error: 'Falta el servidor' });
+            // Agencia ya no se vende: solo se queda en ella quien ya la tiene (igual que en /checkout).
+            if (plan === 'agency' && billing.nivel(await ServidorConfig.findOne({ guildId: String(guildId) }).lean()) !== 'agency') {
+                return res.status(400).json({ error: 'Ese plan o periodo no está disponible todavía', codigo: 'no_disponible' });
+            }
             res.json(await billing.cambiarPlan({
                 guildId: String(guildId), plan, intervalo, retornoUrl: `${FRONTEND_URL}/?pago=cambio`, client,
                 quien: quienCobra(req, guildId), // lo comprueba billing.cambiarPlan con puedeCambiarPlan

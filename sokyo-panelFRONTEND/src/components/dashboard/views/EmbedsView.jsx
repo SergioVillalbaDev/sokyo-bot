@@ -15,6 +15,7 @@ import PresetsAnuncio from './PresetsAnuncio';
 import { EMBED_VACIO } from './embedDefaults';
 import { OpcionCrear } from '../CrearAlVuelo';
 import { preguntar } from '../../../lib/preguntar';
+import { PasosMensaje } from './CrearMensajeView';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -117,6 +118,7 @@ export default function EmbedsView({ dash }) {
 
   return (
     <div className="space-y-5">
+      <PasosMensaje actual="prod-embeds" dash={dash} />
       <p className="text-sm text-muted">{t('dashboard.embeds_v.intro')}</p>
 
       <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-elevated px-4 py-3">

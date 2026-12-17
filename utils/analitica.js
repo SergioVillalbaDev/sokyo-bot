@@ -92,6 +92,22 @@ async function construirAnalitica(client, gid, cfg, dias, idioma = cfg && cfg.id
     const totalSalidas = Object.values(salidasMap).reduce((a, b) => a + b, 0);
     const crecimientoNeto = totalEntradas - totalSalidas;
 
+    // --- Periodo anterior (los `dias` de antes), para la comparativa de las cifras clave. Los mensajes se borran
+    // solos a los 30 días (Free) o 90 (Pro): si no queda ninguno de casi el principio del periodo anterior, no se
+    // compara (saldría un «+900 %» falso).
+    const antesDesde = new Date(desde.getTime() - dias * DIA);
+    const [logsAntes, mensajesAntes] = await Promise.all([
+        Log.aggregate([
+            { $match: { guildId: gid, categoria: { $in: ['Entradas', 'Salidas'] }, fecha: { $gte: antesDesde, $lt: desde } } },
+            { $group: { _id: '$categoria', n: { $sum: 1 } } },
+        ]),
+        RegistroMensaje.exists({ guildId: gid, fecha: { $lt: new Date(antesDesde.getTime() + DIA) } })
+            .then((hay) => (hay ? RegistroMensaje.countDocuments({ guildId: gid, fecha: { $gte: antesDesde, $lt: desde } }) : null)),
+    ]);
+    const entradasAntes = (logsAntes.find((x) => x._id === 'Entradas') || {}).n || 0;
+    const salidasAntes = (logsAntes.find((x) => x._id === 'Salidas') || {}).n || 0;
+    const anterior = { entradas: entradasAntes, crecimientoNeto: entradasAntes - salidasAntes, mensajes: mensajesAntes };
+
     // --- Actividad: mensajes por día / hora / canal / usuario ---
     const msgDiaMap = vacioDia();
     for (const r of msgsDia) if (r._id in msgDiaMap) msgDiaMap[r._id] = r.n;
@@ -215,7 +231,7 @@ async function construirAnalitica(client, gid, cfg, dias, idioma = cfg && cfg.id
         resumen: {
             miembros, crecimientoNeto, mensajes: totalMensajes, activos, pctActivos,
             ticketsTotales: tickets.length, csat, sanciones: sancionesDocs.length,
-            vozActivos, mensajesPorActivo,
+            vozActivos, mensajesPorActivo, entradas: totalEntradas, anterior,
         },
         comunidad: {
             serie: cubos.map((d) => ({ fecha: d, entradas: entradasMap[d], salidas: salidasMap[d] })),

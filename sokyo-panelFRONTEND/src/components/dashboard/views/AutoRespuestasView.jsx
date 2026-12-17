@@ -7,6 +7,7 @@ import { MessagesSquare, Plus, Trash2, Save, Check, Info } from 'lucide-react';
 import VistaDiscord from '../VistaDiscord';
 import Plegable from '../Plegable';
 import { pieConMarca, textoConMarca } from '../../../lib/pieMarca';
+import { PasosMensaje } from './CrearMensajeView';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -95,6 +96,7 @@ export default function AutoRespuestasView({ dash }) {
 
   return (
     <div className="space-y-5">
+      <PasosMensaje actual="prod-autorespuestas" dash={dash} />
       <p className="text-sm text-muted">{t('dashboard.autoresp_v.intro')}</p>
 
       <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-elevated px-4 py-3">

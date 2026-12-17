@@ -22,6 +22,8 @@ const emojiValido = (e) => {
   return !x || /^<a?:\w{2,32}:\d{15,22}>$/.test(x) || /^\p{RGI_Emoji}$/v.test(x);
 };
 
+const PLANTILLAS_FORM = [{ id: 'staff', emoji: '🛡️' }, { id: 'alianza', emoji: '🤝' }, { id: 'creador', emoji: '🎥' }, { id: 'torneo', emoji: '🏆' }];
+
 export default function SolicitudesView({ dash }) {
   const { t } = useTranslation();
   const { canales, roles, accionModulo } = dash;
@@ -40,8 +42,16 @@ export default function SolicitudesView({ dash }) {
   const forms = form.formularios || [];
   const ponerForms = (lista) => set('formularios')(lista);
   const cambiarForm = (i, k, v) => ponerForms(forms.map((f, j) => (j === i ? { ...f, [k]: v } : f)));
-  const nuevoForm = () => {
-    ponerForms([...forms, { id: Math.random().toString(36).slice(2, 10), nombre: t('dashboard.solic_v.newFormName'), emoji: '📝', descripcion: '', preguntas: [t('dashboard.solic_v.q1'), t('dashboard.solic_v.q2')], rolId: null, abierto: true, esperaDias: 7, mensajeAceptado: '' }]);
+  // Formulario nuevo, en blanco o desde una plantilla lista (staff, alianzas, creadores, torneo).
+  const nuevoForm = (pl = null) => {
+    const k = pl ? `dashboard.solic_v.pl.${pl.id}` : null;
+    ponerForms([...forms, {
+      id: Math.random().toString(36).slice(2, 10),
+      nombre: k ? t(`${k}.nombre`) : t('dashboard.solic_v.newFormName'), emoji: pl ? pl.emoji : '📝',
+      descripcion: k ? t(`${k}.desc`) : '',
+      preguntas: k ? [1, 2, 3].map((n) => t(`${k}.p${n}`)) : [t('dashboard.solic_v.q1'), t('dashboard.solic_v.q2')],
+      rolId: null, abierto: true, esperaDias: 7, mensajeAceptado: '',
+    }]);
     setAbierto(forms.length);
   };
   const quitarForm = async (i) => { if (await preguntar(t('dashboard.solic_v.confirmDelete', { n: forms[i].nombre }))) ponerForms(forms.filter((_, j) => j !== i)); };
@@ -102,10 +112,22 @@ export default function SolicitudesView({ dash }) {
         <div className="mt-6 flex items-center justify-between gap-3">
           <h4 className="flex items-center gap-2 text-sm font-bold text-fg"><FileText size={16} className="text-brand" /> {t('dashboard.solic_v.forms', { n: forms.length, max: MAX_FORMULARIOS })}</h4>
           {forms.length < MAX_FORMULARIOS && (
-            <button type="button" onClick={nuevoForm} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-fg hover:border-brand"><Plus size={14} /> {t('dashboard.solic_v.addForm')}</button>
+            <button type="button" onClick={() => nuevoForm()} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-fg hover:border-brand"><Plus size={14} /> {t('dashboard.solic_v.addForm')}</button>
           )}
         </div>
-        {forms.length === 0 && <p className="mt-3 text-sm text-muted">{t('dashboard.solic_v.noForms')}</p>}
+        {forms.length < MAX_FORMULARIOS && (
+          <div className={forms.length === 0 ? 'mt-3 rounded-2xl border border-dashed border-line bg-bg p-4' : 'mt-3'}>
+            <p className="text-xs text-muted">{forms.length === 0 ? t('dashboard.solic_v.noForms') : t('dashboard.solic_v.plMas')}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {PLANTILLAS_FORM.filter((pl) => !forms.some((f) => f.nombre === t(`dashboard.solic_v.pl.${pl.id}.nombre`))).map((pl) => (
+                <button key={pl.id} type="button" onClick={() => nuevoForm(pl)}
+                  className="flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-fg hover:border-brand">
+                  <span aria-hidden="true">{pl.emoji}</span> {t(`dashboard.solic_v.pl.${pl.id}.nombre`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="mt-3 space-y-2">
           {forms.map((f, i) => (
             <div key={f.id} className="rounded-2xl border border-line bg-bg">

@@ -10,6 +10,7 @@ import { OpcionCrear } from '../CrearAlVuelo';
 import { useBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import EnVistazo from '../EnVistazo';
+import { PasosMensaje } from './CrearMensajeView';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -98,6 +99,7 @@ export default function AnunciosView({ dash }) {
 
   return (
     <div className="space-y-5">
+      <PasosMensaje actual="prod-anuncios" dash={dash} />
       <p className="text-sm text-muted">{t('dashboard.anuncios_v.intro')}</p>
 
       <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-elevated px-4 py-3">
@@ -111,7 +113,13 @@ export default function AnunciosView({ dash }) {
         <EnVistazo titulo={t('dashboard.anuncios_v.scheduled')} icono={CalendarClock} estado={pendientes.length ? 'on' : null} resumen={t('dashboard.vistazo.lista', { count: pendientes.length })} />
         <h3 className="mb-3 font-bold text-fg">{t('dashboard.anuncios_v.scheduled')}</h3>
         {pendientes.length === 0 ? (
-          <p className="py-6 text-center text-sm italic text-muted">{t('dashboard.anuncios_v.empty')}</p>
+          <div className="rounded-2xl border border-dashed border-line bg-bg px-4 py-6 text-center">
+            <p className="text-2xl" aria-hidden="true">🗓️</p>
+            <p className="mt-1 text-sm font-semibold text-fg">{t('dashboard.anuncios_v.empty')}</p>
+            <p className="mx-auto mt-1 max-w-md text-xs text-muted">{t('dashboard.anuncios_v.emptySub')}</p>
+            <button type="button" onClick={() => document.querySelector('[data-help="anuncios-crear"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-gradient-brand px-4 py-2 text-xs font-bold text-on-brand"><CalendarClock size={14} /> {t('dashboard.anuncios_v.emptyBtn')}</button>
+          </div>
         ) : (
           <div className="space-y-3">
             {pendientes.map((a) => fichaAnuncio(a, true))}

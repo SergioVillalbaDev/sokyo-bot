@@ -113,9 +113,9 @@ export default function RegistroSancionesView({ dash }) {
 
       {/* Filtros */}
       <div data-help="modreg-filtros" className="flex flex-wrap items-center gap-2">
-        <button onClick={() => setFiltroAccion('todos')} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${filtroAccion === 'todos' ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>{t('dashboard.mod_v.filterAll')}</button>
+        <button type="button" aria-pressed={filtroAccion === 'todos'} onClick={() => setFiltroAccion('todos')} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${filtroAccion === 'todos' ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>{t('dashboard.mod_v.filterAll')}</button>
         {ACCIONES.map((a) => (
-          <button key={a.id} onClick={() => setFiltroAccion(a.id)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${filtroAccion === a.id ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>
+          <button key={a.id} type="button" aria-pressed={filtroAccion === a.id} onClick={() => setFiltroAccion(a.id)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${filtroAccion === a.id ? 'sk-chip-activo' : 'border-line bg-bg text-muted hover:text-fg'}`}>
             <a.icon size={13} style={{ color: a.color }} /> {t(`dashboard.mod_v.actions.${a.id}`)}
           </button>
         ))}

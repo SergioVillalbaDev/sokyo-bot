@@ -66,6 +66,24 @@ export default function CrecLigaView({ dash }) {
       {form.activo && !datos.mascotaActiva && form.combates !== false && (
         <Aviso accion={<button type="button" className="font-semibold underline" onClick={() => setActiveTab('com-mascota')}>{t('dashboard.liga_v.goPet')}</button>}>{t('dashboard.liga_v.needPet')}</Aviso>
       )}
+      {/* Cómo funciona, en 4 pasos (abierto mientras la Liga está apagada) */}
+      <details open={!form.activo} className={`${tarjeta} group`}>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-fg">
+          <span>❓ {t('dashboard.liga_v.comoTitulo')}</span>
+          <span className="text-xs font-semibold text-muted group-open:hidden">{t('dashboard.liga_v.comoVer')}</span>
+        </summary>
+        <ol className="mt-3 grid gap-3 sm:grid-cols-2">
+          {[1, 2, 3, 4].map((p) => (
+            <li key={p} className="flex gap-3 rounded-2xl border border-line bg-bg p-3">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-brand text-sm font-black text-on-brand">{p}</span>
+              <span className="text-sm text-muted">{t(`dashboard.liga_v.como${p}`, {
+                divs: divisiones.map((d) => `${DIV[d.id]?.emoji || ''} ${t(`dashboard.liga_v.div.${d.id}`)} (${n(d.desde)})`).join(' → '),
+                v: reglas.puntosVoto, o: n(reglas.oroPorPunto), w: reglas.victoria,
+              })}</span>
+            </li>
+          ))}
+        </ol>
+      </details>
       {datos.anterior?.destacado && <Aviso>{t('dashboard.liga_v.featured', { pos: datos.anterior.posicion })}</Aviso>}
 
       {/* Dónde estáis */}

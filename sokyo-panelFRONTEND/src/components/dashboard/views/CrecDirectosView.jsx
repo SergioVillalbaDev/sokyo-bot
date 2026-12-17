@@ -149,7 +149,7 @@ export default function CrecDirectosView({ dash }) {
           <div className="mt-4 space-y-2">
             <div className="flex gap-1 overflow-x-auto rounded-2xl border border-line bg-bg p-1 sm:w-fit">
               {TIPOS.map((tp) => (
-                <button key={tp} type="button" className={`${pestana(tp)} shrink-0 whitespace-nowrap`} onClick={() => { setTipo(tp); setErrorAlta(''); }}>{NOMBRE[tp]}</button>
+                <button key={tp} type="button" aria-pressed={tipo === tp} className={`${pestana(tp)} shrink-0 whitespace-nowrap`} onClick={() => { setTipo(tp); setErrorAlta(''); }}>{NOMBRE[tp]}</button>
               ))}
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">

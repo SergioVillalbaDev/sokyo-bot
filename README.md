@@ -89,7 +89,7 @@ sokyo-bot/
 - **Resumen diario** automático, estadísticas diarias y vista de analítica.
 
 ### 💳 Planes y facturación
-- Planes **Free · Pro · Agencia** con **Stripe** (mensual/anual/de por vida).
+- Planes **Free · Pro** (Agencia ya no se vende; solo la conserva quien la tenía) con **Stripe** (mensual/anual/de por vida).
 - Límites por plan (tienda, paneles, FAQs…).
 - Sin Stripe configurado, el bot funciona igual y los planes se activan a mano.
 

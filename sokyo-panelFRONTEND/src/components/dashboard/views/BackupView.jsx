@@ -1,15 +1,17 @@
 // Seguridad · Backup — exporta la configuración del servidor a un archivo JSON
 // y restáurala importándolo, o cópiala directamente a otro de tus servidores
 // (los canales y roles se buscan allí por su nombre).
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Upload, Info, Check, AlertTriangle, Copy, Loader2, Crown } from 'lucide-react';
+import { Download, Upload, Info, Check, AlertTriangle, Copy, Loader2, Crown, CalendarClock, RotateCcw } from 'lucide-react';
 import { apiFetch } from '../../../lib/api';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
+// Secciones que se pueden elegir al importar (las áreas de utils/areasConfig.js; sus nombres, los de «Acceso al panel»).
+const AREAS = ['tickets', 'moderacion', 'entrada', 'roles', 'comunidad', 'crecimiento', 'musica', 'mensajes', 'datos', 'logs', 'config'];
 
 export default function BackupView({ dash }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { configServidor, exportarConfig, importarConfig, servidores = [], guildId, esPremium, setActiveTab } = dash;
   // PRB-0118: en Free los botones no hacen nada en silencio: explican que es de Pro y llevan a «Mi plan».
   const esFree = esPremium === false;
@@ -27,6 +29,43 @@ export default function BackupView({ dash }) {
   const [destino, setDestino] = useState('');
   const [copiando, setCopiando] = useState(false);
   const [copia, setCopia] = useState(null); // { ok, nombre, faltan, error }
+
+  // Importar solo algunas secciones: las que trae la copia (`areas`, 2.7.9; los archivos viejos no lo dicen: todas).
+  const [elegidas, setElegidas] = useState([]);
+  const areasDe = (objeto) => (Array.isArray(objeto?.areas) ? AREAS.filter((a) => objeto.areas.includes(a)) : AREAS);
+  const preguntarImportar = (objeto) => { setElegidas(areasDe(objeto)); setPregunta({ tipo: 'importar', objeto }); };
+
+  // Copias automáticas (una por semana, las 4 últimas). null = cargando.
+  const [copias, setCopias] = useState(null);
+  const cargarCopias = useCallback(async () => {
+    if (!guildId || esPremium !== true) return;
+    try {
+      const res = await apiFetch(`/api/config/${guildId}/copias`);
+      const d = await res.json().catch(() => ({}));
+      setCopias(res.ok ? d.copias || [] : []);
+    } catch { setCopias([]); }
+  }, [guildId, esPremium]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de la lista de copias
+  useEffect(() => { cargarCopias(); }, [cargarCopias]);
+  const leerCopia = async (id) => {
+    const res = await apiFetch(`/api/config/${guildId}/copias/${id}`);
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d?.config) { setError(d?.error || ''); setEstado('error'); return null; }
+    return d;
+  };
+  const descargarCopia = async (c) => {
+    const d = await leerCopia(c.id); if (!d) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = `sokyo-copia-${String(c.fecha).slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const restaurarCopia = async (c) => {
+    const d = await leerCopia(c.id); if (!d) return;
+    preguntarImportar(d);
+    refImportar.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  };
+  const refImportar = useRef(null);
+  const fecha = (f) => new Date(f).toLocaleString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
   const nombreDestino = otros.find((s) => s.id === destino)?.nombre || '';
   const copiar = async () => {
@@ -56,7 +95,7 @@ export default function BackupView({ dash }) {
     try {
       const texto = await file.text();
       const objeto = JSON.parse(texto);
-      setPregunta({ tipo: 'importar', objeto });
+      preguntarImportar(objeto);
     } catch {
       setError('');
       setEstado('error');
@@ -65,7 +104,7 @@ export default function BackupView({ dash }) {
   };
   const importar = async (objeto) => {
     setPregunta(null);
-    const r = await importarConfig(objeto);
+    const r = await importarConfig(elegidas.length === areasDe(objeto).length ? objeto : { ...objeto, soloAreas: elegidas });
     setOmitidas(r?.omitidas || []);
     setRolesQuitados(r?.rolesQuitados || []);
     setError(r?.error || '');
@@ -141,8 +180,65 @@ export default function BackupView({ dash }) {
           >
             <Upload size={16} /> {t('dashboard.backup_v.importBtn')}
           </button>
-          {pregunta?.tipo === 'importar' && confirmar(t('dashboard.backup_v.confirm'), () => importar(pregunta.objeto))}
+          {pregunta?.tipo === 'importar' && (
+            <div ref={refImportar}>
+              <fieldset className="mt-3 rounded-2xl border border-line bg-bg p-3">
+                <legend className="px-1 text-xs font-bold text-fg">{t('dashboard.backup_v.partesTitulo')}</legend>
+                <div className="mt-1 grid gap-1.5 sm:grid-cols-2">
+                  {areasDe(pregunta.objeto).map((a) => (
+                    <label key={a} className="flex min-w-0 items-center gap-2 text-xs text-fg">
+                      <input type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--accent-color)]" checked={elegidas.includes(a)}
+                        onChange={(e) => setElegidas((l) => (e.target.checked ? [...l, a] : l.filter((x) => x !== a)))} />
+                      <span className="min-w-0">{t(`dashboard.acceso_v.areaNames.${a}`, { defaultValue: a })}</span>
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] text-muted">{t('dashboard.backup_v.partesAyuda')}</p>
+              </fieldset>
+              {elegidas.length > 0
+                ? confirmar(t('dashboard.backup_v.confirm'), () => importar(pregunta.objeto))
+                : <p className="mt-2 text-xs font-semibold text-warning">{t('dashboard.backup_v.partesNinguna')}</p>}
+            </div>
+          )}
         </div>
+      </div>
+
+      {/* Copias automáticas (Pro): una por semana, las 4 últimas */}
+      <div data-help="backup-auto" className={card}>
+        <h3 className="flex items-center gap-2 font-bold text-fg"><CalendarClock size={18} className="text-brand" /> {t('dashboard.backup_v.autoTitulo')}</h3>
+        <p className="mt-1 mb-3 text-xs text-muted">{t('dashboard.backup_v.autoDesc')}</p>
+        {esPremium !== true ? (
+          <button type="button" onClick={pedirPro} className="flex items-center gap-2 rounded-2xl border border-line bg-bg px-4 py-2 text-sm font-semibold text-fg hover:border-brand">
+            <Crown size={15} className="text-amber-400" /> {t('dashboard.backup_v.autoPro')}
+          </button>
+        ) : copias === null ? (
+          <p className="flex items-center gap-2 text-sm text-muted"><Loader2 size={15} className="animate-spin" /> {t('dashboard.loading')}</p>
+        ) : copias.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-line bg-bg px-4 py-4 text-center">
+            <p className="text-sm font-semibold text-fg">🗓️ {t('dashboard.backup_v.autoVacioTitulo')}</p>
+            <p className="mt-1 text-xs text-muted">{t('dashboard.backup_v.autoVacio')}</p>
+            <button type="button" onClick={exportar} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2 text-xs font-bold text-on-brand">
+              <Download size={14} /> {t('dashboard.backup_v.autoVacioBtn')}
+            </button>
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {copias.map((c, i) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-bg px-3 py-2.5">
+                <span className="min-w-0 flex-1 text-sm text-fg">
+                  <span className="font-semibold first-letter:uppercase">{fecha(c.fecha)}</span>
+                  {i === 0 && <span className="ml-2 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-bold text-success">{t('dashboard.backup_v.autoUltima')}</span>}
+                </span>
+                <button type="button" onClick={() => descargarCopia(c)} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-fg hover:border-brand">
+                  <Download size={13} /> {t('dashboard.backup_v.autoDescargar')}
+                </button>
+                <button type="button" onClick={() => restaurarCopia(c)} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-fg hover:border-brand">
+                  <RotateCcw size={13} /> {t('dashboard.backup_v.autoRestaurar')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Copiar a otro servidor (solo si gestiona más de uno) */}

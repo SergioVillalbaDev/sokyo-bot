@@ -161,7 +161,15 @@ export default function ReportesView({ dash }) {
         </div>
 
         {lista.length === 0 ? (
-          <p className="py-6 text-center text-sm italic text-muted">{t('dashboard.reportes_v.empty')}</p>
+          <div className="rounded-2xl border border-dashed border-line bg-bg px-4 py-6 text-center">
+            <p className="text-2xl" aria-hidden="true">📭</p>
+            <p className="mt-1 text-sm font-semibold text-fg">{t('dashboard.reportes_v.empty')}</p>
+            <p className="mx-auto mt-1 max-w-md text-xs text-muted">{cfg.activo ? t('dashboard.reportes_v.emptyComo') : t('dashboard.reportes_v.emptyApagado')}</p>
+            {!cfg.activo && (
+              <button type="button" onClick={() => { setGuardado(false); setCfg((p) => ({ ...p, activo: true })); document.querySelector('[data-help="reportes-ajustes"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-gradient-brand px-4 py-2 text-xs font-bold text-on-brand"><Flag size={14} /> {t('dashboard.reportes_v.emptyActivar')}</button>
+            )}
+          </div>
         ) : (
           <div className="space-y-3">
             {lista.map((r) => {
