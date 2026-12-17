@@ -70,7 +70,7 @@ export default {
       },
       bullets: [
         'No more Free-plan caps',
-        'AI in tickets, analytics and daily summary',
+        'Advanced analytics, daily report and backups',
         'Remove the "Sokyo" branding from messages',
         'Priority support',
       ],
@@ -491,7 +491,7 @@ export default {
       },
       'datos-resumen': {
         title: '📰 Daily summary',
-        desc: 'Get an AI-written server briefing every day: what happened, activity spikes and what needs your attention. You pick the channel and time.',
+        desc: 'Get a server briefing every day: what happened, activity spikes and what needs your attention. You pick the channel and time.',
       },
       musica: {
         title: '🎵 Music',
@@ -750,7 +750,7 @@ export default {
         rail: { title: '📈 Memory, logs and satisfaction', desc: 'On the right you track your plan: memory used, log capacity, the average satisfaction score (CSAT) and the bot’s live latency.' },
       } },
       'datos-analitica': { steps: {
-        periodo: { title: '🗓️ Period & AI report', desc: 'Change the range (7, 30 or 90 days) to recompute everything. If AI is active, “AI report” writes you an analysis of the period.' },
+        periodo: { title: '🗓️ Period & AI report', desc: 'Change the range (7, 30 or 90 days) to recompute everything.' },
         kpis: { title: '🔢 Key indicators', desc: 'Your big numbers: members, net growth, messages, satisfaction and voice activity. The server’s overall picture.' },
         graficas: { title: '📉 Detailed charts', desc: 'From here on, everything in charts: activity per day and hour, top channels and users, chat health, levels, moderation, team and tickets.' },
       } },
@@ -761,7 +761,7 @@ export default {
         ventas: { title: '🧾 Who buys', desc: 'The latest purchases: who, what and when.' },
       } },
       'datos-resumen': { steps: {
-        toggle: { title: '📰 Enable the summary', desc: 'Turn on the daily summary. Each day the AI writes the server briefing and sends it to you.' },
+        toggle: { title: '📰 Enable the summary', desc: 'Turn on the daily summary. Each day we send you the server briefing.' },
         cuando: { title: '⏰ When and where', desc: 'Pick the time (in UTC) it’s sent and, optionally, a channel to post it in besides the DM to the owner.' },
         acciones: { title: '💾 Save and test', desc: 'Save your changes and, with “Send test now”, get a sample summary instantly to see how it looks.' },
       } },
@@ -777,7 +777,7 @@ export default {
         acciones: { title: '📨 Save and publish', desc: 'Save the configuration and click “Publish” to place the verification panel in the chosen channel.' },
       } },
       'cuenta-plan': { steps: {
-        actual: { title: '👑 Your current plan', desc: 'At a glance: which plan you’re on, your AI quota and, if you have a subscription, when it renews or expires.' },
+        actual: { title: '👑 Your current plan', desc: 'At a glance: which plan you’re on and, if you have a subscription, when it renews or expires.' },
         intervalo: { title: '🔁 Monthly or yearly', desc: 'Switch between monthly and yearly billing. Yearly is cheaper (you save about two months).' },
         tarjetas: { title: '💳 Choose your plan', desc: 'Compare Free and Pro with everything each one includes, and upgrade with the button. Payment goes through Stripe, securely.' },
       } },
@@ -1090,7 +1090,7 @@ export default {
         fuentes: 'Sources',
         autoplay: 'Autoplay',
         activoDesde: 'Active since',
-        ayudaPrevia: 'Help before opening a ticket', ticketsPrivado: 'Tickets via DM', usarIA: 'Use AI',
+        ayudaPrevia: 'Help before opening a ticket', ticketsPrivado: 'Tickets via DM', usarIA: 'Answer only with your replies',
         cumpleanos: 'Birthdays', salonFama: 'Hall of fame', grupos: 'Looking for group', clanes: 'Clans', confesiones: 'Confessions',
         solicitudes: 'Applications', ausente: 'Away', contadoresCanal: 'Channel counters', mensajePost: 'New post message',
         emoji: 'Emoji', minimo: 'Minimum', propios: 'Author’s own counts', crearSala: 'Voice room when full', categoriaId: 'Category',
@@ -1323,11 +1323,11 @@ export default {
         },
         pro: {
           name: 'Sokyo Pro', desc: 'For servers that mean business.',
-          features: ['Everything in Free', 'AI moderation & full security', '150 AI uses a month', 'No Sokyo branding', 'Shop with 25 products & 100 custom pets', '24/7 music, transcripts & analytics', 'Animated cards, premium themes & priority support'],
+          features: ['Everything in Free', 'Full security (anti-raid, verification, anti-scam)', 'No Sokyo branding', 'Shop with 25 products & 100 custom pets', '24/7 music, transcripts & analytics', 'Animated cards, premium themes & priority support'],
         },
         agency: {
           name: 'Sokyo Agency', desc: 'For big communities that want the most.',
-          features: ['Everything in Pro', 'Ten times more AI uses (1,500 a month)', 'We help you get it set up', 'Dedicated priority support'],
+          features: ['Everything in Pro', 'We help you get it set up', 'Dedicated priority support'],
         },
       },
     },
@@ -2407,7 +2407,7 @@ export default {
       rulesTitle: 'Rules & control',
       ayudaTitle: 'Help before opening a ticket',
       ayudaDesc: 'Before creating the ticket, the bot looks for the answer in your “Auto-replies” and asks “does this answer your question?”. If they say yes, it isn’t opened: fewer repeated tickets.',
-      ayudaIA: 'If none fits, let AI answer (only with your auto-replies)',
+      ayudaIA: 'If none fits, let the bot answer (only with your auto-replies)',
       ayudaIADesc: 'Uses one AI credit from your plan each time. It never makes anything up: if your replies don’t cover it, the ticket is opened.',
       ayudaSinFaq: 'You don’t have auto-replies yet: create them in “Messages & announcements → Auto-replies” so this can help.',
       ayudaResueltas_one: '{{count}} ticket didn’t need to be opened thanks to this',
@@ -3529,7 +3529,7 @@ export default {
       mentions_one: '{{count}} mention', mentions_other: '{{count}} mentions', clear: 'Clear their away status',
       translateTitle: 'Translate messages', translateDesc: 'Anyone can read a message in their language (their Discord’s, or the one they pick in /preferences). Only they see it.',
       translateHow: 'Right-click (or long-press on mobile) a message → Apps → Translate.',
-      translateNote: 'It uses a free translator; if it hits its daily limit, it uses the server’s AI if available.',
+      translateNote: 'It uses a free translator.',
     },
     fijos_v: {
       intro: 'A message the bot always keeps at the bottom of a channel: when someone writes, it moves it back down (it waits a few seconds for people to stop typing so the channel doesn’t fill up).',

@@ -1,9 +1,9 @@
 # 🤖 Sokyo Bot
 
-Bot de Discord **todo en uno** (tickets, moderación, niveles, verificación, anuncios e IA)
+Bot de Discord **todo en uno** (tickets, moderación, niveles, verificación, anuncios y más)
 con un **panel web** de administración (React + Vite) y un **portal de cliente** con login de
 Discord. El bot expone una **API REST** (Express) que el panel consume, guarda todo en
-**MongoDB** e integra **Claude (Anthropic)** para asistencia con IA y **Stripe** para los planes
+**MongoDB** e integra **Stripe** para los planes
 de suscripción.
 
 ```
@@ -13,7 +13,7 @@ sokyo-bot/
 ├── comandos/             # Comandos por prefijo "!"
 ├── events/               # Eventos de Discord (mensajes, miembros, reacciones, voz...)
 ├── models/               # Esquemas de MongoDB (Ticket, Sancion, ServidorConfig...)
-├── utils/                # Lógica compartida (tickets, automod, niveles, IA, billing...)
+├── utils/                # Lógica compartida (tickets, automod, niveles, billing...)
 └── sokyo-panelFRONTEND/  # Panel web de administración (React + Vite, ES/EN)
 ```
 
@@ -25,8 +25,8 @@ sokyo-bot/
 - Panel con botón **📩 Abrir Ticket**, categorías y formularios (modales).
 - Cierre/reapertura, notas internas, logs por ticket y **auto-cierre por inactividad**.
 - Gestión completa desde el panel web (ver conversación, responder).
-- **Asistente IA opcional** en tickets (Claude) con cuota mensual por servidor.
-- **Ayuda antes de abrir**: el bot busca la respuesta en las respuestas automáticas (y, si se quiere, la IA responde solo con ellas) y pregunta «¿esto resuelve tu duda?».
+- *(IA apagada de momento: el código queda dormido, ver `IA_ACTIVA` en `utils/ia.js`.)*
+- **Ayuda antes de abrir**: el bot busca la respuesta en las respuestas automáticas y pregunta «¿esto resuelve tu duda?».
 - **Tickets por privado**: escribir al bot por privado abre un ticket; las respuestas del staff llegan por privado.
 
 ### 🛡️ Moderación
@@ -85,13 +85,12 @@ sokyo-bot/
 - **Spotify** (canciones, álbumes y playlists) y **YouTube** funcionan de fábrica:
   Spotify aporta solo los títulos (legal) y el audio sale de YouTube.
 
-### 🧠 IA y analítica
-- Integración con **Claude** para auditoría/analítica e IA en tickets.
+### 📊 Analítica
 - **Resumen diario** automático, estadísticas diarias y vista de analítica.
 
 ### 💳 Planes y facturación
 - Planes **Free · Pro · Agencia** con **Stripe** (mensual/anual/de por vida).
-- Cuotas por plan (p. ej. usos de IA: Free 5 · Pro 150 · Agencia 1500 al mes).
+- Límites por plan (tienda, paneles, FAQs…).
 - Sin Stripe configurado, el bot funciona igual y los planes se activan a mano.
 
 ### ⚙️ Otros comandos
@@ -125,7 +124,6 @@ escribir `/`) y siguen funcionando con `!` delante: las dos formas ejecutan la m
 - **Una base de datos MongoDB** (gratis en [MongoDB Atlas](https://www.mongodb.com/atlas), te da una cadena `mongodb+srv://...`).
 - **Una aplicación de bot de Discord** en el [Developer Portal](https://discord.com/developers/applications) (de ahí sacas el *token*).
 - *(Opcional)* Cuenta de **[Stripe](https://dashboard.stripe.com)** para los pagos.
-- *(Opcional)* Clave de **[Anthropic](https://console.anthropic.com)** para el asistente IA.
 
 ---
 
@@ -175,10 +173,10 @@ El resto son **opcionales** y están explicados con detalle dentro de `.env.exam
 - **Portal de cliente (OAuth):** `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `OAUTH_REDIRECT_URI`, `FRONTEND_URL`, `JWT_SECRET`.
 - **Propietarios y difusión:** `OWNER_IDS` (ven todos los servidores/tickets), `BROADCAST_IDS` (pueden usar la Difusión).
 - **Pagos (Stripe):** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y los `STRIPE_PRICE_*` de cada plan.
-- **Asistente IA (Claude):** `ANTHROPIC_API_KEY` y, opcional, `ANTHROPIC_MODEL`.
+- **IA (apagada de momento):** para encenderla, `IA_ACTIVA=1`, `ANTHROPIC_API_KEY` y, opcional, `ANTHROPIC_MODEL`.
 - **Aviso "Bot actualizado":** `ANUNCIO_SERVIDOR` (nombre o ID del servidor, por defecto `Tokyto`; vacío lo desactiva), `ANUNCIO_MENSAJE` y `ANUNCIO_MAX_DMS`. Se envía una vez por cada `version` nueva de `package.json`: súbela al desplegar cambios que quieras anunciar.
 
-> Si dejas vacías las claves de Stripe o de Anthropic, esas funciones quedan **desactivadas**
+> Si dejas vacía la clave de Stripe, esa función queda **desactivada**
 > y el bot funciona igual.
 
 **`sokyo-panelFRONTEND/.env`** — la clave debe ser **la misma** que `API_KEY`:

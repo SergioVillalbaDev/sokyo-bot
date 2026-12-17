@@ -8,14 +8,14 @@ y `utils/descripcionBot.js` (la descripción de Discord, que el bot pone solo al
 mascotas, cartas, combates y casino para los miembros. Todo desde un panel web, listo en 1 minuto.**
 
 Lo que nos diferencia (usar siempre en este orden):
-1. **Dos bots en uno de verdad**: gestión seria (tickets, automod con IA, verificación) + un juego que
+1. **Dos bots en uno de verdad**: gestión seria (tickets, automod, verificación) + un juego que
    engancha (mascotas que crecen, 643 cartas de anime, combates, casino, pase de temporada).
 2. **Cero barrera de entrada**: «Configurar en 1 minuto», todo en español, sin comandos que aprender
    (`/menu` con botones), y un panel web con buscador.
 3. **Cada servidor es su propio mundo**: el oro y el progreso son de cada servidor, todos empiezan de 0.
    La Liga Sokyo enfrenta a servidores entre sí.
 4. **Justo**: el oro nunca se compra con dinero y nadie puede regalarlo. Premium es para el servidor
-   (comodidad, marca blanca, IA), no para ganar.
+   (comodidad, marca blanca, música 24/7), no para ganar.
 
 ## top.gg
 
@@ -23,7 +23,7 @@ Lo que nos diferencia (usar siempre en este orden):
 Music, Games, Anime, Spanish, Dashboard
 
 **Descripción corta (máx. 300):**
-> Bot todo en uno en español: tickets, moderación con IA, bienvenidas y roles, y además mascotas,
+> Bot todo en uno en español: tickets, moderación, bienvenidas y roles, y además mascotas,
 > cartas de anime, combates, casino y niveles para que tu comunidad no pare. Panel web y listo en 1 minuto.
 
 **Descripción larga (markdown):**
@@ -35,7 +35,7 @@ Sokyo hace dos cosas que normalmente necesitan cinco bots:
 
 ## 🛠️ Para el staff
 - 🎫 **Tickets** con categorías, prioridades, transcripciones, valoraciones y respuesta desde la web.
-- 🛡️ **Moderación**: avisos, aislamientos, baneos con deshacer, **automod con IA**, anti-raid y verificación.
+- 🛡️ **Moderación**: avisos, aislamientos, baneos con deshacer, automod, anti-raid y verificación.
 - 👋 **Bienvenidas** con imagen, roles al entrar, paneles de roles y mensajes programados.
 - 🚀 **Crecimiento**: invitaciones con premios, bump, avisos de Twitch/YouTube y página pública.
 - 🔒 Tú eliges **quién entra al panel y a qué partes**. Todo queda registrado y se puede deshacer.
@@ -56,8 +56,7 @@ Cada voto: **300 de oro** (el doble en fin de semana) en cada servidor donde jue
 y **un cofre épico cada 7 días seguidos**. Usa `/votar`.
 
 ## 💎 Gratis de verdad
-Todo lo de arriba es gratis. **Sokyo Pro** (7 €/mes, 7 días de prueba en cada servidor) añade moderación con IA,
-marca blanca, música 24/7, estadísticas avanzadas, tienda de 25 productos y 100 mascotas propias.
+Todo lo de arriba es gratis. **Sokyo Pro** (7 €/mes, 7 días de prueba en cada servidor) añade marca blanca, música 24/7, estadísticas avanzadas, tienda de 25 productos y 100 mascotas propias.
 El oro **nunca** se compra con dinero.
 
 🌐 Panel: https://dashboard.sokyo.studio · 📖 Ayuda: https://dashboard.sokyo.studio/ayuda

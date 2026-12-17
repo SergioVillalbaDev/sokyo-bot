@@ -1,7 +1,7 @@
 # 💳 Activar el cobro (Stripe)
 
 El sistema de cobro está **construido y probado** (Free / Pro; Agencia ya no se vende, checkout,
-webhooks, caducidad de premium y cuota de IA). Solo está **apagado** hasta que
+webhooks, caducidad de premium). Solo está **apagado** hasta que
 pongas tus claves de Stripe. Mientras `STRIPE_SECRET_KEY` esté vacía, los pagos
 quedan desactivados y los botones del panel salen deshabilitados (el bot funciona
 igual). Esta es la receta para encenderlo.
@@ -82,7 +82,7 @@ Reinicia el bot. **A partir de ahí cobras de verdad.**
 ## Cómo está montado (referencia rápida)
 
 - Lógica central: [`utils/billing.js`](utils/billing.js) — tramos, caducidad,
-  cuota de IA, sesiones de Checkout/Portal y proceso de webhooks.
+  sesiones de Checkout/Portal y proceso de webhooks.
 - Endpoints: en [`api/server.js`](api/server.js) — `POST /api/billing/webhook`
   (público, firma verificada), `GET /api/billing/estado`,
   `POST /api/billing/checkout`, `POST /api/billing/portal`.

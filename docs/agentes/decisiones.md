@@ -18,12 +18,11 @@ limitados en Free (`utils/limites.js`), parte diario y transcripción HTML solo 
 Spotify (modo espejo de YouTube), 24/7, avisos de directos, liga, clanes con guerra, roles temporales y por reacción,
 copia de seguridad, Mi cuenta, app Android.
 
-**«Tokens con IA» (lo que recordaba el dueño):** son los «usos de IA» por servidor y mes (Free 5 · Pro 150 ·
-Agencia 1.500, `utils/billing.js` `CUOTA_IA`), con Claude (`utils/ia.js`, modelo por defecto `claude-haiku-4-5`).
-Existen y funcionan **solo si la Pi tiene `ANTHROPIC_API_KEY`**: resumen/respuesta de tickets, informe de analítica,
-moderación con IA, traducir (de reserva) y «ayuda antes de abrir». Desde aquí no se puede ver si la clave está.
-→ **Pendiente del dueño:** mirar en el panel (Automod → «Moderación por IA» o Tickets → botón IA) que no diga
-«no configurado». Si no hay clave, la IA de los planes y de la landing es promesa falsa: o se pone la clave o se quita.
+**«Tokens con IA»: Apagada de momento (decisión del dueño, v2.7.9).** Eran los «usos de IA» por servidor y mes
+(`utils/billing.js` `CUOTA_IA`, Claude en `utils/ia.js`). El código sigue dormido: se enciende con `IA_ACTIVA=1` en el
+`.env` de la Pi (más `ANTHROPIC_API_KEY`). Mientras esté apagada no hay botones, cuotas ni textos de IA en bot, panel,
+landing, `/premium`, términos ni kit de publicidad, y Pro se vende por marca blanca, música 24/7, estadísticas, parte
+diario, transcripciones, tienda de 25 y compis propios.
 
 ## 2. Qué se queda y qué se va
 
@@ -37,7 +36,7 @@ puertas de entrada, no de sobra.
 |---|---|---|
 | Tickets (+ IA, por privado, ayuda previa) | Se queda | Núcleo de venta, muy completo |
 | Moderación, sanciones, registro | Se queda | Núcleo |
-| Automod + anti-raid + IA | Se queda | Núcleo; la IA depende de la clave |
+| Automod + anti-raid | Se queda | Núcleo; la moderación con IA queda dormida (ver fila de IA) |
 | Verificación, captcha, cierre, aprobación | Se queda | Núcleo de entrada |
 | Bienvenidas, autorol, paneles de roles, colores | Se queda | Básico que todos piden |
 | Reportes, solicitudes, sugerencias, encuestas | Se queda | Útil para staff |
@@ -80,7 +79,7 @@ transcripción nueva (`transcripcion.txt`, simulador en verde) y los cambios de 
 | Tickets | 8 | 9 | 8 | 8 | **8** | 8 | Gratis (IA y HTML Pro) | Asistente de alta en 3 pasos (`views/TicketsView`); demo con ticket de ejemplo. (opcional) |
 | Moderación y sanciones | 8 | 8 | 8 | 7 | **8** | 8 | Gratis | Captura/vídeo en la landing; botón «deshacer» en el registro de sanciones. (opcional) |
 | Automod + anti-raid | 7 | 8 | 7 | 7 | **7** | 7 | Gratis (IA Pro) | 1) Plantillas «suave/normal/estricto» de un clic en `views/Automod*`. 2) Confirmar `ANTHROPIC_API_KEY` en la Pi (dueño). 3) Texto de cada regla con un ejemplo. |
-| IA (tickets, informe, moderación) | 6 | 7 | 7 | 6 | **7** | 7 | Pro (5 usos de prueba en Free) | 1) Dueño: confirmar clave en la Pi (sin ella la promesa es falsa). 2) Contador «te quedan N usos» visible en tickets/automod/analítica. 3) Mensaje claro cuando no hay clave, en vez de error. |
+| IA (tickets, informe, moderación) | — | — | — | — | **—** | — | Apagada de momento | Código dormido (`IA_ACTIVA` en `utils/ia.js`); sin botones ni textos. No cuenta en la nota media. |
 | Verificación y entrada | 7 | 9 | 6 | 7 | **7** | 7 | Gratis | 1) Selector único «¿cómo entra la gente?» (libre / captcha / preguntas / aprobación) en `views/Verificacion*`. 2) Vista previa de lo que ve el nuevo. |
 | Bienvenidas | 8 | 8 | 8 | 7 | **8** | 8 | Gratis | Galería de plantillas visuales con vista previa. (opcional) |
 | Roles (paneles, autorol, colores, temporales) | 7 | 9 | 7 | 7 | **8** | 7 | Gratis (límites) | 1) Un solo flujo «dar roles» con 3 modos (botones / reacción / automático). 2) Vista previa del panel antes de publicarlo. (opcional) |

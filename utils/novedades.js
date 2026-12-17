@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.9': [
+        { es: '⏸️ **La IA se apaga de momento.** Ya no hay botones, avisos ni textos de IA en el bot, el panel ni los planes. Todo lo demás (tickets, moderación, traducir, analítica) funciona igual.', en: '⏸️ **AI is switched off for now.** No more AI buttons, notices or texts in the bot, the panel or the plans. Everything else (tickets, moderation, translate, analytics) works the same.' },
+        { tab: 'cuenta-plan', es: '⭐ **Sokyo Pro se explica por lo que tiene**: marca blanca, música 24/7, estadísticas, parte diario, copias de seguridad, tienda de 25 productos y mascotas propias.', en: '⭐ **Sokyo Pro is now described by what it includes**: white-label, 24/7 music, stats, daily report, backups, a 25-product shop and custom pets.' },
+    ],
     '2.7.8': [
         { tab: 'seg-verificacion', es: '🔒 **Verificación con vista previa**: ves al momento cómo le sale el mensaje a quien entra y qué pasos hace. Y 3 plantillas de un clic (Sencillo, Normas primero, Gaming).', en: '🔒 **Verification with a live preview**: see right away what newcomers get and which steps they take. Plus 3 one-click templates (Simple, Rules first, Gaming).' },
         { tab: 'com-sorteos', es: '🎁 **Sorteos con plantillas**: Nitro, Rol VIP, Por invitar y Para los más activos. Rellenan todo de golpe y abajo ves cómo quedará en Discord.', en: '🎁 **Giveaway templates**: Nitro, VIP role, For inviting and For the most active. They fill everything in and you see below how it will look in Discord.' },

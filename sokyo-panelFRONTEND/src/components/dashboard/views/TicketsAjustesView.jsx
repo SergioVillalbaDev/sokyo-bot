@@ -287,7 +287,7 @@ export default function TicketsAjustesView({ dash }) {
             <Row icon={Lightbulb} accent="text-amber-400" title={t('dashboard.tickets_set.ayudaTitle')} desc={t('dashboard.tickets_set.ayudaDesc')} checked={!!c.ayudaPrevia?.activo} onChange={(v) => guardarComportamiento({ ayudaPrevia: { activo: v } })} />
             {c.ayudaPrevia?.activo && (
               <>
-                <Row icon={Sparkles} title={t('dashboard.tickets_set.ayudaIA')} desc={t('dashboard.tickets_set.ayudaIADesc')} checked={c.ayudaPrevia?.usarIA !== false} onChange={(v) => guardarComportamiento({ ayudaPrevia: { usarIA: v } })} />
+                {c.iaActiva && (<Row icon={Sparkles} title={t('dashboard.tickets_set.ayudaIA')} desc={t('dashboard.tickets_set.ayudaIADesc')} checked={c.ayudaPrevia?.usarIA !== false} onChange={(v) => guardarComportamiento({ ayudaPrevia: { usarIA: v } })} />)}
                 {!(c.autoRespuestas || []).some((a) => a && a.activo !== false && a.patron && a.respuesta)
                   ? <p className="py-3 text-xs font-semibold text-warning">{t('dashboard.tickets_set.ayudaSinFaq')}</p>
                   : (c.ayudaPrevia?.resueltas > 0 && <p className="py-3 text-xs font-semibold text-success">✅ {t('dashboard.tickets_set.ayudaResueltas', { count: c.ayudaPrevia.resueltas })}</p>)}

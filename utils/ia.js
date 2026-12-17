@@ -9,11 +9,19 @@
 // Modelo configurable con ANTHROPIC_MODEL (por defecto claude-opus-4-8).
 // Para gastar menos puedes poner un modelo más barato, p. ej. claude-haiku-4-5.
 // ============================================================================
+//
+// INTERRUPTOR GENERAL: la IA está APAGADA de momento (decisión del dueño). El código
+// queda dormido. Para volver a encenderla: poner IA_ACTIVA=1 en el .env (o cambiar
+// el valor por defecto de abajo a true). Con la IA apagada `iaDisponible()` es false
+// y todo el bot y el panel se comportan como si no existiera (sin botones ni avisos).
+const IA_ACTIVA = ['1', 'true', 'si', 'on'].includes(String(process.env.IA_ACTIVA || '').toLowerCase());
+
 let _sdk = null;
 let _intentado = false;
 
 // Inicializa el SDK de Anthropic perezosamente. Null si no hay clave.
 function getIA() {
+    if (!IA_ACTIVA) return null;
     if (_intentado) return _sdk;
     _intentado = true;
     if (!process.env.ANTHROPIC_API_KEY) {
@@ -32,7 +40,7 @@ function getIA() {
 }
 
 function iaDisponible() {
-    return !!process.env.ANTHROPIC_API_KEY;
+    return IA_ACTIVA && !!process.env.ANTHROPIC_API_KEY;
 }
 
 // Por defecto Haiku (barato: ~medio céntimo por uso). Cambia ANTHROPIC_MODEL
@@ -187,6 +195,6 @@ async function responderConFAQ(faq, asunto, descripcion, idioma) {
 }
 
 module.exports = {
-    getIA, iaDisponible, resumirTicket, sugerirRespuesta, informeServidor, resumenDiario, moderarTexto,
+    IA_ACTIVA, getIA, iaDisponible, resumirTicket, sugerirRespuesta, informeServidor, resumenDiario, moderarTexto,
     traducirTexto, responderConFAQ,
 };

@@ -23,15 +23,14 @@ apps de Discord, Disboard/discord.me (más para servidores: sirven para que tu s
 | **Dos planes: Free y Pro** | Tres con uno vacío confundían; MEE6, Carl y Ticket Tool también tienen uno solo de pago |
 | **Pro 7 €/mes · 70 €/año** (2 meses gratis) | Por debajo de MEE6 (11,95 $) y cerca de Carl/Ticket Tool, pero con mucho más incluido |
 | **7 días de Pro al entrar, sin tarjeta** (ya existía) | Se prueba Pro antes de decidir; al acabar vuelve a Free sin perder nada |
-| **Agencia retirada de la venta** | No daba nada propio (solo 1.500 usos de IA que cuestan dinero y «ayuda»); no se puede prometer multi-servidor sin código nuevo. El código y quien ya la tenga siguen funcionando |
-| **IA: 5 usos Free · 150 Pro** | Cada uso cuesta dinero; en Free se prueba, en Pro alcanza de sobra |
+| **Agencia retirada de la venta** | No daba nada propio (solo 1.500 usos de IA, ya apagada, y «ayuda»); no se puede prometer multi-servidor sin código nuevo. El código y quien ya la tenga siguen funcionando |
+| **IA apagada de momento** | Decisión del dueño: no se promete ni se muestra en ningún texto de venta (interruptor `IA_ACTIVA` en `utils/ia.js`). Pro se vende por marca blanca, música 24/7, estadísticas, copias, tienda 25 y compis propios |
 | **Pro nunca da ventajas de juego** | Es el argumento anti «pay to win» de la landing |
 | **Pendiente (con datos reales)**: descuento a varios servidores | Dyno lo hace; hacerlo solo si hay demanda (necesita código) |
 
 ## 3. Qué tiene que hacer el dueño en Stripe
 Nada nuevo: se usan solo los precios de Pro que ya describe `COBRO.md` (`STRIPE_PRICE_PRO_MONTH` 7 €/mes y `STRIPE_PRICE_PRO_YEAR` 70 €/año).
-Los de Agencia ya no hacen falta (si ya existen, archivarlos en Stripe; no tocar las suscripciones activas). Confirmar
-también `ANTHROPIC_API_KEY` en la Pi: si no está, la IA que se promete no funciona.
+Los de Agencia ya no hacen falta (si ya existen, archivarlos en Stripe; no tocar las suscripciones activas). La IA ya no se promete: no hace falta `ANTHROPIC_API_KEY`.
 
 ## 4. KIT de publicidad
 **Descripción corta (≤150):** Sokyo: el bot todo en uno para Discord. Tickets, moderación, niveles y música con panel web, y mascotas, cartas y casino para tus miembros.
@@ -61,7 +60,7 @@ Gratis para siempre; Pro por 7 €/mes (70 €/año) y 7 días de Pro gratis nad
 «¡Hola! Soy [nombre], de Sokyo, un bot todo en uno (tickets, moderación, niveles, mascotas y cartas) en español. Buscamos servidores para probarlo: te damos 1 mes de Pro gratis y soporte directo a cambio de tu opinión. Si te interesa, escríbeme y lo dejo montado en 10 minutos. 💜»
 
 ## 5. Plan de lanzamiento de 2 semanas
-**Antes (día 0):** confirmar clave de IA y Stripe en modo real; página `/s/<slug>` y `/servidores` revisadas; servidor de soporte con canales de reglas, ayuda y sugerencias; 5 capturas y 2 vídeos cortos (mascotas, cartas, panel móvil).
+**Antes (día 0):** confirmar Stripe en modo real; página `/s/<slug>` y `/servidores` revisadas; servidor de soporte con canales de reglas, ayuda y sugerencias; 5 capturas y 2 vídeos cortos (mascotas, cartas, panel móvil).
 - Día 1: enviar a top.gg, Discord Bot List y Disforge (aprobación lenta: antes que nada). Pedir entrada al directorio de apps de Discord.
 - Día 2: publicar el servidor de soporte en Disboard y discord.me.
 - Día 3: primer TikTok/Reel (publicación 1). Invitar a 10 amigos/servidores pequeños.

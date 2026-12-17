@@ -370,7 +370,8 @@ export default function AutomodView({ dash }) {
       {/* === FILTROS DE MENSAJES === */}
       <h4 data-help="automod-mensajes" className="px-1 pt-2 text-xs font-bold uppercase tracking-wider text-muted">{t('dashboard.automod_v.groupMessages')}</h4>
 
-      {/* Moderación por IA (Pro) — el filtro estrella: entiende el contexto. */}
+      {/* Moderación por IA (Pro): oculta mientras la IA esté apagada (utils/ia.js IA_ACTIVA). */}
+      {configServidor && configServidor.iaActiva && (
       <div className="rounded-3xl border border-brand/40 bg-card p-5 shadow-soft ring-1 ring-brand/10">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -433,6 +434,7 @@ export default function AutomodView({ dash }) {
           </div>
         )}
       </div>
+      )}
 
       <ModuloCard icon={Banknote} danger titulo={t('dashboard.automod_v.scamTitle')} desc={t('dashboard.automod_v.scamDesc')} modulo={am.estafas} onChange={(m) => set('estafas', m)} accionOpciones={ACC_MSG}>
         <ToggleRow label={t('dashboard.automod_v.scamNitro')} on={am.estafas.nitroFalso} onChange={(v) => set('estafas', { ...am.estafas, nitroFalso: v })} />

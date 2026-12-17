@@ -70,7 +70,7 @@ export default {
       },
       bullets: [
         'Sin los topes del plan Free',
-        'IA en tickets, analítica y resumen diario',
+        'Analítica avanzada, parte diario y copias de seguridad',
         'Quita la marca «Sokyo» de los mensajes',
         'Soporte prioritario',
       ],
@@ -491,7 +491,7 @@ export default {
       },
       'datos-resumen': {
         title: '📰 Resumen diario',
-        desc: 'Recibe cada día el parte del servidor escrito por la IA: qué ha pasado, picos de actividad y lo que necesita tu atención. Eliges canal y hora.',
+        desc: 'Recibe cada día el parte del servidor: qué ha pasado, picos de actividad y lo que necesita tu atención. Eliges canal y hora.',
       },
       musica: {
         title: '🎵 Música',
@@ -750,7 +750,7 @@ export default {
         rail: { title: '📈 Memoria, logs y satisfacción', desc: 'A la derecha controlas tu plan: memoria usada, capacidad de logs, la nota media de satisfacción (CSAT) y la latencia del bot en vivo.' },
       } },
       'datos-analitica': { steps: {
-        periodo: { title: '🗓️ Periodo e informe IA', desc: 'Cambia el rango (7, 30 o 90 días) para recalcular todo. Si tienes IA activa, «Informe IA» te redacta un análisis del periodo.' },
+        periodo: { title: '🗓️ Periodo e informe IA', desc: 'Cambia el rango (7, 30 o 90 días) para recalcular todo.' },
         kpis: { title: '🔢 Indicadores clave', desc: 'Tus grandes números: miembros, crecimiento neto, mensajes, satisfacción y actividad de voz. La foto general del servidor.' },
         graficas: { title: '📉 Gráficas detalladas', desc: 'A partir de aquí todo en gráficas: actividad por día y hora, canales y usuarios top, salud del chat, niveles, moderación, equipo y tickets.' },
       } },
@@ -761,7 +761,7 @@ export default {
         ventas: { title: '🧾 Quién compra', desc: 'Las últimas compras: quién, qué y cuándo.' },
       } },
       'datos-resumen': { steps: {
-        toggle: { title: '📰 Activar el resumen', desc: 'Enciende el resumen diario. Cada día la IA escribe el parte del servidor y te lo envía.' },
+        toggle: { title: '📰 Activar el resumen', desc: 'Enciende el resumen diario. Cada día te enviamos el parte del servidor.' },
         cuando: { title: '⏰ Cuándo y dónde', desc: 'Elige la hora (en UTC) a la que se envía y, opcionalmente, un canal donde publicarlo además del MD al dueño.' },
         acciones: { title: '💾 Guardar y probar', desc: 'Guarda los cambios y, con «Enviar prueba ahora», recibe un resumen de muestra al instante para ver cómo queda.' },
       } },
@@ -777,7 +777,7 @@ export default {
         acciones: { title: '📨 Guardar y publicar', desc: 'Guarda la configuración y pulsa «Publicar» para colocar el panel de verificación en el canal elegido.' },
       } },
       'cuenta-plan': { steps: {
-        actual: { title: '👑 Tu plan actual', desc: 'De un vistazo: en qué plan estás, tu cuota de IA y, si tienes suscripción, cuándo se renueva o caduca.' },
+        actual: { title: '👑 Tu plan actual', desc: 'De un vistazo: en qué plan estás y, si tienes suscripción, cuándo se renueva o caduca.' },
         intervalo: { title: '🔁 Mensual o anual', desc: 'Cambia entre pago mensual y anual. El anual sale más barato (ahorras unos dos meses).' },
         tarjetas: { title: '💳 Elige tu plan', desc: 'Compara Free y Pro con todo lo que incluye cada uno y sube de plan con el botón. El pago va por Stripe, seguro.' },
       } },
@@ -1090,7 +1090,7 @@ export default {
         fuentes: 'Fuentes',
         autoplay: 'Reproducción automática',
         activoDesde: 'Activo desde',
-        ayudaPrevia: 'Ayuda antes de abrir un ticket', ticketsPrivado: 'Tickets por privado', usarIA: 'Usar la IA',
+        ayudaPrevia: 'Ayuda antes de abrir un ticket', ticketsPrivado: 'Tickets por privado', usarIA: 'Responder solo con tus respuestas',
         cumpleanos: 'Cumpleaños', salonFama: 'Salón de la fama', grupos: 'Buscar grupo', clanes: 'Clanes', confesiones: 'Confesiones',
         solicitudes: 'Solicitudes', ausente: 'Ausente', contadoresCanal: 'Contadores en canales', mensajePost: 'Mensaje de publicación nueva',
         emoji: 'Emoji', minimo: 'Mínimo', propios: 'Cuenta la del autor', crearSala: 'Sala de voz al llenarse', categoriaId: 'Categoría',
@@ -1323,11 +1323,11 @@ export default {
         },
         pro: {
           name: 'Sokyo Pro', desc: 'Para servidores que van en serio.',
-          features: ['Todo lo del plan Free', 'Moderación con IA y seguridad al completo', '150 usos de IA al mes', 'Sin la marca Sokyo', 'Tienda con 25 productos y 100 mascotas propias', 'Música 24/7, transcripciones y estadísticas', 'Tarjetas animadas, temas premium y soporte prioritario'],
+          features: ['Todo lo del plan Free', 'Seguridad al completo (anti-raid, verificación, antiestafas)', 'Sin la marca Sokyo', 'Tienda con 25 productos y 100 mascotas propias', 'Música 24/7, transcripciones y estadísticas', 'Tarjetas animadas, temas premium y soporte prioritario'],
         },
         agency: {
           name: 'Sokyo Agencia', desc: 'Para comunidades grandes que quieren lo máximo.',
-          features: ['Todo lo del plan Pro', 'Diez veces más usos de la IA (1.500 al mes)', 'Te ayudamos a dejarlo configurado', 'Soporte dedicado y prioritario'],
+          features: ['Todo lo del plan Pro', 'Te ayudamos a dejarlo configurado', 'Soporte dedicado y prioritario'],
         },
       },
     },
@@ -2413,7 +2413,7 @@ export default {
       rulesTitle: 'Reglas y control',
       ayudaTitle: 'Ayuda antes de abrir un ticket',
       ayudaDesc: 'Antes de crear el ticket, el bot busca la respuesta en tus «Respuestas automáticas» y pregunta «¿esto resuelve tu duda?». Si dicen que sí, no se abre: menos tickets repetidos.',
-      ayudaIA: 'Si no hay una que encaje, que la IA responda (solo con tus respuestas automáticas)',
+      ayudaIA: 'Si no hay una que encaje, que el bot responda (solo con tus respuestas automáticas)',
       ayudaIADesc: 'Gasta un uso de IA de tu plan cada vez. Nunca se inventa nada: si tus respuestas no lo cubren, se abre el ticket.',
       ayudaSinFaq: 'Aún no tienes respuestas automáticas: créalas en «Mensajes y anuncios → Respuestas automáticas» para que esto sirva.',
       ayudaResueltas_one: '{{count}} ticket no ha hecho falta abrirlo gracias a esto',
@@ -3535,7 +3535,7 @@ export default {
       mentions_one: '{{count}} mención', mentions_other: '{{count}} menciones', clear: 'Quitarle el modo ausente',
       translateTitle: 'Traducir mensajes', translateDesc: 'Cualquiera puede leer un mensaje en su idioma (el de su Discord, o el que elija en /preferencias). Solo lo ve quien lo pide.',
       translateHow: 'Clic derecho (o mantener pulsado en el móvil) sobre un mensaje → Apps → Traducir.',
-      translateNote: 'Usa un traductor gratuito; si llega a su límite del día, usa la IA del servidor si la tiene.',
+      translateNote: 'Usa un traductor gratuito.',
     },
     fijos_v: {
       intro: 'Un mensaje que el bot mantiene siempre al final de un canal: cuando alguien escribe, lo vuelve a poner abajo (espera unos segundos a que paren de escribir para no llenar el canal).',

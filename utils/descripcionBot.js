@@ -3,8 +3,8 @@
 // Se apaga con DESCRIPCION_AUTOMATICA=no en el .env. Los textos largos (top.gg, web) están
 // en MARKETING.md: si cambias lo que hace el bot, cambia los dos.
 const DESCRIPCION = [
-    '🇪🇸 Bot todo en uno: tickets, moderación con IA, bienvenidas y roles, y además mascotas, cartas, combates, casino y niveles para que tu comunidad no pare. Panel web, listo en 1 minuto.',
-    '🇬🇧 All-in-one: tickets, AI moderation, pets, cards, battles, casino & levels.',
+    '🇪🇸 Bot todo en uno: tickets, moderación, bienvenidas y roles, y además mascotas, cartas, combates, casino y niveles para que tu comunidad no pare. Panel web, listo en 1 minuto.',
+    '🇬🇧 All-in-one: tickets, moderation, pets, cards, battles, casino & levels.',
     '👉 dashboard.sokyo.studio',
 ].join('\n');
 
