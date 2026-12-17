@@ -191,7 +191,7 @@ function comprobarApuesta(cantidad, cfgCasino = {}, perfil = {}, ahora = new Dat
     const n = Math.floor(Number(cantidad) || 0);
     const min = Math.max(1, cfgCasino.apuestaMin ?? 10);
     const max = Math.max(min, cfgCasino.apuestaMax ?? 5000);
-    if (perfil.pausaHasta && new Date(perfil.pausaHasta) > ahora) return { fallo: 'pausa' };
+    if (perfil.pausaHasta && new Date(perfil.pausaHasta) > ahora) return { fallo: 'pausa', hasta: new Date(perfil.pausaHasta) };
     if (n < min) return { fallo: 'min', min };
     if (n > max) return { fallo: 'max', max };
     const tope = cfgCasino.limiteDiario ?? 20000;

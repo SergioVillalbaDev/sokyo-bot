@@ -269,7 +269,8 @@ async function mesaSola(juego, { cfg, idioma, guildId, userId, cantidad = null, 
     ));
     if (!e.data.description) e.setDescription(grupo
         ? t(idioma, '👥 Se abre en el canal del casino para que se apunte quien quiera.', '👥 It opens in the casino channel so anyone can join.')
-        : t(idioma, '👤 Pulsa una ficha y juegas aquí mismo: solo lo ves tú.', '👤 Tap a chip and you play right here: only you see it.'));
+        // 4A (A6): cómo se juega, en dos líneas, para quien nunca ha apostado.
+        : t(idioma, '👤 **1.** Elige cuánto apostar (pulsa una ficha) y se juega aquí mismo: solo lo ves tú.\n**2.** Si sale ×2 ganas el doble de lo apostado, ×3 el triple; si pierdes, pierdes la ficha.', '👤 **1.** Pick how much to bet (tap a chip) and it plays right here: only you see it.\n**2.** ×2 means you win double your bet, ×3 triple; if you lose, you lose the chip.'));
     return { embeds: [e], components: filas };
 }
 

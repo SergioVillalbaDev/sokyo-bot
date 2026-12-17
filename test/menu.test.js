@@ -42,11 +42,25 @@ test('desbloqueo: se abre poco a poco y avisa una sola vez', () => {
     assert.deepStrictEqual([...PR.abiertas(nada)], ['base']);
     assert.strictEqual(PR.siguiente(nada).id, 'primerDiario');
     const umbral = require('../utils/compisNucleo.js').umbral;
-    const col = { mascotas: [{ id: 'gato', afinidad: umbral(10) }, { id: 'perro', afinidad: umbral(10) }, { id: 'zorro' }] };
+    const col = { mascotas: [{ id: 'gato', afinidad: umbral(10) }, { id: 'perro', afinidad: umbral(10) }, { id: 'zorro' }], cartas: [1, 2, 3, 4, 5].map((n) => ({ id: `c${n}` })) };
     const mucho = PR.datosDe({ ultimoDaily: new Date(), rachaDaily: 3 }, col);
     assert.strictEqual(PR.abiertas(mucho).size, PR.ETAPAS.length);
     assert.strictEqual(PR.nuevas(mucho, ['primerDiario', 'conMascota']).length, PR.ETAPAS.length - 3);
     assert.strictEqual(PR.siguiente(mucho), null);
+});
+
+test('4A: con la 1.ª mascota solo se practica; lo abierto no se vuelve a cerrar', () => {
+    const una = PR.datosDe({ ultimoDaily: new Date(), rachaDaily: 1 }, { mascotas: [{ id: 'gato' }] });
+    const a = PR.abiertas(una);
+    assert.ok(a.has('conMascota') && !a.has('combates') && !a.has('pase') && !a.has('dosDias'));
+    // Ganar una práctica abre la torre, los retos y el jefe.
+    assert.ok(PR.abiertas(PR.datosDe({}, { mascotas: [{ id: 'gato' }], etapasVistas: ['practicaGanada'] })).has('combates'));
+    // Quien ya lo había visto (con el nombre antiguo «nivel5») lo sigue viendo y no se le avisa otra vez.
+    const viejo = PR.datosDe({}, { mascotas: [{ id: 'gato' }], etapasVistas: ['nivel5', 'pase'] });
+    assert.ok(PR.abiertas(viejo).has('combates') && PR.abiertas(viejo).has('pase'));
+    const conCartas = PR.datosDe({}, { mascotas: [{ id: 'gato' }], cartas: [{ id: 'x' }], cbt: { torre: 2 } });
+    assert.ok(!PR.nuevas(conCartas, ['nivel5']).some((e) => e.id === 'combates'));
+    assert.ok(PR.abiertas(conCartas).has('dosDias'));
 });
 
 test('navegación: la fila ❔ + 🏠 se añade solo donde cabe y no se repite', () => {
@@ -95,4 +109,29 @@ test('mapa del juego y guía automática: se pueden dibujar/escribir en los dos 
         for (const m of out) for (const e of m.embeds) assert.ok((e.data.description || '').length <= 4096);
     }
     assert.notStrictEqual(G.hashDe({ casino: { activo: true } }), G.hashDe({ casino: { activo: false } }));
+});
+
+test('4A: primeros pasos (4 botones) y glosario de primera vez', () => {
+    const M = require('../utils/menu.js');
+    const GL = require('../utils/glosario.js');
+    const base = { mascotas: 0, oro: 0, diarioListo: true, vistas: [], abiertas: new Set(['base']), progreso: {}, cofresOn: true, casinoOn: true, tickets: {} };
+    assert.ok(M.esInicial(base));
+    assert.deepStrictEqual(M.pasosInicio(base).map((p) => p.id), ['diario', 'cofre', 'mascota', 'juego']);
+    const v = M.vistaInicial(base, 'u1', 'Ana', 'es');
+    const botones = v.components.flatMap((f) => f.components.map((c) => c.data.custom_id));
+    assert.deepStrictEqual(botones, ['menu:hoy:diario:u1', 'cof_otro:basico', 'menu:z:mascotas:u1', 'menu:facil:u1', 'menu:mas:u1', 'menu:glo:u1', 'menu:ayuda:u1']);
+    // Con el cofre de bienvenida, el botón lo abre gratis.
+    const conCofre = M.vistaInicial({ ...base, diarioListo: false, tickets: { cofre_basico: 1 } }, 'u1', 'Ana', 'es');
+    assert.strictEqual(conCofre.components[0].components[1].data.custom_id, 'pse:tk:cofre_basico:u1');
+    // Quien ya juega de antes (con cartas, combates o el pase abierto) ve su menú completo de siempre.
+    assert.ok(!M.esInicial({ ...base, mascotas: 1, progreso: { cartas: 2 } }));
+    assert.ok(!M.esInicial({ ...base, mascotas: 3 }));
+    assert.ok(!M.esInicial({ ...base, vistas: ['inicioHecho'] }));
+    assert.ok(!M.esInicial({ ...base, racha: 5 }) && !M.esInicial({ ...base, oro: 50000 }));
+    assert.ok(!M.esInicial({ ...base, cofresOn: false }));
+    // Glosario: primero «oro»; luego, lo que toca según lo que tienes; nunca dos veces.
+    assert.strictEqual(GL.pendiente(base, [])[0], 'oro');
+    assert.strictEqual(GL.pendiente(base, ['g:oro'])[0], 'cofre');
+    assert.strictEqual(GL.pendiente({ ...base, mascotas: 1 }, ['g:oro'])[0], 'mascota');
+    for (const p of GL.PALABRAS) assert.ok(GL.linea(p, 'es').length < 300 && GL.linea(p, 'en').length < 300);
 });

@@ -214,6 +214,8 @@ function crearCliente() {
         leo: usuario(client, '600000000000000003', 'leo'),
         mod: usuario(client, '600000000000000004', 'mod'),
         eva: usuario(client, '600000000000000005', 'eva'),
+        // 4A: nora no tiene NADA (ni oro ni mascota) y hace el recorrido de alguien que llega por primera vez.
+        nora: usuario(client, '600000000000000006', 'nora'),
     };
     for (const u of Object.values(personas)) usuarios.set(u.id, u);
     usuarios.set(client.user.id, client.user);
@@ -227,6 +229,7 @@ function crearCliente() {
         g.members.cache.set(personas.ana.id, miembro(g, personas.ana, F.ViewChannel | F.SendMessages | F.Connect | F.Speak));
         g.members.cache.set(personas.leo.id, miembro(g, personas.leo, F.ViewChannel | F.SendMessages | F.Connect | F.Speak));
         g.members.cache.set(personas.eva.id, miembro(g, personas.eva, F.ViewChannel | F.SendMessages | F.Connect | F.Speak));
+        g.members.cache.set(personas.nora.id, miembro(g, personas.nora, F.ViewChannel | F.SendMessages | F.Connect | F.Speak));
         g.members.cache.set(personas.mod.id, miembro(g, personas.mod, F.ViewChannel | F.SendMessages | F.KickMembers | F.ModerateMembers | F.ManageMessages | F.BanMembers, [g.roles.cache.get(`${g.id}1`)]));
         g.memberCount = g.members.cache.size;
     }

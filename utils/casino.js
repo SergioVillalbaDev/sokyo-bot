@@ -49,7 +49,10 @@ function textoFallo(f, idioma, cfgC = {}) {
         case 'juego': return t(idioma, 'Ese juego está desactivado en este servidor.', 'That game is turned off on this server.');
         // 2.5.0: solo las partidas con más gente piden el canal del casino (las tuyas se juegan en privado donde estés).
         case 'canal': return t(idioma, `👥 Las partidas con más gente se juegan en <#${cfgC.canalId}>, para que todos puedan apuntarse. Los juegos solo para ti puedes jugarlos aquí mismo con \`/casino menu\`.`, `👥 Games with other people are played in <#${cfgC.canalId}>, so everyone can join. Games just for you can be played right here with \`/casino menu\`.`);
-        case 'pausa': return t(idioma, '🧘 Te has tomado un descanso del casino. Vuelve cuando acabe.', '🧘 You’re taking a break from the casino. Come back when it ends.');
+        // 4A (A6): cuándo acaba y que no se puede quitar antes (es a propósito, para cuidarte).
+        case 'pausa': return f.hasta
+            ? t(idioma, `🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:${Math.floor(new Date(f.hasta).getTime() / 1000)}:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.`, `🧘 You’re on a casino break you asked for. It ends on its own <t:${Math.floor(new Date(f.hasta).getTime() / 1000)}:R>; it can’t be lifted early (it’s there to look after you). Meanwhile, you can care for your pet or open cards.`)
+            : t(idioma, '🧘 Estás en un descanso del casino que pediste tú. Acaba solo; no se puede quitar antes (es para cuidarte).', '🧘 You’re on a casino break you asked for. It ends on its own; it can’t be lifted early (it’s there to look after you).');
         case 'min': return t(idioma, `La apuesta mínima es 🪙 ${f.min}.`, `The minimum bet is 🪙 ${f.min}.`);
         case 'max': return t(idioma, `La apuesta máxima es 🪙 ${f.max}.`, `The maximum bet is 🪙 ${f.max}.`);
         case 'limite': return t(idioma, `🛑 Has llegado a tu tope de pérdidas de hoy. Te quedan 🪙 ${f.queda}. Mañana más.`, `🛑 You’ve hit today’s loss limit. You have 🪙 ${f.queda} left. More tomorrow.`);

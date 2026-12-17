@@ -215,7 +215,7 @@ async function main() {
         const t0 = Date.now();
         try { await interactionCreate.execute(i, client); } catch (e) { fallo('excepción', e?.stack?.split('\n').slice(0, 3).join(' | ') || e); }
         await new Promise((r) => setTimeout(r, 30));
-        if (process.env.SIM_TRANSCRIPCION && / \(leo\)$/.test(nombre)) {
+        if (process.env.SIM_TRANSCRIPCION && / \((leo|nora)\)$/.test(nombre)) {
             const resumen = (m) => [m.content, ...(m.embeds || []).map((e) => `[${e.title || ''}] ${e.description || ''} ${(e.fields || []).map((f) => `{${f.name}: ${f.value}}`).join(' ')}`), ...(m.components || []).map((f) => (f.components || []).map((c) => `(${c.label || c.placeholder || c.emoji?.name || c.custom_id})`).join(''))].filter(Boolean).join(' ').replace(/\s+/g, ' ');
             fs.appendFileSync(path.join(__dirname, 'transcripcion.txt'), `\n### ${nombre}\n${i._modal ? `VENTANA ${i._modal.title}` : i._salidas.map(resumen).join('\n---\n').slice(0, 1500)}\n`);
         }
@@ -240,6 +240,39 @@ async function main() {
         }
         if (i._modal) cola.push({ modal: i._modal, nivel: nivel + 1, actor, canal: i.channel, mensaje: i._mensaje });
     };
+
+    // Pulsar un botón o elegir en un menú de un mensaje ya enviado (lo usan la cola y el recorrido de nora).
+    const prepararComponente = (t, canal) => {
+        const c = t.c;
+        const i = interaccionBase(sim, { usuario: t.actor, canal, tipo: 3 });
+        i.customId = c.custom_id; i.message = t.mensaje; i.componentType = c.type; i.isMessageComponent = () => true;
+        i._mensaje = t.mensaje;
+        if (c.type === 2) i.isButton = () => true;
+        else {
+            i.isAnySelectMenu = () => true; i.isSelectMenu = () => true;
+            if (c.type === 3) { i.isStringSelectMenu = () => true; i.values = [c.options?.[0]?.value].filter(Boolean); }
+            if (c.type === 5) { i.isUserSelectMenu = () => true; i.values = [personas.leo.id]; i.users = new (require('discord.js').Collection)([[personas.leo.id, personas.leo]]); i.members = new (require('discord.js').Collection)([[personas.leo.id, GA.members.cache.get(personas.leo.id)]]); }
+            if (c.type === 6) { i.isRoleSelectMenu = () => true; i.values = [`${GA.id}4`]; i.roles = new (require('discord.js').Collection)([[`${GA.id}4`, GA.roles.cache.get(`${GA.id}4`)]]); }
+            if (c.type === 8) { i.isChannelSelectMenu = () => true; i.values = [casino.id]; i.channels = new (require('discord.js').Collection)([[casino.id, casino]]); }
+        }
+        i.update = async (p) => {
+            if (i.replied || i.deferred) { fallo('responde dos veces', 'update() después de responder'); throw new Error('InteractionAlreadyReplied'); }
+            const tt = Date.now() - i._inicio; if (i._primera == null) { i._primera = tt; if (tt > LENTO_MS) fallo('lento', `primera respuesta a los ${tt} ms`); }
+            revisarSalida(p, 'update', { editar: true }); i.replied = true; await t.mensaje.edit(p);
+            if (!i._salidas.includes(t.mensaje)) i._salidas.push(t.mensaje);
+        };
+        i.deferUpdate = async () => {
+            if (i.replied || i.deferred) { fallo('responde dos veces', 'deferUpdate() después de responder'); throw new Error('InteractionAlreadyReplied'); }
+            const tt = Date.now() - i._inicio; if (i._primera == null) { i._primera = tt; if (tt > LENTO_MS) fallo('lento', `primera respuesta a los ${tt} ms`); }
+            i.deferred = true;
+        };
+        return i;
+    };
+
+    // 1b) 4A: el recorrido de alguien que llega sin nada (nora), en el orden natural y pulsando lo que se le ofrece.
+    if (process.env.SIM_TRANSCRIPCION) fs.writeFileSync(path.join(__dirname, 'transcripcion.txt'), '## RECORRIDO DE UN USUARIO VIRGEN (nora: sin oro ni mascota)\n');
+    await require('./recorrido.js')({ sim, personas, casino, interaccionBase, opcionesDe, ejecutar, prepararComponente, fallo });
+    if (process.env.SIM_TRANSCRIPCION) fs.appendFileSync(path.join(__dirname, 'transcripcion.txt'), '\n\n## RESTO DE COMANDOS (leo, sin oro; ana, con oro)\n');
 
     // 2) Cada comando del servidor.
     for (const json of lista) {
@@ -280,28 +313,7 @@ async function main() {
             continue;
         }
         const c = t.c;
-        const i = interaccionBase(sim, { usuario: t.actor, canal, tipo: 3 });
-        i.customId = c.custom_id; i.message = t.mensaje; i.componentType = c.type; i.isMessageComponent = () => true;
-        i._mensaje = t.mensaje;
-        if (c.type === 2) i.isButton = () => true;
-        else {
-            i.isAnySelectMenu = () => true; i.isSelectMenu = () => true;
-            if (c.type === 3) { i.isStringSelectMenu = () => true; i.values = [c.options?.[0]?.value].filter(Boolean); }
-            if (c.type === 5) { i.isUserSelectMenu = () => true; i.values = [personas.leo.id]; i.users = new (require('discord.js').Collection)([[personas.leo.id, personas.leo]]); i.members = new (require('discord.js').Collection)([[personas.leo.id, GA.members.cache.get(personas.leo.id)]]); }
-            if (c.type === 6) { i.isRoleSelectMenu = () => true; i.values = [`${GA.id}4`]; i.roles = new (require('discord.js').Collection)([[`${GA.id}4`, GA.roles.cache.get(`${GA.id}4`)]]); }
-            if (c.type === 8) { i.isChannelSelectMenu = () => true; i.values = [casino.id]; i.channels = new (require('discord.js').Collection)([[casino.id, casino]]); }
-        }
-        i.update = async (p) => {
-            if (i.replied || i.deferred) { fallo('responde dos veces', 'update() después de responder'); throw new Error('InteractionAlreadyReplied'); }
-            const tt = Date.now() - i._inicio; if (i._primera == null) { i._primera = tt; if (tt > LENTO_MS) fallo('lento', `primera respuesta a los ${tt} ms`); }
-            revisarSalida(p, 'update', { editar: true }); i.replied = true; await t.mensaje.edit(p);
-            if (!i._salidas.includes(t.mensaje)) i._salidas.push(t.mensaje);
-        };
-        i.deferUpdate = async () => {
-            if (i.replied || i.deferred) { fallo('responde dos veces', 'deferUpdate() después de responder'); throw new Error('InteractionAlreadyReplied'); }
-            const tt = Date.now() - i._inicio; if (i._primera == null) { i._primera = tt; if (tt > LENTO_MS) fallo('lento', `primera respuesta a los ${tt} ms`); }
-            i.deferred = true;
-        };
+        const i = prepararComponente(t, canal);
         await ejecutar(i, `${c.type === 2 ? 'botón' : 'menú'} ${c.custom_id}${c.label ? ` («${c.label}»)` : ''}`);
         if (t.mensaje.flags?.has?.(64)) {
             // «Abrir mi cuenta» sale aparte a propósito (utils/ventana.js, EXCLUIDOS).

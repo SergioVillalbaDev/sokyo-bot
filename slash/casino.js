@@ -82,7 +82,7 @@ module.exports = {
         }
         if (sub === 'pause') {
             const hasta = await casino.pausa(interaction.guildId, interaction.user.id, interaction.options.getInteger('days'));
-            return privado(t(idioma, `🧘 Hecho. No podrás jugar en el casino hasta <t:${Math.floor(hasta / 1000)}:F>. Cuídate 💛`, `🧘 Done. You can’t play at the casino until <t:${Math.floor(hasta / 1000)}:F>. Take care 💛`));
+            return privado(t(idioma, `🧘 Hecho. No podrás jugar en el casino hasta <t:${Math.floor(hasta / 1000)}:F>. Ese día vuelve solo, sin hacer nada; antes no se puede quitar (es a propósito). Cuídate 💛`, `🧘 Done. You can’t play at the casino until <t:${Math.floor(hasta / 1000)}:F>. It comes back on its own that day; it can’t be lifted early (on purpose). Take care 💛`));
         }
         if (!cfg?.casino?.activo) return privado(casino.textoFallo({ fallo: 'apagado' }, idioma));
         if (sub === 'menu') {

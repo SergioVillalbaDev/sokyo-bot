@@ -33,8 +33,8 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null } = 
     if (!zona) {
         embed.setTitle(t(idioma, '📖 ¿Qué puedo hacer?', '📖 What can I do?'))
             .setDescription(t(idioma,
-                `🏠 **Todo empieza en /menu** (botón verde «🏠 Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te guía en 3 pasos.\n🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo.`,
-                `🏠 **Everything starts at /menu** (green «🏠 Open my menu» button below): your stuff, what’s ready and buttons for everything. First time? It guides you in 3 steps.\n🎮 **/games** · 🐾 **/pets** · 🏘️ **/community** — type one and Discord shows everything inside.\n\nPick a zone in the menu below.`))
+                `🏠 **Todo empieza en /menu** (botón verde «🏠 Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te enseña solo 4 botones, uno detrás de otro.\n🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo.`,
+                `🏠 **Everything starts at /menu** (green «🏠 Open my menu» button below): your stuff, what’s ready and buttons for everything. First time? It shows you just 4 buttons, one after another.\n🎮 **/games** · 🐾 **/pets** · 🏘️ **/community** — type one and Discord shows everything inside.\n\nPick a zone in the menu below.`))
             .addFields(ZONAS_AYUDA.map((z) => {
                 const ms = C.MODULOS.filter((m) => m.zona === z);
                 const zona = t(idioma, C.ZONAS[z].es, C.ZONAS[z].en);
@@ -69,12 +69,16 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null } = 
     // «Mi menú» solo en un servidor (cfg): por privado no hay menú.
     const botones = [...(cfg ? [new ButtonBuilder().setCustomId('menu:abrir:').setEmoji('🏠').setLabel(t(idioma, 'Abrir mi menú', 'Open my menu')).setStyle(ButtonStyle.Success)] : []), botonAbrirCuenta(idioma),
         botonPanel(idioma, tab || null, tab ? t(idioma, 'Configurarlo en el panel', 'Set it up in the panel') : t(idioma, 'Panel de control', 'Control panel'))];
+    // 4A: las palabras del juego (oro, mazo, pase…) en una frase cada una.
+    if (cfg) botones.splice(1, 0, new ButtonBuilder().setCustomId('menu:glo:').setEmoji('📖').setLabel(t(idioma, 'Glosario', 'Glossary')).setStyle(ButtonStyle.Secondary));
     const web = require('./ayudaWeb.js').enlace(null, idioma);
-    if (web) botones.push(new ButtonBuilder().setURL(web).setEmoji('🌐').setLabel(t(idioma, 'Guía en la web', 'Web guide')).setStyle(ButtonStyle.Link));
+    if (web && botones.length < 5) botones.push(new ButtonBuilder().setURL(web).setEmoji('🌐').setLabel(t(idioma, 'Guía en la web', 'Web guide')).setStyle(ButtonStyle.Link));
     // 2.3.1: añadir Sokyo a otro servidor.
     const inv = require('./invitar.js').urlInvitar();
-    if (inv && botones.length < 5) botones.push(new ButtonBuilder().setURL(inv).setEmoji('➕').setLabel(t(idioma, 'Añadir a otro servidor', 'Add to another server')).setStyle(ButtonStyle.Link));
+    const bInv = inv ? new ButtonBuilder().setURL(inv).setEmoji('➕').setLabel(t(idioma, 'Añadir a otro servidor', 'Add to another server')).setStyle(ButtonStyle.Link) : null;
+    if (bInv && botones.length < 5) botones.push(bInv);
     filas.push(new ActionRowBuilder().addComponents(botones));
+    if (bInv && !botones.includes(bInv)) filas.push(new ActionRowBuilder().addComponents(bInv));
     return { embeds: [embed], components: filas };
 }
 

@@ -242,7 +242,11 @@ async function terminar(p, log, anim) {
     try {
         if (p.tipo === 'pvp') lineas.push(...await premiosPvP(p, g, pierde));
         else if (p.tipo === 'torre') { const r = await premiosTorre(p, g === 'a'); lineas.push(...r.lineas); botonesFin = r.botones; }
-        else lineas.push(t(idioma, '*Práctica: sin premios ni riesgo. ¡Prueba en la torre o reta a alguien!*', '*Practice: no rewards or risk. Try the tower or challenge someone!*'));
+        else {
+            lineas.push(t(idioma, '*Práctica: sin premios ni riesgo. ¡Prueba en la torre o reta a alguien!*', '*Practice: no rewards or risk. Try the tower or challenge someone!*'));
+            // 4A: la primera práctica ganada abre la torre, los retos y el jefe en /menu (utils/progreso.js).
+            if (g === 'a' && p.jugadores.a) await ColeccionMascotas.updateOne({ guildId: p.guildId, userId: p.jugadores.a }, { $addToSet: { etapasVistas: 'practicaGanada' } }).catch(() => {});
+        }
     } catch (e) { console.error('Combate (premios):', e); }
     if (p.tipo === 'pvp') botonesFin.push(new ButtonBuilder().setCustomId(`cbt_rev:${p.jugadores.a}:${p.jugadores.b}:${p.apuesta || 0}`).setEmoji('🔁').setStyle(ButtonStyle.Primary).setLabel(t(idioma, 'Revancha', 'Rematch')));
     if (p.tipo === 'practica') botonesFin.push(new ButtonBuilder().setCustomId(`cbt_otra:${p.jugadores.a}`).setEmoji('🎯').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Otra práctica', 'Practice again')));

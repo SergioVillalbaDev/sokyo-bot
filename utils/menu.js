@@ -28,10 +28,11 @@ const ACCIONES = {
     cofres: [['abrir', '📦', 'Abrir un cofre básico', 'Open a basic chest', 'chest', 'open', { type: 'basico' }, null, 'primerDiario'], ['coleccion', '📚', 'Mi colección', 'My collection', 'chest', 'collection', {}, null, 'primerDiario'],
         ['prob', '🎲', 'Probabilidades', 'Odds', 'chest', 'odds', {}, null, 'primerDiario']],
     cartas: [['gratis', '🎁', 'Carta gratis de hoy', 'Today’s free card', 'card', 'daily', {}, null, 'dosDias'], ['sobre', '🃏', 'Abrir un sobre', 'Open a pack', 'card', 'open', { pack: 'normal' }, null, 'dosDias'], ['album', '📖', 'Mi álbum', 'My album', 'card', 'album', {}, null, 'dosDias'],
-        ['mercado', '🛒', 'Ver el mercado', 'Browse the market', 'market', 'browse', {}, null, 'dosDias']],
-    combates: [['practica', '🥊', 'Practicar (sin riesgo)', 'Practice (no risk)', 'fight', 'practice', {}, null, 'nivel5'], ['retar', '⚔️', 'Retar a alguien', 'Challenge someone', 'fight', 'challenge', {}, 'miembro', 'nivel5'], ['torre', '🗼', 'Subir la torre', 'Climb the tower', 'fight', 'tower', {}, null, 'nivel5'],
-        ['jefe', '🐉', 'Jefe de la semana', 'Weekly boss', 'fight', 'boss', {}, null, 'conMascota'], ['mazo', '🃏', 'Mi mazo', 'My deck', 'fight', 'deck', {}, null, 'nivel5'], ['perfil', '🏅', 'Mi rango', 'My rank', 'fight', 'profile', {}, null, 'nivel5']],
-    pase: [['pase', '🎟️', 'Mi pase', 'My pass', 'pass', null, {}, null, 'base'], ['perfil', '🪪', 'Mi perfil', 'My profile', 'profile', null, {}, null, 'base']],
+        ['mercado', '🛒', 'Ver el mercado', 'Browse the market', 'market', 'browse', {}, null, 'cincoCartas']],
+    // 4A: con la 1.ª mascota solo «Practicar»; lo demás, tras ganar un combate (utils/progreso.js, etapa «combates»).
+    combates: [['practica', '🥊', 'Practicar (sin riesgo)', 'Practice (no risk)', 'fight', 'practice', {}, null, 'conMascota'], ['retar', '⚔️', 'Retar a alguien', 'Challenge someone', 'fight', 'challenge', {}, 'miembro', 'combates'], ['torre', '🗼', 'Subir la torre', 'Climb the tower', 'fight', 'tower', {}, null, 'combates'],
+        ['jefe', '🐉', 'Jefe de la semana', 'Weekly boss', 'fight', 'boss', {}, null, 'combates'], ['mazo', '🃏', 'Mi mazo', 'My deck', 'fight', 'deck', {}, null, 'combates'], ['perfil', '🏅', 'Mi rango', 'My rank', 'fight', 'profile', {}, null, 'combates']],
+    pase: [['pase', '🎟️', 'Mi pase del mes', 'My monthly pass', 'pass', null, {}, null, 'pase'], ['perfil', '🪪', 'Mi perfil', 'My profile', 'profile', null, {}, null, 'pase']],
     oro: [['diario', '🪙', 'Oro diario', 'Daily gold', 'daily', null, {}, null, 'base'], ['votar', '🗳️', 'Votar: oro y cofre gratis', 'Vote: gold and free chest', 'vote', null, {}, null, 'base'], ['tienda', '🛒', 'Tienda del servidor', 'Server shop', 'shop', null, {}, null, 'base'], ['ricos', '💰', 'Los más ricos', 'Richest', 'rich', null, {}, null, 'base']],
     mascotas: [['ver', '🐾', 'Ver mi mascota', 'See my pet', 'companion', null, {}, null, 'conMascota'], ['granja', '🧺', 'Mi granja', 'My farm', 'farm', null, {}, null, 'conMascota'],
         ['expedicion', '🧭', 'Expedición en grupo', 'Group expedition', 'expedition', null, {}, { opcion: 'destination', valores: DESTINOS }, 'conMascota'],
@@ -103,14 +104,17 @@ async function estadoJugador(guildId, userId, cfg, ahora = Date.now()) {
     const datos = PR.datosDe(u, col);
     return {
         hoy,
-        oro: u.balance || 0, racha: u.rachaDaily || 0, diarioListo, mascotas: ms.length,
+        oro: u.balance || 0, racha: u.rachaDaily || 0, diarioListo, nuncaDiario: !u.ultimoDaily, mascotas: ms.length,
         cartaGratis: C.modulo('cartas').activo(cfg) && col?.cartaGratis !== new Date(ahora).toISOString().slice(0, 10), // 2.2.0
         // el ¿hecho? de cada cosa del día está en `hoy`
         equipada: eq ? { id: eq.id, nombre: eq.apodo || K.def(eq.id)?.es, nombreEn: eq.apodo || K.def(eq.id)?.en, emoji: K.def(eq.id)?.emoji, nivel: P.nivel(eq.afinidad || 0), humor: P.expedicionActiva(eq, ahora) ? 'fuera' : P.humor(P.estado(eq, ahora)), estado: P.estado(eq, ahora) } : null,
         granja: granja && !granja.nueva ? { oro: granja.oro, lleno: granja.lleno, porHora: granja.porHora } : granja ? { nueva: true } : null,
         huevos, vuelta: vuelta.map((m) => m.id), fuera: fuera.map((m) => ({ id: m.id, hasta: m.exp.hasta })),
         pase: { nivel: pn.nivelDe(pase.xp), xp: pase.xp, tickets }, jefe, guerra,
-        progreso: datos, abiertas: PR.abiertas(datos), nuevas: PR.nuevas(datos, col?.etapasVistas || []),
+        progreso: datos, abiertas: PR.abiertas(datos), nuevas: PR.nuevas(datos, col?.etapasVistas || []).filter((x) => !x.mod || C.modulo(x.mod)?.activo(cfg)),
+        // 4A: lo ya enseñado (etapas, palabras del glosario «g:…», pasos de la guía) y qué juegos hay aquí.
+        vistas: [...(col?.etapasVistas || [])], combates: !!C.modulo('combates')?.activo(cfg), cartas: !!C.modulo('cartas')?.activo(cfg), casinoOn: conCasino, cofresOn: !!C.modulo('cofres')?.activo(cfg),
+        tickets: col?.tickets || {},
         siguiente: require('./empezar.js').siguientePaso({ usuario: u, col, cfg, ahora }),
     };
 }
@@ -126,7 +130,7 @@ function avisos(e, userId, idioma) {
     if (huevo) l.push({ texto: t(idioma, '🥚 ¡Tienes un **huevo listo** para abrir!', '🥚 You have an **egg ready** to hatch!'), boton: b(`menu:a:mascotas:guarderia:${userId}`, '🐣', 'Abrir huevo', 'Hatch egg') });
     if (e.vuelta.length) { const d = K.def(e.vuelta[0]); l.push({ texto: t(idioma, `🧭 **${d.es}** ha vuelto de su expedición.`, `🧭 **${d.en}** is back from its expedition.`), boton: b(`cmp:ver:${userId}:${e.vuelta[0]}`, '🧭', 'Recoger lo que trae', 'Collect its loot') }); }
     if (e.equipada && e.equipada.humor !== 'fuera' && ((e.equipada.estado.hambre ?? 80) < 30 || e.equipada.humor === 'enfermo')) l.push({ texto: t(idioma, `🍖 **${e.equipada.nombre}** tiene hambre.`, `🍖 **${e.equipada.nombreEn}** is hungry.`), boton: b(`cmp:ver:${userId}:${e.equipada.id}`, '🍖', 'Cuidarla', 'Care for it', ButtonStyle.Primary) });
-    if (e.jefe && e.jefe.quedan > 0 && e.abiertas.has('conMascota')) l.push({ texto: t(idioma, `🐉 Te quedan **${e.jefe.quedan} ataques** al jefe de la semana.`, `🐉 You have **${e.jefe.quedan} attacks** left on the weekly boss.`), boton: b(`cbt_jefe:${e.jefe.semana}`, '⚔️', 'Atacar al jefe', 'Attack the boss', ButtonStyle.Danger), tipo: 'jefe' });
+    if (e.jefe && e.jefe.quedan > 0 && e.abiertas.has('combates')) l.push({ texto: t(idioma, `🐉 Te quedan **${e.jefe.quedan} ${e.jefe.quedan === 1 ? 'ataque' : 'ataques'} hoy** al jefe de la semana.`, `🐉 You have **${e.jefe.quedan} attack${e.jefe.quedan === 1 ? '' : 's'} left today** on the weekly boss.`), boton: b(`cbt_jefe:${e.jefe.semana}`, '⚔️', 'Atacar al jefe', 'Attack the boss', ButtonStyle.Danger), tipo: 'jefe' });
     if (e.cartaGratis && e.abiertas.has('dosDias')) l.push({ texto: t(idioma, '🎁 Tu **carta gratis** de hoy te espera.', '🎁 Your **free card** for today is waiting.'), boton: b(`menu:hoy:carta:${userId}`, '🎁', 'Carta gratis', 'Free card'), tipo: 'carta' });
     if (e.pase.tickets > 0) l.push({ texto: t(idioma, `🎟️ Tienes **${e.pase.tickets} ${e.pase.tickets === 1 ? 'regalo sin abrir' : 'regalos sin abrir'}**.`, `🎟️ You have **${e.pase.tickets} unopened gift${e.pase.tickets === 1 ? '' : 's'}**.`), boton: b(`pse:ver:${userId}`, '🎁', 'Abrir regalos', 'Open gifts', ButtonStyle.Primary) });
     return l;
@@ -157,7 +161,8 @@ function lineasHoy(e, idioma) {
         else fila(false, t(idioma, `🧺 Granja: **🪙 ${fmt(e.granja.oro, idioma)}** para recoger${e.granja.lleno ? ' (¡llena!)' : ''}`, `🧺 Farm: **🪙 ${fmt(e.granja.oro, idioma)}** to collect${e.granja.lleno ? ' (full!)' : ''}`));
     }
     if (h.cuidar) fila(!h.cuidar.listo, t(idioma, '🐾 Cuidar a tu mascota (racha)', '🐾 Care for your pet (streak)'), h.cuidar.listo && e.equipada?.humor === 'fuera' ? t(idioma, ' · está de expedición', ' · it’s on an expedition') : '');
-    if (e.jefe && e.abiertas.has('conMascota')) fila(e.jefe.quedan <= 0, t(idioma, `🐉 Jefe de la semana: ${e.jefe.quedan} ${e.jefe.quedan === 1 ? 'ataque' : 'ataques'}`, `🐉 Weekly boss: ${e.jefe.quedan} attack${e.jefe.quedan === 1 ? '' : 's'}`));
+    // 4A (A7): «ataques HOY», igual que en el combate (antes parecía que eran 3 en toda la semana).
+    if (e.jefe && e.abiertas.has('combates')) fila(e.jefe.quedan <= 0, t(idioma, `🐉 Jefe de la semana: ${e.jefe.quedan > 0 ? `te ${e.jefe.quedan === 1 ? 'queda 1 ataque' : `quedan ${e.jefe.quedan} ataques`} hoy` : 'ya le has pegado hoy'}`, `🐉 Weekly boss: ${e.jefe.quedan > 0 ? `${e.jefe.quedan} attack${e.jefe.quedan === 1 ? '' : 's'} left today` : 'done for today'}`));
     if (h.voto) fila(!h.voto.listo, t(idioma, '🗳️ Votar (oro y cofre gratis)', '🗳️ Vote (gold and free chest)'), !h.voto.listo ? t(idioma, ` · otra vez ${cuandoTxt(h.voto.cuando)}`, ` · again ${cuandoTxt(h.voto.cuando)}`) : '');
     const hechas = l.filter((x) => x.startsWith('✅')).length;
     return { titulo: t(idioma, `📅 **Hoy** · ${hechas}/${l.length}${hechas === l.length ? ' ¡todo hecho! 🎉' : ''}`, `📅 **Today** · ${hechas}/${l.length}${hechas === l.length ? ' all done! 🎉' : ''}`), lineas: l };
@@ -207,7 +212,7 @@ async function hacerHoy(interaction, cfg, idioma, que) {
             if (r.extraCompa) res.push(t(idioma, `🐾 Tu mascota te trae +🪙 ${fmt(r.extraCompa, idioma)}`, `🐾 Your pet brings +🪙 ${fmt(r.extraCompa, idioma)}`));
             if (r.extraClan) res.push(t(idioma, `🛡️ Tu clan ganó la semana: +🪙 ${fmt(r.extraClan, idioma)}`, `🛡️ Your clan won the week: +🪙 ${fmt(r.extraClan, idioma)}`));
             if (r.extraEvento && r.evento) res.push(`${r.evento.emoji} ${t(idioma, r.evento.es, r.evento.en)}: +🪙 ${fmt(r.extraEvento, idioma)}`);
-            if (r.bienvenida) res.push(t(idioma, '📦 **¡Cofre de bienvenida!** Lo tienes en 🎁 «Abrir regalos».', '📦 **Welcome chest!** It’s in 🎁 “Open gifts”.'));
+            if (r.bienvenida) res.push(t(idioma, '📦 **¡Te regalamos un cofre!** Ábrelo con el botón 📦 de abajo: dentro hay una mascota.', '📦 **Here’s a free chest!** Open it with the 📦 button below: there’s a pet inside.'));
             else if (r.regalo) res.push(t(idioma, `🎁 ¡Regalo por ${r.racha} días seguidos! Lo tienes en 🎁 «Abrir regalos».`, `🎁 Gift for a ${r.racha}-day streak! It’s in 🎁 “Open gifts”.`));
             res.push(...(r.delPase || []));
         } else if (!todo) res.push(t(idioma, `⏳ El oro diario ya lo cogiste: otra vez en ${Math.ceil(r.esperaHoras)} h.`, `⏳ You already took your daily gold: again in ${Math.ceil(r.esperaHoras)}h.`));
@@ -226,36 +231,97 @@ async function hacerHoy(interaction, cfg, idioma, que) {
     return { res, carta };
 }
 
-async function vistaMenu(interaction, cfg, idioma, { resultado = [] } = {}) {
+// ---------------------------------------------------------------------------
+// 4A: los primeros 5 minutos. Quien empieza ve SOLO 4 botones, en orden (diario → cofre → mascota → un juego fácil),
+// y un único número: su oro. Todo lo demás está en «➕ Más cosas» (el menú completo de siempre). Los pasos hechos
+// se apuntan en `etapasVistas` («mascotaVista», «casinoProbado», «inicioHecho»): al acabar los 4, el menú completo.
+// ---------------------------------------------------------------------------
+function esInicial(e) {
+    if ((e.vistas || []).includes('inicioHecho')) return false;
+    // Sin cofres no hay forma de conseguir mascota: los pasos no se podrían acabar.
+    if (!e.mascotas && !e.cofresOn) return false;
+    // Quien ya jugaba sin mascota (racha u oro de días) sigue con su menú completo de siempre.
+    if (!e.mascotas) return !(e.racha >= 2 || e.oro >= 1500);
+    const d = e.progreso || {};
+    return e.mascotas === 1 && (d.nivelMax || 0) < 3 && !(d.cartas > 0) && !e.abiertas.has('pase') && !e.abiertas.has('combates');
+}
+function pasosInicio(e) {
+    const v = e.vistas || [];
+    const l = [{ id: 'diario', hecho: !e.diarioListo || e.mascotas > 0 }];
+    if (e.cofresOn) l.push({ id: 'cofre', hecho: e.mascotas > 0 });
+    l.push({ id: 'mascota', hecho: v.includes('mascotaVista') });
+    if (e.casinoOn) l.push({ id: 'juego', hecho: v.includes('casinoProbado') });
+    return l;
+}
+function vistaInicial(e, userId, nombre, idioma, { resultado = [], pista = null } = {}) {
+    const K = require('./cofresNucleo.js');
+    const pasos = pasosInicio(e);
+    const toca = pasos.find((p) => !p.hecho)?.id;
+    const cofreGratis = Object.entries(e.tickets || {}).find(([k, n]) => k.startsWith('cofre_') && n > 0)?.[0];
+    const precio = K.COFRES.basico.precio;
+    const TXT = {
+        diario: ['🎁', 'Coge tu **oro gratis** de hoy.', 'Grab today’s **free gold**.'],
+        // Con el primer oro diario llega un cofre de regalo (utils/economia.js, «bienvenida»).
+        cofre: ['📦', cofreGratis || e.mascotas || e.nuncaDiario ? 'Abre tu **cofre gratis**: dentro hay una mascota.' : `Abre un **cofre** (🪙 ${fmt(precio, idioma)}): dentro hay una mascota.`, cofreGratis || e.mascotas || e.nuncaDiario ? 'Open your **free chest**: there’s a pet inside.' : `Open a **chest** (🪙 ${fmt(precio, idioma)}): there’s a pet inside.`],
+        mascota: ['🐾', 'Mira a tu **mascota**: si la cuidas, juega por ti y te da oro.', 'Meet your **pet**: care for it and it plays for you and gives you gold.'],
+        juego: ['🎰', 'Prueba **un juego fácil** del casino.', 'Try **an easy** casino game.'],
+    };
+    const lineas = [];
+    if (resultado.length) lineas.push(...resultado, '');
+    lineas.push(t(idioma, '👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:**', '👋 **Just starting? Only these steps, top to bottom:**'));
+    pasos.forEach((p, i) => {
+        const [emo, es, en] = TXT[p.id];
+        lineas.push(`${p.hecho ? '✅' : p.id === toca ? '👉' : '⬜'} **${i + 1}.** ${emo} ${t(idioma, es, en)}`);
+    });
+    lineas.push('', t(idioma, `Tienes **🪙 ${fmt(e.oro, idioma)}** de oro.`, `You have **🪙 ${fmt(e.oro, idioma)}** gold.`));
+    if (pista) lineas.push('', pista);
+    const estilo = (id) => (id === toca ? ButtonStyle.Success : ButtonStyle.Secondary);
+    const bt = (id, emoji, es, en, paso) => new ButtonBuilder().setCustomId(id).setEmoji(emoji).setLabel(t(idioma, es, en)).setStyle(estilo(paso));
+    const fila = [bt(`menu:hoy:diario:${userId}`, '🎁', 'Oro gratis', 'Free gold', 'diario')];
+    if (e.cofresOn) {
+        if (cofreGratis) fila.push(bt(`pse:tk:${cofreGratis}:${userId}`, '📦', 'Abrir mi cofre gratis', 'Open my free chest', 'cofre'));
+        else fila.push(bt('cof_otro:basico', '📦', `Abrir un cofre (🪙 ${fmt(precio, idioma)})`, `Open a chest (🪙 ${fmt(precio, idioma)})`, 'cofre').setDisabled(e.oro < precio));
+    }
+    fila.push(bt(`menu:z:mascotas:${userId}`, '🐾', 'Mi mascota', 'My pet', 'mascota'));
+    if (e.casinoOn) fila.push(bt(`menu:facil:${userId}`, '🎰', 'Un juego fácil', 'An easy game', 'juego'));
+    const fila2 = [new ButtonBuilder().setCustomId(`menu:mas:${userId}`).setEmoji('➕').setLabel(t(idioma, 'Más cosas', 'More')).setStyle(ButtonStyle.Secondary),
+        require('./glosario.js').boton(userId, idioma),
+        new ButtonBuilder().setCustomId(`menu:ayuda:${userId}`).setEmoji('❔').setLabel(t(idioma, 'Ayuda', 'Help')).setStyle(ButtonStyle.Secondary)];
+    const emb = new EmbedBuilder().setColor('#22c55e').setTitle(t(idioma, `🏠 Hola, ${nombre}`, `🏠 Hi, ${nombre}`)).setDescription(lineas.join('\n').slice(0, 4000))
+        .setFooter({ text: t(idioma, 'Pulsa el botón verde. Lo demás del bot está en «➕ Más cosas». /menu para volver.', 'Press the green button. Everything else is in “➕ More”. /menu to come back.') });
+    return { embeds: [emb], components: [new ActionRowBuilder().addComponents(fila), new ActionRowBuilder().addComponents(fila2)], files: [], attachments: [] };
+}
+
+async function vistaMenu(interaction, cfg, idioma, { resultado = [], completo = false } = {}) {
     const userId = interaction.user.id; const guildId = interaction.guildId;
     const e = await estadoJugador(guildId, userId, cfg);
     const nombre = interaction.member?.displayName || interaction.user.globalName || interaction.user.username;
+    const G = require('./glosario.js');
+    const inicial = esInicial(e);
+    if (inicial && !completo) {
+        // Al terminar los 4 pasos, se pasa solo al menú completo (una vez, con un aviso).
+        if (pasosInicio(e).every((p) => p.hecho)) {
+            // Lo que se abrió durante la guía ya lo ha visto: no se le repite como «🔓 Nuevo para ti».
+            await ColeccionMascotas.updateOne({ guildId, userId }, { $addToSet: { etapasVistas: { $each: ['inicioHecho', ...e.nuevas.map((x) => x.id)] } } }).catch(() => {});
+            e.vistas.push('inicioHecho'); e.nuevas = [];
+            resultado = [...resultado, t(idioma, '🎉 **¡Ya sabes lo básico!** Desde ahora ves tu menú completo. Lo nuevo se te irá abriendo poco a poco.', '🎉 **You know the basics!** From now on you see your full menu. New things will open up little by little.')];
+        } else return vistaInicial(e, userId, nombre, idioma, { resultado, pista: await G.pista(guildId, userId, e, idioma) });
+    }
     // Lo que ya sale en «Hoy» no se repite en los avisos.
     const todos = avisos(e, userId, idioma);
     const lista = todos.filter((a) => !['diario', 'granja', 'carta', 'jefe'].includes(a.tipo));
     const jefe = todos.find((a) => a.tipo === 'jefe');
     const lineas = [];
     if (resultado.length) lineas.push(...resultado, '');
-    // 2.7.0: quien acaba de llegar ve primero UN camino claro (la guía de /empezar), no diez botones a la vez.
-    const novato = !e.mascotas && !resultado.length;
-    // 2.7.5: primeros pasos cortos y numerados, con lo ya hecho tachado (✅). /menu es la única puerta: /empezar y
-    // /ayuda llevan aquí.
-    if (novato) {
-        const hecho = (ok) => (ok ? '✅' : '⬜');
-        lineas.push(t(idioma, '👋 **¿Primera vez? Son 3 pasos:**', '👋 **First time? Just 3 steps:**'),
-            t(idioma, `${hecho(!e.diarioListo)} **1.** Coge tu oro gratis de hoy (botón 🪙 de abajo).`, `${hecho(!e.diarioListo)} **1.** Grab today’s free gold (🪙 button below).`),
-            t(idioma, '⬜ **2.** Consigue tu primera mascota: pulsa **👋 Empieza aquí** y te digo cómo.', '⬜ **2.** Get your first pet: press **👋 Start here** and I’ll show you how.'),
-            t(idioma, '⬜ **3.** Vuelve cada día con /menu: aquí verás lo que tienes listo.', '⬜ **3.** Come back every day with /menu: you’ll see what’s ready here.'), '');
-    }
     // 🔓 Lo que se acaba de abrir (una vez).
     if (e.nuevas.length) {
         lineas.push(...e.nuevas.map((x) => `🔓 ${t(idioma, 'Nuevo para ti:', 'New for you:')} ${t(idioma, x.es, x.en)}`), '');
         await ColeccionMascotas.updateOne({ guildId, userId }, { $addToSet: { etapasVistas: { $each: e.nuevas.map((x) => x.id) } } }).catch(() => {});
     }
-    lineas.push(t(idioma, `🪙 **${fmt(e.oro, idioma)}** · 🔥 racha ${e.racha} · 🐾 ${e.mascotas} ${e.mascotas === 1 ? 'mascota' : 'mascotas'} · 🎟️ pase nivel ${e.pase.nivel}`, `🪙 **${fmt(e.oro, idioma)}** · 🔥 streak ${e.racha} · 🐾 ${e.mascotas} pet${e.mascotas === 1 ? '' : 's'} · 🎟️ pass level ${e.pase.nivel}`));
-    // 2.7.5: quien empieza no sabe qué es «el pase»: una frase hasta que suba un par de niveles.
-    if (e.pase.nivel <= 2) lineas.push(t(idioma, '🎟️ *El pase:* todo lo que haces (diario, cuidar, jugar) suma puntos; cada nivel trae un regalo.', '🎟️ *The pass:* everything you do (daily, care, play) adds points; every level brings a gift.'));
-    if (e.equipada) lineas.push(t(idioma, `${e.equipada.emoji} **${e.equipada.nombre}** (nivel ${e.equipada.nivel}) te acompaña.`, `${e.equipada.emoji} **${e.equipada.nombreEn}** (level ${e.equipada.nivel}) is with you.`));
+    // 4A: arriba, solo lo que ya conoces (el pase no sale hasta que se abre).
+    const conPase = e.abiertas.has('pase');
+    lineas.push(t(idioma, `🪙 **${fmt(e.oro, idioma)}** · 🔥 racha ${e.racha} · 🐾 ${e.mascotas} ${e.mascotas === 1 ? 'mascota' : 'mascotas'}${conPase ? ` · 🎟️ pase nivel ${e.pase.nivel}` : ''}`, `🪙 **${fmt(e.oro, idioma)}** · 🔥 streak ${e.racha} · 🐾 ${e.mascotas} pet${e.mascotas === 1 ? '' : 's'}${conPase ? ` · 🎟️ pass level ${e.pase.nivel}` : ''}`));
+    if (e.equipada) lineas.push(t(idioma, `${e.equipada.emoji} **${e.equipada.nombre}** (nivel ${e.equipada.nivel}) va contigo.`, `${e.equipada.emoji} **${e.equipada.nombreEn}** (level ${e.equipada.nivel}) is with you.`));
     if (e.guerra) lineas.push(t(idioma, `⚔️ Guerra: ${e.guerra.yo.emoji} ${e.guerra.yo.nombre} **${fmt(e.guerra.yo.puntos, idioma)}** — **${fmt(e.guerra.rival.puntos, idioma)}** ${e.guerra.rival.emoji} ${e.guerra.rival.nombre}`, `⚔️ War: ${e.guerra.yo.emoji} ${e.guerra.yo.nombre} **${fmt(e.guerra.yo.puntos, idioma)}** — **${fmt(e.guerra.rival.puntos, idioma)}** ${e.guerra.rival.emoji} ${e.guerra.rival.nombre}`));
     const hoy = lineasHoy(e, idioma);
     lineas.push('', hoy.titulo, ...hoy.lineas);
@@ -266,18 +332,23 @@ async function vistaMenu(interaction, cfg, idioma, { resultado = [] } = {}) {
     const bHoy = botonesHoy(e, userId, idioma, { clientId: interaction.client?.user?.id, canalId: interaction.channelId }).filter((x) => !idsAvisos.has(x.data.custom_id));
     if (jefe && bHoy.length < 5) bHoy.push(jefe.boton);
     if (!lista.length && !bHoy.length && paso?.texto) lineas.push('', `👉 ${paso.texto}`);
+    // 💡 Una palabra nueva como mucho (glosario de primera vez).
+    const pista = await G.pista(guildId, userId, e, idioma);
+    if (pista) lineas.push('', pista);
     const emb = new EmbedBuilder().setColor('#a855f7').setTitle(t(idioma, `🏠 Hola, ${nombre}`, `🏠 Hi, ${nombre}`)).setDescription(lineas.join('\n').slice(0, 4000))
         .setFooter({ text: t(idioma, 'Todo se hace desde aquí: pulsa un botón o elige una zona. /menu para volver cuando quieras.', 'Everything works from here: press a button or pick a zone. /menu to come back anytime.') });
     const filas = [];
     if (bHoy.length) filas.push(new ActionRowBuilder().addComponents(bHoy));
     const botones = lista.slice(0, 5).map((a) => a.boton);
     if (!botones.length && !bHoy.length && paso?.boton) botones.push(paso.boton);
-    if (novato) filas.unshift(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`emp:ver:${userId}`).setEmoji('👋').setLabel(t(idioma, 'Empieza aquí', 'Start here')).setStyle(ButtonStyle.Success)));
     if (botones.length) filas.push(new ActionRowBuilder().addComponents(botones));
     filas.push(filaZonas(userId, idioma));
-    // Resumen diario por privado (opcional) y, para admins, configurar.
+    // Resumen diario por privado (opcional), glosario y, para admins, configurar. Quien aún está en los primeros
+    // pasos y ha pulsado «Más cosas» tiene «⬅️ Lo básico» para volver a los 4 botones.
     const resumen = await require('./resumenJugador.js').estado(guildId, userId).catch(() => false);
-    const extra = [new ButtonBuilder().setCustomId(`menu:res:${userId}`).setEmoji(resumen ? '🔔' : '🔕').setLabel(resumen ? t(idioma, 'Resumen diario: sí', 'Daily summary: on') : t(idioma, 'Resumen diario por privado', 'Daily summary by DM')).setStyle(ButtonStyle.Secondary)];
+    const extra = [];
+    if (inicial) extra.push(new ButtonBuilder().setCustomId(`menu:abrir:${userId}`).setEmoji('⬅️').setLabel(t(idioma, 'Lo básico', 'The basics')).setStyle(ButtonStyle.Success));
+    extra.push(new ButtonBuilder().setCustomId(`menu:res:${userId}`).setEmoji(resumen ? '🔔' : '🔕').setLabel(resumen ? t(idioma, 'Resumen diario: sí', 'Daily summary: on') : t(idioma, 'Resumen diario por privado', 'Daily summary by DM')).setStyle(ButtonStyle.Secondary), G.boton(userId, idioma));
     if (interaction.memberPermissions?.has?.(PermissionFlagsBits.ManageGuild)) extra.push(new ButtonBuilder().setCustomId(`cfg:ver:${userId}`).setEmoji('⚙️').setLabel(t(idioma, 'Configurar el bot', 'Set up the bot')).setStyle(ButtonStyle.Secondary));
     filas.push(new ActionRowBuilder().addComponents(extra));
     return { embeds: [emb], components: sinRepetidos(filas).slice(0, 5), files: [], attachments: [] };
@@ -306,6 +377,8 @@ async function vistaMascotas(interaction, cfg, idioma) {
     const e = await estadoJugador(interaction.guildId, userId, cfg);
     const d = e.progreso || {};
     const on = (id) => !!C.modulo(id)?.activo(cfg);
+    // 4A: paso 3 de los primeros pasos («mira a tu mascota»).
+    if (e.mascotas && !e.vistas.includes('mascotaVista')) { await ColeccionMascotas.updateOne({ guildId: interaction.guildId, userId }, { $addToSet: { etapasVistas: 'mascotaVista' } }).catch(() => {}); e.vistas.push('mascotaVista'); }
     const lineas = [];
     const b = (mod, clave, emoji, es, en, estilo = ButtonStyle.Primary) => new ButtonBuilder().setCustomId(`menu:a:${mod}:${clave}:${userId}`).setEmoji(emoji).setLabel(t(idioma, es, en).slice(0, 80)).setStyle(estilo);
     const abiertos = []; const cerrados = [];
@@ -333,10 +406,13 @@ async function vistaMascotas(interaction, cfg, idioma) {
     if (e.mascotas) {
         poner('tresMascotas', b('mascotas', 'casa', '🏠', 'Mi casa', 'My house'), '🏠', 'Casa (más oro en la granja)', 'House (more farm gold)', `${Math.min(d.mascotas || 0, 3)}/3`);
         poner('nivel10', b('mascotas', 'guarderia', '🥚', 'Guardería y huevos', 'Nursery and eggs'), '🥚', 'Guardería (huevos nuevos)', 'Nursery (new eggs)', `${Math.min(d.nivel10 || 0, 2)}/2`);
-        if (on('combates')) poner('nivel5', b('combates', 'practica', '⚔️', 'Combates: practicar', 'Battles: practice'), '⚔️', 'Combates', 'Battles', t(idioma, `nivel ${Math.min(d.nivelMax || 0, 5)}/5`, `level ${Math.min(d.nivelMax || 0, 5)}/5`));
+        if (on('combates')) poner('conMascota', b('combates', 'practica', '🥊', 'Practicar un combate', 'Practice a battle'), '🥊', 'Combates', 'Battles', null);
         if (on('cartas')) poner('dosDias', b('cartas', 'album', '🃏', 'Cartas (poderes)', 'Cards (powers)'), '🃏', 'Cartas: dan poderes a tus mascotas', 'Cards: give your pets powers', null);
     }
-    if (cerrados.length) lineas.push('', t(idioma, '**Se abre más adelante:**', '**Opens later:**'), ...cerrados);
+    // 4A: sin cerrojos ni números («🔒 Casa 1/3» confundía): una sola frase. Lo que falta, en /menu → «Todo lo que hay».
+    if (cerrados.length) lineas.push('', t(idioma, '✨ *Sigue cuidando y subiendo a tu mascota: se te irán abriendo sorpresas.*', '✨ *Keep caring for your pet and levelling it up: surprises will open up for you.*'));
+    const pista = await require('./glosario.js').pista(interaction.guildId, userId, e, idioma);
+    if (pista) lineas.push('', pista);
     const emb = new EmbedBuilder().setColor(C.ZONAS.mascotas?.color || '#ec4899').setTitle(t(idioma, '🐾 Mis mascotas', '🐾 My pets')).setDescription(lineas.join('\n').slice(0, 4000))
         .setFooter({ text: t(idioma, 'Todo lo de tus mascotas está aquí. Vuelve con /mascotas menu o desde /menu.', 'Everything about your pets is here. Come back with /pets menu or from /menu.') });
     const filas = [];
@@ -350,7 +426,8 @@ async function vistaZona(interaction, cfg, idioma, zona) {
     if (zona === 'mascotas') return vistaMascotas(interaction, cfg, idioma);
     const userId = interaction.user.id;
     const e = await estadoJugador(interaction.guildId, userId, cfg);
-    const mods = C.MODULOS.filter((m) => m.zona === zona && m.activo(cfg));
+    // 4A: la Liga y la temporada se ven en Mi cuenta y en el panel; en el menú de jugador sobran (menos palabras).
+    const mods = C.MODULOS.filter((m) => m.zona === zona && m.activo(cfg) && !['liga', 'temporadas'].includes(m.id));
     const z = C.ZONAS[zona];
     const lineas = []; const ops = []; const cerrados = [];
     for (const m of mods) {
@@ -453,6 +530,17 @@ async function lanzar(interaction, client, cfg, idioma, mod, clave, extra = {}) 
     return comando.execute(simular(interaction, cmd, sub, { ...ops, ...extra }), client, cfg);
 }
 
+// 4A: «🎰 Un juego fácil»: la tirada gratis si la tienes (no arriesgas nada); si no, la tragaperras con la apuesta
+// más baja. Se apunta como hecho para la guía de los primeros pasos.
+async function juegoFacil(interaction, client, cfg, idioma) {
+    await ColeccionMascotas.updateOne({ guildId: interaction.guildId, userId: interaction.user.id }, { $addToSet: { etapasVistas: 'casinoProbado' } }, { upsert: true }).catch(() => {});
+    const e = await estadoJugador(interaction.guildId, interaction.user.id, cfg);
+    if (e.hoy?.casino?.listo) return lanzar(interaction, client, cfg, idioma, 'casino', 'diaria');
+    await interaction.deferReply({ flags: 64 }).catch(() => {});
+    const v = await require('./casinoLobby.js').mesa('tragaperras', { cfg, idioma, guildId: interaction.guildId, userId: interaction.user.id });
+    return interaction.editReply({ ...v, content: t(idioma, '🎰 **La tragaperras, el juego más fácil:** elige cuánto apostar (empieza por la ficha más baja) y salen tres dibujos. Tres iguales = ganas. Vuelve a tu menú con /menu.', '🎰 **Slots, the easiest game:** pick how much to bet (start with the lowest chip) and three symbols come up. Three of a kind = you win. Go back to your menu with /menu.') });
+}
+
 // ---------------------------------------------------------------------------
 // Botones y menús
 // ---------------------------------------------------------------------------
@@ -493,6 +581,14 @@ async function manejar(interaction, client) {
         return true;
     }
     if (tipo === 'mapa') { if (enMiMenu) await interaction.deferUpdate().catch(() => {}); else await interaction.deferReply({ flags: 64 }).catch(() => {}); await interaction.editReply(await require('./mapaJuego.js').vista(cfg, idioma, interaction.user.id)); return true; }
+    // 4A: «➕ Más cosas» (el menú completo), «📖 Glosario» y «🎰 Un juego fácil» de los primeros pasos.
+    if (tipo === 'mas') {
+        if (enMiMenu) await interaction.deferUpdate().catch(() => {}); else await interaction.deferReply({ flags: 64 }).catch(() => {});
+        await interaction.editReply(await vistaMenu(interaction, cfg, idioma, { completo: true }));
+        return true;
+    }
+    if (tipo === 'glo') { await responder(require('./glosario.js').vista(idioma, interaction.user.id)); return true; }
+    if (tipo === 'facil' && mio) { await juegoFacil(interaction, client, cfg, idioma); return true; }
     if (tipo === 'ayuda') { await responder(vistaAyuda(idioma, cfg, partes.length > 3 ? partes[2] : null, interaction.user.id)); return true; }
     if (tipo === 'ay') { await responder(vistaAyuda(idioma, cfg, interaction.values[0], interaction.user.id)); return true; }
     if (!mio) { await interaction.deferReply({ flags: 64 }).catch(() => {}); await interaction.editReply(await vistaMenu(interaction, cfg, idioma)); return true; }
@@ -518,4 +614,4 @@ async function manejar(interaction, client) {
     return false;
 }
 
-module.exports = { sinRepetidos, ACCIONES, estadoJugador, avisos, lineasHoy, botonesHoy, hacerHoy, recogibles, vistaMenu, vistaZona, vistaMascotas, vistaAyuda, simular, lanzar, manejar };
+module.exports = { esInicial, pasosInicio, vistaInicial, juegoFacil, sinRepetidos, ACCIONES, estadoJugador, avisos, lineasHoy, botonesHoy, hacerHoy, recogibles, vistaMenu, vistaZona, vistaMascotas, vistaAyuda, simular, lanzar, manejar };
