@@ -176,7 +176,7 @@ export default {
         'seg-reportes': 'Reportes',
         'seg-backup': 'Copia de seguridad',
         'prod-autorespuestas': 'Respuestas automáticas',
-        'prod-embeds': 'Creador de mensajes',
+        'prod-embeds': 'Mensajes con diseño',
         'prod-crear': 'Crear mensaje',
         'prod-anuncios': 'Anuncios programados',
         'prod-bienvenidas': 'Bienvenida y despedida',
@@ -249,7 +249,7 @@ export default {
       'seg-reportes': { title: 'Reportes', subtitle: 'Los usuarios reportan y tu staff gestiona desde aquí.' },
       'seg-backup': { title: 'Copia de seguridad', subtitle: 'Exporta e importa toda la configuración del servidor.' },
       'prod-autorespuestas': { title: 'Respuestas automáticas', subtitle: 'Si alguien escribe X, el bot responde Y. FAQs automáticas.' },
-      'prod-embeds': { title: 'Creador de mensajes', subtitle: 'Crea mensajes (texto o embed), guárdalos como preset y publícalos sin tocar Discord.' },
+      'prod-embeds': { title: 'Mensajes con diseño', subtitle: 'Crea mensajes (texto o embed), guárdalos como preset y publícalos sin tocar Discord.' },
       'prod-crear': { title: 'Crear mensaje', subtitle: 'Elige qué quieres publicar y te llevamos paso a paso: plantilla, vista previa y publicar.' },
       'prod-anuncios': { title: 'Anuncios programados', subtitle: 'Publica mensajes en un canal a la hora que elijas, con repetición.' },
       'prod-bienvenidas': { title: 'Bienvenida y despedida', subtitle: 'Saluda a quien entra y despide a quien sale, con texto, embeds y GIFs.' },
@@ -601,7 +601,7 @@ export default {
         desc: 'Si alguien escribe X, el bot responde Y automáticamente. Perfecto para FAQs: resuelve dudas repetidas sin que tu equipo mueva un dedo.',
       },
       'prod-embeds': {
-        title: '🖼️ Creador de Anuncios',
+        title: '🎨 Mensajes con diseño',
         desc: 'Diseña mensajes en texto o embed, guárdalos como preset y publícalos en cualquier canal sin tocar Discord. Vista previa incluida.',
       },
       'prod-crear': {
@@ -2216,6 +2216,7 @@ export default {
       rolesQuitados: 'Estos roles tienen permisos de staff y el bot se los daría a cualquiera, así que se han dejado vacíos: {{lista}}. Elige otro en su sección.',
     },
     autoresp_v: {
+      emptySub: 'Por ejemplo: cuando alguien escriba «ip del servidor», el bot contesta solo con la IP. Ahorra repetir siempre lo mismo.',
       intro: 'Si alguien escribe un texto concreto, el bot responde automáticamente. Ideal para FAQs.',
       note: 'Las auto-respuestas solo se aplican a mensajes que NO son comandos. Hay un pequeño anti-spam de unos segundos por regla.',
       rules: 'Reglas', add: 'Añadir regla', empty: 'Aún no hay auto-respuestas. Crea la primera.',

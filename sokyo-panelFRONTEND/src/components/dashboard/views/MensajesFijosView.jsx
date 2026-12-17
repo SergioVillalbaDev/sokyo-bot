@@ -71,7 +71,8 @@ export default function MensajesFijosView({ dash }) {
             <button type="button" onClick={() => { setEdicion({ ...NUEVO }); setEstado(''); }} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-fg hover:border-brand"><Plus size={14} /> {t('dashboard.fijos_v.add')}</button>
           )} />
         {datos.fijos.length === 0 && !edicion ? (
-          <Vacio icono={Pin} titulo={t('dashboard.fijos_v.emptyTitle')} sub={t('dashboard.fijos_v.emptySub')} />
+          <Vacio icono={Pin} titulo={t('dashboard.fijos_v.emptyTitle')} sub={t('dashboard.fijos_v.emptySub')}
+            accion={{ texto: `+ ${t('dashboard.fijos_v.add')}`, onClick: () => { setEdicion({ ...NUEVO }); setEstado(''); } }} />
         ) : (
           <ul className="mt-4 space-y-2">
             {datos.fijos.map((f) => (

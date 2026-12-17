@@ -113,7 +113,10 @@ export default function AutoRespuestasView({ dash }) {
 
       {lista.length === 0 ? (
         <div className={card + ' text-center'}>
-          <p className="py-4 text-sm italic text-muted">{t('dashboard.autoresp_v.empty')}</p>
+          <p className="text-2xl" aria-hidden="true">💬</p>
+          <p className="mt-1 text-sm font-semibold text-fg">{t('dashboard.autoresp_v.empty')}</p>
+          <p className="mx-auto mt-1 max-w-md text-xs text-muted">{t('dashboard.autoresp_v.emptySub')}</p>
+          <button type="button" onClick={addRegla} className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-gradient-brand px-4 py-2 text-xs font-bold text-on-brand"><Plus size={14} /> {t('dashboard.autoresp_v.add')}</button>
         </div>
       ) : (
         <div className="space-y-3">

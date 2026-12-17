@@ -75,7 +75,7 @@
 - Casa/guardería siguen como subcomandos de `/mascotas` (Discord no deja esconder un subcomando por persona); al usarlos
   antes de tiempo explican qué falta.
 
-# Vuelta 2B (panel web y landing) — versiones 2.7.7 y 2.7.8
+# Vuelta 2B (panel web y landing) — versiones 2.7.7 a 2.7.11
 
 ## Hecho
 - **Panel general**: tarjeta «¿Qué quieres hacer?» arriba del Inicio (`QueQuieresHacer.jsx`): 8 objetivos (moderar, bienvenida,
@@ -89,12 +89,27 @@
 - **Verificación**: vista previa del mensaje + «qué hace el nuevo» paso a paso en la tarjeta del modo; 3 plantillas.
 - **Sorteos**: 4 plantillas de un clic encima del formulario (la vista previa ya existía).
 
-## Pendiente (siguiente agente de 2B)
-- IA: NO tocar (decisión del dueño: se apaga de momento; lo hace otro agente).
-- Automod: ya tiene plantillas (Equilibrado/Relajado/Estricto/Anti-raid/Anti-estafas); falta ejemplo por regla y vista previa
-  del aviso en Discord. Anuncios/embeds: un único «Crear mensaje» con modos y aclarar diferencias.
-- Punto 4 de la tarea: analítica (3 cifras clave + comparativa), copia de seguridad (programada / parcial), reportes y
-  solicitudes (ejemplo listo), directos (confirmación al pulsar Twitch/Duración), bromas (reglas visibles al activar), Liga
-  (cómo funciona en el panel), referidos (enlace desde Inicio).
-- Landing: «Guardiana del servidor» y nombres nuevos (grupo Participación, «Juegos y economía» ya en `landing.map`); revisar
-  móvil y animaciones de entrada; texto «tres bloques» sigue siendo cierto.
+## Hecho en 2.7.10-2.7.11 (segunda parte de 2B)
+- **Automod**: cada regla enseña «🚫 Ejemplo: esto se bloquearía» y, encendida, el aviso del canal como en Discord (`EjemploRegla`
+  en `AutomodView.jsx`; textos `automod_v.ej.*`, iguales a los de `utils/automod.js`).
+- **Crear mensaje** (`prod-crear`, `views/CrearMensajeView.jsx`): elegir tipo con ejemplo → su sección (plantillas, vista previa,
+  publicar). `PasosMensaje` arriba de anuncios, mensajes con diseño (antes «Creador de mensajes»), fijos y respuestas automáticas.
+- **Copia de seguridad**: copias automáticas semanales de los servidores Pro (`utils/copiasServidor.js`, modelo `CopiaServidor`,
+  las 4 últimas; rutas `GET /api/config/:id/copias[/:copia]`), descargar o «Volver a esta»; importar eligiendo partes
+  (`soloAreas`, por `utils/areasConfig.js`). La exportación lleva `areas`.
+- **Analítica**: «Lo más importante» (miembros nuevos, crecimiento, mensajes) con comparativa con el periodo anterior
+  (`resumen.anterior` en `utils/analitica.js`; sin comparar si ya no quedan mensajes de entonces).
+- **Solicitudes**: 4 plantillas (staff, alianza, creador, torneo). **Reportes/anuncios/auto-respuestas/fijos**: vacío con
+  explicación y botón (`Vacio` acepta `accion`). **Bromas**: reglas con los números actuales. **Liga**: «Cómo funciona» en 4 pasos.
+  **Inicio**: acceso a «Invita y gana Pro». **Directos/sorteos/plan/registro/bienvenida**: pestañas con `aria-pressed` (el probador
+  ya no las apunta como «botón sin efecto»).
+- **Agencia**: fuera del JSON-LD de `index.html`; `/api/billing/checkout` y `/cambiar-plan` la rechazan si no se tiene.
+- **Landing**: «Guardiana del servidor» y «Mascotas de los miembros» en `landing.map`; `observar.js` pinta lo que se salta con
+  un scroll rápido.
+- **El 500 de /panel**: era el login de Discord en la demo (sin `DISCORD_CLIENT_ID`): ahora 503 y el probador lo ignora. En
+  producción responde 302 a Discord: no era un fallo real.
+
+## Pendiente (para el probador + novato)
+- Otros 20 `Vacio` del panel aún sin botón de empezar (añadir `accion` donde tenga sentido).
+- Botones de muestra en vistas previas («Sancionar», «Reportar mensaje») y «Subir» en canales/copia siguen saliendo en el probador.
+- IA: NO tocar (apagada por decisión del dueño).

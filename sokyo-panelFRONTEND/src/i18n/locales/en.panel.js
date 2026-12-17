@@ -176,7 +176,7 @@ export default {
         'seg-reportes': 'Reports',
         'seg-backup': 'Backup',
         'prod-autorespuestas': 'Auto-replies',
-        'prod-embeds': 'Message creator',
+        'prod-embeds': 'Designed messages',
         'prod-crear': 'Create a message',
         'prod-anuncios': 'Scheduled announcements',
         'prod-bienvenidas': 'Welcome & farewell',
@@ -249,7 +249,7 @@ export default {
       'seg-reportes': { title: 'Reports', subtitle: 'Users report and your staff handles it from here.' },
       'seg-backup': { title: 'Backup', subtitle: 'Export and import the whole server configuration.' },
       'prod-autorespuestas': { title: 'Auto-replies', subtitle: 'If someone types X, the bot replies Y. Automatic FAQs.' },
-      'prod-embeds': { title: 'Message creator', subtitle: 'Create messages (plain text or embed), save them as presets and post them without touching Discord.' },
+      'prod-embeds': { title: 'Designed messages', subtitle: 'Create messages (plain text or embed), save them as presets and post them without touching Discord.' },
       'prod-crear': { title: 'Create a message', subtitle: 'Pick what you want to post and we guide you step by step: template, preview and post.' },
       'prod-anuncios': { title: 'Scheduled announcements', subtitle: 'Post messages to a channel at the time you choose, with repetition.' },
       'prod-bienvenidas': { title: 'Welcome & farewell', subtitle: 'Greet joiners and bid farewell to leavers, with text, embeds and GIFs.' },
@@ -601,7 +601,7 @@ export default {
         desc: 'If someone writes X, the bot answers Y automatically. Perfect for FAQs: it resolves repeat questions without your team lifting a finger.',
       },
       'prod-embeds': {
-        title: '🖼️ Announcement builder',
+        title: '🎨 Designed messages',
         desc: 'Design plain-text or embed messages, save them as presets and post them to any channel without touching Discord. Preview included.',
       },
       'prod-crear': {
@@ -2215,6 +2215,7 @@ export default {
       rolesQuitados: 'These roles have staff permissions and the bot would give them to anyone, so they were left empty: {{lista}}. Pick another one in their section.',
     },
     autoresp_v: {
+      emptySub: 'For example: when someone writes «server ip», the bot answers on its own with the IP. Saves repeating the same thing.',
       intro: 'If someone types a specific text, the bot replies automatically. Great for FAQs.',
       note: 'Auto-replies only apply to messages that are NOT commands. There is a small few-second anti-spam per rule.',
       rules: 'Rules', add: 'Add rule', empty: 'No auto-replies yet. Create the first one.',

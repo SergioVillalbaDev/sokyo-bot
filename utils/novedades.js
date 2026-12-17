@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.11': [
+        { tab: 'prod-embeds', es: '🎨 El «Creador de mensajes» pasa a llamarse **Mensajes con diseño**, igual que en «Crear mensaje», para que no se confunda.', en: '🎨 The «Message creator» is now called **Designed messages**, the same as in «Create a message», so it isn’t confusing.' },
+        { tab: 'prod-autorespuestas', es: '💬 Respuestas automáticas y mensajes fijos vacíos explican para qué sirven y tienen un botón para crear el primero.', en: '💬 Empty auto-replies and sticky messages explain what they’re for and have a button to create the first one.' },
+    ],
     '2.7.10': [
         { tab: 'prod-crear', es: '✨ **Crear mensaje**: un sitio nuevo para todo lo que publica el bot. Eliges el tipo (anuncio, mensaje con diseño, mensaje fijo o respuesta automática), ves un ejemplo de cómo queda en Discord y sigues los pasos. Arriba de cada una de esas secciones puedes cambiar de tipo con un toque.', en: '✨ **Create a message**: one new place for everything the bot posts. Pick the type (announcement, designed message, sticky message or auto-reply), see an example of how it looks in Discord and follow the steps. At the top of each of those sections you can switch type with one tap.' },
         { tab: 'mod-automod', es: '🛡️ **Automoderador más claro**: cada regla enseña un ejemplo de lo que bloquearía y, al encenderla, el aviso exacto que verá el miembro en el canal.', en: '🛡️ **Clearer automod**: each rule shows an example of what it would block and, when on, the exact warning the member will see in the channel.' },

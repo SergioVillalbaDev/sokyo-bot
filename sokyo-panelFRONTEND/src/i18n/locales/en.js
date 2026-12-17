@@ -192,7 +192,7 @@ export default {
         'com-dinamicas': 'Games & challenges', 'com-grupos': 'Looking for group', 'com-clanes': 'Clans', 'com-salon': 'Hall of fame', 'com-confesiones': 'Confessions', 'com-temporadas': 'Seasons',
         'crec-invitaciones': 'Invites', 'crec-bump': 'DISBOARD bump', 'crec-pagina': 'Public page', 'crec-directos': 'Streams & videos', 'crec-contadores': 'Channel counters', 'crec-votos': 'top.gg votes', 'com-mascota': 'Server guardian', 'com-casino': 'Casino & chests', 'com-compis': 'Members’ pets', 'com-bromas': 'Pranks', 'crec-liga': 'Sokyo League', 'crec-red': 'Sokyo Network', 'datos-staff': 'Staff activity',
         musica: 'Music player', 'voz-temporal': 'Temporary voice rooms',
-        'prod-crear': 'Create a message', 'prod-anuncios': 'Scheduled announcements', 'prod-embeds': 'Message creator', 'prod-autorespuestas': 'Auto-replies', 'prod-fijos': 'Sticky messages', 'prod-ausente': 'Away & translate',
+        'prod-crear': 'Create a message', 'prod-anuncios': 'Scheduled announcements', 'prod-embeds': 'Designed messages', 'prod-autorespuestas': 'Auto-replies', 'prod-fijos': 'Sticky messages', 'prod-ausente': 'Away & translate',
         'datos-analitica': 'Analytics', 'datos-resumen': 'Daily report', 'logs-todos': 'Activity log',
         'config-canales': 'Categories & channels', 'config-expresiones': 'Emojis & stickers', 'config-acceso': 'Panel access', 'config-textos': 'Commands & prefix', 'seg-backup': 'Backup', 'cuenta-plan': 'Plan & billing', 'config-app': 'Mobile app',
         'config-diagnostico': 'Something not working?', 'config-cambios': 'Change history',

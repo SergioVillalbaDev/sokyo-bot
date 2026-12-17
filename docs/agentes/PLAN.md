@@ -29,20 +29,16 @@ todas tengan 8 o más.
 Cada despliegue sube la versión y deja en `utils/novedades.js` TODO lo que cambió (claro, sin
 tecnicismos): así el aviso «Bot actualizado» le llega al servidor y por privado con el detalle.
 
-## Dónde lo dejamos (16-12-2026, versión 2.7.8)
-**Hecho en la vuelta 2B (panel):** «¿Qué quieres hacer?» en Inicio con 8 objetivos y filtro del menú; grupo Participación y
-«Juegos y economía»; tutorial corto (5 pasos) y arreglado que no salía; verificación con vista previa y plantillas; sorteos con
-plantillas. Detalle en `docs/agentes/intuicion.md` → «Vuelta 2B».
-
-**Pendiente de 2B:** automod (ejemplo por regla y vista previa del aviso), «Crear mensaje» único para anuncios/embeds/fijos/
-auto-respuestas, analítica, copia de seguridad, reportes/solicitudes, directos, bromas (reglas visibles), Liga, referidos y la
-landing («Guardiana del servidor», móvil y animaciones).
+## Dónde lo dejamos (17-12-2026, versión 2.7.11)
+**Hecho:** IA apagada (2.7.9, interruptor `IA_ACTIVA`). Vuelta 2B completa (2.7.7-2.7.11): «¿Qué quieres hacer?», Participación,
+tutorial corto, verificación y sorteos con plantillas, **«Crear mensaje»** (puerta única + tira de tipo en anuncios, mensajes con
+diseño, fijos y respuestas automáticas), automod con ejemplo y aviso por regla, **copias automáticas semanales** e importar por
+partes, analítica con 3 cifras clave comparadas, plantillas de solicitudes, reglas de las bromas, Liga en 4 pasos, «Invita y gana»
+en Inicio, estados vacíos con botón, landing con los nombres nuevos y sin Agencia (tampoco se puede comprar). Detalle en
+`docs/agentes/intuicion.md` → «Vuelta 2B».
 
 **Siguientes pasos, en este orden:**
-1. Agente que **apaga la IA de momento** (decisión del dueño): quitarla de la landing, planes, panel, `/ayuda` y términos; las
-   funciones siguen funcionando sin IA; el código queda apagado con un interruptor, no borrado; Pro se vende por lo demás.
-2. Terminar lo pendiente de 2B (lista de arriba).
-3. Probador + novato y nueva tabla de notas en `decisiones.md`.
-4. Seguir el bucle hasta que todas las funciones tengan 8 o más.
+1. Probador + novato (un usuario que no sabe nada recorre bot y panel) y nueva tabla de notas en `decisiones.md`.
+2. Seguir el bucle hasta que todas las funciones tengan 8 o más.
 
 **Pendiente del dueño:** crear los precios de Pro en Stripe (modo real).

@@ -192,7 +192,7 @@ export default {
         'com-dinamicas': 'Juegos y retos', 'com-grupos': 'Buscar grupo', 'com-clanes': 'Clanes', 'com-salon': 'Salón de la fama', 'com-confesiones': 'Confesiones', 'com-temporadas': 'Temporadas',
         'crec-invitaciones': 'Invitaciones', 'crec-bump': 'Bump de DISBOARD', 'crec-pagina': 'Página pública', 'crec-directos': 'Directos y vídeos', 'crec-contadores': 'Contadores en canales', 'crec-votos': 'Votos en top.gg', 'com-mascota': 'Guardiana del servidor', 'com-casino': 'Casino y cofres', 'com-compis': 'Mascotas de los miembros', 'com-bromas': 'Bromas', 'crec-liga': 'Liga Sokyo', 'crec-red': 'Red Sokyo', 'datos-staff': 'Actividad del staff',
         musica: 'Reproductor de música', 'voz-temporal': 'Salas de voz temporales',
-        'prod-crear': 'Crear mensaje', 'prod-anuncios': 'Anuncios programados', 'prod-embeds': 'Creador de mensajes', 'prod-autorespuestas': 'Respuestas automáticas', 'prod-fijos': 'Mensajes fijos', 'prod-ausente': 'Ausente y traducir',
+        'prod-crear': 'Crear mensaje', 'prod-anuncios': 'Anuncios programados', 'prod-embeds': 'Mensajes con diseño', 'prod-autorespuestas': 'Respuestas automáticas', 'prod-fijos': 'Mensajes fijos', 'prod-ausente': 'Ausente y traducir',
         'datos-analitica': 'Analítica', 'datos-resumen': 'Parte diario', 'logs-todos': 'Registro de actividad',
         'config-canales': 'Categorías y canales', 'config-expresiones': 'Emojis y stickers', 'config-acceso': 'Acceso al panel', 'config-textos': 'Comandos y prefijo', 'seg-backup': 'Copia de seguridad', 'cuenta-plan': 'Plan y facturación', 'config-app': 'App móvil',
         'config-diagnostico': '¿Algo no funciona?', 'config-cambios': 'Historial de cambios',
