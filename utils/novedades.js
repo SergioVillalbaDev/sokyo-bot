@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.20': [
+        { tab: 'inicio', es: '🎮 **Los juegos, a la vista en la web:** la página principal enseña combates, cartas, mascotas y la casa tal como salen en Discord, con las imágenes que dibuja el propio bot.', en: '🎮 **Games on show on the website:** the home page now shows battles, cards, pets and the pet house just as they appear in Discord, with the images the bot itself draws.' },
+        { tab: 'mod-reportes', es: '🎬 **Más vídeos «cómo se hace»:** ahora también para Reportes, Sugerencias, Encuestas y Confesiones, en el recorrido de la web y en el botón ▶ de cada sección.', en: '🎬 **More “how to” videos:** now also for Reports, Suggestions, Polls and Confessions, in the website tour and in the ▶ button of each section.' },
+    ],
     '2.7.19': [
         { tab: 'com-compis', es: '⚔️ **Combates sin preparar nada:** si no has elegido mazo, el bot lleva tus 3 cartas más fuertes y te lo dice. Lo cambias cuando quieras en «🃏 Mi mazo».', en: '⚔️ **Battles with no setup:** if you haven’t picked a deck, the bot takes your 3 strongest cards and tells you. Change it anytime in “🃏 My deck”.' },
         { tab: 'com-compis', es: '🏅 **Rango y tipos explicados:** tu perfil de combate dice qué son los «puntos de rango», cada dato va en su línea, y el jefe y los combates dicen qué tipo (🔥💧🌿…) gana a cuál.', en: '🏅 **Rank and types explained:** your battle profile says what “rank points” are, each stat is on its own line, and the boss and battles say which type (🔥💧🌿…) beats which.' },

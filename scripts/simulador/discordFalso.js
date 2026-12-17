@@ -20,7 +20,13 @@ function normalizar(p) {
     const o = { ...p };
     if (o.embeds) o.embeds = o.embeds.map(aJSON);
     if (o.components) o.components = o.components.map(aJSON);
-    if (o.files) o.files = o.files.map((f) => ({ name: f?.name || f?.attachment?.name || 'archivo', tam: Buffer.isBuffer(f?.attachment) ? f.attachment.length : (Buffer.isBuffer(f) ? f.length : 0) }));
+    if (o.files) o.files = o.files.map((f) => {
+        const buf = Buffer.isBuffer(f?.attachment) ? f.attachment : (Buffer.isBuffer(f) ? f : null);
+        const name = f?.name || f?.attachment?.name || 'archivo';
+        // SIM_ARCHIVOS=<carpeta>: guarda las imágenes reales que dibuja el bot (para la landing, scripts/landing/).
+        if (buf && process.env.SIM_ARCHIVOS) { require('fs').mkdirSync(process.env.SIM_ARCHIVOS, { recursive: true }); const ruta = require('path').join(process.env.SIM_ARCHIVOS, `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${name}`); require('fs').writeFileSync(ruta, buf); return { name, tam: buf.length, ruta }; }
+        return { name, tam: buf ? buf.length : 0 };
+    });
     return o;
 }
 

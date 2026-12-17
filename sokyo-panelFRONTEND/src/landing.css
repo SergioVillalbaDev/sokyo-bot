@@ -238,3 +238,25 @@
   .lx-pulsable, .lx-pulsable:hover { transform: none; }
 }
 }
+
+/* ------------------------------------------- «Juegos»: mensaje de Discord */
+.lx-dc { display: flex; gap: .75rem; border-radius: 14px; padding: .9rem; background: #313338; color: #dbdee1; font-size: .875rem; line-height: 1.35; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.lx-dc-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; object-fit: cover; }
+.lx-dc-cabecera { display: flex; align-items: center; gap: .4rem; color: #f2f3f5; }
+.lx-dc-app { border-radius: 4px; padding: 0 .3rem; font-size: .625rem; font-weight: 700; line-height: 1rem; background: #5865f2; color: #fff; }
+.lx-dc-texto { margin-top: .15rem; overflow-wrap: anywhere; }
+.lx-dc-texto strong { color: #fff; }
+.lx-dc-mencion { border-radius: 4px; padding: 0 .2rem; background: rgba(88, 101, 242, .3); color: #c9cdfb; }
+.lx-dc-imagen { display: block; width: 100%; height: auto; max-width: 100%; margin-top: .6rem; border-radius: 10px; }
+.lx-dc-vertical { max-width: 260px; }
+.lx-dc-botones { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.lx-dc-boton { border-radius: 6px; padding: .3rem .7rem; font-size: .8rem; font-weight: 600; color: #fff; background: #4e5058; }
+.lx-dc-azul { background: #5865f2; }
+.lx-dc-verde { background: #248046; }
+.lx-dc-rojo { background: #da373c; }
+.lx-dc-gris, .lx-dc-menu { background: #4e5058; }
+.lx-dc-menu { background: #1e1f22; box-shadow: inset 0 0 0 1px #3f4147; font-weight: 500; }
+@media (max-width: 639px) {
+  .lx-dc { padding: .6rem; }
+  .lx-dc-avatar { display: none; } /* en el móvil la imagen gana el sitio del avatar */
+}

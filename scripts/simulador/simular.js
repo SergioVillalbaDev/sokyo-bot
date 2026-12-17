@@ -222,6 +222,11 @@ async function main() {
             const nombreEs = nombre.replace(/^\/([\w-]+)/, (m0, n) => { const loc = client.slashCommands.get(n)?.data?.name_localizations?.['es-ES']; return loc ? `/${loc}` : m0; });
             fs.appendFileSync(path.join(__dirname, 'transcripcion.txt'), `\n### ${nombreEs}\n${i._modal ? `VENTANA ${i._modal.title}` : i._salidas.map(resumen).join('\n---\n').slice(0, 1500)}\n`);
         }
+        // SIM_PANTALLAS=<carpeta> (con SIM_ARCHIVOS): guarda cada pantalla (texto, botones y rutas de imágenes) de los juegos, tal como la ve quien juega.
+        if (process.env.SIM_PANTALLAS && /(combat|battle|card|carta|mascota|pets?|house|casa|jugar|games|compi|menu|arena)/i.test(nombre)) {
+            fs.mkdirSync(process.env.SIM_PANTALLAS, { recursive: true });
+            fs.writeFileSync(path.join(process.env.SIM_PANTALLAS, `${String(hechas).padStart(5, '0')}-${nombre.replace(/[^\w()-]+/g, '_').slice(0, 70)}.json`), JSON.stringify({ nombre, salidas: i._salidas.map((m) => ({ content: m.content, embeds: m.embeds, components: m.components, files: m.files })) }));
+        }
         if (i._primera == null && !i._modal && i._salidas.length === 0) fallo('sin respuesta', `no contestó (${Date.now() - t0} ms): Discord diría «La aplicación no ha respondido»`);
         hechas++;
     };

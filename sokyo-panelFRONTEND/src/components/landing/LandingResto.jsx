@@ -7,6 +7,7 @@ import { Plus, CircleUserRound, LayoutDashboard } from 'lucide-react';
 import Stats from './Stats';
 import Tour from './Tour';
 import Features from './Features';
+import Juegos from './Juegos';
 import Mapa from './Mapa';
 import MiCuentaDemo from './MiCuentaDemo';
 import AppMovil from './AppMovil';
@@ -30,6 +31,7 @@ export default function LandingResto({ onEnterDashboard, alCargar }) {
       <Stats />
       <Tour onEnterDashboard={onEnterDashboard} />
       <Features />
+      <Juegos />
       <Mapa />
       <MiCuentaDemo />
       <AppMovil />

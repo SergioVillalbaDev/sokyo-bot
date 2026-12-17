@@ -13,6 +13,10 @@ fs.mkdirSync(TMP, { recursive: true });
 
 // Cada vídeo: la sección y los pasos (clic en un texto, desplazar, esperar).
 const VIDEOS = {
+    reportes: { tab: 'mod-reportes', pasos: [['esperar', 1800], ['clic', /Encenderlo|Turn it on|Enable/i], ['esperar', 1500], ['bajar', 380], ['esperar', 1400], ['bajar', 380], ['esperar', 1500]] },
+    sugerencias: { tab: 'com-sugerencias', pasos: [['esperar', 1800], ['clic', /Solo formulario|Form only/i], ['esperar', 1500], ['clic', /Escribiendo en el canal|Typing in the channel/i], ['esperar', 1400], ['bajar', 380], ['esperar', 1400], ['bajar', 380], ['esperar', 1500]] },
+    encuestas: { tab: 'com-encuestas', pasos: [['esperar', 1800], ['escribir', [/evento hacemos|event should we/i, '¿Qué jugamos el viernes?']], ['esperar', 900], ['escribir', [/Opción 1|Option 1/i, 'Minecraft']], ['esperar', 700], ['escribir', [/Opción 2|Option 2/i, 'Valorant']], ['esperar', 1200], ['bajar', 380], ['esperar', 1500]] },
+    confesiones: { tab: 'com-confesiones', pasos: [['esperar', 1800], ['bajar', 330], ['esperar', 1500], ['bajar', 330], ['esperar', 1500]] },
     solicitudes: { tab: 'com-solicitudes', pasos: [['esperar', 1800], ['clic', /Staff|Moderador/i], ['esperar', 1500], ['clic', /Alianza|Partnership/i], ['esperar', 1500], ['bajar', 420], ['esperar', 1200], ['bajar', 420], ['esperar', 1500]] },
 };
 
@@ -34,6 +38,7 @@ const VIDEOS = {
         for (const [tipo, arg] of v.pasos) {
             if (tipo === 'esperar') await p.waitForTimeout(arg);
             else if (tipo === 'bajar') await p.mouse.wheel(0, arg);
+            else if (tipo === 'escribir') await p.getByPlaceholder(arg[0]).first().fill(lng === 'en' ? arg[1].replace('¿Qué jugamos el viernes?', 'What shall we play on Friday?') : arg[1], { timeout: 4000 }).catch(() => {});
             else if (tipo === 'clic') await p.getByRole('button', { name: arg }).first().click({ timeout: 4000 }).catch(() => {});
         }
         const ruta = await p.video().path();

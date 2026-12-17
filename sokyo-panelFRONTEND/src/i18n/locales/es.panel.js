@@ -488,6 +488,10 @@ export default {
         bienvenidas: ['Elige el canal y escribe el mensaje: {mention} menciona a quien entra.', 'Si quieres, añade un embed con título, texto y color: la vista previa cambia al momento.', 'Pulsa «Guardar».'],
         canales: ['Pulsa «Mover y ordenar».', 'Arrastra los canales o las categorías por el asa ⠿ hasta donde quieras.', 'Pulsa «Guardar orden» y se aplica en Discord.'],
         micuenta: ['Elige el canal donde lo verá todo el mundo.', 'Pulsa «Publicar en el canal».', 'Cada miembro pulsa «Abrir mi cuenta» y entra a su web con un clic.'],
+        reportes: ['Pulsa «Encenderlo aquí abajo».', 'Elige el canal donde el staff recibirá los avisos.', 'Los miembros usan «/reportar» o clic derecho en un mensaje.'],
+        sugerencias: ['Elige el canal de sugerencias.', 'Decide si se escribe en el canal o con un formulario.', 'El bot publica cada idea con botones de voto.'],
+        encuestas: ['Escribe la pregunta.', 'Añade las opciones y cuándo se cierra.', 'Lánzala: el bot la publica con los resultados en vivo.'],
+        confesiones: ['Elige el canal donde se publican.', 'Si quieres, pon un canal de revisión para aprobarlas antes.', 'Pulsa «Guardar»: los miembros usan «/confesar».'],
       },
     },
     sectionHelp: {

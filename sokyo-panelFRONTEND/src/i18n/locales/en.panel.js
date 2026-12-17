@@ -488,6 +488,10 @@ export default {
         bienvenidas: ['Choose the channel and write the message: {mention} mentions whoever joins.', 'If you like, add an embed with title, text and colour: the preview updates instantly.', 'Click “Save”.'],
         canales: ['Click “Move & reorder”.', 'Drag channels or categories by the ⠿ handle wherever you want.', 'Click “Save order” and it is applied on Discord.'],
         micuenta: ['Choose the channel where everyone will see it.', 'Click “Post in the channel”.', 'Each member presses “Open my account” and gets into their page with one click.'],
+        reportes: ['Press “Turn it on below”.', 'Choose the channel where staff will get the alerts.', 'Members use “/report” or right-click a message.'],
+        sugerencias: ['Choose the suggestions channel.', 'Decide whether people type in the channel or use a form.', 'The bot posts every idea with vote buttons.'],
+        encuestas: ['Type the question.', 'Add the options and when it closes.', 'Launch it: the bot posts it with live results.'],
+        confesiones: ['Choose the channel where they are posted.', 'If you like, set a review channel to approve them first.', 'Press “Save”: members use “/confess”.'],
       },
     },
     sectionHelp: {
