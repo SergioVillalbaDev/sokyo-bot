@@ -33,7 +33,8 @@ tecnicismos): así el aviso «Bot actualizado» le llega al servidor y por priva
 **Vuelta 5 (mejora de las 4 funciones del juego en 7, 2.7.19) terminada:** mazo automático con tus mejores cartas, rango/tipos/
 pisos explicados, pase con «puntos» y botones con texto, perfil ordenado, ★ igual en todas las cartas y leyenda de rarezas,
 «🏡 Casa de mascotas» con pestañas en `/mascotas menu` y 8 palabras nuevas en el glosario (detalle en `intuicion.md` → «Vuelta 5»).
-**Siguiente:** calidad vuelta 5 (probador + novato con `docs/agentes/transcripcion.txt` y nuevas notas de esas 4 funciones).
+**Calidad vuelta 5 hecha: BUCLE TERMINADO, media 8,0, las 34 funciones con 8 o más** (`decisiones.md` → «✅ Bucle terminado»).
+**Siguiente (opcional):** «Pulido opcional» de `decisiones.md` (capturas de juegos en la landing, sobre gratis, barra «Ánimo»); pendiente del dueño: Stripe.
 
 **Vuelta 4A (simplificar los juegos, 2.7.16-2.7.17) terminada:** primeros pasos con 4 botones, glosario 💡/📖, desbloqueo poco a
 poco sin quitar nada a quien ya jugaba, ficha sencilla de la 1.ª mascota, cartas «en tu mascota / en combate», casino más claro y
