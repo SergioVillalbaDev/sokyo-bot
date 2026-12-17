@@ -159,3 +159,29 @@
 
 **Pendiente:** botones «Subir»/«Subir archivo» del simulador del panel (sin efecto: son selectores de archivo, falso aviso). Captura de la landing de
 Reportes/Sugerencias/Encuestas (solo está Solicitudes). Diario de mascota vacío sin botón (no hay acción útil).
+
+## Vuelta 4A (simplificar los juegos, 2.7.16-2.7.17)
+**Hecho (solo presentación; reglas, equilibrio y datos guardados igual):**
+- **Primeros 5 minutos:** `/menu` y `/empezar` de quien empieza = 4 botones en orden (🎁 oro gratis → 📦 cofre gratis → 🐾 su
+  mascota → 🎰 un juego fácil) + «➕ Más cosas», «📖 Glosario», «❔ Ayuda». Un solo número: el oro. El botón del paso que toca va
+  en verde. Al acabar los 4 pasos pasa solo al menú completo (`menu.js`: `esInicial`, `pasosInicio`, `vistaInicial`; botones
+  `menu:mas`, `menu:facil`, `menu:glo`). Pasos apuntados en `etapasVistas` («mascotaVista», «casinoProbado», «inicioHecho»).
+  Quien ya jugaba (con mascota avanzada, cartas, racha ≥ 2, 1500+ de oro) o un servidor sin cofres ve el menú completo.
+- **Glosario** (`utils/glosario.js`): 19 palabras en una frase; «💡» la 1.ª vez (máx. una por pantalla, se apunta como «g:<palabra>»
+  en `etapasVistas`); botón en `/menu` y en `/ayuda`. Sin botón «Entendido»: se marca al enseñarla (menos botones).
+- **Desbloqueo progresivo** (`utils/progreso.js`): práctica de combate con la 1.ª mascota; torre/retos/jefe/mazo tras ganar una
+  práctica (`practicaGanada`) o ya combatir o nivel 5; mercado con 5 cartas; pase tras 3 días / pase nivel 2 / 2 mascotas. Lo ya
+  abierto no se vuelve a cerrar («nivel5» antiguo = «combates»). Casa/guardería sin cerrojos «1/3»: una frase. Liga y temporadas
+  fuera del menú de jugador (siguen en `/comunidad`, Mi cuenta y el panel).
+- **Ficha de la 1.ª mascota** (`compis.js`, `sencilla`): a nivel 1 solo comer/jugar/granja y misiones que se pueden hacer ahí.
+- **Cartas:** «poder/técnica» → «✨ En tu mascota / ⚔️ En combate». **Casino:** cómo apostar en 2 líneas en la mesa; el descanso
+  dice cuándo acaba y que no se quita antes. **A7:** jefe «ataques hoy»; guardiana: el staff elige qué lleva puesto.
+- **Simulador:** `scripts/simulador/recorrido.js` (nora, virgen) va al principio de `transcripcion.txt` con `SIM_TRANSCRIPCION=1`.
+
+**No hecho y por qué:**
+- «Ánimo» (una barra con cariño+energía): las 3 barras van dibujadas en la tarjeta (`compisArte.js`); cambiarlo es rehacer el arte.
+  Se ha cubierto con el glosario («Comida, alegría y energía») y la ficha sencilla.
+- Mazo automático («tus mejores cartas»): hoy sin mazo se pelea sin cartas; elegirlas solo cambiaría la fuerza en combate (regla).
+- Sobre de cartas gratis con la 1.ª mascota: es un premio nuevo (equilibrio). No se da.
+- «Casa de mascotas» con pestañas (casa + guardería + armario): cambio de pantallas grande; queda para otra vuelta.
+- XP → «puntos» y ★ único en todo el bot: solo en el glosario y en lo tocado; el resto de pantallas sigue igual.

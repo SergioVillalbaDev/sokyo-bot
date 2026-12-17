@@ -29,8 +29,12 @@ todas tengan 8 o más.
 Cada despliegue sube la versión y deja en `utils/novedades.js` TODO lo que cambió (claro, sin
 tecnicismos): así el aviso «Bot actualizado» le llega al servidor y por privado con el detalle.
 
-## Dónde lo dejamos (17-12-2026, versión 2.7.15)
-**Vuelta 3B (panel, 2.7.14-2.7.15) terminada:** vacíos con botón, chips 🖱️, contadores/sorteos/directos con confirmación, Comunidad agrupada, ejemplos de casino/tienda, pruebas por API de «Crear mensaje», vídeo de Solicitudes en la landing (detalle en `intuicion.md` → «Vuelta 3B»). **Siguiente: probador + novato + notas (vuelta 3).**
+## Dónde lo dejamos (17-12-2026, versión 2.7.17)
+**Vuelta 4A (simplificar los juegos, 2.7.16-2.7.17) terminada:** primeros pasos con 4 botones, glosario 💡/📖, desbloqueo poco a
+poco sin quitar nada a quien ya jugaba, ficha sencilla de la 1.ª mascota, cartas «en tu mascota / en combate», casino más claro y
+recorrido de usuario virgen en el simulador (detalle y lo no hecho en `intuicion.md` → «Vuelta 4A»).
+**Siguiente:** paquete B de la vuelta 4 (`decisiones.md`), luego probador + novato con usuario virgen (leer el principio de
+`scripts/simulador/transcripcion.txt`) y nuevas notas.
 
 **Hecho:** Vuelta 3A (bot en Discord, 2.7.12-2.7.13): combates sin atascos (ir al combate / abandonar, perfil y mazo con botones),
 granja y guardería claras (y el menú pide lo mismo), premios tapados con «toca para ver», cofres en 3 líneas, cartas sin
