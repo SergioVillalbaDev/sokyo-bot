@@ -1,4 +1,4 @@
-# Decisiones y notas del agente de calidad — notas de la vuelta 2 (versión 2.7.11)
+# Decisiones y notas del agente de calidad — notas de la vuelta 3 (versión 2.7.15)
 
 ## 1. Promesas comprobadas
 Revisado: landing (`locales/{es,en}.js`), planes del panel (`{es,en}.panel.js`), `COBRO.md`, `README.md`, `/ayuda`
@@ -68,104 +68,103 @@ puertas de entrada, no de sobra.
 
 **Se va:** nada entero. Se van las promesas falsas de arriba.
 
-## 3. Notas — vuelta 2 del bucle (versión 2.7.11)
-I = intuitiva · C = completa · F = fácil de usar · M = marketing/interfaz. Nota = media redondeada. «Antes» = nota de la vuelta 1.
-Criterio exigente: usuario medio que solo sabe Discord y admin que compara con MEE6. Fuentes: informe del probador (todo en
-verde, 1313 tests, 0 fallos), informe del novato (5/10) y lo hecho en 2A/2B. Del novato solo cuento lo que es real: «…» al
-principio, «VENTANA», `||…||`, `<t:…:R>`, «hilo» sin enlace y el comando en inglés son cosas del simulador o de Discord (la
-transcripción no pinta ventanas, fechas ni hilos; `utils/hilos.js` crea el hilo de verdad). Sí es real: la torre deja un combate
-abierto sin salida (`/games fight tower` → `practice` dice «Ya estás en un combate»), el perfil de combate vacío, el mazo a mano,
-guardería vs `/mascotas menu`, y los callejones de cartas.
+## 3. Notas — vuelta 3 del bucle (versión 2.7.15)
+I = intuitiva · C = completa · F = fácil de usar · M = marketing/interfaz. Nota = media redondeada. «Antes» = nota de la vuelta 2.
+Fuentes: probador (1313 tests, simulador 1367 interacciones, panel 70 secciones, crearMensaje 24/24: 0 fallos), novato (4,8; antes 5) y lo
+hecho en 3A/3B. Ojo con artefactos: en la prueba el usuario ya tenía oro y mascota (por eso `/empezar` no enseñó la guía) y el novato solo
+ve texto, no los botones. Aun así, las zonas de juego siguen en 4-6 para él: es un problema de CANTIDAD de conceptos, no de pantallas sueltas.
 
-### Vuelta 3: qué hacer (por impacto; se repite el bucle hasta que todo sea ≥ 8)
+### Vuelta 4: qué hacer
 
-**Paquete A — Bot en Discord** (sube combates, cartas, casa/guardería/granja, pase, casino, mascotas, música, bromas)
-1. **Combate bloqueado (`utils/combate.js`, `slash/jugar*`)**: `/jugar combate torre` deja el combate «ocupado» sin pantalla ni botón;
-   mostrar siempre el combate con «⚔️ Pelear» y «🏳️ Abandonar», y que el mensaje «Ya estás en un combate» lleve el botón «Abandonar».
-   Una frase al abrir la torre («sube pisos peleando con tu mazo; 5 intentos al día»).
-2. **Mazo sin teclear**: `/jugar combate mazo` con desplegables de TUS cartas en vez de `carta1:…carta2:…`. **Perfil de combate** vacío:
-   mostrar rango, victorias y un botón «Practicar» (hoy sale solo el título).
-3. **Granja y guardería (`utils/granja*.js`, `utils/guarderia.js`)**: la granja explica en una frase qué hace («tu mascota produce oro; pulsa
-   Recoger cada X horas») y el botón no cambia de nombre sin oro; la guardería reduce el muro de texto a 3 pasos y se pone de acuerdo con
-   `/mascotas menu` (hoy uno pide 2 mascotas nivel 10, el otro una).
-4. **Cartas: callejones**: «No tienes esa carta» / «Esa carta no existe» (`ver`, `regalar`, `fusionar`) con la salida («Consíguelas con
-   `/jugar carta abrir`») y qué es «fusionar»; mercado vacío con «cómo vender» y botón; un solo nombre (Álbum/Colección).
-5. **Cofres y sobres**: avisar «toca el spoiler para ver» en los premios tapados (`||…||`); `/jugar cofre probabilidades` en 3 líneas con
-   «ver todo» aparte.
-6. **Casino en grupo**: que la respuesta («la partida está en el hilo») lleve botón «Ir a la partida» con enlace al hilo
-   (`utils/hilos.js`); marcar «⭐ FÁCIL» en el desplegable del menú del casino (la ayuda lo nombra y no se ve).
-7. **Pase y perfil**: el pase vacío dice qué da subir de nivel y cuánto falta; no llamar «temporada» a la del pase y a la de Comunidad;
-   perfil con tarjeta de imagen.
-8. **Mascotas**: explicar ⚡ y «huevo/brillante» al verlos; un solo nombre para «Equipado / Llevar conmigo / Va contigo».
-9. **Música**: `/filtro`, `/sonando` sin nada tocando dicen «empieza con `/play`»; `/pause` ≠ `/casino pausa` (renombrar el del casino).
-10. **Bromas**: «esa broma no está disponible» dice por qué y qué hay; `/comunidad broma optout` explicado en una línea.
-11. **Retirar de verdad `slash/actividad.js`** (sigue registrado y responde «Necesitas permiso…»): borrarlo y su entrada en
-    `utils/catalogo.js`/`deploy-commands`; el test de puente debe seguir en verde.
-12. **Menciones clicables** `</comando:id>` en vez de `/comando` escrito (Discord las traduce a cada idioma; evita «¿cuál es el nombre?»);
-    `/cuenta` sin título; `/premium` para miembros: una línea «esto es para administradores».
+**Paquete A — Simplificar los juegos (el principal; sin quitar funciones ni tocar datos: solo qué se muestra y cómo se llama)**
 
-**Paquete B — Panel web** (sube reportes, sorteos/contadores, comunidad, bromas, casino/mascotas en panel)
-1. **20 estados vacíos sin botón** (`<Vacio accion=…>`): primero los de configuración — `TiendaView:64,126`, `ClanesView:77`,
-   `ContadoresView:86`, `SalonFamaView:73`, `SolicitudesView:208`, `AusenteView:68`, `CrecVotosView:97`, `MensajesFijosView:74`,
-   `ConfesionesView:119`, `GruposView:103`, `CumpleanosView:80`, `ColoresNombreView:106`, `TemporadasView:99`, `BromasView:143`,
-   `MascotaView:118`; los de ranking/historial (Casino:220,235, Bromas:166,181, Liga:128,152, Mascota:242,419) solo con un texto de
-   «aparecerá cuando…».
-2. **«Sancionar» y «Reportar mensaje»** (chips 🖱️ de `mod-miembros` y `mod-reportes`): al pulsar, aviso «Se usa con clic derecho
-   sobre el mensaje/miembro en Discord → Apps → …»; igual con el chip «📋 Preguntas sueltas» (Preséntate): que se note el activo.
-3. **Reportes/solicitudes/sugerencias/encuestas**: un ejemplo listo y captura en la landing; la petición `/api/owner/servidores` no se
-   lanza si no eres propietario.
-4. **Sorteos/contadores/directos**: confirmación visible al pulsar «Twitch/Duración»; contadores con plantilla de un clic.
-5. **Comunidad**: agrupar en «hacer comunidad» con ejemplo en cada sección; reglas de protección visibles al activar bromas (con aviso
-   al equipo).
-6. **Casino/Mascotas en el panel**: explicar qué ve el miembro (ejemplo en el panel de casino y de tienda con productos de muestra).
-7. **Pruebas del simulador**: añadir crear/guardar/restaurar «Crear mensaje», plantillas y copias a la API (hoy solo se abre la sección).
+*Diagnóstico.* Un recién llegado se topa con unas 20 palabras a la vez: oro, cariño, energía ⚡, «va contigo», mazo, poder, técnica,
+estrellas, ×N, XP, pase, temporada, liga, ranking, logro, rareza, brillante, torre, jefe, granja, casa, guardería, expedición. Cada una está
+bien explicada por separado, pero juntas abruman. La solución no es más texto, es mostrar menos al principio.
+
+1. **Qué ve en los primeros 5 minutos (`/menu` de usuario nuevo = solo 4 botones):** «🎁 Diario» → «📦 Abrir mi cofre gratis» → «🐾 Mi mascota»
+   → «🎰 Un juego fácil». Solo existe UN número en pantalla: 🪙 oro. Nada de cariño, energía, XP, pase ni mazo. Guion: diario (gana oro) →
+   cofre (sale la primera mascota, con su nombre) → ver mascota (una frase: «juega por ti y gana oro») → casino «⭐ FÁCIL» con apuesta mínima.
+   El resto del menú queda en un botón «➕ Más cosas» (sin cerrojos con números: solo «se abre cuando…»).
+2. **Desbloqueo progresivo (campo interno nuevo `progreso.vistos`, en `utils/camposInternos.js`; reutiliza `utils/progreso.js`):**
+   - Mascota (cuidar, ⚡, cariño): se muestra al conseguir la primera mascota, y solo «Dar de comer / Jugar».
+   - Combates: tras 1 cofre abierto + mascota; entrada única «⚔️ Practicar» (el mazo se elige AUTOMÁTICO: «tus mejores cartas»). Torre y jefe
+     aparecen tras ganar 1 práctica. Mazo a mano → opción «Avanzado» dentro del combate.
+   - Cartas: tras abrir el primer sobre (se da uno gratis con la primera mascota). Mercado, fusionar y regalar tras tener 5 cartas.
+   - Pase del mes: tras 3 días de uso o el primer `/votar`; antes no se menciona.
+   - Granja/casa/guardería: ya piden nivel 10; ocultar el nombre del todo hasta entonces (hoy sale «🔒 Casa… 1/3» y confunde): una sola línea
+     «Sigue subiendo a tu mascota y verás sorpresas».
+   - Liga, temporada de comunidad, ranking, logros: no salen en el menú de jugador; se ven en Mi cuenta y en el panel.
+3. **Fusionar / renombrar (solo etiquetas; los campos de datos no cambian):**
+   - cariño + energía → una sola barra «💗 Ánimo» (⚡ solo al detalle). Poder + técnica de carta → «Fuerza» (la técnica se descubre en combate).
+   - estrellas / ×N / «rareza» → un solo símbolo «★» con el color; XP → «puntos». «Temporada» solo para Comunidad; el pase ya es «Pase del mes».
+   - «Va contigo» se queda como único nombre (ya aplicado). «Guardería», «Casa» y «Armario» → «Casa de mascotas» con pestañas.
+   - Marcador/clasificación/ranking/liga → «Clasificación» (dentro de un servidor) y «Liga Sokyo» (entre servidores); nada más.
+4. **Glosario de primera vez (`utils/glosario.js` + mensaje efímero):** la 1.ª vez que a un usuario le sale una palabra (oro, ánimo, mazo, fuerza,
+   ★, puntos, pase, hilo, descanso, torre, jefe) se añade UNA línea «💡 Oro = la moneda del bot; se gana con `/diario`…» con botón «Entendido»
+   (máx. una por pantalla; se apunta en `progreso.vistos`). Botón «📖 Glosario» en `/ayuda` y en `/menu` → «Más cosas» con todas las palabras.
+5. **`/empezar` real para quien no tiene nada:** si no tiene oro ni mascota, enseñar la guía de 3 pasos (hoy solo sale cuando ya tiene oro);
+   si ya tiene, saltarla con «Ya sabes lo básico, ¿qué quieres hacer?». Probarlo con un usuario nuevo de verdad en el simulador (usuario virgen
+   por comando, no el mismo «leo» para todo).
+6. **Textos del casino:** la 1.ª vez en un juego, 2 líneas «Elige cuánto apostar → pulsa → si sale ×3 ganas el triple». `/casino descanso`
+   dice cómo deshacerlo y `/casino menu` sin oro dice cuándo vuelve. «Hilo» → «el chat de la partida» + botón (ya existe).
+7. **Contradicciones menores (novato):** «Jefe: 3 ataques» (menú y combate dicen cosas distintas) y `/comunidad guardiana vestir` (¿quién cambia el
+   aspecto?). Unificar el texto.
+8. **Prueba que lo valida:** novato de nuevo con usuario virgen; meta ≥ 7 en cada zona de juego (hoy 4-6).
+
+**Paquete B — Resto (pequeño)**
+1. `/nivel` (solo botón en texto), `/grupo` («VENTANA» es del simulador, comprobar), `/ranking` vacío sin cómo sumar actividad, `/confesar` sin
+   decir dónde se publica, `/tienda` sin «cómo comprar». Nombres con espacios/mayúsculas («/Pedir ayuda…», «/Traducir»).
+2. Referidos y `/premium`: demasiado texto; recortar a 5 líneas con «Ver más».
+3. Dueño: confirmar Stripe (`pagosActivos`) y precios de Pro; plan Agencia flojo (multi-servidor o quitarlo).
+4. Pruebas: auto-respuesta con palabra clave real en el simulador; captura de landing de Reportes/Sugerencias/Encuestas; iPhone = «añadir a inicio».
+5. Comprobar en Discord real que las menciones clicables salen en azul en todos los mensajes.
 
 | Función | Antes | Nueva | I | C | F | M | Plan | Qué falta (por impacto) |
 |---|---|---|---|---|---|---|---|---|
-| Panel web (general) | 7 | **8** | 7 | 9 | 7 | 8 | Gratis | «¿Qué quieres hacer?» y menú por objetivos ya están. Falta: buscador fijo en móvil; ocultar secciones sin usar (opcional). |
-| Tickets | 8 | **8** | 8 | 9 | 8 | 8 | Gratis (IA y HTML Pro) | Asistente de alta en 3 pasos (`views/TicketsView`); demo con ticket de ejemplo. (opcional) |
-| Moderación y sanciones | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | Captura en la landing; «deshacer» en el registro. «Sancionar» sin efecto (B2). (opcional) |
-| Automod + anti-raid | 7 | **8** | 8 | 8 | 8 | 8 | Gratis | Ejemplos y vista previa hechos. (opcional) plantillas suave/normal/estricto de un clic. |
-| IA | — | **—** | — | — | — | — | Apagada de momento | Código dormido (`IA_ACTIVA`). No cuenta en la media. |
-| Verificación y entrada | 7 | **8** | 8 | 9 | 7 | 8 | Gratis | Vista previa y 3 plantillas hechas. (opcional) selector único «¿cómo entra la gente?». |
-| Bienvenidas | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | Galería de plantillas visuales. (opcional) |
-| Roles (paneles, autorol, colores, temporales) | 8 | **8** | 7 | 9 | 7 | 7 | Gratis (límites) | Colores vacío sin botón (B1); vista previa del panel antes de publicar. (opcional) |
-| Reportes / solicitudes / sugerencias / encuestas | 7 | **7** | 7 | 8 | 7 | 6 | Gratis | B1 (solicitudes vacío) · B2 («Reportar mensaje» sin efecto) · B3 (ejemplo + captura landing). |
-| Anuncios, embeds, fijos, auto-respuestas («Crear mensaje») | 7 | **8** | 8 | 9 | 7 | 7 | Gratis (límites) | «Crear mensaje» hecho; fijos con vacío sin botón (B1); auto-respuesta real sin probar en el simulador (B7). |
-| Registros, analítica, parte diario | 7 | **8** | 8 | 8 | 7 | 8 | Pro (registros Gratis) | Cifras comparadas hechas. (opcional) botón «ver ejemplo» del parte diario antes de pagar. |
-| Copia de seguridad | 7 | **8** | 8 | 8 | 8 | 7 | Pro | Automática semanal y restaurar por partes hechos. (opcional) captura en la landing; probar restaurar por API (B7). |
-| Mi cuenta (miembros) | 8 | **8** | 8 | 8 | 8 | 9 | Gratis | Mascotas y cartas dentro de Mi cuenta. (opcional) |
-| App Android | 8 | **8** | 8 | 7 | 8 | 7 | Gratis | Aclarar iPhone = «añadir a inicio». (opcional) |
-| Actividad de Discord | 6 | **retirada** | — | — | — | — | — | Quitada del producto; falta borrar `slash/actividad.js` (A11). No cuenta. |
-| Invitaciones | 8 | **8** | 8 | 9 | 7 | 8 | Gratis | Ranking de invitadores en Mi cuenta. (opcional) |
-| Bump, página pública, directorio, Red | 8 | **8** | 7 | 8 | 7 | 8 | Gratis | `/s/<slug>` más vistosa; comprobar que `/servidores` se rellena. (opcional) |
-| Directos, contadores, sorteos, votos | 7 | **7** | 7 | 8 | 7 | 7 | Gratis | B1 (contadores y votos vacíos) · B4 (Twitch/Duración sin confirmación, plantilla de contadores). Sorteos ya tiene plantillas y «cómo participar». |
-| Liga Sokyo | 7 | **8** | 8 | 7 | 8 | 7 | Gratis | «Cómo funciona» en 4 pasos y ejemplo hechos; vacíos de ranking sin texto (B1). |
-| Referidos | 7 | **8** | 8 | 7 | 8 | 7 | Gratis | En Discord: aclarar a quién van los días de Pro (al servidor, no al miembro) en la primera línea (A12). |
-| Niveles y tarjetas | 8 | **8** | 8 | 9 | 8 | 8 | Gratis (animadas Pro) | `/nivel` solo con botones en la transcripción (es imagen en Discord). Galería en landing. (opcional) |
-| Comunidad (cumpleaños, grupos, clanes, salón, eventos, temporadas, voz temporal, presentaciones) | 7 | **7** | 7 | 8 | 7 | 6 | Gratis | B1 (clanes, salón, grupos, cumpleaños, temporadas vacíos) · B5 (agrupar + ejemplos) · «XP» y «unirme» sin explicar en clanes · dos «temporadas» con el mismo nombre (A7). |
-| Confesiones | 7 | **8** | 8 | 8 | 8 | 6 | Gratis | Botón 🚩 hecho; vacío sin botón (B1); captura para marketing. |
-| Bromas de oro | 7 | **7** | 7 | 7 | 7 | 6 | Gratis (apagada de serie) | A10 (mensajes que no explican) · B5 (reglas de protección visibles) · B1 (3 vacíos). |
-| Ausente, traducir, recordatorios | 7 | **8** | 8 | 7 | 8 | 6 | Gratis | Ejemplos en `/ayuda` hechos; vacío de Ausente sin botón (B1). |
-| Música | 8 | **7** | 7 | 8 | 7 | 7 | Gratis (24/7 y filtros Pro) | A9 (`/filtro`, `/sonando` sin pista de cómo empezar; `/pause` repetido). Sonido no verificable desde la nube. |
-| Oro, diario, tienda del servidor | 8 | **8** | 8 | 8 | 8 | 7 | Gratis (tienda 3/25) | Tienda vacía sin botón (B1); imágenes de producto. `/diario` es lo mejor valorado por el novato (7). |
-| Casino + cofres | 8 | **7** | 7 | 9 | 6 | 8 | Gratis | A6 (hilo sin enlace, «FÁCIL ⭐» invisible) · A5 (spoilers sin «toca para ver», probabilidades ilegibles) · B1/B6. |
-| Mascotas de los miembros (compis, expediciones) | 8 | **7** | 7 | 9 | 6 | 8 | Gratis (propias 5/100) | A8 (⚡, «huevo/brillante», tres nombres de «lo que llevo») · tutorial del primer cofre ya existe. |
-| Granja, casa y guardería | 6 | **5** | 5 | 7 | 4 | 6 | Gratis | A3 (granja vacía sin explicación, guardería muro de texto y contradictoria con `/mascotas menu`). Casa sí se entiende bien (novato). |
-| Cartas + mercado | 7 | **6** | 6 | 9 | 5 | 7 | Gratis | A4 (callejones «No tienes esa carta»/«no existe», mercado vacío sin guía, Álbum/Colección). La guía de 3 pasos es buena. |
-| Combates, torre, jefe | 7 | **5** | 5 | 8 | 4 | 6 | Gratis | A1 (torre deja combate bloqueado sin salir) · A2 (mazo a mano, perfil vacío) · tutorial guiado del primer combate. Lo más bloqueante. |
-| Pase y perfil | 7 | **6** | 6 | 7 | 6 | 6 | Gratis | A7 (pase vacío sin explicar, dos «temporadas», perfil sin tarjeta). |
-| Guardiana del servidor | 7 | **8** | 7 | 8 | 8 | 8 | Gratis | «Ir a votar» y landing con el nombre nuevo hechos. |
-| Inicio: /menu, /empezar, /ayuda | 7 | **8** | 8 | 8 | 8 | 7 | Gratis | `/menu` única puerta con guía de 3 pasos hecha. A12 (menciones clicables, `/cuenta` sin título). |
-| Planes y cobro (Stripe) | 8 | **8** | 8 | 8 | 8 | 7 | – | Dueño: Stripe en real y precios de Pro. `/premium` para miembros (A12). (opcional) |
+| Panel web (general) | 8 | **8** | 8 | 9 | 7 | 8 | Gratis | (opcional) buscador fijo en móvil; ocultar secciones sin usar. |
+| Tickets | 8 | **8** | 8 | 9 | 8 | 8 | Gratis (IA y HTML Pro) | (opcional) asistente de alta en 3 pasos; demo con ticket de ejemplo. |
+| Moderación y sanciones | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | (opcional) captura en la landing; «deshacer» en el registro. |
+| Automod + anti-raid | 8 | **8** | 8 | 8 | 8 | 8 | Gratis | (opcional) plantillas suave/normal/estricto. |
+| IA | — | **—** | — | — | — | — | Apagada de momento | Código dormido (`IA_ACTIVA`). No cuenta. |
+| Verificación y entrada | 8 | **8** | 8 | 9 | 7 | 8 | Gratis | (opcional) selector único «¿cómo entra la gente?». |
+| Bienvenidas | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | (opcional) galería de plantillas visuales. |
+| Roles (paneles, autorol, colores, temporales) | 8 | **8** | 8 | 9 | 7 | 7 | Gratis (límites) | (opcional) vista previa del panel antes de publicar. |
+| Reportes / solicitudes / sugerencias / encuestas | 7 | **8** | 8 | 8 | 8 | 7 | Gratis | Vacíos con botón y «Ver cómo se hace» hechos. (opcional) captura en la landing de Reportes/Sugerencias/Encuestas (B4). |
+| Anuncios, embeds, fijos, auto-respuestas («Crear mensaje») | 8 | **8** | 8 | 9 | 7 | 7 | Gratis (límites) | Crear mensaje probado 24/24. Auto-respuesta con palabra clave real sin probar en el simulador (B4). |
+| Registros, analítica, parte diario | 8 | **8** | 8 | 8 | 7 | 8 | Pro (registros Gratis) | (opcional) «ver ejemplo» del parte diario. |
+| Copia de seguridad | 8 | **8** | 8 | 8 | 8 | 7 | Pro | (opcional) captura en la landing. |
+| Mi cuenta (miembros) | 8 | **8** | 8 | 8 | 8 | 9 | Gratis | (opcional) mascotas y cartas dentro. |
+| App Android | 8 | **8** | 8 | 7 | 8 | 7 | Gratis | (opcional) aclarar iPhone = «añadir a inicio». |
+| Invitaciones | 8 | **8** | 8 | 9 | 7 | 8 | Gratis | (opcional) ranking de invitadores en Mi cuenta. |
+| Bump, página pública, directorio, Red | 8 | **8** | 7 | 8 | 7 | 8 | Gratis | (opcional) `/s/<slug>` más vistosa. |
+| Directos, contadores, sorteos, votos | 7 | **8** | 8 | 8 | 8 | 7 | Gratis | Contadores de un clic, confirmaciones y vacíos hechos. |
+| Liga Sokyo | 8 | **8** | 8 | 7 | 8 | 7 | Gratis | Rankings vacíos con botón hecho. Unificar nombre «Liga» (A3). |
+| Referidos | 8 | **8** | 8 | 7 | 8 | 7 | Gratis | Novato: «demasiado texto» (B2). |
+| Niveles y tarjetas | 8 | **8** | 8 | 9 | 8 | 8 | Gratis (animadas Pro) | `/nivel` con una línea y qué es la XP hecho (B1). |
+| Comunidad (cumpleaños, grupos, clanes, salón, eventos, temporadas, voz temporal, presentaciones) | 7 | **8** | 8 | 8 | 8 | 7 | Gratis | Menú en 3 grupos y vacíos con botón hechos. Renombrar «temporada» (A3). |
+| Confesiones | 8 | **8** | 8 | 8 | 8 | 6 | Gratis | Decir dónde se publica (B1); captura para marketing. |
+| Bromas de oro | 7 | **8** | 8 | 8 | 8 | 7 | Gratis (apagada de serie) | Mensajes que explican y reglas visibles hechos. (opcional) «a quién se aplica» en apodo/reacción/loro. |
+| Ausente, traducir, recordatorios | 8 | **8** | 8 | 7 | 8 | 6 | Gratis | (opcional) nombres con espacios/mayúsculas (B1). |
+| Música | 7 | **8** | 8 | 8 | 8 | 7 | Gratis (24/7 y filtros Pro) | «Empieza con `/play`» hecho. Sonido no verificable desde la nube. |
+| Oro, diario, tienda del servidor | 8 | **8** | 8 | 8 | 8 | 7 | Gratis (tienda 3/25) | `/tienda` sin «cómo comprar» (B1); el oro sin definir en el primer menú (A4). |
+| Casino + cofres | 7 | **7** | 7 | 9 | 6 | 8 | Gratis | Novato 4 (cofres 6). Falta: cómo apostar y qué significa ×N en 2 líneas la 1.ª vez (A6); solo juegos ⭐ fáciles al inicio (A1); descanso reversible (A6); glosario (A4). |
+| Mascotas de los miembros (compis, expediciones) | 7 | **7** | 7 | 9 | 7 | 8 | Gratis (propias 5/100) | Novato 5. Falta: cariño+energía en «Ánimo», mostrar solo comer/jugar al inicio (A2-A3), «Le encanta: ❔» y «Armario» sin explicar, glosario. |
+| Granja, casa y guardería | 5 | **7** | 7 | 7 | 6 | 7 | Gratis | Hechos: frase, 3 pasos, botón claro. Falta: ocultar todo hasta nivel 10 y unificar «Casa de mascotas» (A2-A3); la guía de desbloqueo «🔒 1/3» confunde. |
+| Cartas + mercado | 6 | **7** | 7 | 9 | 6 | 7 | Gratis | Novato 4. Falta: poder vs técnica → «Fuerza», ★ único, ×N explicado, «Serie de la semana»/«épica» sin definir (A3-A4); sobre gratis con la 1.ª mascota (A2); mercado/fusionar escondidos hasta 5 cartas. |
+| Combates, torre, jefe | 5 | **7** | 7 | 8 | 6 | 6 | Gratis | Novato 4. Falta: mazo automático por defecto (A2), torre/jefe tras ganar una práctica, iconos 🌿⚡ del jefe explicados, «3 ataques» contradictorio (A7). |
+| Pase y perfil | 6 | **7** | 7 | 7 | 7 | 6 | Gratis | Novato 5. Falta: aparecer solo tras 3 días/primer voto (A2), un solo nombre «puntos/Pase del mes» (A3), `pase nivel 0 (🪙 55)` explicado, perfil con tarjeta de imagen. |
+| Guardiana del servidor | 8 | **8** | 7 | 8 | 8 | 8 | Gratis | (opcional) «quién cambia el aspecto» claro (A7). |
+| Inicio: /menu, /empezar, /ayuda | 8 | **8** | 8 | 8 | 8 | 7 | Gratis | Novato 5 (menú) y 5 (ayuda). Subirlo con A1/A5: menú de 4 botones y guía real para usuario nuevo. |
+| Planes y cobro (Stripe) | 8 | **8** | 8 | 8 | 8 | 7 | – | Dueño: Stripe real y precios (B3). `/premium` recortar (B2). |
 
-**Nota media: 7,5** (antes 7,3; 34 funciones puntuadas, sin IA ni Actividad; 23 con 8 o más).
-Por debajo de 8 (11): reportes/solicitudes 7, directos/contadores/sorteos 7, comunidad 7, bromas 7, música 7, casino + cofres 7,
-mascotas 7, cartas 6, pase y perfil 6, granja/casa/guardería 5, combates 5.
-(El novato sube a 5/10 solo por sus zonas de juego: el 3/10 de combate, granja y pase pesa más que las mejoras de admin.)
+**Nota media: 7,8** (antes 7,5; 34 funciones puntuadas, sin IA ni Actividad; **28 con 8 o más**).
+Por debajo de 8 (6, todas del juego, todas en 7): casino + cofres 7, mascotas 7, granja/casa/guardería 7, cartas + mercado 7,
+combates/torre/jefe 7, pase y perfil 7. Nota prudente: el novato las ve en 4-6; el 7 refleja que el probador no encuentra fallos y las
+pantallas sueltas están explicadas, pero que no llegan al 8 mientras la cantidad de conceptos siga abrumando (paquete A).
 
-**Orden de ataque (vuelta 3):** A1-A2 (combates) → A3 (granja/guardería) → A4-A5 (cartas y cofres) → A6-A7-A8 (casino, pase,
-mascotas) → B1-B2 (vacíos y chips sin efecto, sube 6 funciones del panel) → A9-A12 y B3-B7.
+**Orden de ataque (vuelta 4):** A5 + A1 (menú de 4 botones y `/empezar` real) → A2 (desbloqueo y mazo automático) → A3 + A4 (renombrar y glosario)
+→ A6-A7 → B. Después: novato con usuario virgen; si todas las zonas de juego ≥ 7 en su nota, subir las seis a 8.
 
 ## 4. Pendientes para los siguientes agentes
 - **Dueño:** confirmar `ANTHROPIC_API_KEY` en la Pi (si no, quitar la IA de landing y planes). Confirmar si Stripe
