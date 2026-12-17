@@ -1,43 +1,43 @@
 ## RECORRIDO DE UN USUARIO VIRGEN (nora: sin oro ni mascota)
 
 ### /menu (nora)
-[🏠 Hola, nora] 👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:** 👉 **1.** 🎁 Coge tu **oro gratis** de hoy. ⬜ **2.** 📦 Abre tu **cofre gratis**: dentro hay una mascota. ⬜ **3.** 🐾 Mira a tu **mascota**: si la cuidas, juega por ti y te da oro. ⬜ **4.** 🎰 Prueba **un juego fácil** del casino. Tienes **🪙 0** de oro. 💡 🪙 **Oro** = la moneda del bot. Se gana gratis (diario, tu mascota, juegos) y no se compra con dinero. *(todas en 📖 Glosario)* (Oro gratis)(Tu cofre gratis (tras el paso 1))(Mi mascota)(Un juego fácil) (Más cosas)(Glosario)(Ayuda)
+[🏠 Hola, nora] 👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:** | 👉 **1.** 🎁 Coge tu **oro gratis** de hoy. | ⬜ **2.** 📦 Abre tu **cofre gratis**: dentro hay una mascota. | ⬜ **3.** 🐾 Mira a tu **mascota**: si la cuidas, juega por ti y te da oro. | ⬜ **4.** 🎰 Prueba **un juego fácil** del casino. | Tienes **🪙 0** de oro. | 💡 🪙 **Oro** = la moneda del bot. Se gana gratis (diario, tu mascota, juegos) y no se compra con dinero. *(todas en 📖 Glosario)* (Oro gratis)(Tu cofre gratis (tras el paso 1))(Mi mascota)(Un juego fácil) (Más cosas)(Glosario)(Ayuda)
 
 ### botón menu:hoy:diario:600000000000000006 («Oro gratis») (nora)
-[🏠 Hola, nora] 🪙 **+163** de oro diario · 🔥 racha de 1 día 🎄 Navidad: +🪙 38 📦 **¡Te regalamos un cofre!** Ábrelo con el botón 📦 de abajo: dentro hay una mascota. 👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:** ✅ **1.** 🎁 Coge tu **oro gratis** de hoy. 👉 **2.** 📦 Abre tu **cofre gratis**: dentro hay una mascota. ⬜ **3.** 🐾 Mira a tu **mascota**: si la cuidas, juega por ti y te da oro. ⬜ **4.** 🎰 Prueba **un juego fácil** del casino. Tienes **🪙 163** de oro. 💡 📦 **Cofre** = una caja sorpresa: dentro sale una mascota. El primero te lo regalamos. *(todas en 📖 Glosario)* (Oro gratis)(Abrir mi cofre gratis)(Mi mascota)(Un juego fácil) (Más cosas)(Glosario)(Ayuda)
+[🏠 Hola, nora] 🪙 **+163** de oro diario · 🔥 racha de 1 día | 🎄 Navidad: +🪙 38 | 📦 **¡Te regalamos un cofre!** Ábrelo con el botón 📦 de abajo: dentro hay una mascota. | 👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:** | ✅ **1.** 🎁 Coge tu **oro gratis** de hoy. | 👉 **2.** 📦 Abre tu **cofre gratis**: dentro hay una mascota. | ⬜ **3.** 🐾 Mira a tu **mascota**: si la cuidas, juega por ti y te da oro. | ⬜ **4.** 🎰 Prueba **un juego fácil** del casino. | Tienes **🪙 163** de oro. | 💡 📦 **Cofre** = una caja sorpresa: dentro sale una mascota. El primero te lo regalamos. *(todas en 📖 Glosario)* (Oro gratis)(Abrir mi cofre gratis)(Mi mascota)(Un juego fácil) (Más cosas)(Glosario)(Ayuda)
 
 ### botón pse:tk:cofre_basico:600000000000000006 («Abrir mi cofre gratis») (nora)
-🏅 **Logro: 🥚 Primera mascota** · +🪙 100 🎉 **¡Tu primera mascota!** Ahora, 3 cosas: **1.** 🐾 **Cuídala** (botón «Cuidarla»): dale de comer y juega con ella cada día para que suba de nivel. **2.** 🧺 **Granja**: produce oro sola mientras no estás. Pasa a recogerlo. **3.** 📋 Todo lo de tus mascotas está en `/mascotas menu`. [📦 Cofre básico] 🎁 Era un cofre gratis: no te ha costado oro. ||🦋 Mariposa · 🔵 Rara · 🆕 ¡nueva!|| ← 👆 toca para ver (Abrir otro (🪙 500))(Llevar conmigo)(Cuidarla)(Granja)(×10 (🪙 4500)) (Menú)(❔)
+🏅 **Logro: 🥚 Primera mascota** · +🪙 100 | 🎉 **¡Tu primera mascota!** Ahora, 3 cosas: | **1.** 🐾 **Cuídala** (botón «Cuidarla»): dale de comer y juega con ella cada día para que suba de nivel. | **2.** 🧺 **Granja**: produce oro sola mientras no estás. Pasa a recogerlo. | **3.** 📋 Todo lo de tus mascotas está en `/mascotas menu`. [📦 Cofre básico] 🎁 Era un cofre gratis: no te ha costado oro. | ||🦔 Erizo · ⚪ Común · 🆕 ¡nueva!|| ← 👆 toca para ver (Abrir otro (🪙 500))(Llevar conmigo)(Cuidarla)(Granja)(×10 (🪙 4500)) (Menú)(Ayuda)
 
 ### /menu (nora)
-[🏠 Hola, nora] 👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:** ✅ **1.** 🎁 Coge tu **oro gratis** de hoy. ✅ **2.** 📦 Abre tu **cofre gratis**: dentro hay una mascota. 👉 **3.** 🐾 Mira a tu **mascota**: si la cuidas, juega por ti y te da oro. ⬜ **4.** 🎰 Prueba **un juego fácil** del casino. Tienes **🪙 263** de oro. 💡 🐾 **Mascota** = tu compañero. Si la cuidas sube de nivel y te da más oro, también mientras no estás. *(todas en 📖 Glosario)* (Oro gratis)(Mis cofres)(Mi mascota)(Un juego fácil) (Más cosas)(Glosario)(Ayuda)
+[🏠 Hola, nora] 👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:** | ✅ **1.** 🎁 Coge tu **oro gratis** de hoy. | ✅ **2.** 📦 Abre tu **cofre gratis**: dentro hay una mascota. | 👉 **3.** 🐾 Mira a tu **mascota**: si la cuidas, juega por ti y te da oro. | ⬜ **4.** 🎰 Prueba **un juego fácil** del casino. | Tienes **🪙 263** de oro. | 💡 🐾 **Mascota** = tu compañero. Si la cuidas sube de nivel y te da más oro, también mientras no estás. *(todas en 📖 Glosario)* (Oro gratis)(Mis cofres)(Mi mascota)(Un juego fácil) (Más cosas)(Glosario)(Ayuda)
 
 ### botón menu:z:mascotas:600000000000000006 («Mi mascota») (nora)
-[🐾 Mis mascotas] 🦋 **Mariposa** (nivel 1) va contigo · tienes **1** mascota. 💗 Hoy aún no la has cuidado: dale de comer o juega con ella para que suba de nivel. ✨ *Sigue cuidando y subiendo a tu mascota: se te irán abriendo sorpresas.* 💡 🔥 **Racha** = los días seguidos que coges tu oro diario. Cuanto más larga, más oro. *(todas en 📖 Glosario)* (Ver y cuidar)(Granja)(Expedición en grupo)(Más mascotas (cofre))(Practicar un combate) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Menú)
+[🐾 Mis mascotas] 🦔 **Erizo** (nivel 1) va contigo · tienes **1** mascota. | 💗 Hoy aún no la has cuidado: dale de comer o juega con ella para que suba de nivel. | 🏡 **Casa de mascotas:** 🧺 Granja (tus mascotas ganan oro solas) · 🏠 Casa (muebles que dan más oro en la granja) · 🥚 Guardería (dos mascotas de nivel 10 te dan un huevo) · 🎀 Armario (ropa y accesorios para tus mascotas) | -# 🏠 La casa se abre con **3 mascotas distintas** (tienes 1). | -# 🥚 La guardería se abre con **2 mascotas en nivel 10** (tienes 0; la más alta va por el nivel 1). | ✨ *Sigue cuidando y subiendo a tu mascota: se te irán abriendo sorpresas.* | 💡 🔥 **Racha** = los días seguidos que coges tu oro diario. Cuanto más larga, más oro. *(todas en 📖 Glosario)* (Ver y cuidar)(Expedición en grupo)(Más mascotas (cofre))(Practicar un combate) (Granja)(Casa)(Guardería)(Armario) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Menú)
 
 ### botón menu:a:mascotas:ver:600000000000000006 («Ver y cuidar») (nora)
-[🦋 Mariposa] 👉 **Dale de comer** 🍖 y **juega** 🎾 con ella. Así sube de nivel y te da oro (también en tu 🧺 granja, mientras no estás). -# Al subir a nivel 2 aprenderá más cosas: mimos, expediciones, comidas y trucos. (Dar de comer)(Jugar) (Granja)(Actualizar) (Menú)(❔)
+[🦔 Erizo] 👉 **Dale de comer** 🍖 y **juega** 🎾 con ella. Así sube de nivel y te da oro (también en tu 🧺 granja, mientras no estás). | -# Al subir a nivel 2 aprenderá más cosas: mimos, expediciones, comidas y trucos. (Dar de comer)(Jugar) (Granja)(Actualizar) (Menú)(Ayuda)
 
-### botón cmp:comer:600000000000000006:mariposa («Dar de comer») (nora)
-[🦋 Mariposa] 🍖 ¡Ñam! **Mariposa** ha comido y se ha quedado a gusto. (🍖 barriga +20) · 💞 +5 👉 **Dale de comer** 🍖 y **juega** 🎾 con ella. Así sube de nivel y te da oro (también en tu 🧺 granja, mientras no estás). -# Al subir a nivel 2 aprenderá más cosas: mimos, expediciones, comidas y trucos. (Dar de comer)(Jugar) (Granja)(Actualizar) (Menú)(❔)
+### botón cmp:comer:600000000000000006:erizo («Dar de comer») (nora)
+[🦔 Erizo] 🍖 ¡Ñam! **Erizo** ha comido y se ha quedado a gusto. (🍖 barriga +20) · 💞 +5 | 👉 **Dale de comer** 🍖 y **juega** 🎾 con ella. Así sube de nivel y te da oro (también en tu 🧺 granja, mientras no estás). | -# Al subir a nivel 2 aprenderá más cosas: mimos, expediciones, comidas y trucos. (Dar de comer)(Jugar) (Granja)(Actualizar) (Menú)(Ayuda)
 
 ### /menu (nora)
-[🏠 Hola, nora] 👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:** ✅ **1.** 🎁 Coge tu **oro gratis** de hoy. ✅ **2.** 📦 Abre tu **cofre gratis**: dentro hay una mascota. ✅ **3.** 🐾 Mira a tu **mascota**: si la cuidas, juega por ti y te da oro. 👉 **4.** 🎰 Prueba **un juego fácil** del casino. Tienes **🪙 263** de oro. 💡 💗 **Comida, alegría y energía** = las 3 barras de tu mascota. Dale de comer y juega con ella para llenarlas; la energía se recarga sola. *(todas en 📖 Glosario)* (Oro gratis)(Mis cofres)(Mi mascota)(Un juego fácil) (Más cosas)(Glosario)(Ayuda)
+[🏠 Hola, nora] 👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:** | ✅ **1.** 🎁 Coge tu **oro gratis** de hoy. | ✅ **2.** 📦 Abre tu **cofre gratis**: dentro hay una mascota. | ✅ **3.** 🐾 Mira a tu **mascota**: si la cuidas, juega por ti y te da oro. | 👉 **4.** 🎰 Prueba **un juego fácil** del casino. | Tienes **🪙 263** de oro. | 💡 💗 **Comida, alegría y energía** = las 3 barras de tu mascota. Dale de comer y juega con ella para llenarlas; la energía se recarga sola. *(todas en 📖 Glosario)* (Oro gratis)(Mis cofres)(Mi mascota)(Un juego fácil) (Más cosas)(Glosario)(Ayuda)
 
 ### botón menu:facil:600000000000000006 («Un juego fácil») (nora)
-[🎰 Tragaperras · 🪙 100 · 🎁 gratis] ||🍒 🍋 🍋 +🪙 100 · 🪙 363 🎉 ¡Has ganado 🪙 100!|| 👆 Toca el recuadro oscuro para ver cómo te ha ido. Para seguir: **«Seguir jugando»**, o `/menu` para volver al inicio. (Seguir jugando) (Menú)(❔)
+[🎰 Tragaperras · 🪙 100 · 🎁 gratis] ||💎 ⭐ 🍒 💨 · 🪙 263 | 💨 Esta vez no ha habido premio, pero no has gastado nada.|| | 👆 Toca el recuadro oscuro para ver cómo te ha ido. Para seguir: **«Seguir jugando»**, o `/menu` para volver al inicio. (Seguir jugando) (Menú)(Ayuda)
 
 ### /menu (nora)
-[🏠 Hola, nora] 🎉 **¡Ya sabes lo básico!** Desde ahora ves tu menú completo. Lo nuevo se te irá abriendo poco a poco. 🪙 **363** · 🔥 racha 1 · 🐾 1 mascota 🦋 **Mariposa** (nivel 1) va contigo. 📅 **Hoy** · 3/4 ✅ 🪙 Oro diario · otra vez <t:1797595712:R> ✅ 🎰 Tirada gratis del casino · otra <t:1797595718:R> ✅ 🐾 Cuidar a tu mascota (racha) ⬜ 🗳️ Votar (oro y cofre gratis) 💡 🧺 **Granja** = donde tus mascotas ganan oro solas. Solo tienes que pasar a recogerlo. *(todas en 📖 Glosario)* (Votar) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Ayuda) (Lo básico)(Resumen diario por privado)(Glosario)
+[🏠 Hola, nora] 🎉 **¡Ya sabes lo básico!** Desde ahora ves tu menú completo. Lo nuevo se te irá abriendo poco a poco. | 🪙 **263** · 🔥 racha 1 · 🐾 1 mascota | 🦔 **Erizo** (nivel 1) va contigo. | 📅 **Hoy** · 3/4 | ✅ 🪙 Oro diario · otra vez <t:1797597769:R> | ✅ 🎰 Tirada gratis del casino · otra <t:1797597774:R> | ✅ 🐾 Cuidar a tu mascota (racha) | ⬜ 🗳️ Votar (oro y cofre gratis; se abre la web top.gg) | 💡 🧺 **Granja** = donde tus mascotas ganan oro solas. Solo tienes que pasar a recogerlo. *(todas en 📖 Glosario)* (Votar (abre otra web)) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Ayuda) (Lo básico)(Resumen diario por privado)(Glosario)
 
 ### botón menu:glo:600000000000000006 («Glosario») (nora)
-[📖 Glosario: las palabras del juego] Cada palabra en una frase. No hace falta saberlas todas: el bot te las va enseñando cuando te tocan. 🪙 **Oro** = la moneda del bot. Se gana gratis (diario, tu mascota, juegos) y no se compra con dinero. 📦 **Cofre** = una caja sorpresa: dentro sale una mascota. El primero te lo regalamos. 🐾 **Mascota** = tu compañero. Si la cuidas sube de nivel y te da más oro, también mientras no estás. 🔥 **Racha** = los días seguidos que coges tu oro diario. Cuanto más larga, más oro. 💗 **Comida, alegría y energía** = las 3 barras de tu mascota. Dale de comer y juega con ella para llenarlas; la energía se recarga sola. 🧺 **Granja** = donde tus mascotas ganan oro solas. Solo tienes que pasar a recogerlo. 🎰 **Apostar** = elegir cuánto oro juegas. Si sale ×2 ganas el doble, ×3 el triple; si pierdes, pierdes lo apostado. ★ **Estrellas** = lo mejorada que está una mascota o una carta. Más ★, mejor. 🃏 **Cartas** = cromos de anime. Se coleccionan y hacen más fuerte a tu mascota en los combates. ⭐ **Puntos (XP)** = lo que sumas al hacer cosas. Con ellos subes de nivel. 🎟️ **Pase del mes** = una lista de regalos: todo lo que haces suma puntos y cada nivel abre un regalo. Vuelve a empezar cada mes. 🥊 **Combate de práctica** = tu mascota pelea contra una criatura de su nivel. Sin riesgo: no pierdes nada. 🎴 **Mazo** = las cartas (hasta 3) que tu mascota lleva a cada combate. Se elige en «Combates → Mi mazo». 🗼 **Torre** = pisos de combates cada vez más d
+[📖 Glosario: las palabras del juego] Cada palabra en una frase. No hace falta saberlas todas: el bot te las va enseñando cuando te tocan. | 🪙 **Oro** = la moneda del bot. Se gana gratis (diario, tu mascota, juegos) y no se compra con dinero. | 📦 **Cofre** = una caja sorpresa: dentro sale una mascota. El primero te lo regalamos. | 🐾 **Mascota** = tu compañero. Si la cuidas sube de nivel y te da más oro, también mientras no estás. | 🔥 **Racha** = los días seguidos que coges tu oro diario. Cuanto más larga, más oro. | 💗 **Comida, alegría y energía** = las 3 barras de tu mascota. Dale de comer y juega con ella para llenarlas; la energía se recarga sola. | 🧺 **Granja** = donde tus mascotas ganan oro solas. Solo tienes que pasar a recogerlo. | 🎰 **Apostar** = elegir cuánto oro juegas. Si sale ×2 ganas el doble, ×3 el triple; si pierdes, pierdes lo apostado. | ✨ **Poder** = la habilidad especial de tu mascota (su botón rojo). Después de usarla hay que esperar: el botón dice cuánto falta («Poder listo en 20 h»). | 🤗 **Mimos** = acariciar a tu mascota. Le sube la alegría y el cariño; se puede cada pocos minutos. | 💞 **Criar** = juntar dos mascotas tuyas de nivel 10 en la guardería para que te den un huevo con una mascota nueva. | 🎀 **Armario** = la tienda de ropa y accesorios para tus mascotas. Lo que compras sirve para todas y se ve en su dibujo. | 🧭 **Expedición** = mandas a tu mascota de viaje unas horas y vuelve con oro y recuerdos. | 🧘 **Descanso del casino** = una p
 
 ### /empezar (nora)
-[🏠 Hola, nora] 🪙 **363** · 🔥 racha 1 · 🐾 1 mascota 🦋 **Mariposa** (nivel 1) va contigo. 📅 **Hoy** · 3/4 ✅ 🪙 Oro diario · otra vez <t:1797595712:R> ✅ 🎰 Tirada gratis del casino · otra <t:1797595718:R> ✅ 🐾 Cuidar a tu mascota (racha) ⬜ 🗳️ Votar (oro y cofre gratis) 💡 🎰 **Apostar** = elegir cuánto oro juegas. Si sale ×2 ganas el doble, ×3 el triple; si pierdes, pierdes lo apostado. *(todas en 📖 Glosario)* (Votar) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Ayuda) (Resumen diario por privado)(Glosario)
+[🏠 Hola, nora] 🪙 **263** · 🔥 racha 1 · 🐾 1 mascota | 🦔 **Erizo** (nivel 1) va contigo. | 📅 **Hoy** · 3/4 | ✅ 🪙 Oro diario · otra vez <t:1797597769:R> | ✅ 🎰 Tirada gratis del casino · otra <t:1797597774:R> | ✅ 🐾 Cuidar a tu mascota (racha) | ⬜ 🗳️ Votar (oro y cofre gratis; se abre la web top.gg) | 💡 🎰 **Apostar** = elegir cuánto oro juegas. Si sale ×2 ganas el doble, ×3 el triple; si pierdes, pierdes lo apostado. *(todas en 📖 Glosario)* (Votar (abre otra web)) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Ayuda) (Resumen diario por privado)(Glosario)
 
 ### /ayuda (nora)
-[📖 ¿Qué puedo hacer?] 🏠 **Todo empieza en /menu** (botón verde «🏠 Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te enseña solo 4 botones, uno detrás de otro. 🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro. Elige una zona en el menú de abajo. {✨ Lo básico: Tu menú, la guía para empezar, tu cuenta, recordatorios, traducir y tus preferencias.} {🎮 Jugar: Casino · Cofres de mascotas · Cartas de anime · Combates · Pase y perfil · Oro y tienda del servidor} {🐾 Mis mascotas: Tus mascotas: cuídalas, mándalas de expedición, su granja, su casa y su guardería.} {🏘️ Comunidad: Guardiana del servidor · Liga Sokyo · Clanes · Bromas de oro · Temporadas · Niveles · Buscar grupo · Cumpleaños · Confesiones · Modo ausente} {🎵 Música: Pon música en un canal de voz.} {🚀 Crecimiento: Votos · Recomendar Sokyo · ⚪ apagado: Invitaciones} {🛡️ Moderación (equipo del servidor): Moderación · Tickets · Herramientas · ⚪ apagado: Reportes} (Elige una zona…) (Abrir mi menú)(Glosario)(Abrir mi cuenta)(Panel de control)(Guía en la web)
+[📖 ¿Qué puedo hacer?] 🏠 **Todo empieza en /menu** (botón verde «🏠 Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te enseña solo 4 botones, uno detrás de otro. | 🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro. | Elige una zona en el menú de abajo. ▸ ✨ Lo básico: Tu menú, la guía para empezar, tu cuenta, recordatorios, traducir y tus preferencias. ▸ 🎮 Jugar: Casino · Cofres de mascotas · Cartas de anime · Combates · Pase y perfil · Oro y tienda del servidor ▸ 🐾 Mis mascotas: Tus mascotas: cuídalas, mándalas de expedición, su granja, su casa y su guardería. ▸ 🏘️ Comunidad: Guardiana del servidor · Liga Sokyo · Clanes · Bromas de oro · Temporadas · Niveles · Buscar grupo · Cumpleaños · Confesiones · Modo ausente ▸ 🎵 Música: Pon música en un canal de voz. ▸ 🚀 Crecimiento: Votos · Recomendar Sokyo · ⚪ apagado: Invitaciones ▸ 🛡️ Moderación (equipo del servidor): Moderación · Tickets · Herramientas · ⚪ apagado: Reportes (Elige una zona…) (Abrir mi menú)(Glosario)(Abrir mi cuenta)(Panel de control)(Guía en la web)
 
 
 ## RESTO DE COMANDOS (leo, sin oro; ana, con oro)
@@ -49,7 +49,7 @@
 💤 Estás ausente. Si alguien te menciona, se lo diré. Se quita solo cuando vuelvas a escribir.
 
 ### /banear (leo)
-❌ No tienes permiso para esta acción. 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
+❌ No tienes permiso para esta acción. | 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
 
 ### /cumple set (leo)
 🎂 ¡Apuntado! Tu cumpleaños es el **2 de febrero**. Vale en todos los servidores con Sokyo.
@@ -106,7 +106,7 @@
 ❌ No tienes 🪙 100. Consigue oro con `/diario`, votando (`/votar`) o con tu tirada gratis (`/casino diaria`). (¿Cómo funciona?)
 
 ### /casino race (leo)
-[🏇 ¡Carrera!] ⏱️ Apuestas hasta <t:1797523765:R> {💰 Apuestas (0) · 🪙 0: —} (×3.13)(×3.76)(×4.69)(×6.26)(×9.39) (Menú)(❔)
+[🏇 ¡Carrera!] ⏱️ Apuestas hasta <t:1797525821:R> ▸ 💰 Apuestas (0) · 🪙 0: — (×3.13)(×3.76)(×4.69)(×6.26)(×9.39) (Menú)(Ayuda)
 
 ### /casino plinko (leo)
 …
@@ -143,25 +143,25 @@
 🎡 Ruleta en mesa — la partida está en el hilo de abajo 👇 (Ir a la partida)
 
 ### /casino lottery (leo)
-[🎟️ Lotería de la semana] 💰 **Bote: 🪙 0** · 0 boletos vendidos 🗓️ Sorteo <t:1797796800:F> (<t:1797796800:R>) 🥇 70 % · 🥈 20 % · 🥉 10 % (cada persona gana uno como mucho) 🎫 Tus boletos: **0** de 20 · cada uno cuesta 🪙 100 (1 boleto · 🪙 100)(5 boletos · 🪙 500)(10 boletos · 🪙 1000) (Menú)(❔)
+[🎟️ Lotería de la semana] 💰 **Bote: 🪙 0** · 0 boletos vendidos | 🗓️ Sorteo <t:1797796800:F> (<t:1797796800:R>) | 🥇 70 % · 🥈 20 % · 🥉 10 % (cada persona gana uno como mucho) | 🎫 Tus boletos: **0** de 20 · cada uno cuesta 🪙 100 (1 boleto · 🪙 100)(5 boletos · 🪙 500)(10 boletos · 🪙 1000) (Menú)(Ayuda)
 
 ### /casino stats (leo)
 [📈 Tus números en el casino] Aún no has jugado. ¡Prueba con `/casino menu`! 
 
 ### /casino daily (leo)
-[🎰 Tragaperras · 🪙 100 · 🎁 gratis] ||🍒 🍒 🍋 +🪙 200 · 🪙 200 🎉 ¡Has ganado 🪙 200!|| 👆 Toca el recuadro oscuro para ver cómo te ha ido. Para seguir: **«Seguir jugando»**, o `/menu` para volver al inicio. (Seguir jugando) (Menú)(❔)
+[🎰 Tragaperras · 🪙 100 · 🎁 gratis] ||🍒 🔔 🍋 💨 · 🪙 0 | 💨 Esta vez no ha habido premio, pero no has gastado nada.|| | 👆 Toca el recuadro oscuro para ver cómo te ha ido. Para seguir: **«Seguir jugando»**, o `/menu` para volver al inicio. (Seguir jugando) (Menú)(Ayuda)
 
 ### /casino menu (leo)
-[🎰 Bienvenido al casino] Elige un juego en el desplegable de abajo: se abre **tu mesa** (solo la ves tú) y juegas **ahí mismo**, en ese mismo mensaje: otra vez, cambiar de apuesta o de juego, sin ir a ningún sitio ni llenar el canal. 👥 Las partidas con más gente (carrera, ruleta en mesa, cohete, bingo, póker) salen aquí para todos. 🎁 Cada día tienes **una tirada gratis**. Apuestas de 🪙 10 a 🪙 5000. {💎 Bote de la tragaperras: **🪙 1000**} {🏆 Los que más ganan: 🥇 <@600000000000000003> +🪙 200 🥈 <@600000000000000006> +🪙 100} {🔥 Premios gordos de la semana: Esta semana todavía no ha caído ninguno.} {🎲 En este casino: 🎰 Tragaperras · 🎡 Ruleta · 🃏 Blackjack · 🚀 Crash · 💣 Minas · 🪙 Cara o cruz · ⚔️ Duelo · 🏇 Carrera · 🔼 Mayor o menor · 🎟️ Rasca y gana · 🔻 Plinko · 🛞 Rueda de la fortuna · 🎲 Dados · 🎴 Baccarat · 🎱 Bingo · ♠️ Póker · 🎁 Cofres} (🎲 Elige un juego…) (Tirada gratis)(Mi oro)(Ranking)(Cómo se juega)(¿Nuevo? Empieza aquí) (Menú)(❔)
+[🎰 Bienvenido al casino] Elige un juego en el desplegable de abajo: se abre **tu mesa** (solo la ves tú) y juegas **ahí mismo**, en ese mismo mensaje: otra vez, cambiar de apuesta o de juego, sin ir a ningún sitio ni llenar el canal. | 👥 Las partidas con más gente (carrera, ruleta en mesa, cohete, bingo, póker) salen aquí para todos. | 🎁 Cada día tienes **una tirada gratis**. Apuestas de 🪙 10 a 🪙 5000. ▸ 💎 Bote de la tragaperras: **🪙 1000** ▸ 🏆 Los que más ganan: 🥇 <@600000000000000003> +🪙 0 | 🥈 <@600000000000000006> +🪙 0 ▸ 🔥 Premios gordos de la semana: Esta semana todavía no ha caído ninguno. ▸ 🎲 En este casino: 🎰 Tragaperras · 🎡 Ruleta · 🃏 Blackjack · 🚀 Crash · 💣 Minas · 🪙 Cara o cruz · ⚔️ Duelo · 🏇 Carrera · 🔼 Mayor o menor · 🎟️ Rasca y gana · 🔻 Plinko · 🛞 Rueda de la fortuna · 🎲 Dados · 🎴 Baccarat · 🎱 Bingo · ♠️ Póker · 🎁 Cofres (🎲 Elige un juego…) (Tirada gratis)(Mi oro)(Ranking)(Cómo se juega)(¿Nuevo? Empieza aquí) (Menú)(Ayuda)
 
 ### /casino help (leo)
-[🎰 Guía del casino] Elige un juego en el menú: verás **cómo se juega**, **lo que paga** y un botón para **probarlo**. ¿Nuevo? Empieza por los marcados como **FÁCIL** ⭐. 👤 Los juegos solo para ti se juegan aquí mismo, en este mensaje (solo lo ves tú). 👥 Los de con más gente, en <#900000000000001002>. (🎮 Elige un juego para ver cómo se juega) (Tirada gratis)(Mi oro) (Menú)(❔)
+[🎰 Guía del casino] Elige un juego en el menú: verás **cómo se juega**, **lo que paga** y un botón para **probarlo**. | ¿Nuevo? Empieza por los marcados como **FÁCIL** ⭐. | 👤 Los juegos solo para ti se juegan aquí mismo, en este mensaje (solo lo ves tú). | 👥 Los de con más gente, en <#900000000000001002>. (🎮 Elige un juego para ver cómo se juega) (Tirada gratis)(Mi oro) (Menú)(Ayuda)
 
 ### /casino jackpot (leo)
-[🎰 Casino] {💎 Bote de la tragaperras: **🪙 1000**} {🏆 Los que más han ganado: 🥇 <@600000000000000003> +🪙 200 🥈 <@600000000000000006> +🪙 100} {📊 Tú: 1 jugadas · apostado 🪙 0 · cobrado 🪙 200 · mayor premio 🪙 200} (Menú)(❔)
+[🎰 Casino] ▸ 💎 Bote de la tragaperras: **🪙 1000** ▸ 🏆 Los que más han ganado: 🥇 <@600000000000000003> +🪙 0 | 🥈 <@600000000000000006> +🪙 0 ▸ 📊 Tú: 1 jugadas · apostado 🪙 0 · cobrado 🪙 0 · mayor premio 🪙 0 (Menú)(Ayuda)
 
 ### /casino pause (leo)
-🧘 Hecho. No podrás jugar en el casino hasta <t:1797696521:F>. Ese día vuelve solo, sin hacer nada; antes no se puede quitar (es a propósito). Cuídate 💛
+🧘 Hecho. No podrás jugar en el casino hasta <t:1797698577:F>. Ese día vuelve solo, sin hacer nada; antes no se puede quitar (es a propósito). Cuídate 💛
 
 ### /clan create (leo)
 🛡️ ¡Has fundado **🛡️ prueba**! Los demás se unen con `/clan unirme`. Cada XP que ganéis suma puntos para el clan.
@@ -181,13 +181,13 @@ No estás en ningún clan. Únete con `/clan unirme` o funda uno con `/clan crea
 No estás en ningún clan. Únete con `/clan unirme` o funda uno con `/clan crear`.
 
 ### /clan ranking (leo)
-[🛡️ Clanes · esta semana] Todavía no hay clanes. ¡Funda el primero con `/clan crear`! (Menú)(❔)
+[🛡️ Clanes · esta semana] Todavía no hay clanes. ¡Funda el primero con `/clan crear`! (Menú)(Ayuda)
 
 ### /clan kick (leo)
 ❌ Solo el líder del clan puede echar a alguien. (¿Cómo funciona?)
 
 ### /community season (leo)
-[🏆 Temporada 1] Termina <t:1798761600:R>. Premios: 🥇 1000 🪙 · 🥈 500 🪙 · 🥉 250 🪙 Nadie ha ganado XP todavía: ¡escribe y entra en el ranking! Aún no tienes XP en esta temporada. (Menú)(❔)
+[🏆 Temporada 1] Termina <t:1798761600:R>. Premios: 🥇 1000 🪙 · 🥈 500 🪙 · 🥉 250 🪙 | Nadie ha ganado XP todavía: ¡escribe y entra en el ranking! | Aún no tienes XP en esta temporada. (Menú)(Ayuda)
 
 ### /community guardian view (leo)
 🥚 Todavía es un huevo. Entre todos elegís **qué animal será y su nombre**: pulsa **🗳️ Ir a votar**. (Ir a votar)
@@ -202,7 +202,7 @@ No estás en ningún clan. Únete con `/clan unirme` o funda uno con `/clan crea
 ❌ Todavía no hay guardiana (o sigue en el huevo). (¿Cómo funciona?)
 
 ### /community guardian carers (leo)
-🏅 **Cuidadores de este mes** Nadie la ha cuidado todavía este mes. ¡Sé el primero! -# El primero a final de mes es el «Cuidador del mes».
+🏅 **Cuidadores de este mes** | Nadie la ha cuidado todavía este mes. ¡Sé el primero! | -# El primero a final de mes es el «Cuidador del mes».
 
 ### /community guardian train (leo)
 ❌ Todavía no hay guardiana del servidor (o sigue en el huevo). (¿Cómo funciona?)
@@ -223,28 +223,28 @@ Todavía no hay guardiana (o sigue en el huevo).
 ❌ Todavía no hay guardiana (o sigue en el huevo). (¿Cómo funciona?)
 
 ### /community league view (leo)
-[🏆 Liga Sokyo · este mes] Todavía nadie tiene puntos este mes. ¡Sed los primeros! {📍 Vuestro servidor: Aún sin puntos este mes · 🥉 Bronce Faltan 200 para 🥈 Plata} {❓ Cómo gana puntos vuestro servidor: 🗳️ Cada voto por Sokyo con /votar: **+10** 🚀 Impulsar con oro (/comunidad liga impulsar): **+1 por cada 20 de oro** ⚔️ Combate diario de la guardiana del servidor: **+30** si gana, **+10** si pierde 📝 *Ejemplo de un mes:* 10 votos (100) + 400 de oro impulsado (20) + 20 combates ganados (600) = **720 puntos**} (Menú)(❔)
+[🏆 Liga Sokyo · este mes] Todavía nadie tiene puntos este mes. ¡Sed los primeros! ▸ 📍 Vuestro servidor: Aún sin puntos este mes · 🥉 Bronce | Faltan 200 para 🥈 Plata ▸ ❓ Cómo gana puntos vuestro servidor: 🗳️ Cada voto por Sokyo con /votar: **+10** | 🚀 Impulsar con oro (/comunidad liga impulsar): **+1 por cada 20 de oro** | ⚔️ Combate diario de la guardiana del servidor: **+30** si gana, **+10** si pierde | 📝 *Ejemplo de un mes:* 10 votos (100) + 400 de oro impulsado (20) + 20 combates ganados (600) = **720 puntos** (Menú)(Ayuda)
 
 ### /community league boost (leo)
-🚀 <@600000000000000003> ha impulsado el servidor con 🪙 20: **+1** puntos de Liga (ya sois **1**).
+❌ No tienes 🪙 20. | 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger). (¿Cómo funciona?)
 
 ### /community prank nickname (leo)
-❌ No tienes suficiente oro: cuesta 🪙 300. 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger).
+❌ No tienes suficiente oro: cuesta 🪙 300. | 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger).
 
 ### /community prank clown (leo)
 ❌ El equipo del servidor ha apagado esa broma. Aquí puedes usar: 🏷️ Cambiarle el apodo, 💩 Reacción a todo lo que escriba, 🦜 Loro burlón. Mira precios con `/comunidad broma precios`.
 
 ### /community prank reaction (leo)
-❌ No tienes suficiente oro: cuesta 🪙 250. 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger).
+❌ No tienes suficiente oro: cuesta 🪙 250. | 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger).
 
 ### /community prank parrot (leo)
-❌ No tienes suficiente oro: cuesta 🪙 400. 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger).
+❌ No tienes suficiente oro: cuesta 🪙 400. | 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger).
 
 ### /community prank shield (leo)
-❌ No tienes suficiente oro: cuesta 🪙 400. 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger). (¿Cómo funciona?)
+❌ No tienes suficiente oro: cuesta 🪙 400. | 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger). (¿Cómo funciona?)
 
 ### /community prank prices (leo)
-🃏 **Bromas** (duran 60 min) 🏷️ **Cambiarle el apodo** · 🪙 300 💩 **Reacción a todo lo que escriba** · 🪙 250 🦜 **Loro burlón** · 🪙 400 🛡️ **Escudo 12 h** · 🪙 400
+🃏 **Bromas** (duran 60 min) | 🏷️ **Cambiarle el apodo** · 🪙 300 | 💩 **Reacción a todo lo que escriba** · 🪙 250 | 🦜 **Loro burlón** · 🪙 400 | 🛡️ **Escudo 12 h** · 🪙 400
 
 ### /community prank optout (leo)
 👋 Ya no juegas a las bromas: nadie podrá gastártelas (ni tú a los demás). Ojo: las bromas que tú gastaste antes de salir aún te las pueden devolver mientras duren. Para volver: `/comunidad broma volver`.
@@ -256,50 +256,50 @@ Todavía no hay guardiana (o sigue en el huevo).
 ✍️ Escribe un poco más (al menos 10 letras).
 
 ### /diario (leo)
-[🪙 ¡Recompensa diaria reclamada!] 🎄 **Navidad:** +🪙 38 🎁 **¡Bienvenido! Te regalo un cofre** para tu primera mascota. Ábrelo con el botón de abajo o en `/jugar pase`. (Abrir mi cofre gratis)(Votar: +oro y cofre gratis)(Mi cuenta) (Mi menú)
+[🪙 ¡Recompensa diaria reclamada!] 🎄 **Navidad:** +🪙 38 | 🎁 **¡Bienvenido! Te regalo un cofre** para tu primera mascota. Ábrelo con el botón de abajo o en `/jugar pase`. (Abrir mi cofre gratis)(Votar: +oro y cofre gratis)(Mi cuenta) (Mi menú)
 
 ### /filtro (leo)
 ⏹️ No hay nada sonando. Empieza con `/play` y el nombre de una canción; luego vuelve aquí para ponerle un filtro.
 
 ### /games pass (leo)
-[🎟️ Pase del mes · diciembre] 🎟️ **El pase:** jugando ganas XP; cada 100 XP subes un nivel y ganas oro, y cada 5 niveles un regalo (sobres o cofres). Te faltan **82 XP** para el nivel 1 (🪙 55). ⏳ Este pase termina <t:1798761600:R> y empieza otro. (Abrir cofre básico (1)) (Logros)(Granja)(🔄)(❔) (Menú)(❔)
+[🎟️ Pase del mes · diciembre] 🎟️ **El pase:** todo lo que haces en el bot suma **puntos (XP)**. Cada 100 puntos subes un nivel y ganas oro; cada 5 niveles, un regalo (un sobre o un cofre). | 👉 Te faltan **82 puntos** para el **nivel 1**, que te regala **🪙 55**. | ⏳ Este pase termina <t:1798761600:R> y empieza otro. (Abrir cofre básico (1)) (Logros)(Granja)(Actualizar)(Cómo ganar puntos) (Menú)(Ayuda)
 
 ### /games profile (leo)
-[🪪 Perfil de leo] -# 🎟️ Nivel del pase: sube jugando (`/jugar pase`) · ELO: tus puntos de rango en combates · 🗼 Torre: pisos subidos este mes · 🔥 Racha: días seguidos cobrando `/diario` (Mascota)(Combate) (Menú)(❔)
+[🪪 Perfil de leo] **Qué es cada número:** | -# 🎟️ **Nivel del pase:** sube jugando (`/jugar pase`). | -# 🏅 **Puntos de rango:** tu nota en los retos contra otras personas (empiezas con 1000). | -# 🗼 **Torre:** pisos subidos este mes. | -# 🔥 **Racha:** días seguidos cobrando `/diario`. (Mascota)(Combate) (Menú)(Ayuda)
 
 ### /games chest open (leo)
-[📦 Cofre básico] 🎁 Era un cofre gratis: no te ha costado oro. ||🦜 Loro parlanchín · 🟣 Épica · 🆕 ¡nueva!|| ← 👆 toca para ver (Abrir otro (🪙 500))(Llevar conmigo)(Cuidarla)(Granja)(×10 (🪙 4500)) (Menú)(❔)
+[📦 Cofre básico] 🎁 Era un cofre gratis: no te ha costado oro. | ||🤖 Pixel, el robot ayudante · ⚪ Común · 🆕 ¡nueva!|| ← 👆 toca para ver (Abrir otro (🪙 500))(Llevar conmigo)(Cuidarla)(Granja)(×10 (🪙 4500)) (Menú)(Ayuda)
 ---
-🏅 **Logro: 🥚 Primera mascota** · +🪙 100 🎉 **¡Tu primera mascota!** Ahora, 3 cosas: **1.** 🐾 **Cuídala** (botón «Cuidarla»): dale de comer y juega con ella cada día para que suba de nivel. **2.** 🧺 **Granja**: produce oro sola mientras no estás. Pasa a recogerlo. **3.** 📋 Todo lo de tus mascotas está en `/mascotas menu`.
+🏅 **Logro: 🥚 Primera mascota** · +🪙 100 | 🎉 **¡Tu primera mascota!** Ahora, 3 cosas: | **1.** 🐾 **Cuídala** (botón «Cuidarla»): dale de comer y juega con ella cada día para que suba de nivel. | **2.** 🧺 **Granja**: produce oro sola mientras no estás. Pasa a recogerlo. | **3.** 📋 Todo lo de tus mascotas está en `/mascotas menu`.
 
 ### /games chest history (leo)
-[📜 Tus mejores tiradas] 📦 **1** cofres (🪙 500) · 🃏 **0** sobres · 🌈 0 divinas 🍀 Épica segura en 10 cofres · 🍀 Épica segura en 8 sobres 🟣 🦜 **Loro parlanchín** · <t:1797523729:R> (Menú)(❔)
+[📜 Tus mejores tiradas] 📦 **1** cofres (🪙 500) · 🃏 **0** sobres · 🌈 0 divinas | 🍀 Épica segura en 9 cofres · 🍀 Épica segura en 8 sobres | Aún no te ha salido nada épico. ¡Suerte! (Menú)(Ayuda)
 
 ### /games chest collection (leo)
-[🐾 Colección de leo] Va contigo: 🦜 **Loro parlanchín** ★ ✨ +7 % de XP · 🪙 +10 % en /diario · 🎰 hasta un 1 % de vuelta en el casino (si pierdes una apuesta, te devuelve esa parte) · 🃏 bromas −20 % · 🏆 +10 % en la Liga · 🧭 +20 % en expediciones 📦 1 cofres abiertos (✅ Llevar otra mascota conmigo…) (Menú)(❔)
+[🐾 Colección de leo] Va contigo: 🤖 **Pixel, el robot ayudante** ★ | ✨ +2 % de XP | 📦 1 cofres abiertos (✅ Llevar otra mascota conmigo…) (Menú)(Ayuda)
 
 ### /games chest odds (leo)
-[🎁 Cofres de mascotas] 📦 Abres un cofre → sale una mascota al azar (abajo, qué probabilidad tiene cada rareza). 🔁 ¿Repetida? Gana una ⭐ (hasta 5). 🛟 Como mucho cada 10 cofres sale una épica o mejor. {Qué puede salir: 📦 **Cofre básico** · 🪙 500 ⚪ 70 % · 🔵 22 % · 🟣 6.5 % · 🟡 1.3 % · 🔴 0.19 % · 🌈 0.01 % 💜 **Cofre épico** · 🪙 2000 ⚪ 35 % · 🔵 38 % · 🟣 20 % · 🟡 5.5 % · 🔴 1.45 % · 🌈 0.05 % 👑 **Cofre legendario** · 🪙 7500 🔵 35 % · 🟣 40 % · 🟡 19 % · 🔴 5.8 % · 🌈 0.2 %} (Ver todo) (Menú)(❔)
+[🎁 Cofres de mascotas] 📦 Abres un cofre → sale una mascota al azar (abajo, qué probabilidad tiene cada rareza). | 🔁 ¿Repetida? Gana una ⭐ (hasta 5). | 🛟 Como mucho cada 10 cofres sale una épica o mejor. ▸ Qué puede salir: 📦 **Cofre básico** · 🪙 500 | ⚪ 70 % · 🔵 22 % · 🟣 6.5 % · 🟡 1.3 % · 🔴 0.19 % · 🌈 0.01 % | 💜 **Cofre épico** · 🪙 2000 | ⚪ 35 % · 🔵 38 % · 🟣 20 % · 🟡 5.5 % · 🔴 1.45 % · 🌈 0.05 % | 👑 **Cofre legendario** · 🪙 7500 | 🔵 35 % · 🟣 40 % · 🟡 19 % · 🔴 5.8 % · 🌈 0.2 % (Ver todo) (Menú)(Ayuda)
 
 ### /games card daily (leo)
-[🎁 Tu carta gratis de hoy] ||⚪ Común · **Yuu Koito** — Bloom Into You 🆕|| ← 👆 toca para ver -# Vuelve mañana a por otra. Más cartas: sobres con oro (`/jugar carta abrir`), el pase, la torre y el jefe. (Abrir un sobre (🪙 300))(Mi álbum)(Cómo funcionan) (Menú)(❔)
+[🎁 Tu carta gratis de hoy] ||⚪ Común · **Nikaido** — Dorohedoro 🆕|| ← 👆 toca para ver | -# Vuelve mañana a por otra. Más cartas: sobres con oro (`/jugar carta abrir`), el pase, la torre y el jefe. (Abrir un sobre (🪙 300))(Mi álbum)(Cómo funcionan) (Menú)(Ayuda)
 
 ### /games card guide (leo)
-[📖 Cartas de anime: cómo funcionan] **1️⃣ Qué son.** Son **643 personajes** de anime para coleccionar. No es un juego aparte: cada carta sirve para dos cosas: **✨ ayudar a tu mascota** (la usas sobre ella) y **⚔️ pegar en los combates** (si la llevas en tu mazo). Más ★, más fuerte en las dos. **2️⃣ Cómo se consiguen.** **🎁 Gratis cada día:** `/jugar carta diaria` · **🃏 Sobres:** `/jugar carta abrir` (3 cartas; como mucho cada 8 sobres sale una épica o mejor). (Anterior)(Siguiente) (Abrir un sobre (🪙 300))(Mi álbum) (Menú)(❔)
+[📖 Cartas de anime: cómo funcionan] **1️⃣ Qué son.** Son **643 personajes** de anime para coleccionar. No es un juego aparte: cada carta sirve para dos cosas: **✨ ayudar a tu mascota** (la usas sobre ella) y **⚔️ pegar en los combates** (si la llevas en tu mazo). Más ★, más fuerte en las dos. | **2️⃣ Cómo se consiguen.** **🎁 Gratis cada día:** `/jugar carta diaria` · **🃏 Sobres:** `/jugar carta abrir` (3 cartas; como mucho cada 8 sobres sale una épica o mejor). (Anterior)(Siguiente) (Abrir un sobre (🪙 300))(Mi álbum) (Menú)(Ayuda)
 
 ### /games card open (leo)
-[🃏 Sobre normal] ||Natsu Dragneel 🆕 · Julius Novachrono 🆕 · 🌈 Ymir 🆕|| ← 👆 toca para ver 🔥 Serie de la semana: **Tokyo Ghoul** (sus cartas salen ×3) (Abrir otro (🪙 300))(Mi álbum) (Menú)(❔)
+…
 ---
-🌈 **¡Ymir te ha salido HOLOGRÁFICA!** Brilla y pega un 5 % más en combate.
+❌ No tienes 🪙 300 para el sobre normal. | 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger). (¿Cómo funciona?)
 
 ### /games card album (leo)
-[🃏 Álbum de leo] **4** de 643 cartas · 1 sobres abiertos ⚪ Común 3 · 🔵 Rara 1 {📚 Casi completas (premio y +25 % de fuerza al acabarlas): ▰▰▱▱▱▱▱▱ **Fairy Tail** 1/4 ▰▱▱▱▱▱▱▱ **Black Clover** 1/7 ▰▱▱▱▱▱▱▱ **Attack on Titan** 1/12} (🔍 Ver una carta…) (Abrir un sobre (🪙 300))(Cómo funcionan) (Menú)(❔)
+[🃏 Álbum de leo] **1** de 643 cartas · 0 sobres abiertos | ⚪ Común 1 | -# Rareza, de menos a más: ⚪ común · 🔵 rara · 🟣 épica · 🟡 legendaria · 🔴 mítica · 🌈 divina · ★ = estrellas (más ★, carta más fuerte; suben con las repetidas) | 💡 🃏 **Cartas** = cromos de anime. Se coleccionan y hacen más fuerte a tu mascota en los combates. *(todas en 📖 Glosario)* ▸ 📚 Casi completas (premio y +25 % de fuerza al acabarlas): ▰▰▱▱▱▱▱▱ **Dorohedoro** 1/4 (🔍 Ver una carta…) (Abrir un sobre (🪙 300))(Cómo funcionan) (Menú)(Ayuda)
 
 ### /games card see (leo)
 No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.
 
 ### /games card use (leo)
-[🦜 Loro parlanchín] ⚠️ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`. 🎾 **Juguetón** · Jugar le da un 50 % más de cariño 🍽️ Le encanta: ❔ · No le gusta: ❔ *(pruébalo en «Más cosas que hacer»)* -# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo. 🌟 **Habilidad exclusiva:** Repetir y repetir: bromas un 10 % más baratas {💎 Te da en este servidor: ✨ +7.7 % de XP al hablar 🪙 +11 % de oro en /diario 🎰 Te vuelve hasta un 1.1 % de lo que pierdes en el casino (solo en los juegos para ti) 🃏 Bromas un 22 % más baratas 🏆 +11 % de puntos al impulsar la Liga 🧭 +22 % de oro en expediciones} (Dar de comer)(Jugar)(Mimar)(Hablar)(¡Poder!) (🧭 Mandarlo de expedición…) (🎀 Más cosas que hacer: comidas, minijuegos…) (Va contigo)(Armario)(Actualizar)(Granja)(Cartas (4)) (Menú)(❔)
+[🤖 Pixel, el robot ayudante] ⚠️ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`. | 😴 **Dormilón** · Recupera energía un 30 % más rápido | 🍽️ Le encanta: ❔ · No le gusta: ❔ *(pruébalo en «Más cosas que hacer»)* | -# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo. | 🌟 **Habilidad exclusiva:** Overclock: puedes usar 1 carta más al día | 💡 🤗 **Mimos** = acariciar a tu mascota. Le sube la alegría y el cariño; se puede cada pocos minutos. *(todas en 📖 Glosario)* ▸ 💎 Te da en este servidor: ✨ +2.2 % de XP al hablar (Dar de comer)(Jugar)(Mimar)(Hablar)(¡Poder!) (🧭 Mandarlo de expedición…) (🎀 Más cosas que hacer: comidas, minijuegos…) (Va contigo)(Armario)(Actualizar)(Granja)(Cartas (1)) (Menú)(Ayuda)
 
 ### /games card show (leo)
 No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.
@@ -319,16 +319,16 @@ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o
 ❌ No tienes esa carta. (¿Cómo funciona?)
 
 ### /games card odds (leo)
-[🃏 Sobres de cartas de anime] Cada sobre trae **3 cartas**. Las cartas se usan sobre tu mascota para potenciarla (hasta 3 al día; cada una se recarga en 20 h) o como técnicas en los combates (/jugar combate mazo). Las repetidas suben estrellas y la carta es más fuerte. Como mucho cada 8 sobres sale una épica o mejor: si llevas 7 sin ninguna, el siguiente la trae segura. {📅 Esta semana: 🔥 Serie de la semana: **Tokyo Ghoul** (sus cartas salen ×3)} {🃏 Sobre normal · 🪙 300: ⚪ Común 72 % · 🔵 Rara 22 % · 🟣 Épica 5 % · 🟡 Legendaria 0.9 % · 🔴 Mítica 0.1 %} {✨ Sobre brillante · 🪙 1200: ⚪ Común 40 % · 🔵 Rara 38 % · 🟣 Épica 17 % · 🟡 Legendaria 4.2 % · 🔴 Mítica 0.78 % · 🌈 DIVINA 0.02 % La última carta, épica o mejor.} {🌟 Sobre legendario · 🪙 4000: 🔵 Rara 40 % · 🟣 Épica 40 % · 🟡 Legendaria 16 % · 🔴 Mítica 3.9 % · 🌈 DIVINA 0.1 % La última carta, legendaria o mejor.} (Abrir un sobre (🪙 300))(Mi álbum)(Cómo funcionan) (Menú)(❔)
+[🃏 Sobres de cartas de anime] Cada sobre trae **3 cartas**. Las cartas se usan sobre tu mascota para potenciarla (hasta 3 al día; cada una se recarga en 20 h) o como técnicas en los combates (/jugar combate mazo). Las repetidas suben estrellas y la carta es más fuerte. Como mucho cada 8 sobres sale una épica o mejor: si llevas 7 sin ninguna, el siguiente la trae segura. ▸ 📅 Esta semana: 🔥 Serie de la semana: **Tokyo Ghoul**. Hasta el lunes, sus cartas salen el triple de a menudo en los sobres. ▸ 🃏 Sobre normal · 🪙 300: ⚪ Común 72 % · 🔵 Rara 22 % · 🟣 Épica 5 % · 🟡 Legendaria 0.9 % · 🔴 Mítica 0.1 % ▸ ✨ Sobre brillante · 🪙 1200: ⚪ Común 40 % · 🔵 Rara 38 % · 🟣 Épica 17 % · 🟡 Legendaria 4.2 % · 🔴 Mítica 0.78 % · 🌈 DIVINA 0.02 % | La última carta, épica o mejor. ▸ 🌟 Sobre legendario · 🪙 4000: 🔵 Rara 40 % · 🟣 Épica 40 % · 🟡 Legendaria 16 % · 🔴 Mítica 3.9 % · 🌈 DIVINA 0.1 % | La última carta, legendaria o mejor. (Abrir un sobre (🪙 300))(Mi álbum)(Cómo funcionan) (Menú)(Ayuda)
 
 ### /games market browse (leo)
-[🏪 Mercado de cartas] No hay nada a la venta todavía. **Para vender una carta tuya:** escribe `/jugar mercado vender`, elige la carta de la lista y ponle precio. Cuando alguien la compre, el oro te llega solo. (Menú)(❔)
+[🏪 Mercado de cartas] No hay nada a la venta todavía. | **Para vender una carta tuya:** escribe `/jugar mercado vender`, elige la carta de la lista y ponle precio. Cuando alguien la compre, el oro te llega solo. (Menú)(Ayuda)
 
 ### /games market sell (leo)
 ❌ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`. (¿Cómo funciona?)
 
 ### /games market mine (leo)
-[🏷️ Tus cartas a la venta] No tienes nada a la venta. (Menú)(❔)
+[🏷️ Tus cartas a la venta] No tienes nada a la venta. | (Menú)(Ayuda)
 
 ### /games fight challenge (leo)
 …
@@ -336,25 +336,25 @@ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o
 ❌ 🥚 prueba aún no tiene mascotas. (¿Cómo funciona?)
 
 ### /games fight tower (leo)
-🗼 Piso 1 · intento 1/5 de hoy *La torre: subes un piso por cada victoria con tu mascota y tu mazo; 5 intentos al día y se reinicia cada mes.* El combate está en este canal: pulsa «⚔️ Ir al combate» y elige tu jugada. Si quieres dejarlo, «🏳️ Rendirse». (Ir al combate)
+🗼 Piso 1 · intento 1/5 de hoy | *La torre: subes un piso por cada victoria con tu mascota y tu mazo; 5 intentos al día y se reinicia cada mes.* | El combate está en este canal: pulsa «⚔️ Ir al combate» y elige tu jugada. Si quieres dejarlo, «🏳️ Rendirse». | 💡 🗼 **Torre y pisos** = cada «piso» es un combate. Si ganas, subes al siguiente, más difícil y con más premio. Vuelve a empezar cada mes. *(todas en 📖 Glosario)* (Ir al combate)
 
 ### /games fight practice (leo)
 ❌ Ya estás en un combate. Termínalo («⚔️ Ir al combate») o abandónalo («🏳️ Abandonar»). (Ir al combate)(Abandonar) (¿Cómo funciona?)
 
 ### /games fight boss (leo)
-[🐉 Kraken del Abismo 💧] Todo el servidor contra él: **3 ataques al día** cada uno con tu mascota y tu mazo. Si cae antes de <t:1797811200:R>, premios para todos los que le hayan pegado (y más para los que más). 💡 Le hacen más daño las mascotas de tipo: 🌿 Planta, ⚡ Rayo. (¡Atacar!) (Menú)(❔)
+[🐉 Kraken del Abismo 💧] Todo el servidor contra él: **3 ataques al día** cada uno con tu mascota y tu mazo. Si cae antes de <t:1797811200:R>, premios para todos los que le hayan pegado (y más para los que más). | 💧 junto a su nombre = su **tipo: Agua**. Le hacen más daño las mascotas de tipo 🌿 Planta, ⚡ Rayo. (¡Atacar!) (Menú)(Ayuda)
 
 ### /games fight profile (leo)
-[📊 Combate · leo] 🥉 Bronce · 1000 puntos de rango 0 victorias · 0 derrotas · 🗼 Piso 0 👶 **Aún no has combatido.** Empieza con una **práctica**: sin riesgo y aprendes los botones. Luego sube la **torre** para ganar premios. (Practicar)(Subir la torre) (Menú)(❔)
+[📊 Combate · leo] 🥉 **Rango: Bronce** · **1000** puntos de rango | ⚔️ **0** victorias · **0** derrotas | 🗼 Piso 0 (los pisos que has subido este mes) | -# 🏅 Puntos de rango: tu nota contra otras personas. Empiezas con 1000; ganar un reto suma y perder resta. | 👶 **Aún no has combatido.** Empieza con una **práctica**: sin riesgo y aprendes los botones. Luego sube la **torre** para ganar premios. (Practicar)(Subir la torre) (Menú)(Ayuda)
 
 ### /games fight ranking (leo)
-[🏆 Clasificación de combate] Aún no ha combatido nadie. ¡Sé el primero con `/jugar combate retar`! (Menú)(❔)
+[🏆 Clasificación de combate] Aún no ha combatido nadie. ¡Sé el primero con `/jugar combate retar`! (Menú)(Ayuda)
 
 ### /games fight deck (leo)
-[🎴 Tu mazo de combate] Aún no tienes mazo. **Elige hasta 3 cartas en el desplegable de abajo** 👇 (Elige hasta 3 cartas para tu mazo) (Menú)(❔)
+[🎴 Tu mazo de combate] Aún no has elegido mazo, así que **en cada combate llevas tus cartas más fuertes**: **Nikaido**. | Si prefieres otras, **elige hasta 3 en el desplegable de abajo** 👇 (Elige hasta 3 cartas para tu mazo) (Menú)(Ayuda)
 
 ### /games fight help (leo)
-[⚔️ Cómo funcionan los combates] 👶 **¿Tu primer combate?** Empieza con una **práctica** (`/jugar combate practica`): peleas contra una criatura de tu nivel, sin arriesgar nada, y aprendes los botones. **Tu luchador es la mascota que llevas contigo** (`/mascotas ver`). Pelea mejor si es más rara, tiene más estrellas y más nivel de cariño, y si está feliz (con hambre pelea peor). ¡Cuídala! (Anterior)(Siguiente) (Menú)(❔)
+[⚔️ Cómo funcionan los combates] 👶 **¿Tu primer combate?** Empieza con una **práctica** (`/jugar combate practica`): peleas contra una criatura de tu nivel, sin arriesgar nada, y aprendes los botones. | **Tu luchador es la mascota que llevas contigo** (`/mascotas ver`). Pelea mejor si es más rara, tiene más estrellas y más nivel de cariño, y si está feliz (con hambre pelea peor). ¡Cuídala! (Anterior)(Siguiente) (Menú)(Ayuda)
 
 ### /grupo (leo)
 VENTANA 🎮 Busca gente para jugar contigo
@@ -363,43 +363,43 @@ VENTANA 🎮 Busca gente para jugar contigo
 ❌ Necesitas permiso de moderación.
 
 ### /expulsar (leo)
-❌ No tienes permiso para esta acción. 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
+❌ No tienes permiso para esta acción. | 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
 
 ### /nivel (leo)
-📈 **Nivel 0** · 0/100 XP para el siguiente · puesto #1 -# La XP se gana hablando en el servidor y en canales de voz. (Personalizar mi tarjeta) (Menú)(❔)
+📈 **Nivel 0** · 0/100 XP para el siguiente · puesto #1 | -# La XP se gana hablando en el servidor y en canales de voz. (Personalizar mi tarjeta) (Menú)(Ayuda)
 
 ### /letra (leo)
 🎵 Ahora no suena nada. Escribe el nombre de la canción en la opción **canción**.
 
 ### /menu (leo)
-[🏠 Hola, leo] 🔓 Nuevo para ti: 🎰 **El casino y los cofres.** Con tu oro puedes abrir un cofre y conseguir tu primera mascota. 🔓 Nuevo para ti: 🧺 **Tu granja y las expediciones.** Tus mascotas producen oro solas y traen tesoros de sus viajes. 🔓 Nuevo para ti: 🃏 **Las cartas y el mercado.** Sobres de cartas que dan poderes a tus mascotas. 🪙 **143** · 🔥 racha 1 · 🐾 1 mascota 🦜 **Loro parlanchín** (nivel 1) va contigo. 📅 **Hoy** · 3/5 ✅ 🪙 Oro diario · otra vez <t:1797595728:R> ✅ 🎁 Carta gratis · otra <t:1797552000:R> ✅ 🎰 Tirada gratis del casino · otra <t:1797595720:R> ⬜ 🐾 Cuidar a tu mascota (racha) ⬜ 🗳️ Votar (oro y cofre gratis) 💡 🪙 **Oro** = la moneda del bot. Se gana gratis (diario, tu mascota, juegos) y no se compra con dinero. *(todas en 📖 Glosario)* (Cuidar a Loro parlanchín)(Votar) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Ayuda) (Resumen diario por privado)(Glosario)
+[🏠 Hola, leo] 🔓 Nuevo para ti: 🎰 **El casino y los cofres.** Con tu oro puedes abrir un cofre y conseguir tu primera mascota. | 🔓 Nuevo para ti: 🧺 **Tu granja y las expediciones.** Tus mascotas producen oro solas y traen tesoros de sus viajes. | 🔓 Nuevo para ti: 🃏 **Las cartas y el mercado.** Sobres de cartas que dan poderes a tus mascotas. | 🪙 **263** · 🔥 racha 1 · 🐾 1 mascota | 🤖 **Pixel, el robot ayudante** (nivel 1) va contigo. | 📅 **Hoy** · 3/5 | ✅ 🪙 Oro diario · otra vez <t:1797597784:R> | ✅ 🎁 Carta gratis · otra <t:1797552000:R> | ✅ 🎰 Tirada gratis del casino · otra <t:1797597776:R> | ⬜ 🐾 Cuidar a tu mascota (racha) | ⬜ 🗳️ Votar (oro y cofre gratis; se abre la web top.gg) | 💡 🪙 **Oro** = la moneda del bot. Se gana gratis (diario, tu mascota, juegos) y no se compra con dinero. *(todas en 📖 Glosario)* (Cuidar a Pixel, el robot ayud)(Votar (abre otra web)) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Ayuda) (Resumen diario por privado)(Glosario)
 
 ### /sonando (leo)
 ⏹️ Ahora mismo no hay nada sonando. Empieza con `/play` y el nombre de una canción.
 
 ### /Open ticket about this (leo)
-✅ Ticket abierto: <#900000000000001506>. Cuéntale ahí al equipo del servidor (moderadores) lo que necesitas.
+✅ Ticket abierto: <#900000000000001505>. Cuéntale ahí al equipo del servidor (moderadores) lo que necesitas.
 
 ### /pausar (leo)
 🔇 Tienes que estar en un canal de voz para usar la música.
 
 ### /pets menu (leo)
-[🐾 Mis mascotas] 🦜 **Loro parlanchín** (nivel 1) va contigo · tienes **1** mascota. 💗 Hoy aún no la has cuidado: dale de comer o juega con ella para que suba de nivel. ✨ *Sigue cuidando y subiendo a tu mascota: se te irán abriendo sorpresas.* 💡 🐾 **Mascota** = tu compañero. Si la cuidas sube de nivel y te da más oro, también mientras no estás. *(todas en 📖 Glosario)* (Ver y cuidar)(Granja)(Expedición en grupo)(Más mascotas (cofre))(Practicar un combate) (Cartas (poderes)) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Menú)
+[🐾 Mis mascotas] 🤖 **Pixel, el robot ayudante** (nivel 1) va contigo · tienes **1** mascota. | 💗 Hoy aún no la has cuidado: dale de comer o juega con ella para que suba de nivel. | 🏡 **Casa de mascotas:** 🧺 Granja (tus mascotas ganan oro solas) · 🏠 Casa (muebles que dan más oro en la granja) · 🥚 Guardería (dos mascotas de nivel 10 te dan un huevo) · 🎀 Armario (ropa y accesorios para tus mascotas) | -# 🏠 La casa se abre con **3 mascotas distintas** (tienes 1). | -# 🥚 La guardería se abre con **2 mascotas en nivel 10** (tienes 0; la más alta va por el nivel 1). | 💡 🐾 **Mascota** = tu compañero. Si la cuidas sube de nivel y te da más oro, también mientras no estás. *(todas en 📖 Glosario)* (Ver y cuidar)(Expedición en grupo)(Más mascotas (cofre))(Practicar un combate)(Cartas (poderes)) (Granja)(Casa)(Guardería)(Armario) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Menú)
 
 ### /pets view (leo)
-[🦜 Loro parlanchín] 🎾 **Juguetón** · Jugar le da un 50 % más de cariño 🍽️ Le encanta: ❔ · No le gusta: ❔ *(pruébalo en «Más cosas que hacer»)* -# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo. 🌟 **Habilidad exclusiva:** Repetir y repetir: bromas un 10 % más baratas {💎 Te da en este servidor: ✨ +7.7 % de XP al hablar 🪙 +11 % de oro en /diario 🎰 Te vuelve hasta un 1.1 % de lo que pierdes en el casino (solo en los juegos para ti) 🃏 Bromas un 22 % más baratas 🏆 +11 % de puntos al impulsar la Liga 🧭 +22 % de oro en expediciones} (Dar de comer)(Jugar)(Mimar)(Hablar)(¡Poder!) (🧭 Mandarlo de expedición…) (🎀 Más cosas que hacer: comidas, minijuegos…) (Va contigo)(Armario)(Actualizar)(Granja)(Cartas (4)) (Menú)(❔)
+[🤖 Pixel, el robot ayudante] 😴 **Dormilón** · Recupera energía un 30 % más rápido | 🍽️ Le encanta: ❔ · No le gusta: ❔ *(pruébalo en «Más cosas que hacer»)* | -# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo. | 🌟 **Habilidad exclusiva:** Overclock: puedes usar 1 carta más al día | 💡 ✨ **Poder** = la habilidad especial de tu mascota (su botón rojo). Después de usarla hay que esperar: el botón dice cuánto falta («Poder listo en 20 h»). *(todas en 📖 Glosario)* ▸ 💎 Te da en este servidor: ✨ +2.2 % de XP al hablar (Dar de comer)(Jugar)(Mimar)(Hablar)(¡Poder!) (🧭 Mandarlo de expedición…) (🎀 Más cosas que hacer: comidas, minijuegos…) (Va contigo)(Armario)(Actualizar)(Granja)(Cartas (1)) (Menú)(Ayuda)
 
 ### /pets farm (leo)
-[🧺 Tu granja] 🧺 **La granja:** tus mascotas producen oro solas, aunque no estés. Pulsa **«Empezar a producir»** y vuelve cuando quieras a **«Recoger»**. (Empezar a producir)(Álbum)(Actualizar)(Ayuda) (Menú)(❔)
+[🧺 Tu granja] 🧺 **La granja:** tus mascotas producen oro solas, aunque no estés. Pulsa **«Empezar a producir»** y vuelve cuando quieras a **«Recoger»**. (Empezar a producir)(Álbum)(Actualizar)(Ayuda) (Menú)
 
 ### /pets house (leo)
-[🏠 Casa de leo] 🔒 **Tu casa aún está cerrada.** Se abre cuando tengas **3 mascotas distintas** (tienes 1). Consíguelas abriendo cofres con `/jugar cofre abrir`. Cuando se abra podrás comprar muebles: cada mueble hace la casa más **cómoda** y eso hace que tu **granja dé más oro**. (Menú)(❔)
+[🏠 Casa de leo] 🔒 **Tu casa aún está cerrada.** Se abre cuando tengas **3 mascotas distintas** (tienes 1). Consíguelas abriendo cofres con `/jugar cofre abrir`. | Cuando se abra podrás comprar muebles: cada mueble hace la casa más **cómoda** y eso hace que tu **granja dé más oro**. (Menú)(Ayuda)
 
 ### /pets nursery (leo)
-[🥚 Guardería] 🔒 **Aún no puedes usarla:** tienes **0 de 2** mascotas de nivel 10 (la más alta va por el nivel 1). 1️⃣ Sube **dos mascotas a nivel 10** cuidándolas cada día (`/mascotas ver`). 2️⃣ Elígelas en los desplegables de abajo y pulsa **💞 Criar** (cuesta oro). 3️⃣ El huevo se abre a las **12 h**: a veces sale una mascota más rara o ✨ brillante. Los padres descansan 3 días. (1.º padre…) (2.º padre…) (Menú)(❔)
+[🥚 Guardería] 🔒 **Aún no puedes usarla:** tienes **0 de 2** mascotas de nivel 10 (la más alta va por el nivel 1). | 💡 💞 **Criar** = juntar dos mascotas tuyas de nivel 10 en la guardería para que te den un huevo con una mascota nueva. *(todas en 📖 Glosario)* | 1️⃣ Sube **dos mascotas a nivel 10** cuidándolas cada día (`/mascotas ver`). | 2️⃣ Elígelas en los desplegables de abajo y pulsa **💞 Criar** (cuesta oro). | 3️⃣ El huevo se abre a las **12 h**: a veces sale una mascota más rara o ✨ brillante. Los padres descansan 3 días. (1.º padre…) (2.º padre…) (Menú)(Ayuda)
 
 ### /pets expedition (leo)
-[🧭 Expedición en grupo: 💎 Cueva de cristal] **¡Apúntate con tu mascota!** Salen <t:1797523882:R> (2 h fuera, gasta ⚡30). Cuantos más vayan, **más oro trae cada uno** (hasta ×2). Va la mascota que llevas contigo. Hacen falta 2 como mínimo. 🦜 **Loro parlanchín** · <@600000000000000003> (Apuntar a mi mascota)(Borrarme)(Salir ya) (Menú)(❔)
+[🧭 Expedición en grupo: 💎 Cueva de cristal] **¡Apúntate con tu mascota!** Salen <t:1797525928:R> (2 h fuera, gasta ⚡30). Cuantos más vayan, **más oro trae cada uno** (hasta ×2). | Va la mascota que llevas contigo. Hacen falta 2 como mínimo. | 🤖 **Pixel** · <@600000000000000003> (Apuntar a mi mascota)(Borrarme)(Salir ya) (Menú)(Ayuda)
 
 ### /ping (leo)
 🏓 Mi latencia actual es de **42 ms**.
@@ -408,7 +408,7 @@ VENTANA 🎮 Busca gente para jugar contigo
 🔇 Tienes que estar en un canal de voz para usar la música.
 
 ### /premium (leo)
-[⭐ Sokyo Pro] 🆓 Este servidor usa **Free**. -# 👥 Esto es para los administradores del servidor: tú no tienes que pagar nada y los juegos son iguales para todos. {🆓 Gratis para siempre: Tickets, moderación, bienvenidas, verificación y roles · niveles, música y panel web · **todos los juegos enteros**: mascotas, cartas, combates, casino, pase y tienda (3 productos).} {⭐ Con Pro (7 €/mes o 70 €/año): 🏷️ Sin «Powered by Sokyo» en los mensajes 🛡️ Seguridad al completo (anti-raid, verificación, antiestafas) 🛒 Tienda con 25 productos y 100 mascotas con vuestras fotos 🎵 Música 24/7 y filtros de sonido 📊 Estadísticas, parte diario y transcripciones de tickets ♾️ Paneles de roles, FAQs y anuncios sin límite ✨ Tarjetas de nivel animadas, temas premium y soporte prioritario} {🤝 Nuestra promesa: nada de pagar para ganar: Pro es **del servidor**, no de cada jugador. Nadie puede comprar oro, cofres, cartas ni ventajas: en los juegos todos juegan con las mismas reglas, se pague o no.} (Mi menú)(Comparar planes)
+[⭐ Sokyo Pro] 🆓 Este servidor usa **Free**. | -# 👥 Esto es para los administradores del servidor: tú no tienes que pagar nada y los juegos son iguales para todos. ▸ 🆓 Gratis para siempre: Tickets, moderación, bienvenidas, verificación y roles · niveles, música y panel web · **todos los juegos enteros**: mascotas, cartas, combates, casino, pase y tienda (3 productos). ▸ ⭐ Con Pro (7 €/mes o 70 €/año): 🏷️ Sin «Powered by Sokyo» en los mensajes | 🛡️ Seguridad al completo (anti-raid, verificación, antiestafas) | 🛒 Tienda con 25 productos y 100 mascotas con vuestras fotos | 🎵 Música 24/7 y filtros de sonido | 📊 Estadísticas, parte diario y transcripciones de tickets | ♾️ Paneles de roles, FAQs y anuncios sin límite | ✨ Tarjetas de nivel animadas, temas premium y soporte prioritario ▸ 🤝 Nuestra promesa: nada de pagar para ganar: Pro es **del servidor**, no de cada jugador. Nadie puede comprar oro, cofres, cartas ni ventajas: en los juegos todos juegan con las mismas reglas, se pague o no. (Mi menú)(Comparar planes)
 
 ### /cola (leo)
 📭 La cola está vacía y no hay nada sonando. Pon algo con `/play`.
@@ -417,7 +417,7 @@ VENTANA 🎮 Busca gente para jugar contigo
 Todavía no hay actividad registrada para el ranking.
 
 ### /referidos view (leo)
-[🤝 Recomienda Sokyo] **Gana 7 días de Pro gratis por cada servidor que traigas.** 1️⃣ Pasa tu código **`XWUTAU`** a alguien que tenga un servidor (con el botón de abajo puede añadir Sokyo). 2️⃣ Cuando lo añada, que escriba `/referidos canjear XWUTAU` en su servidor. 3️⃣ A los 7 días, si Sokyo sigue allí y tiene 10+ personas, ganas **7 días de Pro para el servidor que elijas** (el tuyo, por ejemplo). 📊 **Lo tuyo:** has traído 0 · ✅ premiados 0 (**0 días de Pro ganados**) · ⏳ esperando 0 ⚠️ Aún no has elegido a qué servidor van los días: escribe `/referidos destino` en el tuyo (si no, te damos 2000 de oro). -# Reglas: el dueño de ese servidor necesita una cuenta de 30+ días (y las personas también, los bots no cuentan). Como mucho 2 premios de Pro al mes; los demás dan 2000 de oro. 
+[🤝 Recomienda Sokyo] **Gana 7 días de Pro gratis por cada servidor que traigas.** | 1️⃣ Pasa tu código **`384ZPD`** a alguien que tenga un servidor (con el botón de abajo puede añadir Sokyo). | 2️⃣ Cuando lo añada, que escriba `/referidos canjear 384ZPD` en su servidor. | 3️⃣ A los 7 días, si Sokyo sigue allí y tiene 10+ personas, ganas **7 días de Pro para el servidor que elijas** (el tuyo, por ejemplo). | 📊 **Lo tuyo:** has traído 0 · ✅ premiados 0 (**0 días de Pro ganados**) · ⏳ esperando 0 | ⚠️ Aún no has elegido a qué servidor van los días: escribe `/referidos destino` en el tuyo (si no, te damos 2000 de oro). | -# Reglas: el dueño de ese servidor necesita una cuenta de 30+ días (y las personas también, los bots no cuentan). Como mucho 2 premios de Pro al mes; los demás dan 2000 de oro. 
 
 ### /referidos redeem (leo)
 ❌ Ese código no existe. Revisa que esté bien escrito.
@@ -429,19 +429,19 @@ Todavía no hay actividad registrada para el ranking.
 🔇 Tienes que estar en un canal de voz para usar la música.
 
 ### /ricos (leo)
-[🏆 Los más ricos de Nébula Gaming] 🥇 **dueno** — 🪙 200,000 🥈 **mod** — 🪙 200,000 🥉 **ana** — 🪙 198,708 `4.` **nora** — 🪙 363 `5.` **leo** — 🪙 143 (Menú)(❔)
+[🏆 Los más ricos de Nébula Gaming] 🥇 **dueno** — 🪙 200,000 | 🥈 **mod** — 🪙 200,000 | 🥉 **ana** — 🪙 198,042 | `4.` **nora** — 🪙 263 | `5.` **leo** — 🪙 263 (Menú)(Ayuda)
 
 ### /sancionar (leo)
 Todavía no hay tipos de sanción. Créalos en el panel (Moderación → Tipos de sanción).
 
 ### /tienda (leo)
-[🛒 Tienda de Nébula Gaming] 🌈 **Color dorado** — 🪙 500 <@&7000000000000000012> -# para siempre 👑 **VIP 7 días** — 🪙 800 <@&7000000000000000014> -# 7 días · quedan 5 (¿Qué quieres comprar?) (Menú)(❔)
+[🛒 Tienda de Nébula Gaming] 🌈 **Color dorado** — 🪙 500 | <@&7000000000000000012> | -# para siempre | 👑 **VIP 7 días** — 🪙 800 | <@&7000000000000000014> | -# 7 días · quedan 5 (¿Qué quieres comprar?) (Menú)(Ayuda)
 
 ### /saltar (leo)
 🔇 Tienes que estar en un canal de voz para usar la música.
 
 ### /empezar (leo)
-[🏠 Hola, leo] 🪙 **143** · 🔥 racha 1 · 🐾 1 mascota 🦜 **Loro parlanchín** (nivel 1) va contigo. 📅 **Hoy** · 3/5 ✅ 🪙 Oro diario · otra vez <t:1797595728:R> ✅ 🎁 Carta gratis · otra <t:1797552000:R> ✅ 🎰 Tirada gratis del casino · otra <t:1797595720:R> ⬜ 🐾 Cuidar a tu mascota (racha) ⬜ 🗳️ Votar (oro y cofre gratis) 💡 🔥 **Racha** = los días seguidos que coges tu oro diario. Cuanto más larga, más oro. *(todas en 📖 Glosario)* (Cuidar a Loro parlanchín)(Votar) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Ayuda) (Resumen diario por privado)(Glosario)
+[🏠 Hola, leo] 🪙 **263** · 🔥 racha 1 · 🐾 1 mascota | 🤖 **Pixel, el robot ayudante** (nivel 1) va contigo. | 📅 **Hoy** · 3/5 | ✅ 🪙 Oro diario · otra vez <t:1797597784:R> | ✅ 🎁 Carta gratis · otra <t:1797552000:R> | ✅ 🎰 Tirada gratis del casino · otra <t:1797597776:R> | ⬜ 🐾 Cuidar a tu mascota (racha) | ⬜ 🗳️ Votar (oro y cofre gratis; se abre la web top.gg) | 💡 🔥 **Racha** = los días seguidos que coges tu oro diario. Cuanto más larga, más oro. *(todas en 📖 Glosario)* (Cuidar a Pixel, el robot ayud)(Votar (abre otra web)) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Ayuda) (Resumen diario por privado)(Glosario)
 
 ### /parar (leo)
 🔇 Tienes que estar en un canal de voz para usar la música.
@@ -450,43 +450,43 @@ Todavía no hay tipos de sanción. Créalos en el panel (Moderación → Tipos d
 ⛔ Este comando es solo para los propietarios del bot.
 
 ### /aislar (leo)
-❌ No tienes permiso para esta acción. 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
+❌ No tienes permiso para esta acción. | 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
 
 ### /desbanear (leo)
 ❌ Necesitas el permiso Banear miembros.
 
 ### /usuario (leo)
-[📊 Historial de soporte: leo] {🎫 Total histórico: 1 ticket} {🟢 Abiertos ahora: 1} {🔒 Cerrados: 0} {🕒 Último ticket abierto: **Motivo:** Sobre un mensaje **Estado:** Abierto}
+[📊 Historial de soporte: leo] ▸ 🎫 Total histórico: 1 ticket ▸ 🟢 Abiertos ahora: 1 ▸ 🔒 Cerrados: 0 ▸ 🕒 Último ticket abierto: **Motivo:** Sobre un mensaje | **Estado:** Abierto
 
 ### /volumen (leo)
 ⏹️ No hay nada sonando. Empieza con `/play` y el nombre de una canción.
 
 ### /votar (leo)
-[🗳️ Vota por Sokyo] Tarda 10 segundos y lo ganas **en cada servidor donde juegas con Sokyo**: 🪙 **300 de oro** por voto (el doble el fin de semana) · se vota cada 12 h 📦 **Un cofre básico gratis** con tu primer voto de cada día 💜 **Un cofre épico** cada 7 días seguidos votando 🎟️ XP para tu pase de temporada ✅ ¡Ya puedes votar! -# ¿Quieres un aviso cada 12 h? Usa `/votar recordar:sí`. (Votar en top.gg) (Menú)(❔)
+[🗳️ Vota por Sokyo] Tarda 10 segundos y lo ganas **en cada servidor donde juegas con Sokyo**: | 🪙 **300 de oro** por voto (el doble el fin de semana) · se vota cada 12 h | 📦 **Un cofre básico gratis** con tu primer voto de cada día | 💜 **Un cofre épico** cada 7 días seguidos votando | 🎟️ XP para tu pase de temporada | ✅ ¡Ya puedes votar! | -# ¿Quieres un aviso cada 12 h? Usa `/votar recordar:sí`. (Votar en top.gg) (Menú)(Ayuda)
 
 ### /avisar (leo)
-❌ No tienes permiso para esta acción. 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
+❌ No tienes permiso para esta acción. | 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
 
 ### /ayuda (leo)
-[📖 ¿Qué puedo hacer?] 🏠 **Todo empieza en /menu** (botón verde «🏠 Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te enseña solo 4 botones, uno detrás de otro. 🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro. Elige una zona en el menú de abajo. {✨ Lo básico: Tu menú, la guía para empezar, tu cuenta, recordatorios, traducir y tus preferencias.} {🎮 Jugar: Casino · Cofres de mascotas · Cartas de anime · Combates · Pase y perfil · Oro y tienda del servidor} {🐾 Mis mascotas: Tus mascotas: cuídalas, mándalas de expedición, su granja, su casa y su guardería.} {🏘️ Comunidad: Guardiana del servidor · Liga Sokyo · Clanes · Bromas de oro · Temporadas · Niveles · Buscar grupo · Cumpleaños · Confesiones · Modo ausente} {🎵 Música: Pon música en un canal de voz.} {🚀 Crecimiento: Votos · Recomendar Sokyo · ⚪ apagado: Invitaciones} {🛡️ Moderación (equipo del servidor): Moderación · Tickets · Herramientas · ⚪ apagado: Reportes} (Elige una zona…) (Abrir mi menú)(Glosario)(Abrir mi cuenta)(Panel de control)(Guía en la web)
+[📖 ¿Qué puedo hacer?] 🏠 **Todo empieza en /menu** (botón verde «🏠 Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te enseña solo 4 botones, uno detrás de otro. | 🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro. | Elige una zona en el menú de abajo. ▸ ✨ Lo básico: Tu menú, la guía para empezar, tu cuenta, recordatorios, traducir y tus preferencias. ▸ 🎮 Jugar: Casino · Cofres de mascotas · Cartas de anime · Combates · Pase y perfil · Oro y tienda del servidor ▸ 🐾 Mis mascotas: Tus mascotas: cuídalas, mándalas de expedición, su granja, su casa y su guardería. ▸ 🏘️ Comunidad: Guardiana del servidor · Liga Sokyo · Clanes · Bromas de oro · Temporadas · Niveles · Buscar grupo · Cumpleaños · Confesiones · Modo ausente ▸ 🎵 Música: Pon música en un canal de voz. ▸ 🚀 Crecimiento: Votos · Recomendar Sokyo · ⚪ apagado: Invitaciones ▸ 🛡️ Moderación (equipo del servidor): Moderación · Tickets · Herramientas · ⚪ apagado: Reportes (Elige una zona…) (Abrir mi menú)(Glosario)(Abrir mi cuenta)(Panel de control)(Guía en la web)
 
 ### /Traducir (leo)
-😕 Ahora mismo no puedo traducir (el traductor gratuito ha llegado a su límite de hoy). Prueba más tarde.
+✅ Ese mensaje ya está en español.
 
 ### /cuenta (leo)
-[✨ Mi cuenta en la web] Pulsa el botón y entrarás **directamente en tu cuenta de la web de Sokyo**, sin contraseñas. 🏠 Tu resumen · 🎫 Tickets · 🛒 Tienda del servidor · 🎵 Música · 🎨 Tarjeta de nivel (Abrir mi cuenta)
+[✨ Mi cuenta en la web] Pulsa el botón y entrarás **directamente en tu cuenta de la web de Sokyo**, sin contraseñas. | 🏠 Tu resumen · 🎫 Tickets · 🛒 Tienda del servidor · 🎵 Música · 🎨 Tarjeta de nivel (Abrir mi cuenta)
 
 ### /invitar (leo)
-[➕ Añade Sokyo a tu servidor] 1. Pulsa **«Añadir a un servidor»**. 2. Elige el servidor (tienes que poder **gestionarlo**). 3. Acepta: en cuanto entre, te mando por privado un botón para **dejarlo listo en 1 minuto**. -# También desde el perfil del bot: botón **«Añadir app»**. (Añadir a un servidor)(Ver la web)
+[➕ Añade Sokyo a tu servidor] 1. Pulsa **«Añadir a un servidor»**. | 2. Elige el servidor (tienes que poder **gestionarlo**). | 3. Acepta: en cuanto entre, te mando por privado un botón para **dejarlo listo en 1 minuto**. | -# También desde el perfil del bot: botón **«Añadir app»**. (Añadir a un servidor)(Ver la web)
 
 ### /preferencias (leo)
-[⚙️ Tus preferencias] Valen en todos los servidores donde está Sokyo. Los cambios se guardan al momento. {🌐 Idioma: Automático (el de tu Discord)} {✉️ Mensajes privados: ✅ **Anuncios del bot** — Novedades del bot y avisos de los servidores. ✅ **Mis tickets** — Cuando el equipo del servidor responde o cierra tu ticket. ✅ **Subidas de nivel** — Cuando subes de nivel (si el servidor lo avisa por privado). ✅ **Sorteos** — Si ganas un sorteo.} (Elige tu idioma) (Anuncios del bot)(Mis tickets)(Subidas de nivel)(Sorteos)
+[⚙️ Tus preferencias] Valen en todos los servidores donde está Sokyo. Los cambios se guardan al momento. ▸ 🌐 Idioma: Automático (el de tu Discord) ▸ ✉️ Mensajes privados: ✅ **Anuncios del bot** — Novedades del bot y avisos de los servidores. | ✅ **Mis tickets** — Cuando el equipo del servidor responde o cierra tu ticket. | ✅ **Subidas de nivel** — Cuando subes de nivel (si el servidor lo avisa por privado). | ✅ **Sorteos** — Si ganas un sorteo. (Elige tu idioma) (Anuncios del bot)(Mis tickets)(Subidas de nivel)(Sorteos)
 
 ### /recordar (leo)
-⏰ Hecho: te lo recordaré <t:1797524366:R> (<t:1797524366:f>): «prueba». Míralos o bórralos con `/recordatorios`.
+⏰ Hecho: te lo recordaré <t:1797526412:R> (<t:1797526412:f>): «prueba». | Míralos o bórralos con `/recordatorios`.
 
 ### /recordatorios (leo)
-[⏰ Tus recordatorios] **1.** <t:1797524366:R> — prueba (1)
+[⏰ Tus recordatorios] **1.** <t:1797526412:R> — prueba (1)
 
 ### /panel-cuenta sin permisos (leo)
 ❌ Necesitas el permiso «Gestionar servidor».
@@ -510,13 +510,13 @@ Todavía no hay tipos de sanción. Créalos en el panel (Moderación → Tipos d
 ❌ Solo un administrador puede hacer el setup rápido.
 
 ### /rol create sin permisos (leo)
-❌ No tienes permiso para gestionar roles. 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
+❌ No tienes permiso para gestionar roles. | 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
 
 ### /rol assign sin permisos (leo)
-❌ No tienes permiso para gestionar roles. 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
+❌ No tienes permiso para gestionar roles. | 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
 
 ### /rol remove sin permisos (leo)
-❌ No tienes permiso para gestionar roles. 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
+❌ No tienes permiso para gestionar roles. | 💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.
 
 ### /setup sin permisos (leo)
 ❌ Necesitas el permiso de Administrador para ver la configuración.
@@ -542,70 +542,70 @@ Todavía no hay tipos de sanción. Créalos en el panel (Moderación → Tipos d
 ### /casino slots sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino roulette sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino blackjack sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino crash sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino mines sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino coinflip sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino higherlower sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino scratch sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino duel sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino race sin oro (leo)
-[🏇 ¡Carrera!] ⏱️ Apuestas hasta <t:1797523880:R> {💰 Apuestas (0) · 🪙 0: —} (×3.13)(×3.76)(×4.69)(×6.26)(×9.39) (Menú)(❔)
+[🏇 ¡Carrera!] ⏱️ Apuestas hasta <t:1797525934:R> ▸ 💰 Apuestas (0) · 🪙 0: — (×3.13)(×3.76)(×4.69)(×6.26)(×9.39) (Menú)(Ayuda)
 
 ### /casino plinko sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino wheel sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino dice sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino baccarat sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino bingo sin oro (leo)
 …
@@ -615,7 +615,7 @@ Todavía no hay tipos de sanción. Créalos en el panel (Moderación → Tipos d
 ### /casino poker sin oro (leo)
 …
 ---
-🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800115822:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
+🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:1800117867:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.
 
 ### /casino rocket sin oro (leo)
 🚀 Cohete del canal — la partida está en el hilo de abajo 👇 (Ir a la partida)
@@ -624,72 +624,72 @@ Todavía no hay tipos de sanción. Créalos en el panel (Moderación → Tipos d
 🎡 Ruleta en mesa — la partida está en el hilo de abajo 👇 (Ir a la partida)
 
 ### /casino lottery sin oro (leo)
-[🎟️ Lotería de la semana] 💰 **Bote: 🪙 0** · 0 boletos vendidos 🗓️ Sorteo <t:1797796800:F> (<t:1797796800:R>) 🥇 70 % · 🥈 20 % · 🥉 10 % (cada persona gana uno como mucho) 🎫 Tus boletos: **0** de 20 · cada uno cuesta 🪙 100 (1 boleto · 🪙 100)(5 boletos · 🪙 500)(10 boletos · 🪙 1000) (Menú)(❔)
+[🎟️ Lotería de la semana] 💰 **Bote: 🪙 0** · 0 boletos vendidos | 🗓️ Sorteo <t:1797796800:F> (<t:1797796800:R>) | 🥇 70 % · 🥈 20 % · 🥉 10 % (cada persona gana uno como mucho) | 🎫 Tus boletos: **0** de 20 · cada uno cuesta 🪙 100 (1 boleto · 🪙 100)(5 boletos · 🪙 500)(10 boletos · 🪙 1000) (Menú)(Ayuda)
 
 ### /casino stats sin oro (leo)
-[📈 Tus números en el casino] Últimas **1** partidas: **+🪙 200** · ganadas 100 % ❤️ Tu juego favorito: 🎰 Tragaperras (1) 🎰 Tragaperras · 1 · +🪙 200 
+[📈 Tus números en el casino] Últimas **1** partidas: **+🪙 0** · ganadas 0 % | ❤️ Tu juego favorito: 🎰 Tragaperras (1) | 🎰 Tragaperras · 1 · +🪙 0 
 
 ### /casino daily sin oro (leo)
 …
 ---
-❌ Ya has usado tu tirada gratis. Vuelve <t:1797595720:R>. (¿Cómo funciona?)
+❌ Ya has usado tu tirada gratis. Vuelve <t:1797597776:R>. (¿Cómo funciona?)
 
 ### /casino menu sin oro (leo)
-[🎰 Bienvenido al casino] Elige un juego en el desplegable de abajo: se abre **tu mesa** (solo la ves tú) y juegas **ahí mismo**, en ese mismo mensaje: otra vez, cambiar de apuesta o de juego, sin ir a ningún sitio ni llenar el canal. 👥 Las partidas con más gente (carrera, ruleta en mesa, cohete, bingo, póker) salen aquí para todos. 🎁 Cada día tienes **una tirada gratis**. Apuestas de 🪙 10 a 🪙 5000. {💎 Bote de la tragaperras: **🪙 1002**} {🏆 Los que más ganan: 🥇 <@600000000000000002> +🪙 810 🥈 <@600000000000000003> +🪙 200 🥉 <@600000000000000006> +🪙 100} {🔥 Premios gordos de la semana: 🎰 <@600000000000000002> 🪙 1400} {🎲 En este casino: 🎰 Tragaperras · 🎡 Ruleta · 🃏 Blackjack · 🚀 Crash · 💣 Minas · 🪙 Cara o cruz · ⚔️ Duelo · 🏇 Carrera · 🔼 Mayor o menor · 🎟️ Rasca y gana · 🔻 Plinko · 🛞 Rueda de la fortuna · 🎲 Dados · 🎴 Baccarat · 🎱 Bingo · ♠️ Póker · 🎁 Cofres} (🎲 Elige un juego…) (Tirada gratis)(Mi oro)(Ranking)(Cómo se juega)(¿Nuevo? Empieza aquí) (Menú)(❔)
+[🎰 Bienvenido al casino] Elige un juego en el desplegable de abajo: se abre **tu mesa** (solo la ves tú) y juegas **ahí mismo**, en ese mismo mensaje: otra vez, cambiar de apuesta o de juego, sin ir a ningún sitio ni llenar el canal. | 👥 Las partidas con más gente (carrera, ruleta en mesa, cohete, bingo, póker) salen aquí para todos. | 🎁 Cada día tienes **una tirada gratis**. Apuestas de 🪙 10 a 🪙 5000. ▸ 💎 Bote de la tragaperras: **🪙 1002** ▸ 🏆 Los que más ganan: 🥇 <@600000000000000002> +🪙 249 | 🥈 <@600000000000000003> +🪙 0 | 🥉 <@600000000000000006> +🪙 0 ▸ 🔥 Premios gordos de la semana: Esta semana todavía no ha caído ninguno. ▸ 🎲 En este casino: 🎰 Tragaperras · 🎡 Ruleta · 🃏 Blackjack · 🚀 Crash · 💣 Minas · 🪙 Cara o cruz · ⚔️ Duelo · 🏇 Carrera · 🔼 Mayor o menor · 🎟️ Rasca y gana · 🔻 Plinko · 🛞 Rueda de la fortuna · 🎲 Dados · 🎴 Baccarat · 🎱 Bingo · ♠️ Póker · 🎁 Cofres (🎲 Elige un juego…) (Tirada gratis)(Mi oro)(Ranking)(Cómo se juega)(¿Nuevo? Empieza aquí) (Menú)(Ayuda)
 
 ### /casino help sin oro (leo)
-[🎰 Guía del casino] Elige un juego en el menú: verás **cómo se juega**, **lo que paga** y un botón para **probarlo**. ¿Nuevo? Empieza por los marcados como **FÁCIL** ⭐. 👤 Los juegos solo para ti se juegan aquí mismo, en este mensaje (solo lo ves tú). 👥 Los de con más gente, en <#900000000000001002>. (🎮 Elige un juego para ver cómo se juega) (Tirada gratis)(Mi oro) (Menú)(❔)
+[🎰 Guía del casino] Elige un juego en el menú: verás **cómo se juega**, **lo que paga** y un botón para **probarlo**. | ¿Nuevo? Empieza por los marcados como **FÁCIL** ⭐. | 👤 Los juegos solo para ti se juegan aquí mismo, en este mensaje (solo lo ves tú). | 👥 Los de con más gente, en <#900000000000001002>. (🎮 Elige un juego para ver cómo se juega) (Tirada gratis)(Mi oro) (Menú)(Ayuda)
 
 ### /casino jackpot sin oro (leo)
-[🎰 Casino] {💎 Bote de la tragaperras: **🪙 1002**} {🏆 Los que más han ganado: 🥇 <@600000000000000002> +🪙 810 🥈 <@600000000000000003> +🪙 200 🥉 <@600000000000000006> +🪙 100} {📊 Tú: 1 jugadas · apostado 🪙 0 · cobrado 🪙 200 · mayor premio 🪙 200} (Menú)(❔)
+[🎰 Casino] ▸ 💎 Bote de la tragaperras: **🪙 1002** ▸ 🏆 Los que más han ganado: 🥇 <@600000000000000002> +🪙 249 | 🥈 <@600000000000000003> +🪙 0 | 🥉 <@600000000000000006> +🪙 0 ▸ 📊 Tú: 1 jugadas · apostado 🪙 0 · cobrado 🪙 0 · mayor premio 🪙 0 (Menú)(Ayuda)
 
 ### /casino pause sin oro (leo)
-🧘 Hecho. No podrás jugar en el casino hasta <t:1797696637:F>. Ese día vuelve solo, sin hacer nada; antes no se puede quitar (es a propósito). Cuídate 💛
+🧘 Hecho. No podrás jugar en el casino hasta <t:1797698690:F>. Ese día vuelve solo, sin hacer nada; antes no se puede quitar (es a propósito). Cuídate 💛
 
 ### /diario sin oro (leo)
 ⏳ Ya reclamaste tu recompensa hace poco. Vuelve en **19h 59m**.
 
 ### /games pass sin oro (leo)
-[🎟️ Pase del mes · diciembre] 🎟️ **El pase:** jugando ganas XP; cada 100 XP subes un nivel y ganas oro, y cada 5 niveles un regalo (sobres o cofres). Te faltan **62 XP** para el nivel 2 (🪙 60). ⏳ Este pase termina <t:1798761600:R> y empieza otro. (Logros)(Granja)(🔄)(❔) (Menú)(❔)
+[🎟️ Pase del mes · diciembre] 🎟️ **El pase:** todo lo que haces en el bot suma **puntos (XP)**. Cada 100 puntos subes un nivel y ganas oro; cada 5 niveles, un regalo (un sobre o un cofre). | 👉 Te faltan **62 puntos** para el **nivel 2**, que te regala **🪙 60**. | ⏳ Este pase termina <t:1798761600:R> y empieza otro. (Logros)(Granja)(Actualizar)(Cómo ganar puntos) (Menú)(Ayuda)
 
 ### /games profile sin oro (leo)
-[🪪 Perfil de leo] -# 🎟️ Nivel del pase: sube jugando (`/jugar pase`) · ELO: tus puntos de rango en combates · 🗼 Torre: pisos subidos este mes · 🔥 Racha: días seguidos cobrando `/diario` (Mascota)(Combate) (Menú)(❔)
+[🪪 Perfil de leo] **Qué es cada número:** | -# 🎟️ **Nivel del pase:** sube jugando (`/jugar pase`). | -# 🏅 **Puntos de rango:** tu nota en los retos contra otras personas (empiezas con 1000). | -# 🗼 **Torre:** pisos subidos este mes. | -# 🔥 **Racha:** días seguidos cobrando `/diario`. (Mascota)(Combate) (Menú)(Ayuda)
 
 ### /games chest open sin oro (leo)
 …
 ---
-❌ No tienes 🪙 500 para el cofre básico. 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger). (¿Cómo funciona?)
+❌ No tienes 🪙 500 para el cofre básico. | 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger). (¿Cómo funciona?)
 
 ### /games chest history sin oro (leo)
-[📜 Tus mejores tiradas] 📦 **1** cofres (🪙 500) · 🃏 **1** sobres · 🌈 0 divinas 🍀 Épica segura en 10 cofres · 🍀 Épica segura en 7 sobres 🟣 🦜 **Loro parlanchín** · <t:1797523729:R> (Menú)(❔)
+[📜 Tus mejores tiradas] 📦 **1** cofres (🪙 500) · 🃏 **1** sobres · 🌈 0 divinas | 🍀 Épica segura en 9 cofres · 🍀 Épica segura en 7 sobres | Aún no te ha salido nada épico. ¡Suerte! (Menú)(Ayuda)
 
 ### /games chest collection sin oro (leo)
-[🐾 Colección de leo] Va contigo: 🦜 **Loro parlanchín** ★ ✨ +7 % de XP · 🪙 +10 % en /diario · 🎰 hasta un 1 % de vuelta en el casino (si pierdes una apuesta, te devuelve esa parte) · 🃏 bromas −20 % · 🏆 +10 % en la Liga · 🧭 +20 % en expediciones 📦 1 cofres abiertos (✅ Llevar otra mascota conmigo…) (Menú)(❔)
+[🐾 Colección de leo] Va contigo: 🤖 **Pixel, el robot ayudante** ★ | ✨ +2 % de XP | 📦 1 cofres abiertos (✅ Llevar otra mascota conmigo…) (Menú)(Ayuda)
 
 ### /games chest odds sin oro (leo)
-[🎁 Cofres de mascotas] 📦 Abres un cofre → sale una mascota al azar (abajo, qué probabilidad tiene cada rareza). 🔁 ¿Repetida? Gana una ⭐ (hasta 5). 🛟 Como mucho cada 10 cofres sale una épica o mejor. {Qué puede salir: 📦 **Cofre básico** · 🪙 500 ⚪ 70 % · 🔵 22 % · 🟣 6.5 % · 🟡 1.3 % · 🔴 0.19 % · 🌈 0.01 % 💜 **Cofre épico** · 🪙 2000 ⚪ 35 % · 🔵 38 % · 🟣 20 % · 🟡 5.5 % · 🔴 1.45 % · 🌈 0.05 % 👑 **Cofre legendario** · 🪙 7500 🔵 35 % · 🟣 40 % · 🟡 19 % · 🔴 5.8 % · 🌈 0.2 %} (Ver todo) (Menú)(❔)
+[🎁 Cofres de mascotas] 📦 Abres un cofre → sale una mascota al azar (abajo, qué probabilidad tiene cada rareza). | 🔁 ¿Repetida? Gana una ⭐ (hasta 5). | 🛟 Como mucho cada 10 cofres sale una épica o mejor. ▸ Qué puede salir: 📦 **Cofre básico** · 🪙 500 | ⚪ 70 % · 🔵 22 % · 🟣 6.5 % · 🟡 1.3 % · 🔴 0.19 % · 🌈 0.01 % | 💜 **Cofre épico** · 🪙 2000 | ⚪ 35 % · 🔵 38 % · 🟣 20 % · 🟡 5.5 % · 🔴 1.45 % · 🌈 0.05 % | 👑 **Cofre legendario** · 🪙 7500 | 🔵 35 % · 🟣 40 % · 🟡 19 % · 🔴 5.8 % · 🌈 0.2 % (Ver todo) (Menú)(Ayuda)
 
 ### /games card daily sin oro (leo)
 …
 ---
-🎁 Ya has cogido tu carta gratis de hoy. La siguiente, en **7 h 50 min**.
+🎁 Ya has cogido tu carta gratis de hoy. La siguiente, en **7 h 16 min**.
 
 ### /games card guide sin oro (leo)
-[📖 Cartas de anime: cómo funcionan] **1️⃣ Qué son.** Son **643 personajes** de anime para coleccionar. No es un juego aparte: cada carta sirve para dos cosas: **✨ ayudar a tu mascota** (la usas sobre ella) y **⚔️ pegar en los combates** (si la llevas en tu mazo). Más ★, más fuerte en las dos. **2️⃣ Cómo se consiguen.** **🎁 Gratis cada día:** `/jugar carta diaria` · **🃏 Sobres:** `/jugar carta abrir` (3 cartas; como mucho cada 8 sobres sale una épica o mejor). (Anterior)(Siguiente) (Abrir un sobre (🪙 300))(Mi álbum) (Menú)(❔)
+[📖 Cartas de anime: cómo funcionan] **1️⃣ Qué son.** Son **643 personajes** de anime para coleccionar. No es un juego aparte: cada carta sirve para dos cosas: **✨ ayudar a tu mascota** (la usas sobre ella) y **⚔️ pegar en los combates** (si la llevas en tu mazo). Más ★, más fuerte en las dos. | **2️⃣ Cómo se consiguen.** **🎁 Gratis cada día:** `/jugar carta diaria` · **🃏 Sobres:** `/jugar carta abrir` (3 cartas; como mucho cada 8 sobres sale una épica o mejor). (Anterior)(Siguiente) (Abrir un sobre (🪙 300))(Mi álbum) (Menú)(Ayuda)
 
 ### /games card open sin oro (leo)
 …
 ---
-❌ No tienes 🪙 300 para el sobre normal. 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger). (¿Cómo funciona?)
+❌ No tienes 🪙 300 para el sobre normal. | 💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger). (¿Cómo funciona?)
 
 ### /games card album sin oro (leo)
-[🃏 Álbum de leo] **4** de 643 cartas · 1 sobres abiertos ⚪ Común 3 · 🔵 Rara 1 {📚 Casi completas (premio y +25 % de fuerza al acabarlas): ▰▰▱▱▱▱▱▱ **Fairy Tail** 1/4 ▰▱▱▱▱▱▱▱ **Black Clover** 1/7 ▰▱▱▱▱▱▱▱ **Attack on Titan** 1/12} (🔍 Ver una carta…) (Abrir un sobre (🪙 300))(Cómo funcionan) (Menú)(❔)
+[🃏 Álbum de leo] **4** de 643 cartas · 1 sobres abiertos | ⚪ Común 3 · 🔵 Rara 1 | -# Rareza, de menos a más: ⚪ común · 🔵 rara · 🟣 épica · 🟡 legendaria · 🔴 mítica · 🌈 divina · ★ = estrellas (más ★, carta más fuerte; suben con las repetidas) ▸ 📚 Casi completas (premio y +25 % de fuerza al acabarlas): ▰▰▰▰▱▱▱▱ **The Seven Deadly Sins** 1/2 | ▰▰▱▱▱▱▱▱ **Dorohedoro** 1/4 | ▰▱▱▱▱▱▱▱ **Kaguya-sama: Love is War** 1/6 (🔍 Ver una carta…) (Abrir un sobre (🪙 300))(Cómo funcionan) (Menú)(Ayuda)
 
 ### /games card see sin oro (leo)
 No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.
 
 ### /games card use sin oro (leo)
-[🦜 Texto de prueba] ⚠️ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`. 🎾 **Juguetón** · Jugar le da un 50 % más de cariño 🍽️ Le encanta: ❔ · No le gusta: ❔ *(pruébalo en «Más cosas que hacer»)* -# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo. 🌟 **Habilidad exclusiva:** Repetir y repetir: bromas un 10 % más baratas 💥 **Potenciada +12 %** por una carta hasta <t:1797526501:t> {💎 Te da en este servidor: ✨ +8.6 % de XP al hablar 🪙 +12.3 % de oro en /diario 🎰 Te vuelve hasta un 1.2 % de lo que pierdes en el casino (solo en los juegos para ti) 🃏 Bromas un 25 % más baratas 🏆 +12.3 % de puntos al impulsar la Liga 🧭 +24.6 % de oro en expediciones} (Dar de comer)(Jugar)(Mimar)(Hablar)(Poder en 19 h 59 min) (Va contigo)(Armario)(Actualizar)(Granja)(Cartas (4)) (Menú)(❔)
+[🤖 Texto de prueba] ⚠️ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`. | 😴 **Dormilón** · Recupera energía un 30 % más rápido | 🍽️ Le encanta: ❔ · No le gusta: ❔ *(pruébalo en «Más cosas que hacer»)* | -# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo. | 🌟 **Habilidad exclusiva:** Overclock: puedes usar 1 carta más al día ▸ 💎 Te da en este servidor: ✨ +2.2 % de XP al hablar (Dar de comer)(Jugar)(Mimar)(Hablar)(Poder listo en 19 h 59 min) (Va contigo)(Armario)(Actualizar)(Granja)(Cartas (4)) (Menú)(Ayuda)
 
 ### /games card show sin oro (leo)
 No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.
@@ -709,16 +709,16 @@ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o
 ❌ No tienes esa carta. (¿Cómo funciona?)
 
 ### /games card odds sin oro (leo)
-[🃏 Sobres de cartas de anime] Cada sobre trae **3 cartas**. Las cartas se usan sobre tu mascota para potenciarla (hasta 3 al día; cada una se recarga en 20 h) o como técnicas en los combates (/jugar combate mazo). Las repetidas suben estrellas y la carta es más fuerte. Como mucho cada 8 sobres sale una épica o mejor: si llevas 7 sin ninguna, el siguiente la trae segura. {📅 Esta semana: 🔥 Serie de la semana: **Tokyo Ghoul** (sus cartas salen ×3)} {🃏 Sobre normal · 🪙 300: ⚪ Común 72 % · 🔵 Rara 22 % · 🟣 Épica 5 % · 🟡 Legendaria 0.9 % · 🔴 Mítica 0.1 %} {✨ Sobre brillante · 🪙 1200: ⚪ Común 40 % · 🔵 Rara 38 % · 🟣 Épica 17 % · 🟡 Legendaria 4.2 % · 🔴 Mítica 0.78 % · 🌈 DIVINA 0.02 % La última carta, épica o mejor.} {🌟 Sobre legendario · 🪙 4000: 🔵 Rara 40 % · 🟣 Épica 40 % · 🟡 Legendaria 16 % · 🔴 Mítica 3.9 % · 🌈 DIVINA 0.1 % La última carta, legendaria o mejor.} (Abrir un sobre (🪙 300))(Mi álbum)(Cómo funcionan) (Menú)(❔)
+[🃏 Sobres de cartas de anime] Cada sobre trae **3 cartas**. Las cartas se usan sobre tu mascota para potenciarla (hasta 3 al día; cada una se recarga en 20 h) o como técnicas en los combates (/jugar combate mazo). Las repetidas suben estrellas y la carta es más fuerte. Como mucho cada 8 sobres sale una épica o mejor: si llevas 7 sin ninguna, el siguiente la trae segura. ▸ 📅 Esta semana: 🔥 Serie de la semana: **Tokyo Ghoul**. Hasta el lunes, sus cartas salen el triple de a menudo en los sobres. ▸ 🃏 Sobre normal · 🪙 300: ⚪ Común 72 % · 🔵 Rara 22 % · 🟣 Épica 5 % · 🟡 Legendaria 0.9 % · 🔴 Mítica 0.1 % ▸ ✨ Sobre brillante · 🪙 1200: ⚪ Común 40 % · 🔵 Rara 38 % · 🟣 Épica 17 % · 🟡 Legendaria 4.2 % · 🔴 Mítica 0.78 % · 🌈 DIVINA 0.02 % | La última carta, épica o mejor. ▸ 🌟 Sobre legendario · 🪙 4000: 🔵 Rara 40 % · 🟣 Épica 40 % · 🟡 Legendaria 16 % · 🔴 Mítica 3.9 % · 🌈 DIVINA 0.1 % | La última carta, legendaria o mejor. (Abrir un sobre (🪙 300))(Mi álbum)(Cómo funcionan) (Menú)(Ayuda)
 
 ### /games market browse sin oro (leo)
-[🏪 Mercado de cartas] No hay nada a la venta todavía. **Para vender una carta tuya:** escribe `/jugar mercado vender`, elige la carta de la lista y ponle precio. Cuando alguien la compre, el oro te llega solo. (Menú)(❔)
+[🏪 Mercado de cartas] No hay nada a la venta todavía. | **Para vender una carta tuya:** escribe `/jugar mercado vender`, elige la carta de la lista y ponle precio. Cuando alguien la compre, el oro te llega solo. (Menú)(Ayuda)
 
 ### /games market sell sin oro (leo)
 ❌ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`. (¿Cómo funciona?)
 
 ### /games market mine sin oro (leo)
-[🏷️ Tus cartas a la venta] No tienes nada a la venta. (Menú)(❔)
+[🏷️ Tus cartas a la venta] No tienes nada a la venta. | (Menú)(Ayuda)
 
 ### /games fight challenge sin oro (leo)
 …
@@ -726,40 +726,40 @@ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o
 ❌ 🥚 prueba aún no tiene mascotas. (¿Cómo funciona?)
 
 ### /games fight tower sin oro (leo)
-🗼 Piso 1 · intento 2/5 de hoy *La torre: subes un piso por cada victoria con tu mascota y tu mazo; 5 intentos al día y se reinicia cada mes.* El combate está en este canal: pulsa «⚔️ Ir al combate» y elige tu jugada. Si quieres dejarlo, «🏳️ Rendirse». (Ir al combate)
+🗼 Piso 1 · intento 2/5 de hoy | *La torre: subes un piso por cada victoria con tu mascota y tu mazo; 5 intentos al día y se reinicia cada mes.* | El combate está en este canal: pulsa «⚔️ Ir al combate» y elige tu jugada. Si quieres dejarlo, «🏳️ Rendirse». | 💡 🌿 **Tipo (🔥💧🌿⚡🪨✨🌙)** = el icono junto a una mascota o un jefe. Unos tipos ganan a otros (🔥 quema 🌿, 💧 apaga 🔥…) y pegan más fuerte. *(todas en 📖 Glosario)* (Ir al combate)
 
 ### /games fight practice sin oro (leo)
 ❌ Ya estás en un combate. Termínalo («⚔️ Ir al combate») o abandónalo («🏳️ Abandonar»). (Ir al combate)(Abandonar) (¿Cómo funciona?)
 
 ### /games fight boss sin oro (leo)
-[🐉 Kraken del Abismo 💧] Todo el servidor contra él: **3 ataques al día** cada uno con tu mascota y tu mazo. Si cae antes de <t:1797811200:R>, premios para todos los que le hayan pegado (y más para los que más). 💡 Le hacen más daño las mascotas de tipo: 🌿 Planta, ⚡ Rayo. (¡Atacar!) (Menú)(❔)
+[🐉 Kraken del Abismo 💧] Todo el servidor contra él: **3 ataques al día** cada uno con tu mascota y tu mazo. Si cae antes de <t:1797811200:R>, premios para todos los que le hayan pegado (y más para los que más). | 💧 junto a su nombre = su **tipo: Agua**. Le hacen más daño las mascotas de tipo 🌿 Planta, ⚡ Rayo. (¡Atacar!) (Menú)(Ayuda)
 
 ### /games fight profile sin oro (leo)
-[📊 Combate · leo] 🥉 Bronce · 1000 puntos de rango 0 victorias · 0 derrotas · 🗼 Piso 0 👶 **Aún no has combatido.** Empieza con una **práctica**: sin riesgo y aprendes los botones. Luego sube la **torre** para ganar premios. (Practicar)(Subir la torre) (Menú)(❔)
+[📊 Combate · leo] 🥉 **Rango: Bronce** · **1000** puntos de rango | ⚔️ **0** victorias · **0** derrotas | 🗼 Piso 0 (los pisos que has subido este mes) | -# 🏅 Puntos de rango: tu nota contra otras personas. Empiezas con 1000; ganar un reto suma y perder resta. | 👶 **Aún no has combatido.** Empieza con una **práctica**: sin riesgo y aprendes los botones. Luego sube la **torre** para ganar premios. (Practicar)(Subir la torre) (Menú)(Ayuda)
 
 ### /games fight ranking sin oro (leo)
-[🏆 Clasificación de combate] Aún no ha combatido nadie. ¡Sé el primero con `/jugar combate retar`! (Menú)(❔)
+[🏆 Clasificación de combate] Aún no ha combatido nadie. ¡Sé el primero con `/jugar combate retar`! (Menú)(Ayuda)
 
 ### /games fight deck sin oro (leo)
-[🎴 Tu mazo de combate] **1.** **Natsu Dragneel** (🔵 ★) ⚔️ Bola de fuego: golpe ×1,28 · quema 3 rondas (Elige hasta 3 cartas para tu mazo) (Menú)(❔)
+[🎴 Tu mazo de combate] **1.** **Nikaido** (⚪ ★) | ⚔️ Banquete: cura 12 % · +1 de energía (Elige hasta 3 cartas para tu mazo) (Menú)(Ayuda)
 
 ### /games fight help sin oro (leo)
-[⚔️ Cómo funcionan los combates] 👶 **¿Tu primer combate?** Empieza con una **práctica** (`/jugar combate practica`): peleas contra una criatura de tu nivel, sin arriesgar nada, y aprendes los botones. **Tu luchador es la mascota que llevas contigo** (`/mascotas ver`). Pelea mejor si es más rara, tiene más estrellas y más nivel de cariño, y si está feliz (con hambre pelea peor). ¡Cuídala! (Anterior)(Siguiente) (Menú)(❔)
+[⚔️ Cómo funcionan los combates] 👶 **¿Tu primer combate?** Empieza con una **práctica** (`/jugar combate practica`): peleas contra una criatura de tu nivel, sin arriesgar nada, y aprendes los botones. | **Tu luchador es la mascota que llevas contigo** (`/mascotas ver`). Pelea mejor si es más rara, tiene más estrellas y más nivel de cariño, y si está feliz (con hambre pelea peor). ¡Cuídala! (Anterior)(Siguiente) (Menú)(Ayuda)
 
 ### /pets menu sin oro (leo)
-[🐾 Mis mascotas] 🦜 **Texto de prueba** (nivel 2) va contigo · tienes **1** mascota. ✅ Hoy ya la has cuidado. 🧺 Granja: **🪙 0** para recoger. 🧭 1 de expedición ahora mismo. ✨ *Sigue cuidando y subiendo a tu mascota: se te irán abriendo sorpresas.* 💡 🧺 **Granja** = donde tus mascotas ganan oro solas. Solo tienes que pasar a recogerlo. *(todas en 📖 Glosario)* (Ver y cuidar)(Granja)(Expedición en grupo)(Más mascotas (cofre))(Practicar un combate) (Cartas (poderes)) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Menú)
+[🐾 Mis mascotas] 🤖 **Texto de prueba** (nivel 2) va contigo · tienes **1** mascota. | ✅ Hoy ya la has cuidado. | 🧺 Granja: **🪙 0** para recoger. | 🧭 1 de expedición ahora mismo. | 🏡 **Casa de mascotas:** 🧺 Granja (tus mascotas ganan oro solas) · 🏠 Casa (muebles que dan más oro en la granja) · 🥚 Guardería (dos mascotas de nivel 10 te dan un huevo) · 🎀 Armario (ropa y accesorios para tus mascotas) | -# 🏠 La casa se abre con **3 mascotas distintas** (tienes 1). | -# 🥚 La guardería se abre con **2 mascotas en nivel 10** (tienes 0; la más alta va por el nivel 2). | 💡 🐉 **Jefe de la semana** = un monstruo que todo el servidor ataca a la vez. Cada uno tiene 3 ataques al día; si cae, premio para todos. *(todas en 📖 Glosario)* (Ver y cuidar)(Expedición en grupo)(Más mascotas (cofre))(Practicar un combate)(Cartas (poderes)) (Granja)(Casa)(Guardería)(Armario) (Jugar)(Mis mascotas)(Comunidad)(Todo lo que hay)(Menú)
 
 ### /pets view sin oro (leo)
-[🦜 Texto de prueba] 🎾 **Juguetón** · Jugar le da un 50 % más de cariño 🍽️ Le encanta: ❔ · No le gusta: ❔ *(pruébalo en «Más cosas que hacer»)* -# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo. 🌟 **Habilidad exclusiva:** Repetir y repetir: bromas un 10 % más baratas 💥 **Potenciada +12 %** por una carta hasta <t:1797526501:t> {💎 Te da en este servidor: ✨ +8.6 % de XP al hablar 🪙 +12.3 % de oro en /diario 🎰 Te vuelve hasta un 1.2 % de lo que pierdes en el casino (solo en los juegos para ti) 🃏 Bromas un 25 % más baratas 🏆 +12.3 % de puntos al impulsar la Liga 🧭 +24.6 % de oro en expediciones} (Dar de comer)(Jugar)(Mimar)(Hablar)(Poder en 19 h 59 min) (Va contigo)(Armario)(Actualizar)(Granja)(Cartas (4)) (Menú)(❔)
+[🤖 Texto de prueba] 😴 **Dormilón** · Recupera energía un 30 % más rápido | 🍽️ Le encanta: ❔ · No le gusta: ❔ *(pruébalo en «Más cosas que hacer»)* | -# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo. | 🌟 **Habilidad exclusiva:** Overclock: puedes usar 1 carta más al día ▸ 💎 Te da en este servidor: ✨ +2.2 % de XP al hablar (Dar de comer)(Jugar)(Mimar)(Hablar)(Poder listo en 19 h 59 min) (Va contigo)(Armario)(Actualizar)(Granja)(Cartas (4)) (Menú)(Ayuda)
 
 ### /pets farm sin oro (leo)
-[🧺 Tu granja] 🧺 Tus mascotas producen **🪙 0/h** solas. Pulsa **«Recoger»** cuando quieras; el granero guarda 12 h. (Recoger)(Álbum)(Actualizar)(Ayuda) (Menú)(❔)
+[🧺 Tu granja] 🧺 Tus mascotas producen **🪙 0/h** solas. Pulsa **«Recoger»** cuando quieras; el granero guarda 12 h. (Recoger)(Álbum)(Actualizar)(Ayuda) (Menú)
 
 ### /pets house sin oro (leo)
-[🏠 Casa de leo] 🔒 **Tu casa aún está cerrada.** Se abre cuando tengas **3 mascotas distintas** (tienes 1). Consíguelas abriendo cofres con `/jugar cofre abrir`. Cuando se abra podrás comprar muebles: cada mueble hace la casa más **cómoda** y eso hace que tu **granja dé más oro**. (Menú)(❔)
+[🏠 Casa de leo] 🔒 **Tu casa aún está cerrada.** Se abre cuando tengas **3 mascotas distintas** (tienes 1). Consíguelas abriendo cofres con `/jugar cofre abrir`. | Cuando se abra podrás comprar muebles: cada mueble hace la casa más **cómoda** y eso hace que tu **granja dé más oro**. (Menú)(Ayuda)
 
 ### /pets nursery sin oro (leo)
-[🥚 Guardería] 🔒 **Aún no puedes usarla:** tienes **0 de 2** mascotas de nivel 10 (la más alta va por el nivel 2). 1️⃣ Sube **dos mascotas a nivel 10** cuidándolas cada día (`/mascotas ver`). 2️⃣ Elígelas en los desplegables de abajo y pulsa **💞 Criar** (cuesta oro). 3️⃣ El huevo se abre a las **12 h**: a veces sale una mascota más rara o ✨ brillante. Los padres descansan 3 días. {Si crías a estos dos: 🦜 + 🦜 → huevo 🟣 Épica (30 % de que sea mejor)} (Criar (🪙 2500)) (Menú)(❔)
+[🥚 Guardería] 🔒 **Aún no puedes usarla:** tienes **0 de 2** mascotas de nivel 10 (la más alta va por el nivel 2). | 1️⃣ Sube **dos mascotas a nivel 10** cuidándolas cada día (`/mascotas ver`). | 2️⃣ Elígelas en los desplegables de abajo y pulsa **💞 Criar** (cuesta oro). | 3️⃣ El huevo se abre a las **12 h**: a veces sale una mascota más rara o ✨ brillante. Los padres descansan 3 días. ▸ Si crías a estos dos: 🤖 + 🤖 → huevo ⚪ Común (30 % de que sea mejor) (Criar (🪙 400)) (Menú)(Ayuda)
 
 ### /pets expedition sin oro (leo)
 …
@@ -767,7 +767,7 @@ No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o
 ❌ Está de expedición. Vuelve cuando termine. (¿Cómo funciona?)
 
 ### /ricos sin oro (leo)
-[🏆 Los más ricos de Nébula Gaming] 🥇 **dueno** — 🪙 200,000 🥈 **mod** — 🪙 200,000 🥉 **ana** — 🪙 196,180 `4.` **eva** — 🪙 1,000 `5.` **nora** — 🪙 363 `6.` **leo** — 🪙 148 (Menú)(❔)
+[🏆 Los más ricos de Nébula Gaming] 🥇 **dueno** — 🪙 200,000 | 🥈 **mod** — 🪙 200,000 | 🥉 **ana** — 🪙 195,598 | `4.` **eva** — 🪙 1,000 | `5.` **nora** — 🪙 263 | `6.` **leo** — 🪙 2 (Menú)(Ayuda)
 
 ### /tienda sin oro (leo)
-[🛒 Tienda de Nébula Gaming] 🌈 **Color dorado** — 🪙 500 <@&7000000000000000012> -# para siempre 👑 **VIP 7 días** — 🪙 800 <@&7000000000000000014> -# 7 días · quedan 5 (¿Qué quieres comprar?) (Menú)(❔)
+[🛒 Tienda de Nébula Gaming] 🌈 **Color dorado** — 🪙 500 | <@&7000000000000000012> | -# para siempre | 👑 **VIP 7 días** — 🪙 800 | <@&7000000000000000014> | -# 7 días · quedan 5 (¿Qué quieres comprar?) (Menú)(Ayuda)

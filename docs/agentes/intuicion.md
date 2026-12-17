@@ -185,3 +185,30 @@ Reportes/Sugerencias/Encuestas (solo está Solicitudes). Diario de mascota vací
 - Sobre de cartas gratis con la 1.ª mascota: es un premio nuevo (equilibrio). No se da.
 - «Casa de mascotas» con pestañas (casa + guardería + armario): cambio de pantallas grande; queda para otra vuelta.
 - XP → «puntos» y ★ único en todo el bot: solo en el glosario y en lo tocado; el resto de pantallas sigue igual.
+
+## Vuelta 5 (las 4 funciones del juego en 7, 2.7.19)
+**Hecho (solo presentación y la elección por defecto del mazo; reglas, fórmulas, customId de siempre y BD igual):**
+- **Combates:** sin mazo elegido, `luchadorDe` lleva las 3 cartas más fuertes (`combateNucleo.mejorMazo`, misma fuerza que un
+  mazo a mano; no se guarda: quien elige el suyo lo conserva) y el combate dice «He elegido tu mejor mazo… cámbialo en 🃏 Mi
+  mazo». «Mi mazo» sin elegir dice qué cartas lleva. Perfil de combate con un dato por línea y qué son los puntos de rango
+  (solo cambian en retos). Tipos con nombre («🔥 Fuego gana a 🌿 Planta») en el combate y en el jefe («💧 = su tipo: Agua»).
+- **Pase y perfil:** «puntos (XP)», «te faltan N puntos para el nivel X, que te regala 🪙 Y»; botones «🔄 Actualizar» y
+  «⚡ Cómo ganar puntos»; `/perfil` con «Qué es cada número» en líneas y casilla «Puntos de rango». La fila de navegación
+  pone «❔ Ayuda» con texto y no lo repite si la pantalla ya trae su ❔.
+- **Cartas:** ★★★ en todas las pantallas (antes «★3» al abrir sobres/carta gratis); leyenda de rarezas en álbum y mercado;
+  holográfica en el mercado dicha con palabras (🌈 chocaba con la rareza divina); serie de la semana «sus cartas salen el
+  triple de a menudo hasta el lunes»; botón «Poder listo en N h».
+- **Casa de mascotas** (`utils/casaMascotas.js`): en `/mascotas menu`, fila 🧺 Granja · 🏠 Casa · 🥚 Guardería · 🎀 Armario
+  (`menu:casa:<pestaña>:<usuario>`) y la frase exacta de desbloqueo («3 mascotas distintas (tienes 1)», «2 mascotas en
+  nivel 10»). Cada pestaña es la vista de siempre con las pestañas encima; se conservan al pulsar dentro (solo con botones
+  de esa pestaña: `conPestanas` en `navegacion.js`). Los comandos sueltos siguen igual.
+- **Glosario:** rango, tipo, rareza, serie, poder, mimos, criar y armario (+ mazo/torre/puntos reescritos), en dos bloques;
+  `pistaDe()` pone el 💡 la 1.ª vez en práctica/torre, ficha completa, álbum y guardería. «Votar» avisa de que abre top.gg.
+- **Simulador:** botones del menú contados por tipo (cubre `menu:casa`); la transcripción separa líneas con « | » y los
+  campos con «▸» (antes «{…}», que el novato leía como llaves de verdad).
+
+**No hecho y por qué:**
+- Sobre o carta gratis con la 1.ª mascota: premio nuevo (equilibrio).
+- Barra única «Ánimo»: rehacer el arte de la ficha.
+- `/ayuda` más corta: las «llaves { }» eran del formato de la transcripción, ya arreglado; el texto no se ha recortado.
+- Mazo «Avanzado»: no existe esa pantalla; el aviso manda a «🃏 Mi mazo», que es donde se cambia.
