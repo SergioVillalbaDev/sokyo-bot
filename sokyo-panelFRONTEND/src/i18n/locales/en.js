@@ -106,8 +106,8 @@ export default {
     map: {
       title: 'Everything in the menu',
       subtitle: 'The same names you’ll see inside, across the panel’s three blocks. Anything marked PRO comes with the Pro plan.',
-      show: 'See all {{n}} menu sections',
-      hide: 'Hide the index',
+      show: 'See all {{n}} panel features',
+      hide: 'Hide the features',
       sections: { diario: 'Day to day', comunidad: 'Your community', admin: 'Administration' },
       groups: { tickets: 'Tickets', moderacion: 'Moderation', entrada: 'New members', roles: 'Roles', participacion: 'Participation', comunidad: 'Community', diversion: 'Games & economy', crecimiento: 'Growth', musica: 'Music & voice', mensajes: 'Messages & announcements', datos: 'Stats & logs', config: 'Server & settings' },
       items: {

@@ -253,7 +253,14 @@
   .sl-diferido { content-visibility: auto; contain-intrinsic-size: auto 900px; }
   .sl-listo .sl-diferido { content-visibility: visible; }
 
+  /* Índice plegable: al abrir entra con opacity y transform. */
+  @keyframes sl-despliega { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+  .sl-mapa-panel:not([hidden]) { animation: sl-despliega .35s ease both; }
+  .sl-mapa-flecha { transition: transform .25s; }
+
   @media (prefers-reduced-motion: reduce) {
+    .sl-mapa-panel:not([hidden]) { animation: none; }
+    .sl-mapa-flecha { transition: none; }
     .sl-ficha, .sl-ficha-pj img, .sl-cinta-pista, .sl-compi { animation: none; }
     .sl-btn, .sl-pestana, .sl-juego { transition: none; }
   }

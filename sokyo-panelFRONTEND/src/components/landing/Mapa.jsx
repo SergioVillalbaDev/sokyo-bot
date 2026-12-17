@@ -39,26 +39,29 @@ function Bloque({ sec, ancho = false }) {
 
 export default function Mapa() {
   const { t } = useTranslation();
-  // En el móvil el índice es largo: va plegado y se abre con un botón. En el ordenador, siempre a la vista.
+  // El índice va plegado (en móvil y en escritorio) tras un solo botón, para que la página no parezca acabar aquí.
   const [abierto, setAbierto] = useState(false);
   const total = Object.values(GRUPOS).reduce((n, g) => n + g.items.filter((it) => !it.soloOwner).length, 0);
   return (
-    <div id="mapa" className="sl-caja scroll-mt-24 pt-20 lg:pt-28">
-      <div className="grid gap-6 lg:grid-cols-12">
-        <h3 className="sl-titular text-[26px] leading-tight lg:col-span-4">{t('landing.map.title')}</h3>
-        <p className="sl-texto lg:col-span-6 lg:col-start-5">{t('landing.map.subtitle')}</p>
-      </div>
-      {/* El bloque con más grupos ocupa dos columnas (con sus grupos en dos
-          columnas de texto); los otros dos, apilados en la primera. */}
+    <div id="mapa" className="sl-caja scroll-mt-24 pt-10 lg:pt-14">
       <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-controls="mapa-indice"
-        className="sl-btn sl-btn-borde sl-btn-chico mt-8 lg:hidden">
-        {t(abierto ? 'landing.map.hide' : 'landing.map.show', { n: total })} <ChevronDown size={16} className={abierto ? 'rotate-180' : ''} />
+        className="sl-btn sl-btn-borde sl-btn-chico">
+        {t(abierto ? 'landing.map.hide' : 'landing.map.show', { n: total })}
+        <ChevronDown size={16} className={`sl-mapa-flecha ${abierto ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
-      <div id="mapa-indice" className={`mt-10 gap-x-10 gap-y-10 lg:grid lg:grid-cols-3 ${abierto ? 'grid' : 'hidden'}`}>
-        <div className="contents lg:flex lg:flex-col lg:gap-10">
-          {navSections.filter((sec) => sec !== MAYOR).map((sec) => <Bloque key={sec.id} sec={sec} />)}
+      <div id="mapa-indice" hidden={!abierto} className="sl-mapa-panel">
+        <div className="grid gap-6 pt-12 lg:grid-cols-12">
+          <h3 className="sl-titular text-[26px] leading-tight lg:col-span-4">{t('landing.map.title')}</h3>
+          <p className="sl-texto lg:col-span-6 lg:col-start-5">{t('landing.map.subtitle')}</p>
         </div>
-        <Bloque sec={MAYOR} ancho />
+        {/* El bloque con más grupos ocupa dos columnas (con sus grupos en dos
+            columnas de texto); los otros dos, apilados en la primera. */}
+        <div className="mt-10 grid gap-x-10 gap-y-10 lg:grid-cols-3">
+          <div className="contents lg:flex lg:flex-col lg:gap-10">
+            {navSections.filter((sec) => sec !== MAYOR).map((sec) => <Bloque key={sec.id} sec={sec} />)}
+          </div>
+          <Bloque sec={MAYOR} ancho />
+        </div>
       </div>
     </div>
   );

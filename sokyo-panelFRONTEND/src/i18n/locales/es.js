@@ -106,8 +106,8 @@ export default {
     map: {
       title: 'Todo lo que hay en el menú',
       subtitle: 'Los mismos nombres que verás dentro, en los tres bloques del panel. Lo marcado con PRO viene en el plan Pro.',
-      show: 'Ver las {{n}} secciones del menú',
-      hide: 'Ocultar el índice',
+      show: 'Ver las {{n}} funciones del panel',
+      hide: 'Ocultar las funciones',
       sections: { diario: 'Día a día', comunidad: 'Tu comunidad', admin: 'Administración' },
       groups: { tickets: 'Tickets', moderacion: 'Moderación', entrada: 'Llegada de miembros', roles: 'Roles', participacion: 'Participación', comunidad: 'Comunidad', diversion: 'Juegos y economía', crecimiento: 'Crecimiento', musica: 'Música y voz', mensajes: 'Mensajes y anuncios', datos: 'Estadísticas y registros', config: 'Servidor y ajustes' },
       items: {
