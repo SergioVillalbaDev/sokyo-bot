@@ -123,7 +123,7 @@ async function comprar(client, cfg, guildId, userId, id, idioma, quien = null) {
     }
     const campo = a.tipo === 'accesorio' ? 'accesorios' : 'habitats';
     const puesto = a.tipo === 'accesorio' ? 'accesorio' : 'habitat';
-    if ((m[campo] || []).includes(id)) return { error: t(idioma, 'Ya lo tiene. Póselo con `/comunidad guardiana vestir`.', 'It already has it. Equip it with `/community guardian dress`.') };
+    if ((m[campo] || []).includes(id)) return { error: t(idioma, 'Ya lo tiene. Cualquiera puede comprarle cosas; quién decide qué lleva puesto es el staff, con `/comunidad guardiana vestir`.', 'It already has it. Anyone can buy it things; the staff decides what it wears, with `/community guardian dress`.') };
     if (a.soloLogro) return { error: t(idioma, 'Esto no se compra: se gana con un logro.', 'This can’t be bought: it’s earned with an achievement.') };
     const saldo = await economia.cobrar(userId, a.precio);
     if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${a.precio}.`, `You don’t have 🪙 ${a.precio}.`) };

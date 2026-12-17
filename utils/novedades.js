@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.17': [
+        { es: '🐾 **Tu primera mascota, sin líos:** mientras está a nivel 1, su ficha enseña solo «Dar de comer» y «Jugar» (y su granja). Al subir a nivel 2 aparece todo lo demás: mimos, expediciones, comidas, trucos y armario.', en: '🐾 **Your first pet, no fuss:** while it’s level 1, its card shows only “Feed” and “Play” (and its farm). At level 2 everything else shows up: cuddles, expeditions, food, tricks and wardrobe.' },
+        { es: '🃏 **Cartas más claras:** cada carta sirve para dos cosas, y ahora se llaman así: «✨ En tu mascota» y «⚔️ En combate» (antes «poder» y «técnica»). Más ★, más fuerte.', en: '🃏 **Clearer cards:** each card does two things, and now they’re named that way: “✨ On your pet” and “⚔️ In battle” (formerly “power” and “technique”). More ★, stronger.' },
+        { tab: 'com-mascota', es: '🐉 **Guardiana del servidor:** queda claro que cualquiera le compra cosas en su tienda y que el staff elige qué lleva puesto.', en: '🐉 **Server guardian:** it’s now clear that anyone can buy it things in its shop and the staff picks what it wears.' },
+        { es: '✅ Nada cambia en tus mascotas, cartas ni oro: solo cómo se enseña.', en: '✅ Nothing changes in your pets, cards or gold: only how it’s shown.' },
+    ],
     '2.7.16': [
         { es: '👋 **Empezar es más fácil.** Quien llega nuevo ve en `/menu` solo 4 botones, uno detrás de otro: 🎁 oro gratis → 📦 su cofre gratis (sale su primera mascota) → 🐾 su mascota → 🎰 un juego fácil. Lo demás está en «➕ Más cosas». `/empezar` hace lo mismo.', en: '👋 **Getting started is easier.** Newcomers see just 4 buttons in `/menu`, one after another: 🎁 free gold → 📦 their free chest (their first pet) → 🐾 their pet → 🎰 an easy game. Everything else is in “➕ More”. `/start` does the same.' },
         { es: '📖 **Glosario nuevo:** cada palabra del juego (oro, racha, cofre, mazo, pase…) en una frase. La primera vez que te toca una, el menú te la explica con un 💡. Botón «📖 Glosario» en `/menu` y en `/ayuda`.', en: '📖 **New glossary:** every game word (gold, streak, chest, deck, pass…) in one sentence. The first time one comes up, the menu explains it with a 💡. «📖 Glossary» button in `/menu` and `/help`.' },

@@ -406,9 +406,14 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
         },
         pie: t(idioma, `De ${duenoNombre}${equipado ? ' · va contigo' : ''} · ${(m.cuidados || 0)} cuidados`, `${duenoNombre}’s${equipado ? ' · with you' : ''} · ${(m.cuidados || 0)} cares`),
     };
+    // 4A: con su 1.ª mascota recién sacada (nivel 1, pocos cuidados), solo lo básico: comer y jugar. Personalidad,
+    // gustos, energía, ventajas, poder, expediciones, comidas y armario aparecen al subir a nivel 2 (dos cuidados).
+    // Solo cambia lo que se enseña (los comandos y las reglas siguen igual).
+    const sencilla = !ajeno && pr.nivel < 2 && (m.cuidados || 0) < 5 && (col.mascotas || []).length <= 1 && !(col.cartas || []).length;
+    const BASICAS = ['comer', 'jugar', 'feliz'];
     const dia = P.diaDe(ahora);
     const mis = col.misiones && col.misiones.dia === dia ? col.misiones : { prog: {}, hechas: [] };
-    const misiones = P.misionesDelDia(dia).map((id) => {
+    const misiones = P.misionesDelDia(dia).filter((id) => !sencilla || BASICAS.includes(id)).map((id) => {
         const d = P.MISIONES[id]; const hecha = (mis.hechas || []).includes(id);
         return `${hecha ? '✅' : '⬜'} ${d.emoji} ${t(idioma, d.es, d.en)}${hecha ? '' : ` (${Math.min(d.n, (mis.prog || {})[id] || 0)}/${d.n})`}`;
     }).join('\n');
@@ -420,7 +425,14 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
     const racha = col.ultimoDiaCuidado === dia || col.ultimoDiaCuidado === new Date(Date.parse(`${dia}T00:00:00Z`) - 86400000).toISOString().slice(0, 10) ? (col.racha || 0) : 0;
     const emb = new EmbedBuilder().setColor(rz.color)
         .setTitle(`${def.emoji} ${nombreDe(m, idioma)}`)
-        .setDescription([
+        .setDescription((sencilla ? [
+            ...(res.mensajes || []),
+            res.fallo ? `⚠️ ${textoFallo(res.fallo, idioma, res.falloMin, res.falloRareza)}` : '',
+            h === 'enfermo' ? t(idioma, '🤒 **Está malito** porque lleva mucho sin que lo cuiden. Dale de comer y mímalo: se cura enseguida.', '🤒 **It’s feeling sick** after a long time without care. Feed it and cuddle it: it’ll be fine in no time.') : '',
+            datos.fuera || '',
+            t(idioma, '👉 **Dale de comer** 🍖 y **juega** 🎾 con ella. Así sube de nivel y te da oro (también en tu 🧺 granja, mientras no estás).', '👉 **Feed it** 🍖 and **play** 🎾 with it. That levels it up and gives you gold (also in your 🧺 farm, while you’re away).'),
+            t(idioma, '-# Al subir a nivel 2 aprenderá más cosas: mimos, expediciones, comidas y trucos.', '-# At level 2 it learns more: cuddles, expeditions, food and tricks.'),
+        ] : [
             ...(res.mensajes || []),
             res.fallo ? `⚠️ ${textoFallo(res.fallo, idioma, res.falloMin, res.falloRareza)}` : '',
             h === 'enfermo' ? t(idioma, '🤒 **Está malito** porque lleva mucho sin que lo cuiden. Dale de comer y mímalo: se cura enseguida.', '🤒 **It’s feeling sick** after a long time without care. Feed it and cuddle it: it’ll be fine in no time.') : '',
@@ -440,39 +452,50 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
             col.potencia && col.potencia.mascota === m.id && new Date(col.potencia.hasta) > new Date(ahora) ? t(idioma, `💥 **Potenciada +${Math.round(col.potencia.valor * 100)} %** por una carta hasta <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`, `💥 **Boosted +${Math.round(col.potencia.valor * 100)}%** by a card until <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`) : '',
             m.botinX ? t(idioma, `🍀 Su próxima expedición trae ×${String(m.botinX).replace('.', ',')} de oro`, `🍀 Its next expedition brings ×${m.botinX} gold`) : '',
             poder.nombre && !(res.mensajes || []).some((x) => x.includes(t(idioma, poder.nombre.es, poder.nombre.en))) ? t(idioma, `${poder.emoji} **${poder.nombre.es}** — ${P.textoEfecto(poder.efecto, 'es')}`, `${poder.emoji} **${poder.nombre.en}** — ${P.textoEfecto(poder.efecto, 'en')}`) : '',
-        ].filter(Boolean).join('\n') || null)
+        ]).filter(Boolean).join('\n') || null)
         .addFields(
-            { name: t(idioma, '📋 Misiones de hoy', '📋 Today’s missions'), value: misiones, inline: true },
+            { name: t(idioma, '📋 Misiones de hoy', '📋 Today’s missions'), value: misiones || '—', inline: true },
             { name: t(idioma, '🔥 Racha', '🔥 Streak'), value: t(idioma, `${racha} día${racha === 1 ? '' : 's'}\n🧭 Expediciones: ${col.expHoy?.dia === dia ? col.expHoy.n : 0}/${P.EXPEDICIONES_DIA}`, `${racha} day${racha === 1 ? '' : 's'}\n🧭 Expeditions: ${col.expHoy?.dia === dia ? col.expHoy.n : 0}/${P.EXPEDICIONES_DIA}`), inline: true },
             { name: t(idioma, `🎒 Recuerdos (${recs.length}/${P.RECUERDOS.length})`, `🎒 Souvenirs (${recs.length}/${P.RECUERDOS.length})`), value: recs.join(' ') || t(idioma, 'Tráelos de las expediciones.', 'Bring them back from expeditions.'), inline: false },
         )
         .setFooter({ text: t(idioma, `✨ Poder: ${poder.es}${faltaP ? ` · listo en ${tiempo(faltaP * 60000, idioma)}` : ' · ¡listo!'}`, `✨ Power: ${poder.en}${faltaP ? ` · ready in ${tiempo(faltaP * 60000, idioma)}` : ' · ready!'}`).slice(0, 2000) });
     // Ventajas aquí y lo que sabe hacer (y lo que harían los más raros).
     const aqui = ventajasAqui(v, cfg, idioma);
-    emb.addFields({ name: equipado ? t(idioma, '💎 Te da en este servidor', '💎 What it gives you here') : t(idioma, '💎 Si la llevas contigo, aquí te daría', '💎 If you take it with you, here it would give'), value: aqui.join('\n') || '—', inline: false });
+    if (!sencilla) emb.addFields({ name: equipado ? t(idioma, '💎 Te da en este servidor', '💎 What it gives you here') : t(idioma, '💎 Si la llevas contigo, aquí te daría', '💎 If you take it with you, here it would give'), value: aqui.join('\n') || '—', inline: false });
     const sabe = P.interaccionesDe(m);
     const siguiente = Object.entries(P.INTERACCIONES).filter(([, x]) => x.rareza > P.ordenDe(m));
     const proxR = siguiente.length ? Math.min(...siguiente.map(([, x]) => x.rareza)) : null;
     const RZ = Object.values(K.RAREZAS).find((r) => r.orden === proxR);
-    emb.addFields({ name: t(idioma, `🎀 Sabe hacer (${4 + sabe.length})`, `🎀 Can do (${4 + sabe.length})`), value: [
+    if (!sencilla) emb.addFields({ name: t(idioma, `🎀 Sabe hacer (${4 + sabe.length})`, `🎀 Can do (${4 + sabe.length})`), value: [
         `🍖 🎾 🤗 💬${sabe.length ? ` · ${sabe.map((id) => P.INTERACCIONES[id].emoji).join(' ')}` : ''}`,
         RZ ? t(idioma, `🔒 Uno ${RZ.es.toLowerCase()} además: ${siguiente.filter(([, x]) => x.rareza === proxR).map(([, x]) => `${x.emoji} ${x.es}`).join(', ')}`, `🔒 A ${RZ.en.toLowerCase()} one also: ${siguiente.filter(([, x]) => x.rareza === proxR).map(([, x]) => `${x.emoji} ${x.en}`).join(', ')}`) : '',
     ].filter(Boolean).join('\n'), inline: false });
     // 1.31.0: misiones, racha, expediciones, recuerdos y poder van dibujados en la franja de abajo de la
     // tarjeta; si la imagen sale, esos campos de texto sobran (y «Sabe hacer» ya está en botones y menús).
     datos.extra = {
-        misiones: P.misionesDelDia(dia).map((mid) => ({ emoji: P.MISIONES[mid].emoji, n: P.MISIONES[mid].n, prog: (mis.prog || {})[mid] || 0, hecha: (mis.hechas || []).includes(mid) })),
+        misiones: P.misionesDelDia(dia).filter((mid) => !sencilla || BASICAS.includes(mid)).map((mid) => ({ emoji: P.MISIONES[mid].emoji, n: P.MISIONES[mid].n, prog: (mis.prog || {})[mid] || 0, hecha: (mis.hechas || []).includes(mid) })),
         racha, exp: { n: col.expHoy?.dia === dia ? col.expHoy.n : 0, max: P.EXPEDICIONES_DIA }, recuerdos: recs, recTotal: P.RECUERDOS.length,
-        poder: { emoji: poder.emoji, listo: !faltaP },
+        poder: sencilla ? null : { emoji: poder.emoji, listo: !faltaP },
     };
     const img = await require('./compisArte.js').tarjeta(datos, res.efecto).catch((err) => { console.error('Tarjeta compi:', err.message); return null; });
     if (img) {
         emb.setImage(`attachment://${img.nombre}`).setFooter(faltaP ? { text: t(idioma, `${poder.emoji} Poder listo en ${tiempo(faltaP * 60000, idioma)}`, `${poder.emoji} Power ready in ${tiempo(faltaP * 60000, idioma)}`) } : null)
             .setFields(emb.data.fields.filter((f) => f.name.startsWith('💎')));
     }
+    if (sencilla) emb.setFooter(null); // el poder llega con el nivel 2
     const files = img ? [new AttachmentBuilder(img.buffer, { name: img.nombre })] : [];
     if (ajeno) return { embeds: [emb], files, components: [], attachments: [], allowedMentions: { parse: [] } };
     const cid = (a) => `cmp:${a}:${ownerId}:${m.id}`;
+    if (sencilla) {
+        return { embeds: [emb], files, attachments: [], allowedMentions: { parse: [] }, components: [
+            new ActionRowBuilder().addComponents(
+                new ButtonBuilder().setCustomId(cid('comer')).setEmoji('🍖').setLabel(t(idioma, 'Dar de comer', 'Feed')).setStyle(ButtonStyle.Success).setDisabled(fuera),
+                new ButtonBuilder().setCustomId(cid('jugar')).setEmoji('🎾').setLabel(t(idioma, 'Jugar', 'Play')).setStyle(ButtonStyle.Primary).setDisabled(fuera)),
+            new ActionRowBuilder().addComponents(
+                new ButtonBuilder().setCustomId(`grj:abrir:${ownerId}`).setEmoji('🧺').setLabel(t(idioma, 'Granja', 'Farm')).setStyle(ButtonStyle.Secondary),
+                new ButtonBuilder().setCustomId(cid('ver')).setEmoji('🔄').setLabel(t(idioma, 'Actualizar', 'Refresh')).setStyle(ButtonStyle.Secondary)),
+        ] };
+    }
     const filas = [new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(cid('comer')).setEmoji('🍖').setLabel(t(idioma, 'Dar de comer', 'Feed')).setStyle(ButtonStyle.Success).setDisabled(fuera),
         new ButtonBuilder().setCustomId(cid('jugar')).setEmoji('🎾').setLabel(t(idioma, 'Jugar', 'Play')).setStyle(ButtonStyle.Primary).setDisabled(fuera),

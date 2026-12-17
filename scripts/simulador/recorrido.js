@@ -35,7 +35,8 @@ module.exports = async function recorrido({ sim, personas, casino, interaccionBa
     i = await pulsar(i, /^(pse:tk:cofre_|cof_otro:)/, '2. cofre') || i;
     i = await comando('menu');
     i = await pulsar(i, /^menu:z:mascotas:/, '3. mi mascota') || i;
-    await pulsar(i, /^menu:a:mascotas:ver:/, '3b. ver y cuidar');
+    const ver = await pulsar(i, /^menu:a:mascotas:ver:/, '3b. ver y cuidar');
+    if (ver) await pulsar(ver, /^cmp:comer:/, '3c. dar de comer');
     i = await comando('menu');
     await pulsar(i, /^menu:facil:/, '4. un juego fácil');
     i = await comando('menu');

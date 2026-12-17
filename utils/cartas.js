@@ -190,8 +190,9 @@ async function guiaCompleta(interaction, cfg, idioma) {
         partes: [
             [t(idioma, '★ Estrellas', '★ Stars'), t(idioma, 'Cada repetida sube una (hasta 5).', 'Each duplicate adds one (up to 5).'), t(idioma, 'Más estrellas, carta más fuerte.', 'More stars, stronger card.')],
             [t(idioma, '📺 Serie', '📺 Series'), t(idioma, 'Completa una serie entera:', 'Complete a whole series:'), t(idioma, 'oro y +25 % de fuerza.', 'gold and +25% power.')],
-            [t(idioma, '✨ Poder', '✨ Power'), t(idioma, 'Úsala en tu mascota (/mascotas ver → 🃏).', 'Use it on your pet (/pets view → 🃏).'), t(idioma, `${S.CARTAS_DIA} al día · recarga en ${S.ESPERA_CARTA_H} h.`, `${S.CARTAS_DIA} a day · recharges in ${S.ESPERA_CARTA_H}h.`)],
-            [t(idioma, '⚔ Técnica', '⚔ Technique'), t(idioma, 'Llévala en tu mazo de combate', 'Put it in your battle deck'), t(idioma, `(hasta ${require('./combateNucleo.js').MAZO_MAX}): una vez por combate.`, `(up to ${require('./combateNucleo.js').MAZO_MAX}): once per battle.`)],
+            // 4A: dos usos con nombre claro («en tu mascota» / «en combate») en vez de dos palabras nuevas (poder, técnica).
+            [t(idioma, '✨ En tu mascota', '✨ On your pet'), t(idioma, 'Úsala en tu mascota (/mascotas ver → 🃏).', 'Use it on your pet (/pets view → 🃏).'), t(idioma, `${S.CARTAS_DIA} al día · recarga en ${S.ESPERA_CARTA_H} h.`, `${S.CARTAS_DIA} a day · recharges in ${S.ESPERA_CARTA_H}h.`)],
+            [t(idioma, '⚔ En combate', '⚔ In battle'), t(idioma, 'Llévala en tu mazo de combate', 'Put it in your battle deck'), t(idioma, `(hasta ${require('./combateNucleo.js').MAZO_MAX}): una vez por combate.`, `(up to ${require('./combateNucleo.js').MAZO_MAX}): once per battle.`)],
         ],
         fuentes: { titulo: t(idioma, 'CÓMO SE CONSIGUEN', 'HOW TO GET THEM'), lista: [
             ['🎁', t(idioma, 'Una carta gratis cada día', 'A free card every day')],
@@ -212,7 +213,7 @@ async function guiaCompleta(interaction, cfg, idioma) {
     if (png) pngGuia.set(idioma, png);
     const e = new EmbedBuilder().setColor('#8b5cf6').setTitle(t(idioma, '📖 Cartas de anime: cómo funcionan', '📖 Anime cards: how they work'))
         .setDescription([
-            t(idioma, `**1️⃣ Qué son.** Son **${K.ANIME.size} personajes** de anime para coleccionar. No es un juego aparte: cada carta tiene un **poder** para tu mascota y una **técnica** para los combates.`, `**1️⃣ What they are.** **${K.ANIME.size} anime characters** to collect. It’s not a separate game: each card has a **power** for your pet and a **technique** for battles.`),
+            t(idioma, `**1️⃣ Qué son.** Son **${K.ANIME.size} personajes** de anime para coleccionar. No es un juego aparte: cada carta sirve para dos cosas: **✨ ayudar a tu mascota** (la usas sobre ella) y **⚔️ pegar en los combates** (si la llevas en tu mazo). Más ★, más fuerte en las dos.`, `**1️⃣ What they are.** **${K.ANIME.size} anime characters** to collect. It’s not a separate game: each card does two things: **✨ helps your pet** (you use it on them) and **⚔️ hits in battles** (if it’s in your deck). More ★, stronger at both.`),
             t(idioma, `**2️⃣ Cómo se consiguen.** **🎁 Gratis cada día:** \`/jugar carta diaria\` · **🃏 Sobres:** \`/jugar carta abrir\` (3 cartas; como mucho cada ${S.PIEDAD} sobres sale una épica o mejor).`, `**2️⃣ How to get them.** **🎁 Free every day:** \`/games card daily\` · **🃏 Packs:** \`/games card open\` (3 cards; at least one epic or better every ${S.PIEDAD} packs).`),
             t(idioma, '**3️⃣ Usarlas.** `/mascotas ver` → 🃏 Cartas, o `/jugar carta usar` · **Mazo de combate:** `/jugar combate mazo`.', '**3️⃣ Use them.** `/pets view` → 🃏 Cards, or `/games card use` · **Battle deck:** `/games fight deck`.'),
             t(idioma, '**4️⃣ Repetidas:** suben ★. Con 5 ★ dan polvo: desencanta las que sobren (`/jugar carta desencantar`) y **crea la que quieras** (`/jugar carta crear`). También puedes `/jugar carta intercambiar`, regalar o vender en `/jugar mercado`.', '**4️⃣ Duplicates:** add ★. At 5 ★ they give dust: disenchant spares (`/games card disenchant`) and **craft any card** (`/games card craft`). You can also `/games card trade`, gift or sell in `/games market`.'),
@@ -262,7 +263,7 @@ async function verCarta(guildId, userId, id, idioma) {
     const e = new EmbedBuilder().setColor(K.RAREZAS[d.rareza].color).setTitle(`🃏 ${d.es}`)
         .setDescription([
             `${rz(d.rareza, idioma)} · ${d.serie} · ${'★'.repeat(c.estrellas || 1)}`,
-            `${P.ARQUETIPOS[d.poder.tipo].emoji} **${t(idioma, d.poder.es, d.poder.en)}**`,
+            `${t(idioma, '✨ **En tu mascota:**', '✨ **On your pet:**')} ${P.ARQUETIPOS[d.poder.tipo].emoji} ${t(idioma, d.poder.es, d.poder.en)}`,
             P.textoEfecto(P.efectoCarta(id, c.estrellas || 1, null, (col.seriesCompletas || []).includes(d.serie) ? S.SINERGIA : 0), idioma),
             (col.seriesCompletas || []).includes(d.serie) ? t(idioma, `📚 Colección de ${d.serie} completa: +25 % de fuerza`, `📚 ${d.serie} collection complete: +25% power`) : '',
             t(idioma, `⚔️ **En combate:** ${tec.es} — ${C.textoTecnica(tec, 'es')}`, `⚔️ **In battle:** ${tec.en} — ${C.textoTecnica(tec, 'en')}`),
