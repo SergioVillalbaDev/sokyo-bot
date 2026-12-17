@@ -27,4 +27,9 @@ function t(idioma, es, en) {
     return lang === 'es' ? es : en;
 }
 
-module.exports = { t, resolverIdioma, DEFAULT_IDIOMA, IDIOMAS_VALIDOS };
+// 3A: premio tapado (‖…‖) con el aviso de que se toca para verlo (si no, mucha gente no lo descubre).
+function tapado(idioma, texto) {
+    return `||${texto}||  ${t(idioma, '← 👆 toca para ver', '← 👆 tap to reveal')}`;
+}
+
+module.exports = { t, tapado, resolverIdioma, DEFAULT_IDIOMA, IDIOMAS_VALIDOS };

@@ -6,7 +6,7 @@ const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const AperturaCofre = require('../models/AperturaCofre.js');
 const K = require('./cofresNucleo.js');
 const A = require('./casinoArte.js');
-const { t } = require('./i18n.js');
+const { t, tapado } = require('./i18n.js');
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const fmt = (n, idioma) => Math.round(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
@@ -58,7 +58,7 @@ function textoVentajas(v, idioma) {
     if (v.xp) partes.push(t(idioma, `✨ ${pct(v.xp)} de XP`, `✨ ${pct(v.xp)} XP`));
     if (v.diario) partes.push(t(idioma, `🪙 ${pct(v.diario)} en /diario`, `🪙 ${pct(v.diario)} on /daily`));
     // La vuelta tiene un tope en cada juego (ninguno pasa del 99 %) y no hay en los de grupo: por eso «hasta».
-    if (v.vuelta) { const x = pct(Math.min(v.vuelta, require('./casinoNucleo.js').VUELTA_MAX)).slice(1); partes.push(t(idioma, `🎰 hasta un ${x} de vuelta en el casino`, `🎰 up to ${x} casino cashback`)); }
+    if (v.vuelta) { const x = pct(Math.min(v.vuelta, require('./casinoNucleo.js').VUELTA_MAX)).slice(1); partes.push(t(idioma, `🎰 hasta un ${x} de vuelta en el casino (si pierdes una apuesta, te devuelve esa parte)`, `🎰 up to ${x} casino cashback (when you lose a bet, you get that share back)`)); }
     if (v.bromas) partes.push(t(idioma, `🃏 bromas −${Math.round(v.bromas * 100)} %`, `🃏 pranks −${Math.round(v.bromas * 100)}%`));
     if (v.liga) partes.push(t(idioma, `🏆 ${pct(v.liga)} en la Liga`, `🏆 ${pct(v.liga)} League`));
     if (v.expedicion) partes.push(t(idioma, `🧭 ${pct(v.expedicion)} en expediciones`, `🧭 ${pct(v.expedicion)} expeditions`));
@@ -118,7 +118,7 @@ async function abrirDiez({ interaction, cfg, idioma, cofre }) {
     const resumen = Object.keys(K.RAREZAS).map((rz) => [rz, x.res.filter((y) => y.rareza === rz).length]).filter(([, n]) => n).map(([rz, n]) => `${K.RAREZAS[rz].emoji}×${n}`).join(' ');
     const e = new EmbedBuilder().setColor(K.RAREZAS[mejor.rareza].color).setTitle(t(idioma, `${def.emoji} 10 × ${def.es}`, `${def.emoji} 10 × ${def.en}`))
         .setDescription([
-            `||${resumen} · ${t(idioma, 'nuevas', 'new')}: ${x.nuevos.length}||`,
+            tapado(idioma, `${resumen} · ${t(idioma, 'nuevas', 'new')}: ${x.nuevos.length}`),
             x.res.some((y) => y.brillante) ? t(idioma, '✨🌈 **¡Te ha salido una BRILLANTE!**', '✨🌈 **You got a SHINY one!**') : '',
             x.devuelto ? t(idioma, `↩ Repetidas al máximo: +🪙 ${fmt(x.devuelto, idioma)}`, `↩ Maxed duplicates: +🪙 ${fmt(x.devuelto, idioma)}`) : '',
         ].filter(Boolean).join('\n'))
@@ -216,7 +216,7 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
         // 1.31.1: UN mensaje. La animación ya enseña qué sale (nombre, rareza, 🆕 o ★), así que no se
         // edita después (antes, al editar, la imagen saltaba). Lo que sí hay que contar va aparte.
         // Lo que sale, también en texto oculto (‖…‖): sin destripar la animación y para quien tiene los GIF en pausa.
-        const resumen = `||${comp.emoji} ${nombre(r.id, idioma)} · ${rarezaTxt(r.rareza, idioma)} · ${r.nuevo ? t(idioma, '🆕 ¡nueva!', '🆕 new!') : '★'.repeat(r.estrellas)}||`;
+        const resumen = tapado(idioma, `${comp.emoji} ${nombre(r.id, idioma)} · ${rarezaTxt(r.rareza, idioma)} · ${r.nuevo ? t(idioma, '🆕 ¡nueva!', '🆕 new!') : '★'.repeat(r.estrellas)}`);
         e.setImage('attachment://cofre.gif')
             .setDescription([ticket ? t(idioma, '🎁 Era un cofre gratis: no te ha costado oro.', '🎁 It was a free chest: no gold spent.') : '', resumen].filter(Boolean).join('\n'));
         await interaction.editReply({ embeds: [e], files: [new AttachmentBuilder(gif, { name: 'cofre.gif' })], components: [fila], allowedMentions: { parse: [] } });
@@ -279,7 +279,7 @@ async function verColeccion(interaction, idioma, usuario = null) {
     const e = new EmbedBuilder().setColor(eq ? K.RAREZAS[K.def(eq.id).rareza].color : '#6366f1')
         .setTitle(t(idioma, `🐾 Colección de ${quien.username}`, `🐾 ${quien.username}’s collection`))
         .setDescription([
-            eq ? t(idioma, `Equipado: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`, `Equipped: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`) : t(idioma, 'Aún no llevas ninguna mascota contigo. Abre un cofre con `/jugar cofre abrir`.', 'You don’t have a pet with you yet. Open a chest with `/games chest open`.'),
+            eq ? t(idioma, `Va contigo: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`, `With you: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`) : t(idioma, 'Aún no llevas ninguna mascota contigo. Abre un cofre con `/jugar cofre abrir`.', 'You don’t have a pet with you yet. Open a chest with `/games chest open`.'),
             eq && K.def(eq.id).titulo ? `**${t(idioma, K.def(eq.id).titulo.es, K.def(eq.id).titulo.en)}**` : '',
             t(idioma, `📦 ${col.abiertos} cofres abiertos`, `📦 ${col.abiertos} chests opened`),
         ].filter(Boolean).join('\n'));
@@ -293,18 +293,22 @@ async function verColeccion(interaction, idioma, usuario = null) {
     return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'coleccion.png' })] : [], components: comps, allowedMentions: { parse: [] } };
 }
 
-function embedProbabilidades(idioma, cfg = null) {
+// 3A: lo básico en 3 líneas + una por cofre; el detalle (ventajas por rareza, cartas) con «📋 Ver todo».
+function embedProbabilidades(idioma, cfg = null, { completo = false } = {}) {
     const e = new EmbedBuilder().setColor('#a855f7').setTitle(t(idioma, '🎁 Cofres de mascotas', '🎁 Pet chests'))
-        .setDescription(t(idioma, `Abres un cofre → sale una mascota al azar. Abajo ves qué puede salir en cada uno.\n🔁 ¿Te sale una que ya tienes? Gana una ⭐ (hasta 5).\n🛟 Mala suerte nunca dura: cada ${K.PIEDAD} cofres, como mucho, sale una épica o mejor.`, `Open a chest → you get a random pet. Below is what each chest can give.\n🔁 Got one you already have? It gains a ⭐ (up to 5).\n🛟 Bad luck never lasts: at least one epic or better every ${K.PIEDAD} chests.`));
-    for (const [, c] of Object.entries(K.COFRES)) {
-        e.addFields({ name: `${c.emoji} ${t(idioma, c.es, c.en)} · 🪙 ${fmt(c.precio, idioma)}`, value: Object.entries(c.prob).filter(([, p]) => p > 0).map(([r, p]) => `${rarezaTxt(r, idioma)} ${p} %`).join(' · '), inline: false });
-    }
+        .setDescription(t(idioma, `📦 Abres un cofre → sale una mascota al azar (abajo, qué probabilidad tiene cada rareza).\n🔁 ¿Repetida? Gana una ⭐ (hasta 5).\n🛟 Como mucho cada ${K.PIEDAD} cofres sale una épica o mejor.`, `📦 Open a chest → you get a random pet (below, the chance of each rarity).\n🔁 Duplicate? It gains a ⭐ (up to 5).\n🛟 At least one epic or better every ${K.PIEDAD} chests.`));
+    e.addFields({ name: t(idioma, 'Qué puede salir', 'What can come out'), value: Object.values(K.COFRES).map((c) => `${c.emoji} **${t(idioma, c.es, c.en)}** · 🪙 ${fmt(c.precio, idioma)}\n　${Object.entries(c.prob).filter(([, p]) => p > 0).map(([r, p]) => `${K.RAREZAS[r].emoji} ${p} %`).join(' · ')}`).join('\n').slice(0, 1024) });
+    if (!completo) return e;
+    e.addFields({ name: t(idioma, 'Rarezas', 'Rarities'), value: Object.keys(K.RAREZAS).map((r) => rarezaTxt(r, idioma)).join(' · ') });
     if (cfg?.compis?.anime) {
         const n = K.idsAnime(cfg.compis.animeFuera || []).length;
         e.addFields({ name: t(idioma, '🃏 Cartas de anime', '🃏 Anime cards'), value: t(idioma, `Los personajes de anime (${n} aquí) no salen en los cofres: son **cartas** que potencian a tu mascota. Se consiguen en sobres con \`/jugar carta abrir\`.`, `Anime characters (${n} here) don’t drop from chests: they’re **cards** that power up your pet. Get them in packs with \`/games card open\`.`) });
     }
     e.addFields({ name: t(idioma, '✨ Ventajas por rareza', '✨ Perks by rarity'), value: Object.keys(K.RAREZAS).map((r) => `${rarezaTxt(r, idioma)}: ${textoVentajas({ xp: K.RAREZAS[r].xp, diario: K.RAREZAS[r].diario, vuelta: K.RAREZAS[r].vuelta }, idioma)}`).join('\n') });
     return e;
+}
+function botonVerTodo(idioma) {
+    return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('cof_prob').setEmoji('📋').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Ver todo', 'See everything')));
 }
 
 async function manejar(interaction, client) {
@@ -315,6 +319,10 @@ async function manejar(interaction, client) {
     const cfg = await getConfigCached(interaction.guildId).catch(() => null);
     const idioma = await idiomaInteraccion(interaction, cfg);
     // 2.5.0: «Abrir otro» en tu ventana o en tu propio cofre abre en ese mismo mensaje (utils/ventana.js).
+    if (interaction.isButton() && id === 'cof_prob') {
+        await interaction.reply({ embeds: [embedProbabilidades(idioma, cfg, { completo: true })], flags: 64 });
+        return true;
+    }
     const V = require('./ventana.js');
     if (interaction.isButton() && id.startsWith('cof_diez:')) {
         const modo = await V.responderJuego(interaction);
@@ -355,4 +363,4 @@ async function resumenServidor(client, guildId) {
     };
 }
 
-module.exports = { abrirDiez, historial, textoPiedad, extrasDe, quitadosDe, ventajasUsuario, abrir, equipar, verColeccion, embedProbabilidades, manejar, resumenServidor, textoVentajas, olvidar };
+module.exports = { abrirDiez, historial, textoPiedad, extrasDe, quitadosDe, ventajasUsuario, abrir, equipar, verColeccion, embedProbabilidades, botonVerTodo, manejar, resumenServidor, textoVentajas, olvidar };

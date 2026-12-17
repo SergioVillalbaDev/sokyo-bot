@@ -18,16 +18,17 @@ const ETAPAS = [
     { id: 'tresMascotas', cuando: (d) => d.mascotas >= 3,
         es: '🏠 **La casa de tus mascotas.** Decórala: cuanto más cómoda, más produce tu granja.', en: '🏠 **Your pets’ house.** Decorate it: the comfier it is, the more your farm makes.',
         pista: { es: 'ten 3 mascotas distintas', en: 'have 3 different pets' } },
-    { id: 'nivel10', cuando: (d) => d.nivelMax >= 10,
+    // 3A: la guardería pide DOS de nivel 10 (antes se abría con una y luego decía «aún no»).
+    { id: 'nivel10', cuando: (d) => (d.nivel10 ?? (d.nivelMax >= 10 ? 1 : 0)) >= 2,
         es: '🥚 **La guardería.** Dos mascotas de nivel 10 pueden tener un huevo.', en: '🥚 **The nursery.** Two level-10 pets can have an egg.',
-        pista: { es: 'sube una mascota a nivel 10', en: 'get a pet to level 10' } },
+        pista: { es: 'sube dos mascotas a nivel 10', en: 'get two pets to level 10' } },
 ];
 const etapa = (id) => ETAPAS.find((e) => e.id === id) || ETAPAS[0];
 // Datos que miran las etapas, sacados del monedero y la colección.
 function datosDe(usuario = {}, col = null) {
     const P = require('./compisNucleo.js');
     const ms = col?.mascotas || [];
-    return { ultimoDaily: usuario.ultimoDaily || null, racha: usuario.rachaDaily || 0, mascotas: ms.length, sobres: col?.sobresAbiertos || 0, nivelMax: ms.reduce((a, m) => Math.max(a, P.nivel(m.afinidad || 0)), 0) };
+    return { ultimoDaily: usuario.ultimoDaily || null, racha: usuario.rachaDaily || 0, mascotas: ms.length, sobres: col?.sobresAbiertos || 0, nivelMax: ms.reduce((a, m) => Math.max(a, P.nivel(m.afinidad || 0)), 0), nivel10: ms.filter((m) => P.nivel(m.afinidad || 0) >= 10).length };
 }
 const abiertas = (datos) => new Set(ETAPAS.filter((e) => e.cuando(datos)).map((e) => e.id));
 // Las que se acaban de abrir (no estaban en `vistas`), sin contar 'base'.

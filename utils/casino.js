@@ -53,7 +53,7 @@ function textoFallo(f, idioma, cfgC = {}) {
         case 'min': return t(idioma, `La apuesta mínima es 🪙 ${f.min}.`, `The minimum bet is 🪙 ${f.min}.`);
         case 'max': return t(idioma, `La apuesta máxima es 🪙 ${f.max}.`, `The maximum bet is 🪙 ${f.max}.`);
         case 'limite': return t(idioma, `🛑 Has llegado a tu tope de pérdidas de hoy. Te quedan 🪙 ${f.queda}. Mañana más.`, `🛑 You’ve hit today’s loss limit. You have 🪙 ${f.queda} left. More tomorrow.`);
-        case 'aviso': return t(idioma, `🫶 Llevas **${f.racha} partidas seguidas sin ganar**. A la larga el casino siempre se queda un poco: ¿te tomas un respiro? Si quieres parar unos días, \`/casino pausa\`. Si quieres seguir, vuelve a jugar (este aviso no vuelve a salir hasta dentro de un rato).`, `🫶 You’ve played **${f.racha} games in a row without winning**. In the long run the casino always keeps a little: take a breather? To stop for a few days, \`/casino pause\`. To keep going, just play again (this won’t show again for a while).`);
+        case 'aviso': return t(idioma, `🫶 Llevas **${f.racha} partidas seguidas sin ganar**. A la larga el casino siempre se queda un poco: ¿te tomas un respiro? Si quieres parar unos días, \`/casino descanso\`. Si quieres seguir, vuelve a jugar (este aviso no vuelve a salir hasta dentro de un rato).`, `🫶 You’ve played **${f.racha} games in a row without winning**. In the long run the casino always keeps a little: take a breather? To stop for a few days, \`/casino pause\`. To keep going, just play again (this won’t show again for a while).`);
         case 'oro': return t(idioma, `No tienes 🪙 ${f.cantidad}. Consigue oro con \`/diario\`, votando (\`/votar\`) o con tu tirada gratis (\`/casino diaria\`).`, `You don’t have 🪙 ${f.cantidad}. Get gold with \`/daily\`, by voting (\`/vote\`) or with your free spin (\`/casino daily\`).`);
         default: return '❌';
     }
@@ -157,7 +157,7 @@ const filaSeguir = (juego, idioma) => new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId(`cas_mesa:${juego}`).setEmoji('🎲').setStyle(ButtonStyle.Success).setLabel(t(idioma, 'Seguir jugando', 'Keep playing')));
 
 // 1.31.0: el pie solo dice tu oro (y lo que te devuelve el compañero); el resultado ya va en la imagen.
-const pieSaldo = (idioma, saldo, vuelta = 0) => t(idioma, `🪙 ${fmt(saldo, idioma)}${vuelta ? ` · 🐾 +${vuelta}` : ''} · /casino pausa`, `🪙 ${fmt(saldo, idioma)}${vuelta ? ` · 🐾 +${vuelta}` : ''} · /casino pause`);
+const pieSaldo = (idioma, saldo, vuelta = 0) => t(idioma, `🪙 ${fmt(saldo, idioma)}${vuelta ? ` · 🐾 +${vuelta}` : ''} · /casino descanso`, `🪙 ${fmt(saldo, idioma)}${vuelta ? ` · 🐾 +${vuelta}` : ''} · /casino pause`);
 const saldoDe = async (guildId, userId) => (await require('./economia.js').en(guildId).obtenerUsuario(userId)).balance;
 
 // 1.31.1: el resultado también en texto, oculto como spoiler (‖…‖): no destripa la animación y lo ve
@@ -212,7 +212,7 @@ async function tragaperras({ interaction, client, cfg, idioma, cantidad, gratis 
         const boteAhora = r.bote ? BOTE_INICIAL : bote.bote; // si lo acaba de ganar, vuelve a empezar
         e.setImage('attachment://tragaperras.gif')
             .setDescription(oculto(`${r.rodillos.map((id) => C.simbolo(id).emoji).join(' ')}  ${r.bote ? `💎 ${t(idioma, 'BOTE', 'JACKPOT')} +🪙 ${fmt(premio, idioma)}` : masMenos(premio, gratis ? 0 : base, idioma)} · 🪙 ${fmt(saldo, idioma)}`))
-            .setFooter({ text: t(idioma, `💎 Bote 🪙 ${fmt(boteAhora, idioma)} · /casino pausa`, `💎 Jackpot 🪙 ${fmt(boteAhora, idioma)} · /casino pause`) });
+            .setFooter({ text: t(idioma, `💎 Bote 🪙 ${fmt(boteAhora, idioma)} · /casino descanso`, `💎 Jackpot 🪙 ${fmt(boteAhora, idioma)} · /casino pause`) });
     } else {
         const simb = r.rodillos.map((id) => C.simbolo(id).emoji).join(' │ ');
         const texto = r.bote
@@ -251,7 +251,7 @@ async function ruleta({ interaction, client, cfg, idioma, cantidad, apuesta, num
     if (gif) {
         const colorS = { verde: '🟢', rojo: '🔴', negro: '⚫' }[C.colorNumero(sale)];
         e.setImage('attachment://ruleta.gif').setDescription(oculto(`${colorS} ${sale}  ${masMenos(premio, cantidad, idioma)} · 🪙 ${fmt(saldo, idioma)}`))
-            .setFooter({ text: t(idioma, '/casino pausa si necesitas un descanso', '/casino pause if you need a break') });
+            .setFooter({ text: t(idioma, '/casino descanso si necesitas un descanso', '/casino pause if you need a break') });
     }
     else {
         const color = { verde: '🟢', rojo: '🔴', negro: '⚫' }[C.colorNumero(sale)];

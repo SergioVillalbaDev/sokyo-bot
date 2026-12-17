@@ -29,7 +29,7 @@ const MODULOS = [
     { id: 'casino', campo: 'casino.activo', emoji: '🎰', zona: 'jugar', es: 'Casino', en: 'Casino', tab: 'com-casino', activar: 'setup:casino',
         activo: activoSi((c) => c.casino?.activo), comandos: ['casino'],
         frase: { es: 'Juegos con oro: tragaperras, ruleta, blackjack, póker, bingo y más.', en: 'Games with gold: slots, roulette, blackjack, poker, bingo and more.' },
-        pasos: { es: ['`/casino menu` abre el lobby: eliges un juego y la apuesta con fichas.', '🎁 Una **tirada gratis** al día (`/casino diaria`).', '⚠️ A la larga la casa se queda un poco: apuesta poco. `/casino pausa` si necesitas un descanso.'],
+        pasos: { es: ['`/casino menu` abre el lobby: eliges un juego y la apuesta con fichas.', '🎁 Una **tirada gratis** al día (`/casino diaria`).', '⚠️ A la larga la casa se queda un poco: apuesta poco. `/casino descanso` si necesitas un descanso.'],
             en: ['`/casino menu` opens the lobby: pick a game and your bet with chips.', '🎁 A **free spin** every day (`/casino daily`).', '⚠️ In the long run the house keeps a little: bet small. `/casino pause` if you need a break.'] } },
     { id: 'cofres', campo: 'casino.cofres', emoji: '🎁', zona: 'jugar', es: 'Cofres de mascotas', en: 'Pet chests', tab: 'com-compis', activar: 'setup:casino',
         activo: activoSi(conCofres), partes: [['jugar', 'chest']],

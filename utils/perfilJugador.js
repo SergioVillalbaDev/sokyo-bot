@@ -27,7 +27,7 @@ async function datosDe(guildId, userId) {
     const pase = X.actual(c.pase, temp);
     const mejorCarta = [...(c.cartas || [])].sort((a, b) => (K.RAREZAS[K.def(b.id).rareza].orden - K.RAREZAS[K.def(a.id).rareza].orden) || (b.estrellas || 1) - (a.estrellas || 1))[0] || null;
     const titulos = [];
-    if (c.tituloPase) titulos.push({ es: '🏆 Leyenda de la temporada', en: '🏆 Season Legend' });
+    if (c.tituloPase) titulos.push({ es: '🏆 Leyenda del pase', en: '🏆 Pass Legend' });
     for (const m of c.mascotas || []) { const d = K.def(m.id); if (d.titulo) titulos.push(d.titulo); }
     for (const x of c.cartas || []) { const d = K.def(x.id); if (d.titulo) titulos.push(d.titulo); }
     return {
@@ -106,8 +106,12 @@ async function vista(interaction, idioma, usuario = null) {
     const d = await datosDe(interaction.guildId, quien.id);
     const png = await tarjeta(d, { nombre, avatarUrl: quien.displayAvatarURL?.({ extension: 'png', size: 128 }) || null, idioma }).catch((e) => { console.warn('Perfil:', e.message); return null; });
     const e = new EmbedBuilder().setColor(C.rangoDe(d.elo).color).setTitle(t(idioma, `🪪 Perfil de ${nombre}`, `🪪 ${nombre}’s profile`));
-    if (png) e.setImage('attachment://perfil.png');
-    else e.setDescription([`🪙 ${fmt(d.oro, idioma)} · 🐾 ${d.distintas} · 🃏 ${d.cartas}`, `${C.rangoDe(d.elo).emoji} ${d.elo} ELO · 🗼 ${d.torre} · 🏅 ${d.logros}`].join('\n'));
+    if (png) {
+        // 3A: qué es cada cifra, en una línea (la tarjeta no lo explica).
+        e.setImage('attachment://perfil.png').setDescription(t(idioma,
+            '-# 🎟️ Nivel del pase: sube jugando (`/jugar pase`) · ELO: tus puntos de rango en combates · 🗼 Torre: pisos subidos este mes · 🔥 Racha: días seguidos cobrando `/diario`',
+            '-# 🎟️ Pass level: goes up as you play (`/games pass`) · ELO: your battle rank points · 🗼 Tower: floors climbed this month · 🔥 Streak: days in a row claiming `/daily`'));
+    } else e.setDescription([`🪙 ${fmt(d.oro, idioma)} · 🐾 ${d.distintas} · 🃏 ${d.cartas}`, `${C.rangoDe(d.elo).emoji} ${d.elo} ELO · 🗼 ${d.torre} · 🏅 ${d.logros}`].join('\n'));
     if (d.mejorCarta) e.setFooter({ text: t(idioma, `Mejor carta: ${K.def(d.mejorCarta.id).es} ${'★'.repeat(d.mejorCarta.estrellas || 1)}`, `Best card: ${K.def(d.mejorCarta.id).en} ${'★'.repeat(d.mejorCarta.estrellas || 1)}`) });
     const fila = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`cmp:ver:${quien.id}:${d.eq?.id || 'x'}`).setEmoji('🐾').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Mascota', 'Pet')).setDisabled(!d.eq || !!usuario),

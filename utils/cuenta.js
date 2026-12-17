@@ -70,6 +70,8 @@ function mensajeAcceso(user, idioma, vista = 'inicio') {
     const embed = new EmbedBuilder()
         .setColor('#a855f7')
         .setAuthor({ name: t(idioma, 'Tu cuenta Sokyo', 'Your Sokyo account'), iconURL: typeof user.displayAvatarURL === 'function' ? user.displayAvatarURL() : undefined })
+        // 3A: con título (antes solo salía el autor pequeñito y no se sabía qué era).
+        .setTitle(t(idioma, '✨ Mi cuenta en la web', '✨ My account on the web'))
         .setDescription(t(idioma,
             'Pulsa el botón y entrarás **directamente en tu cuenta de la web de Sokyo**, sin contraseñas.\n\n🏠 Tu resumen · 🎫 Tickets · 🛒 Tienda del servidor · 🎵 Música · 🎨 Tarjeta de nivel',
             'Press the button and you’ll go **straight into your account on the Sokyo website**, no passwords.\n\n🏠 Your overview · 🎫 Tickets · 🛒 Server shop · 🎵 Music · 🎨 Level card'))

@@ -49,7 +49,7 @@ async function vender(guildId, userId, carta, precio, idioma) {
     if (activas >= MAX_OFERTAS) return { error: t(idioma, `Como mucho ${MAX_OFERTAS} cartas a la venta a la vez.`, `At most ${MAX_OFERTAS} cards on sale at once.`) };
     const col = await ColeccionMascotas.findOne({ guildId, userId }).lean();
     const c = (col?.cartas || []).find((x) => x.id === carta);
-    if (!c) return { error: t(idioma, 'No tienes esa carta.', 'You don’t have that card.') };
+    if (!c) return { error: t(idioma, 'No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.', 'You don’t have that card. Pick it from the list that shows up as you type (those are yours) or see your album with `/games card album`. No cards? You get a free one every day with `/games card daily`.') };
     const holoAntes = (c.estrellas || 1) <= 1 && (col.holos || []).includes(carta);
     const max = precioMax(carta, holoAntes);
     const min = precioMin(carta, holoAntes);
@@ -138,7 +138,7 @@ async function vista(guildId, userId, idioma, { buscar = '' } = {}) {
             const d = K.def(o.carta); const tec = C.tecnicaDe(o.carta);
             return `${rz(o.carta).emoji} ${o.holo ? '🌈 ' : ''}**${nombreCarta(o.carta, idioma)}** · ${d.serie} · ⚔ ${t(idioma, tec.es, tec.en)} — **🪙 ${fmt(o.precio, idioma)}** · <@${o.vendedor}>`;
         }).join('\n') + (ofertas.length > 15 ? t(idioma, `\n…y ${ofertas.length - 15} más (búscalas por nombre).`, `\n…and ${ofertas.length - 15} more (search by name).`) : '')
-            : t(idioma, q ? 'No hay nada con ese nombre a la venta.' : 'No hay nada a la venta. ¡Pon tú algo con `/jugar mercado vender`!', q ? 'Nothing with that name is for sale.' : 'Nothing for sale. Put something up with `/games market sell`!'))
+            : t(idioma, q ? 'No hay nada con ese nombre a la venta.' : 'No hay nada a la venta todavía.\n**Para vender una carta tuya:** escribe `/jugar mercado vender`, elige la carta de la lista y ponle precio. Cuando alguien la compre, el oro te llega solo.', q ? 'Nothing with that name is for sale.' : 'Nothing for sale yet.\n**To sell one of your cards:** type `/games market sell`, pick the card from the list and set a price. When someone buys it, the gold comes to you automatically.'))
         .setFooter({ text: t(idioma, `Comisión del ${Math.round(COMISION * 100)} % para quien vende · las ofertas caducan en ${CADUCA_DIAS} días`, `${Math.round(COMISION * 100)}% fee for the seller · listings expire in ${CADUCA_DIAS} days`) });
     const comps = [];
     const compr = lista.filter((o) => o.vendedor !== userId);

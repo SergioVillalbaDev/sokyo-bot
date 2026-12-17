@@ -350,7 +350,7 @@ const FALLOS = {
     tipo: ['Esa expedición no existe.', 'That expedition doesn’t exist.'],
     espera: ['Aún no: podrás repetirlo en {min}.', 'Not yet: you can do it again in {min}.'],
     rareza: ['Eso solo lo hacen las mascotas más raras.', 'Only rarer pets can do that.'],
-    sinCarta: ['No tienes esa carta. Consigue cartas con `/jugar carta abrir`.', 'You don’t have that card. Get cards with `/games card open`.'],
+    sinCarta: ['No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.', 'You don’t have that card. Pick it from the list that shows up as you type (those are yours) or see your album with `/games card album`. No cards? You get a free one every day with `/games card daily`.'],
     sinMascota: ['Necesitas una mascota para usar cartas. Consíguela con `/jugar cofre abrir`.', 'You need a pet to use cards. Get one with `/games chest open`.'],
     recargando: ['Esa carta se está recargando: lista en {min}.', 'That card is recharging: ready in {min}.'],
     topeCartas: ['Ya has usado tus {n} cartas de hoy. Mañana más.', 'You’ve used your {n} cards for today. More tomorrow.'],
@@ -433,6 +433,9 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
             })(),
             def.desc ? `*${def.desc}*` : '',
             def.serie ? `📺 ${def.serie}` : '',
+            // 3A: qué es ⚡ y qué es «brillante», donde se ven.
+            m.variante === 'brillante' ? t(idioma, '✨ **Brillante:** versión de color especial, muy rara. Es la misma mascota, pero luce más.', '✨ **Shiny:** a very rare special-colour version. Same pet, more style.') : '',
+            t(idioma, '-# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo.', '-# ⚡ Energy: expeditions and minigames use it, and it refills on its own over time.'),
             K.habilidad(m.id) ? t(idioma, `🌟 **Habilidad exclusiva:** ${K.habilidad(m.id).es}`, `🌟 **Exclusive ability:** ${K.habilidad(m.id).en}`) : '',
             col.potencia && col.potencia.mascota === m.id && new Date(col.potencia.hasta) > new Date(ahora) ? t(idioma, `💥 **Potenciada +${Math.round(col.potencia.valor * 100)} %** por una carta hasta <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`, `💥 **Boosted +${Math.round(col.potencia.valor * 100)}%** by a card until <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`) : '',
             m.botinX ? t(idioma, `🍀 Su próxima expedición trae ×${String(m.botinX).replace('.', ',')} de oro`, `🍀 Its next expedition brings ×${m.botinX} gold`) : '',

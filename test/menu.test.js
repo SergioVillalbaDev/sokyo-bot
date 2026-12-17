@@ -42,7 +42,7 @@ test('desbloqueo: se abre poco a poco y avisa una sola vez', () => {
     assert.deepStrictEqual([...PR.abiertas(nada)], ['base']);
     assert.strictEqual(PR.siguiente(nada).id, 'primerDiario');
     const umbral = require('../utils/compisNucleo.js').umbral;
-    const col = { mascotas: [{ id: 'gato', afinidad: umbral(10) }, { id: 'perro' }, { id: 'zorro' }] };
+    const col = { mascotas: [{ id: 'gato', afinidad: umbral(10) }, { id: 'perro', afinidad: umbral(10) }, { id: 'zorro' }] };
     const mucho = PR.datosDe({ ultimoDaily: new Date(), rachaDaily: 3 }, col);
     assert.strictEqual(PR.abiertas(mucho).size, PR.ETAPAS.length);
     assert.strictEqual(PR.nuevas(mucho, ['primerDiario', 'conMascota']).length, PR.ETAPAS.length - 3);

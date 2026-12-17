@@ -382,7 +382,7 @@ async function manejarBotonMusica(interaction, client) {
     const idioma = await getConfigCached(interaction.guildId).catch(() => null);
     const player = client.lavalink.getPlayer(interaction.guildId);
     if (!player || !player.queue.current) {
-        return interaction.reply({ content: t(idioma, '⏹️ Ahora mismo no suena nada.', '⏹️ Nothing is playing right now.'), flags: 64 });
+        return interaction.reply({ content: t(idioma, '⏹️ Ahora mismo no suena nada. Empieza con `/play` y el nombre de una canción.', '⏹️ Nothing is playing right now. Start with `/play` and a song name.'), flags: 64 });
     }
     // 📝 Letra y ❤️ Guardar: para cualquiera, aunque no esté en el canal de voz.
     if (interaction.customId === 'music_letra' || interaction.customId === 'music_guardar') {

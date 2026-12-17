@@ -7,7 +7,7 @@ const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const K = require('./cofresNucleo.js');
 const P = require('./compisNucleo.js');
 const S = require('./cartasNucleo.js');
-const { t } = require('./i18n.js');
+const { t, tapado } = require('./i18n.js');
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // 2.2.0: «solo si el álbum sigue igual» (también para documentos viejos sin el campo `cartas`).
@@ -79,7 +79,7 @@ async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
         e.setImage('attachment://sobre.gif')
             .setFooter({ text: `${t(idioma, `Te quedan 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} · ${(col.sobresAbiertos || 0) + 1} sobres abiertos`, `You have 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} left · ${(col.sobresAbiertos || 0) + 1} packs opened`)} · ${textoPiedad(r.sinEpica, idioma)}` });
         // Lo que sale, también en texto oculto (‖…‖): sin destripar la animación y para quien tiene los GIF en pausa.
-        const resumen = `||${r.cartas.map((c) => (c.quitada ? `🪙 +${c.devuelto}` : `${c.holo ? '🌈 ' : ''}${K.def(c.id).es} ${c.nuevo ? '🆕' : '★'.repeat(c.estrellas)}`)).join(' · ')}||`;
+        const resumen = tapado(idioma, r.cartas.map((c) => (c.quitada ? `🪙 +${c.devuelto}` : `${c.holo ? '🌈 ' : ''}${K.def(c.id).es} ${c.nuevo ? '🆕' : '★'.repeat(c.estrellas)}`)).join(' · '));
         e.setDescription([ticket ? t(idioma, '🎫 Abierto con un ticket del pase: ¡gratis!', '🎫 Opened with a pass ticket: free!') : '', resumen, textoDestacada(idioma)].filter(Boolean).join('\n'));
         await interaction.editReply({ embeds: [e], files: [new AttachmentBuilder(gif, { name: 'sobre.gif' })], components: [fila], allowedMentions: { parse: [] } });
         const extras = [
@@ -168,7 +168,7 @@ async function cartaDiaria({ interaction, cfg, idioma, sinGif = false }) {
         : `${rz(c.rareza, idioma)} · **${t(idioma, d.es, d.en || d.es)}** — ${d.serie} ${c.nuevo ? '🆕' : c.polvo ? t(idioma, `(5★: +✨ ${c.polvo} de polvo)`, `(5★: +✨ ${c.polvo} dust)`) : `★${c.estrellas}`}${c.holo ? ' 🌈' : ''}`;
     const e = new EmbedBuilder().setColor('#16a34a').setTitle(t(idioma, '🎁 Tu carta gratis de hoy', '🎁 Your free card for today'))
         .setDescription([
-            gif ? `||${linea}||` : linea,
+            gif ? tapado(idioma, linea) : linea,
             ...r.series.map((n) => t(idioma, `📚 **¡Colección completa: ${n.serie}!** +🪙 ${fmt(n.oro, idioma)} y sus ${n.cartas} cartas son un 25 % más fuertes.`, `📚 **Collection complete: ${n.serie}!** +🪙 ${fmt(n.oro, idioma)} and its ${n.cartas} cards are 25% stronger.`)),
             t(idioma, '-# Vuelve mañana a por otra. Más cartas: sobres con oro (`/jugar carta abrir`), el pase, la torre y el jefe.', '-# Come back tomorrow for another. More cards: packs with gold (`/games card open`), the pass, the tower and the boss.'),
         ].filter(Boolean).join('\n'));
@@ -252,7 +252,7 @@ async function verAlbum(interaction, idioma, usuario = null) {
 async function verCarta(guildId, userId, id, idioma) {
     const col = await ColeccionMascotas.findOne({ guildId, userId }).select('cartas seriesCompletas holos mazo').lean();
     const c = (col?.cartas || []).find((x) => x.id === id);
-    if (!c) return { content: t(idioma, 'No tienes esa carta.', 'You don’t have that card.') };
+    if (!c) return { content: t(idioma, 'No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.', 'You don’t have that card. Pick it from the list that shows up as you type (those are yours) or see your album with `/games card album`. No cards? You get a free one every day with `/games card daily`.') };
     const d = K.def(id);
     const holo = (col.holos || []).includes(id);
     const png = await require('./cartasArte.js').tarjetaCarta(id, { estrellas: c.estrellas || 1, idioma, holo }).catch(() => null);
@@ -288,12 +288,12 @@ async function regalar(interaction, idioma, destino, id) {
     if (!destino || destino.bot || destino.id === interaction.user.id) return { error: t(idioma, 'Elige a otra persona (no un bot).', 'Pick someone else (not a bot).') };
     const dia = new Date().toISOString().slice(0, 10);
     const yo = await ColeccionMascotas.findOne({ guildId: interaction.guildId, userId: interaction.user.id }).lean();
-    if (!yo || !(yo.cartas || []).some((c) => c.id === id)) return { error: t(idioma, 'No tienes esa carta.', 'You don’t have that card.') };
+    if (!yo || !(yo.cartas || []).some((c) => c.id === id)) return { error: t(idioma, 'No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.', 'You don’t have that card. Pick it from the list that shows up as you type (those are yours) or see your album with `/games card album`. No cards? You get a free one every day with `/games card daily`.') };
     const hoy = yo.regalosHoy?.dia === dia ? yo.regalosHoy.n || 0 : 0;
     if (hoy >= S.REGALOS_DIA) return { error: t(idioma, `Ya has regalado ${S.REGALOS_DIA} cartas hoy. Mañana más.`, `You’ve already gifted ${S.REGALOS_DIA} cards today. More tomorrow.`) };
     let suyo = await ColeccionMascotas.findOneAndUpdate({ guildId: interaction.guildId, userId: destino.id }, { $setOnInsert: { guildId: interaction.guildId, userId: destino.id } }, { upsert: true, returnDocument: 'after' }).lean();
     const r = S.regalar(yo.cartas, suyo.cartas || [], id);
-    if (r.fallo) return { error: t(idioma, 'No tienes esa carta.', 'You don’t have that card.') };
+    if (r.fallo) return { error: t(idioma, 'No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.', 'You don’t have that card. Pick it from the list that shows up as you type (those are yours) or see your album with `/games card album`. No cards? You get a free one every day with `/games card daily`.') };
     // Solo si mis cartas no han cambiado a la vez (evita regalar dos veces la misma copia).
     const yoOk = await ColeccionMascotas.updateOne({ _id: yo._id, cartas: yo.cartas }, { $set: { cartas: r.de, regalosHoy: { dia, n: hoy + 1 } } });
     if (!yoOk.modifiedCount) return { error: t(idioma, 'Prueba otra vez.', 'Try again.') };
@@ -320,14 +320,14 @@ async function regalar(interaction, idioma, destino, id) {
 async function desencantar(guildId, userId, id, idioma, { confirmado = false } = {}) {
     const col = await ColeccionMascotas.findOne({ guildId, userId }).lean();
     const c = (col?.cartas || []).find((x) => x.id === id);
-    if (!c) return { error: t(idioma, 'No tienes esa carta.', 'You don’t have that card.') };
+    if (!c) return { error: t(idioma, 'No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.', 'You don’t have that card. Pick it from the list that shows up as you type (those are yours) or see your album with `/games card album`. No cards? You get a free one every day with `/games card daily`.') };
     const d = K.def(id);
     if (K.RAREZAS[d.rareza].orden >= 3 && !confirmado) {
         return { confirmar: { content: t(idioma, `⚠️ ¿Seguro que quieres desencantar **${d.es}** (${K.RAREZAS[d.rareza].es})? Te da ✨ ${S.POLVO[d.rareza]} de polvo${(c.estrellas || 1) <= 1 ? ' y **la pierdes**' : ' y baja una estrella'}.`, `⚠️ Sure you want to disenchant **${d.en}** (${K.RAREZAS[d.rareza].en})? You get ✨ ${S.POLVO[d.rareza]} dust${(c.estrellas || 1) <= 1 ? ' and **lose it**' : ' and it loses a star'}.`),
             components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`crt_des:${id}`).setStyle(ButtonStyle.Danger).setLabel(t(idioma, 'Sí, desencantar', 'Yes, disenchant')).setEmoji('✨'))], flags: 64 } };
     }
     const r = S.desencantar(col.cartas, id);
-    if (r.fallo) return { error: t(idioma, 'No tienes esa carta.', 'You don’t have that card.') };
+    if (r.fallo) return { error: t(idioma, 'No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.', 'You don’t have that card. Pick it from the list that shows up as you type (those are yours) or see your album with `/games card album`. No cards? You get a free one every day with `/games card daily`.') };
     const mazo = r.ultima ? (col.mazo || []).filter((x) => x !== id) : col.mazo || [];
     const holos = r.ultima ? (col.holos || []).filter((x) => x !== id) : col.holos || [];
     const ok = await ColeccionMascotas.updateOne({ _id: col._id, cartas: col.cartas }, { $set: { cartas: r.cartas, mazo, holos }, $inc: { polvo: r.polvo } });
@@ -339,7 +339,7 @@ async function crear(guildId, userId, id, idioma) {
     const col = await ColeccionMascotas.findOneAndUpdate({ guildId, userId }, { $setOnInsert: { guildId, userId } }, { upsert: true, returnDocument: 'after' }).lean();
     const r = S.crear(col.cartas || [], id, col.polvo || 0);
     const d = K.def(id);
-    if (r.fallo === 'noExiste') return { error: t(idioma, 'Esa carta no existe.', 'That card doesn’t exist.') };
+    if (r.fallo === 'noExiste') return { error: t(idioma, 'No encuentro esa carta. Escribe parte de su nombre y elígela en la lista que aparece.', 'I can’t find that card. Type part of its name and pick it from the list that shows up.') };
     if (r.fallo === 'divina') return { error: t(idioma, 'La carta divina no se puede crear: solo sale en los sobres.', 'The divine card can’t be crafted: it only comes from packs.') };
     if (r.fallo === 'max') return { error: t(idioma, 'Ya la tienes con 5 ★.', 'You already have it at 5 ★.') };
     if (r.fallo === 'polvo') return { error: t(idioma, `Te falta polvo: cuesta ✨ ${r.coste} y tienes ${col.polvo || 0}. Desencanta repetidas con \`/jugar carta desencantar\`.`, `Not enough dust: it costs ✨ ${r.coste} and you have ${col.polvo || 0}. Disenchant duplicates with \`/games card disenchant\`.`) };

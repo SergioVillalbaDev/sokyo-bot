@@ -16,7 +16,7 @@ module.exports = {
 
         const player = client.lavalink.getPlayer(interaction.guildId);
         if (!player || !player.queue.current) {
-            return interaction.reply({ content: t(cfg, '⏹️ No hay nada sonando.', '⏹️ Nothing is playing.'), flags: 64 });
+            return interaction.reply({ content: t(cfg, '⏹️ No hay nada sonando. Empieza con `/play` y el nombre de una canción.', '⏹️ Nothing is playing. Start with `/play` and a song name.'), flags: 64 });
         }
         if (player.paused) {
             return interaction.reply({ content: t(cfg, '⏸️ La música ya está en pausa. Usa `/resume`.', '⏸️ The music is already paused. Use `/resume`.'), flags: 64 });

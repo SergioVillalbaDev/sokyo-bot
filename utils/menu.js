@@ -332,7 +332,7 @@ async function vistaMascotas(interaction, cfg, idioma) {
     }
     if (e.mascotas) {
         poner('tresMascotas', b('mascotas', 'casa', '🏠', 'Mi casa', 'My house'), '🏠', 'Casa (más oro en la granja)', 'House (more farm gold)', `${Math.min(d.mascotas || 0, 3)}/3`);
-        poner('nivel10', b('mascotas', 'guarderia', '🥚', 'Guardería y huevos', 'Nursery and eggs'), '🥚', 'Guardería (huevos nuevos)', 'Nursery (new eggs)', t(idioma, `nivel ${Math.min(d.nivelMax || 0, 10)}/10`, `level ${Math.min(d.nivelMax || 0, 10)}/10`));
+        poner('nivel10', b('mascotas', 'guarderia', '🥚', 'Guardería y huevos', 'Nursery and eggs'), '🥚', 'Guardería (huevos nuevos)', 'Nursery (new eggs)', `${Math.min(d.nivel10 || 0, 2)}/2`);
         if (on('combates')) poner('nivel5', b('combates', 'practica', '⚔️', 'Combates: practicar', 'Battles: practice'), '⚔️', 'Combates', 'Battles', t(idioma, `nivel ${Math.min(d.nivelMax || 0, 5)}/5`, `level ${Math.min(d.nivelMax || 0, 5)}/5`));
         if (on('cartas')) poner('dosDias', b('cartas', 'album', '🃏', 'Cartas (poderes)', 'Cards (powers)'), '🃏', 'Cartas: dan poderes a tus mascotas', 'Cards: give your pets powers', null);
     }

@@ -344,6 +344,27 @@ module.exports = async function eventos(ctx) {
         }
     });
 
+    // ---------------------------------------------------------------- 6) combate a medias: nunca un callejón (3A)
+    // Torre con un combate ya abierto → el aviso «Ya estás en un combate» debe traer «Abandonar», y pulsarlo lo cierra.
+    await prueba('Combates', 'torre con un combate a medias: «Abandonar» lo cierra', async () => {
+        const combate = cargar('utils/combate.js');
+        const ColeccionMascotas = cargar('models/ColeccionMascotas.js');
+        const yo = personas.ana;
+        await ColeccionMascotas.updateOne({ guildId: GA.id, userId: yo.id }, { $setOnInsert: { mascotas: [{ id: 'gato', estrellas: 1, afinidad: 0 }], equipada: 'gato' } }, { upsert: true });
+        const torre = chat.find((j) => j.name === 'games');
+        const ll = torre && llamadas(torre, sim).find((x) => x.grupo === 'fight' && x.sub === 'tower');
+        if (!ll) return 'no encuentro /jugar combate torre';
+        const i1 = crear(torre, ll, yo, ll.ops); await ejecutar(i1, '/jugar combate torre (1.ª vez, ana)');
+        if (!combate.enJuego.get(`${GA.id}:${yo.id}`)) return 'la torre no empezó ningún combate';
+        const i2 = crear(torre, ll, yo, ll.ops); await ejecutar(i2, '/jugar combate torre (2.ª vez, ana)');
+        const boton = i2._salidas.flatMap((m) => (m.components || []).flatMap((f) => f.components || [])).find((c) => /^cbt_r:/.test(c.custom_id || ''));
+        if (!boton) return '«Ya estás en un combate» sin botón «Abandonar»';
+        await pulsar(yo, boton, i2._salidas[0], { nombre: 'cbt_r (Abandonar desde el aviso)' });
+        await dormir(50);
+        if (combate.enJuego.get(`${GA.id}:${yo.id}`) && combate.partidas.has(combate.enJuego.get(`${GA.id}:${yo.id}`))) return 'tras «Abandonar» sigue en el combate';
+        return null;
+    });
+
     // ---------------------------------------------------------------- resultado
     fs.writeFileSync(path.join(__dirname, 'cobertura.txt'), salida.join('\n'));
     const cuenta = (t) => salida.filter((l) => l.startsWith(t)).length;

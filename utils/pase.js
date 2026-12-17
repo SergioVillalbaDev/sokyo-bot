@@ -67,7 +67,7 @@ async function registrar(guildId, userId, acciones, { idioma = 'es', ahora = Dat
             mensajes.push(tope > X.NIVEL_MAX
                 ? t(idioma, `🎟️ **¡Nivel ${tope} del pase!** ${extra}`, `🎟️ **Pass level ${tope}!** ${extra}`)
                 : t(idioma, `🎟️ **¡Nivel ${tope} del pase!** ${extra}${premios.tickets && Object.keys(premios.tickets).length ? ' (gratis, en `/jugar pase`)' : ''}`, `🎟️ **Pass level ${tope}!** ${extra}${Object.keys(premios.tickets).length ? ' (free, in `/games pass`)' : ''}`));
-            if (premios.titulo) mensajes.push(t(idioma, '🏆 **¡Pase completo!** Ganas el título de Leyenda de la temporada.', '🏆 **Pass complete!** You earn the Season Legend title.'));
+            if (premios.titulo) mensajes.push(t(idioma, '🏆 **¡Pase completo!** Ganas el título de Leyenda del pase.', '🏆 **Pass complete!** You earn the Pass Legend title.'));
         }
         break;
     }
@@ -120,14 +120,21 @@ async function vistaPase(guildId, userId, idioma, mensajes = [], ahora = Date.no
     }
     const tk = textoTickets(col.tickets, idioma);
     const hoyCasino = pase.casinoHoy && pase.casinoHoy.dia === new Date(ahora).toISOString().slice(0, 10) ? pase.casinoHoy.n : 0;
+    // 3A: «pase del mes» (la «temporada» es la de Comunidad) y qué da subir y cuánto falta, en una línea.
+    const mesTxt = new Date(ahora).toLocaleString(idioma === 'en' ? 'en-GB' : 'es-ES', { month: 'long', timeZone: 'UTC' });
+    const sigPremio = nivel < X.NIVEL_MAX ? X.premio(nivel + 1) : null;
+    const queDa = t(idioma,
+        `🎟️ **El pase:** jugando ganas XP; cada ${X.XP_NIVEL} XP subes un nivel y ganas oro, y cada 5 niveles un regalo (sobres o cofres). Te faltan **${X.XP_NIVEL - enNivel} XP** para el nivel ${nivel + 1}${sigPremio ? ` (🪙 ${fmt(sigPremio.oro, idioma)})` : ''}.`,
+        `🎟️ **The pass:** playing earns XP; every ${X.XP_NIVEL} XP you level up and get gold, and every 5 levels a gift (packs or chests). **${X.XP_NIVEL - enNivel} XP** to level ${nivel + 1}${sigPremio ? ` (🪙 ${fmt(sigPremio.oro, idioma)})` : ''}.`);
     const e = new EmbedBuilder().setColor('#8b5cf6')
-        .setTitle(t(idioma, `🎟️ Pase de temporada · ${temp}`, `🎟️ Season pass · ${temp}`))
+        .setTitle(t(idioma, `🎟️ Pase del mes · ${mesTxt}`, `🎟️ Monthly pass · ${mesTxt}`))
         .setDescription([
             ...mensajes,
+            queDa,
             t(idioma, `**Nivel ${nivel}**${nivel >= X.NIVEL_MAX ? ' (¡completo! cada nivel extra da oro)' : ` de ${X.NIVEL_MAX}`}`, `**Level ${nivel}**${nivel >= X.NIVEL_MAX ? ' (complete! each extra level gives gold)' : ` of ${X.NIVEL_MAX}`}`),
             `${barra(enNivel / X.XP_NIVEL)} ${enNivel}/${X.XP_NIVEL} XP`,
             t(idioma, `Termina <t:${Math.floor(fin.getTime() / 1000)}:R>. Todo es gratis: se sube jugando.`, `Ends <t:${Math.floor(fin.getTime() / 1000)}:R>. It’s all free: you level up by playing.`),
-            col.tituloPase ? t(idioma, `🏆 Leyenda de la temporada ${col.tituloPase}`, `🏆 Season ${col.tituloPase} Legend`) : '',
+            col.tituloPase ? t(idioma, `🏆 Leyenda del pase ${col.tituloPase}`, `🏆 Pass Legend ${col.tituloPase}`) : '',
         ].filter(Boolean).join('\n'))
         .addFields(
             { name: t(idioma, '🎁 Próximos premios', '🎁 Next rewards'), value: proximos.join('\n') || t(idioma, `Cada nivel extra: 🪙 ${X.ORO_EXTRA}`, `Each extra level: 🪙 ${X.ORO_EXTRA}`), inline: false },
@@ -148,7 +155,7 @@ async function vistaPase(guildId, userId, idioma, mensajes = [], ahora = Date.no
     });
     if (png) {
         e.setFields([]).setImage('attachment://pase.png').setFooter(null)
-            .setDescription([...mensajes, t(idioma, `⏳ Termina <t:${Math.floor(fin.getTime() / 1000)}:R>`, `⏳ Ends <t:${Math.floor(fin.getTime() / 1000)}:R>`)].join('\n'));
+            .setDescription([...mensajes, queDa, t(idioma, `⏳ Este pase termina <t:${Math.floor(fin.getTime() / 1000)}:R> y empieza otro.`, `⏳ This pass ends <t:${Math.floor(fin.getTime() / 1000)}:R> and a new one starts.`)].join('\n'));
     }
     const botones = Object.entries(col.tickets || {}).filter(([k, v]) => v > 0 && X.TICKETS[k]).slice(0, 4)
         .map(([k, v]) => new ButtonBuilder().setCustomId(`pse:tk:${k}:${userId}`).setEmoji(NOMBRE_TICKET[k][0]).setStyle(ButtonStyle.Success)

@@ -28,7 +28,8 @@ function mensajePremium(idioma, cfg, admin) {
         ? t(idioma, '🆓 Este servidor usa **Free**.', '🆓 This server is on **Free**.')
         : `${nivel === 'agency' ? '🏢' : '⭐'} ${t(idioma, `Este servidor tiene **${nivel === 'agency' ? 'Sokyo Agencia' : 'Sokyo Pro'}**`, `This server has **${nivel === 'agency' ? 'Sokyo Agency' : 'Sokyo Pro'}**`)}${hasta ? t(idioma, ` hasta <t:${hasta}:D>`, ` until <t:${hasta}:D>`) : t(idioma, ' para siempre', ' forever')}. ${t(idioma, '¡Gracias por apoyar Sokyo! 💜', 'Thanks for supporting Sokyo! 💜')}`;
     const e = new EmbedBuilder().setColor(nivel === 'free' ? '#a855f7' : '#f59e0b').setTitle('⭐ Sokyo Pro')
-        .setDescription(plan)
+        // 3A: a un miembro le decimos de entrada que esto lo contrata el equipo del servidor.
+        .setDescription(admin ? plan : `${plan}\n${t(idioma, '-# 👥 Esto es para los administradores del servidor: tú no tienes que pagar nada y los juegos son iguales para todos.', '-# 👥 This is for the server admins: you don’t need to pay anything and the games are the same for everyone.')}`)
         .addFields(
             { name: t(idioma, '🆓 Gratis para siempre', '🆓 Free forever'), value: t(idioma,
                 'Tickets, moderación, bienvenidas, verificación y roles · niveles, música y panel web · **todos los juegos enteros**: mascotas, cartas, combates, casino, pase y tienda (3 productos).',

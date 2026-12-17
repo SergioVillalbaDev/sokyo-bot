@@ -40,7 +40,7 @@ module.exports = {
     async execute(interaction, client, cfgArg) {
         const player = client.lavalink.getPlayer(interaction.guildId);
         if (!player || !player.queue.current) {
-            return interaction.reply({ content: t(cfgArg, '⏹️ No hay nada sonando.', '⏹️ Nothing is playing.'), flags: 64 });
+            return interaction.reply({ content: t(cfgArg, '⏹️ No hay nada sonando. Empieza con `/play` y el nombre de una canción; luego vuelve aquí para ponerle un filtro.', '⏹️ Nothing is playing. Start with `/play` and a song name, then come back here to add a filter.'), flags: 64 });
         }
 
         // Voz + rol DJ (igual que el resto de comandos de música).

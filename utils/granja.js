@@ -105,7 +105,7 @@ function datosGranja(col, a, huecos, idioma, ahora) {
         semana: Object.entries(G.MISIONES_SEMANA).map(([k, d]) => ({ emoji: d.emoji, n: d.n, prog: (s.prog || {})[k] || 0, hecha: (s.hechas || []).includes(k) })),
         textos: {
             titulo: t(idioma, 'TU GRANJA', 'YOUR FARM'), porHora: '/h', album: t(idioma, 'Álbum', 'Album'), semana: t(idioma, 'Misiones de la semana', 'This week’s missions'),
-            listo: t(idioma, 'para recoger', 'to collect'), lleno: t(idioma, '¡granero lleno! recógelo', 'barn full! collect it'), empezar: t(idioma, 'pulsa «Empezar»', 'press “Start”'),
+            listo: t(idioma, 'para recoger', 'to collect'), lleno: t(idioma, '¡granero lleno! recógelo', 'barn full! collect it'), empezar: t(idioma, 'pulsa «Empezar a producir»', 'press “Start producing”'),
         },
     };
 }
@@ -126,7 +126,7 @@ async function vistaGranja(guildId, userId, idioma, mensajes = [], ahora = Date.
     const e = new EmbedBuilder().setColor('#16a34a').setTitle(t(idioma, '🧺 Tu granja', '🧺 Your farm'))
         .setDescription([
             ...textoHitos(hitos, idioma), ...mensajes,
-            a.nueva ? t(idioma, '**Aún no está en marcha.** Pulsa «Empezar» y tus mascotas empezarán a producir oro solas.', '**Not running yet.** Press “Start” and your pets will start making gold on their own.')
+            a.nueva ? t(idioma, '**Aún no está en marcha.** Pulsa «Empezar a producir» y tus mascotas empezarán a producir oro solas.', '**Not running yet.** Press “Start producing” and your pets will start making gold on their own.')
                 : a.lleno ? t(idioma, `**🪙 ${fmt(a.oro, idioma)} listos** · ¡el granero está lleno! Recógelo para que siga produciendo.`, `**🪙 ${fmt(a.oro, idioma)} ready** · the barn is full! Collect it so it keeps producing.`)
                     : t(idioma, `**🪙 ${fmt(a.oro, idioma)} para recoger** · se llena en ${tiempo(a.llenoEn, idioma)} (guarda ${G.TOPE_H} h).`, `**🪙 ${fmt(a.oro, idioma)} to collect** · full in ${tiempo(a.llenoEn, idioma)} (holds ${G.TOPE_H} h).`),
             t(idioma, `Producen **🪙 ${dec(a.porHora, idioma)} por hora** entre todas.`, `They make **🪙 ${dec(a.porHora, idioma)} per hour** together.`),
@@ -144,14 +144,19 @@ async function vistaGranja(guildId, userId, idioma, mensajes = [], ahora = Date.
         // Pie corto con lo que la imagen no dice: cuándo se llena, cuántas están fuera y lo sacado en total.
         const pie = [!a.nueva && !a.lleno ? t(idioma, `⏳ lleno en ${tiempo(a.llenoEn, idioma)}`, `⏳ full in ${tiempo(a.llenoEn, idioma)}`) : '', fuera ? `🧭 ${fuera}` : '', `Σ 🪙 ${fmt(col.oroGranja, idioma)}`].filter(Boolean).join(' · ');
         e.setFields([]).setImage('attachment://granja.png').setFooter({ text: pie })
-            .setDescription([...textoHitos(hitos, idioma), ...mensajes].join('\n') || null);
+            .setDescription([
+                ...textoHitos(hitos, idioma), ...mensajes,
+                // 3A: qué es y qué hacer, en una línea, aunque la imagen lo pinte.
+                a.nueva ? t(idioma, '🧺 **La granja:** tus mascotas producen oro solas, aunque no estés. Pulsa **«Empezar a producir»** y vuelve cuando quieras a **«Recoger»**.', '🧺 **The farm:** your pets make gold on their own, even when you’re away. Press **“Start producing”** and come back any time to **“Collect”**.')
+                    : t(idioma, `🧺 Tus mascotas producen **🪙 ${dec(a.porHora, idioma)}/h** solas. Pulsa **«Recoger»** cuando quieras; el granero guarda ${G.TOPE_H} h.`, `🧺 Your pets make **🪙 ${dec(a.porHora, idioma)}/h** on their own. Press **“Collect”** any time; the barn holds ${G.TOPE_H} h.`),
+            ].join('\n'));
     }
     const fila = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`grj:rec:${userId}`).setEmoji('🧺').setStyle(ButtonStyle.Success)
-            .setLabel(a.nueva ? t(idioma, 'Empezar', 'Start') : t(idioma, `Recoger 🪙 ${fmt(a.oro, idioma)}`, `Collect 🪙 ${fmt(a.oro, idioma)}`)).setDisabled(!a.nueva && a.oro < 1),
+            .setLabel(a.nueva ? t(idioma, 'Empezar a producir', 'Start producing') : `${t(idioma, 'Recoger', 'Collect')}${a.oro >= 1 ? ` 🪙 ${fmt(a.oro, idioma)}` : ''}`).setDisabled(!a.nueva && a.oro < 1),
         new ButtonBuilder().setCustomId(`grj:alb:${userId}`).setEmoji('📖').setStyle(ButtonStyle.Primary).setLabel(t(idioma, 'Álbum', 'Album')),
-        new ButtonBuilder().setCustomId(`grj:ver:${userId}`).setEmoji('🔄').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`grj:info:${userId}`).setEmoji('❔').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`grj:ver:${userId}`).setEmoji('🔄').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Actualizar', 'Refresh')),
+        new ButtonBuilder().setCustomId(`grj:info:${userId}`).setEmoji('❔').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Ayuda', 'Help')),
     );
     return { content: null, embeds: [e], components: [fila], files: png ? [new AttachmentBuilder(png, { name: 'granja.png' })] : [], attachments: [], allowedMentions: { parse: [] } };
 }

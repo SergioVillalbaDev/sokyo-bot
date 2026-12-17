@@ -14,7 +14,7 @@ module.exports = {
         const player = client.lavalink.getPlayer(interaction.guildId);
         const track = player?.queue.current;
         if (!player || !track) {
-            return interaction.reply({ content: t(cfg, '⏹️ Ahora mismo no hay nada sonando.', '⏹️ Nothing is playing right now.'), flags: 64 });
+            return interaction.reply({ content: t(cfg, '⏹️ Ahora mismo no hay nada sonando. Empieza con `/play` y el nombre de una canción.', '⏹️ Nothing is playing right now. Start with `/play` and a song name.'), flags: 64 });
         }
 
         // Barra de progreso visual.

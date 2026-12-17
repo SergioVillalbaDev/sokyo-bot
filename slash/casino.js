@@ -67,7 +67,7 @@ module.exports = {
         .addSubcommand((s) => s.setName('menu').setDescription('🎲 Open the casino: every game, your gold and the jackpot').setDescriptionLocalizations(ES('🎲 Abre el casino: todos los juegos, tu oro y el bote')))
         .addSubcommand((s) => s.setName('help').setNameLocalizations(ES('ayuda')).setDescription('📖 How to play each game (with a button to try it)').setDescriptionLocalizations(ES('📖 Cómo se juega a cada juego (con un botón para probarlo)')))
         .addSubcommand((s) => s.setName('jackpot').setNameLocalizations(ES('bote')).setDescription('💎 The jackpot, the biggest winners and your stats').setDescriptionLocalizations(ES('💎 El bote, los que más ganan y tus números')))
-        .addSubcommand((s) => s.setName('pause').setNameLocalizations(ES('pausa')).setDescription('🧘 Take a break from the casino (can’t be undone early)').setDescriptionLocalizations(ES('🧘 Tómate un descanso del casino (no se puede quitar antes)'))
+        .addSubcommand((s) => s.setName('pause').setNameLocalizations(ES('descanso')).setDescription('🧘 Take a break from the casino (can’t be undone early)').setDescriptionLocalizations(ES('🧘 Tómate un descanso del casino (no se puede quitar antes)'))
             .addIntegerOption((o) => o.setName('days').setNameLocalizations(ES('dias')).setDescription('How many days').setDescriptionLocalizations(ES('Cuántos días')).setRequired(true)
                 .addChoices({ name: '1', value: 1 }, { name: '3', value: 3 }, { name: '7', value: 7 }, { name: '30', value: 30 }))),
 

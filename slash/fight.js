@@ -49,13 +49,13 @@ module.exports = {
         if (sub === 'challenge') {
             await interaction.deferReply();
             const r = await combate.retar(interaction, cfg, idioma, interaction.options.getUser('member'), interaction.options.getInteger('bet') || 0);
-            if (r.error) { await interaction.deleteReply().catch(() => {}); return interaction.followUp({ content: `❌ ${r.error}`, flags: 64 }); }
+            if (r.error) { await interaction.deleteReply().catch(() => {}); return interaction.followUp({ content: `❌ ${r.error}`, components: r.components || [], flags: 64 }); }
             return interaction.editReply(r.msg);
         }
         if (sub === 'tower' || sub === 'practice') {
             await interaction.deferReply({ flags: 64 });
             const r = sub === 'tower' ? await combate.torre(interaction, cfg, idioma) : await combate.practica(interaction, cfg, idioma);
-            return interaction.editReply({ content: r.error ? `❌ ${r.error}` : r.texto });
+            return interaction.editReply({ content: r.error ? `❌ ${r.error}` : r.texto, components: r.components || [] });
         }
         if (sub === 'boss') {
             const jefe = require('../utils/jefe.js');

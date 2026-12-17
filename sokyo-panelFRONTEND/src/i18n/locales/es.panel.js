@@ -89,7 +89,7 @@ export default {
       oro: 'Oro en el servidor', oroHint: '{{n}} personas tienen oro', jugadas: 'Partidas (7 días)', jugadoresHint: '{{n}} personas distintas',
       casa: 'Se queda la casa (7 días)', casaHint: 'de 🪙 {{a}} apostados', cofres: 'Cofres abiertos', semana: 'en los últimos 7 días',
       top: 'Quién tiene más oro', nadie: 'Nadie tiene oro todavía.', juegos: 'Juegos más jugados (7 días)', sinJuegos: 'Nadie ha jugado esta semana.',
-      secciones: 'Ajustar cada juego', virtual: '🫶 Hay un límite de pérdidas al día y cada persona puede ponerse una pausa (/casino pausa).',
+      secciones: 'Ajustar cada juego', virtual: '🫶 Hay un límite de pérdidas al día y cada persona puede ponerse una pausa (/casino descanso).',
     },
     uso_v: {
       masUsadoSub: 'Los comandos que más se han usado', nComandos_one: '{{count}} comando', nComandos_other: '{{count}} comandos', sinDatosCorto: 'Sin datos aún',
@@ -714,7 +714,7 @@ export default {
       },
       'com-casino': {
         title: '🎰 Casino y cofres',
-        desc: 'Ocho juegos con oro virtual y animaciones (tragaperras con bote, ruleta, blackjack, crash, minas, cara o cruz, duelos y carreras) y cofres para coleccionar mascotas con ventajas. Tú decides qué juegos hay, dónde, la apuesta mínima y máxima y el tope de pérdidas al día. Cada uno puede tomarse un descanso con /casino pausa.',
+        desc: 'Ocho juegos con oro virtual y animaciones (tragaperras con bote, ruleta, blackjack, crash, minas, cara o cruz, duelos y carreras) y cofres para coleccionar mascotas con ventajas. Tú decides qué juegos hay, dónde, la apuesta mínima y máxima y el tope de pérdidas al día. Cada uno puede tomarse un descanso con /casino descanso.',
       },
       'crec-liga': {
         title: '🏆 Liga Sokyo',
@@ -3251,7 +3251,7 @@ export default {
       chests: 'Cofres de mascotas', chestsHint: 'Comprar cofres con oro para coleccionar mascotas.',
       threads: 'Partidas para todos en un hilo', threadsHint: 'Póker, bingo, cohete y ruleta en mesa van en un hilo propio para no llenar el canal.',
       safe: {
-        pause: 'Cada uno puede tomarse un descanso con /casino pausa (1 a 30 días).',
+        pause: 'Cada uno puede tomarse un descanso con /casino descanso (1 a 30 días).',
         refund: 'Si el bot se reinicia a mitad de una partida, se devuelve lo apostado.',
         odds: 'Las cuotas son las de siempre: el azar es de verdad (criptográfico).',
         cashback: 'Las mascotas raras devuelven un poco de lo que se pierde.',

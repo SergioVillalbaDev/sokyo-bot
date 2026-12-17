@@ -173,7 +173,7 @@ function menuJuegos(idioma, cfg, actual = null) {
         .setPlaceholder(t(idioma, '🎮 Elige un juego para ver cómo se juega', '🎮 Pick a game to see how it works'))
         .addOptions([
             ...visibles(cfg).map((j) => ({
-                label: nombreDe(j, idioma).slice(0, 100), value: j, emoji: GUIA[j].emoji, default: j === actual,
+                label: `${nombreDe(j, idioma)}${GUIA[j].facil ? ` · ⭐ ${t(idioma, 'FÁCIL', 'EASY')}` : ''}`.slice(0, 100), value: j, emoji: GUIA[j].emoji, default: j === actual,
                 description: `${GUIA[j].grupo ? '👥 ' : GUIA[j].facil ? '⭐ ' : ''}${t(idioma, GUIA[j].corto[0], GUIA[j].corto[1])}`.slice(0, 100),
             })),
             { label: t(idioma, 'Cofres de mascotas', 'Pet chests'), value: 'cofres', emoji: '🎁', default: actual === 'cofres', description: t(idioma, 'Abre cofres y consigue compañeros con ventajas.', 'Open chests and get pets with perks.') },
@@ -198,7 +198,7 @@ async function guiaGeneral(idioma, cfg, { canalId = null, guildId = null } = {})
             t(idioma, '🎁 Tirada gratis cada día', '🎁 Free spin every day'),
             `🪙 ${fmt(min, idioma)} – ${fmt(max, idioma)}`,
             ...(c.limiteDiario ? [t(idioma, `🛑 Tope diario 🪙 ${fmt(c.limiteDiario, idioma)}`, `🛑 Daily cap 🪙 ${fmt(c.limiteDiario, idioma)}`)] : []),
-            t(idioma, '🧘 /casino pausa', '🧘 /casino pause'),
+            t(idioma, '🧘 /casino descanso', '🧘 /casino pause'),
         ],
         textos: { facil: t(idioma, 'FÁCIL', 'EASY') },
     });

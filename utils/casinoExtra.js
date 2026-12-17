@@ -577,7 +577,7 @@ async function estadisticas(guildId, userId, idioma) {
             '',
             ...Object.entries(porJuego).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([j, p]) => `${J[j]?.emoji || '🎲'} ${t(idioma, J[j]?.es || j, J[j]?.en || j)} · ${p.n} · ${p.neto >= 0 ? '+' : '−'}🪙 ${fmt(Math.abs(p.neto), idioma)}`),
         ].filter((l) => l !== null).join('\n') : t(idioma, 'Aún no has jugado. ¡Prueba con `/casino menu`!', 'You haven’t played yet. Try `/casino menu`!'))
-        .setFooter({ text: t(idioma, 'A la larga el casino siempre se queda un poco. /casino pausa si necesitas un descanso 💛', 'In the long run the casino always keeps a little. /casino pause if you need a break 💛') });
+        .setFooter({ text: t(idioma, 'A la larga el casino siempre se queda un poco. /casino descanso si necesitas un descanso 💛', 'In the long run the casino always keeps a little. /casino pause if you need a break 💛') });
     if (png) e.setImage('attachment://numeros.png');
     return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'numeros.png' })] : [], flags: 64 };
 }

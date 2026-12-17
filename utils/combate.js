@@ -8,7 +8,7 @@
 // eligen a la vez con botones (cbt_a:<id>:<acción>); quien no elige en 40 s hace lo que haría la IA.
 // Las cartas se eligen en un mensaje privado (cbt_m:<id>). Las partidas viven en memoria; si el bot se
 // reinicia, las apuestas se devuelven (devolverPendientes, al arrancar).
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require('discord.js');
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, StringSelectMenuBuilder } = require('discord.js');
 const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const PerfilCombate = require('../models/PerfilCombate.js');
 const CombatePvP = require('../models/CombatePvP.js');
@@ -61,7 +61,7 @@ function botones(p, idioma) {
         new ButtonBuilder().setCustomId(`cbt_a:${id}:defender`).setEmoji('🛡️').setStyle(ButtonStyle.Primary).setLabel(t(idioma, 'Defender', 'Defend')),
         new ButtonBuilder().setCustomId(`cbt_a:${id}:especial`).setEmoji('✨').setStyle(ButtonStyle.Success).setLabel(t(idioma, `Especial (${C.ENERGIA_ESPECIAL}⚡)`, `Special (${C.ENERGIA_ESPECIAL}⚡)`)),
         new ButtonBuilder().setCustomId(`cbt_m:${id}`).setEmoji('🃏').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Cartas', 'Cards')),
-        new ButtonBuilder().setCustomId(`cbt_r:${id}`).setEmoji('🏳️').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`cbt_r:${id}`).setEmoji('🏳️').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Rendirse', 'Give up')),
     )];
 }
 const etiquetaAccion = (acc, l, idioma) => {
@@ -347,6 +347,18 @@ async function premiosTorre(p, gana) {
 // Comandos
 // ---------------------------------------------------------------------------
 function ocupado(guildId, userId) { const id = enJuego.get(`${guildId}:${userId}`); return id && partidas.has(id) ? id : null; }
+// 3A: «Ya estás en un combate» nunca es un callejón: lleva al combate y deja abandonarlo.
+function botonesCombate(pid, idioma, { abandonar = false } = {}) {
+    const p = partidas.get(pid);
+    const fila = new ActionRowBuilder();
+    if (p?.msg?.url) fila.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(p.msg.url).setEmoji('⚔️').setLabel(t(idioma, 'Ir al combate', 'Go to the battle')));
+    if (abandonar) fila.addComponents(new ButtonBuilder().setCustomId(`cbt_r:${pid}`).setEmoji('🏳️').setStyle(ButtonStyle.Danger).setLabel(t(idioma, 'Abandonar', 'Leave it')));
+    return fila.components.length ? [fila] : [];
+}
+function errorOcupado(guildId, userId, idioma) {
+    const pid = ocupado(guildId, userId);
+    return { error: t(idioma, 'Ya estás en un combate. Termínalo («⚔️ Ir al combate») o abandónalo («🏳️ Abandonar»).', 'You’re already in a battle. Finish it («⚔️ Go to the battle») or leave it («🏳️ Leave it»).'), components: botonesCombate(pid, idioma, { abandonar: true }) };
+}
 
 async function retar(interaction, cfg, idioma, rival, apuesta = 0) {
     const guildId = interaction.guildId; const yo = interaction.user;
@@ -354,7 +366,7 @@ async function retar(interaction, cfg, idioma, rival, apuesta = 0) {
     apuesta = Math.max(0, Math.floor(apuesta || 0));
     if (apuesta && cfg?.combate?.apuestas === false) return { error: t(idioma, 'En este servidor los combates son sin apuesta.', 'Battles on this server have no bets.') };
     if (apuesta > apuestaMax(cfg)) return { error: t(idioma, `La apuesta máxima aquí es de 🪙 ${fmt(apuestaMax(cfg), idioma)}.`, `The max bet here is 🪙 ${fmt(apuestaMax(cfg), idioma)}.`) };
-    if (ocupado(guildId, yo.id)) return { error: t(idioma, 'Ya estás en un combate. Termínalo primero.', 'You’re already in a battle. Finish it first.') };
+    if (ocupado(guildId, yo.id)) return errorOcupado(guildId, yo.id, idioma);
     if (ocupado(guildId, rival.id)) return { error: t(idioma, 'Esa persona ya está en un combate.', 'That person is already in a battle.') };
     const memberRival = interaction.options?.getMember?.('member') || await interaction.guild.members.fetch(rival.id).catch(() => null);
     const [la, lb] = await Promise.all([luchadorDe(guildId, yo.id, nombreDe(interaction.member, yo), cfg), luchadorDe(guildId, rival.id, nombreDe(memberRival, rival), cfg)]);
@@ -428,7 +440,7 @@ async function responderReto(interaction, rid, acepta, cfg, idioma) {
 }
 async function torre(interaction, cfg, idioma) {
     const guildId = interaction.guildId; const userId = interaction.user.id;
-    if (ocupado(guildId, userId)) return { error: t(idioma, 'Ya estás en un combate. Termínalo primero.', 'You’re already in a battle. Finish it first.') };
+    if (ocupado(guildId, userId)) return errorOcupado(guildId, userId, idioma);
     const yo = await luchadorDe(guildId, userId, nombreDe(interaction.member, interaction.user), cfg);
     if (!yo) return { error: t(idioma, '🥚 Necesitas una mascota. Consigue una con `/jugar cofre abrir`.', '🥚 You need a pet. Get one with `/games chest open`.') };
     const mes = mesDe(); const dia = diaDe();
@@ -451,12 +463,21 @@ async function torre(interaction, cfg, idioma) {
     const nombre = en.jefe ? t(idioma, C.JEFES[en.id.slice(5)]?.es || 'Jefe', C.JEFES[en.id.slice(5)]?.en || 'Boss') : t(idioma, `${dc.es} salvaje`, `Wild ${dc.en}`);
     const b = C.luchador({ nombre, id: en.jefe ? en.id : en.id === 'golem' ? 'srv:golem' : en.id, s: en.s, mazo: en.mazo, ia: true });
     b.nivel = piso;
-    try { await empezar({ canal: interaction.channel, guildId, tipo: 'torre', a: yo.l, b, jugadores: { a: userId, b: null }, idioma, piso }); } catch (e) { await PerfilCombate.updateOne({ _id: pf._id, 'torre.intentos.n': { $gt: 0 } }, { $inc: { 'torre.intentos.n': -1 } }).catch(() => {}); const id = enJuego.get(`${guildId}:${userId}`); if (id) partidas.delete(id); enJuego.delete(`${guildId}:${userId}`); return { error: t(idioma, 'No he podido empezar el combate aquí (¿me falta permiso para escribir?).', 'I couldn’t start the battle here (missing permission to post?).') }; }
-    return { ok: true, texto: t(idioma, `🗼 Piso ${piso}${en.jefe ? ' · ¡JEFE!' : ''} · intento ${usados + 1}/${C.TORRE_INTENTOS_DIA} de hoy`, `🗼 Floor ${piso}${en.jefe ? ' · BOSS!' : ''} · try ${usados + 1}/${C.TORRE_INTENTOS_DIA} today`) };
+    let partida;
+    try { partida = await empezar({ canal: interaction.channel, guildId, tipo: 'torre', a: yo.l, b, jugadores: { a: userId, b: null }, idioma, piso }); } catch (e) { await PerfilCombate.updateOne({ _id: pf._id, 'torre.intentos.n': { $gt: 0 } }, { $inc: { 'torre.intentos.n': -1 } }).catch(() => {}); const id = enJuego.get(`${guildId}:${userId}`); if (id) partidas.delete(id); enJuego.delete(`${guildId}:${userId}`); return { error: t(idioma, 'No he podido empezar el combate aquí (¿me falta permiso para escribir?).', 'I couldn’t start the battle here (missing permission to post?).') }; }
+    return {
+        ok: true,
+        texto: [
+            t(idioma, `🗼 Piso ${piso}${en.jefe ? ' · ¡JEFE!' : ''} · intento ${usados + 1}/${C.TORRE_INTENTOS_DIA} de hoy`, `🗼 Floor ${piso}${en.jefe ? ' · BOSS!' : ''} · try ${usados + 1}/${C.TORRE_INTENTOS_DIA} today`),
+            t(idioma, `*La torre: subes un piso por cada victoria con tu mascota y tu mazo; ${C.TORRE_INTENTOS_DIA} intentos al día y se reinicia cada mes.*`, `*The tower: you climb a floor for every win with your pet and deck; ${C.TORRE_INTENTOS_DIA} tries a day, resets monthly.*`),
+            t(idioma, 'El combate está en este canal: pulsa «⚔️ Ir al combate» y elige tu jugada. Si quieres dejarlo, «🏳️ Rendirse».', 'The battle is in this channel: press «⚔️ Go to the battle» and pick your move. To quit, «🏳️ Give up».'),
+        ].join('\n'),
+        components: botonesCombate(partida.id, idioma),
+    };
 }
 async function practica(interaction, cfg, idioma) {
     const guildId = interaction.guildId; const userId = interaction.user.id;
-    if (ocupado(guildId, userId)) return { error: t(idioma, 'Ya estás en un combate. Termínalo primero.', 'You’re already in a battle. Finish it first.') };
+    if (ocupado(guildId, userId)) return errorOcupado(guildId, userId, idioma);
     const yo = await luchadorDe(guildId, userId, nombreDe(interaction.member, interaction.user), cfg);
     if (!yo) return { error: t(idioma, '🥚 Necesitas una mascota. Consigue una con `/jugar cofre abrir`.', '🥚 You need a pet. Get one with `/games chest open`.') };
     // Un rival del catálogo, de la misma rareza y nivel parecido.
@@ -466,8 +487,9 @@ async function practica(interaction, cfg, idioma) {
     const s = C.stats({ id, estrellas: yo.m.estrellas || 1, afinidad: yo.m.afinidad || 0 });
     const b = C.luchador({ nombre: t(idioma, `${K.def(id).es} de práctica`, `Practice ${K.def(id).en}`), id, s, ia: true });
     b.nivel = s.nivel;
-    try { await empezar({ canal: interaction.channel, guildId, tipo: 'practica', a: yo.l, b, jugadores: { a: userId, b: null }, idioma }); } catch (e) { const id = enJuego.get(`${guildId}:${userId}`); if (id) partidas.delete(id); enJuego.delete(`${guildId}:${userId}`); return { error: t(idioma, 'No he podido empezar el combate aquí (¿me falta permiso para escribir?).', 'I couldn’t start the battle here (missing permission to post?).') }; }
-    return { ok: true, texto: t(idioma, '🎯 ¡A practicar!', '🎯 Let’s practice!') };
+    let partida;
+    try { partida = await empezar({ canal: interaction.channel, guildId, tipo: 'practica', a: yo.l, b, jugadores: { a: userId, b: null }, idioma }); } catch (e) { const id = enJuego.get(`${guildId}:${userId}`); if (id) partidas.delete(id); enJuego.delete(`${guildId}:${userId}`); return { error: t(idioma, 'No he podido empezar el combate aquí (¿me falta permiso para escribir?).', 'I couldn’t start the battle here (missing permission to post?).') }; }
+    return { ok: true, texto: t(idioma, '🎯 ¡A practicar! Sin premios ni riesgo. El combate está en este canal: pulsa «⚔️ Ir al combate» y elige tu jugada.', '🎯 Let’s practice! No rewards or risk. The battle is in this channel: press «⚔️ Go to the battle» and pick your move.'), components: botonesCombate(partida.id, idioma) };
 }
 async function mazo(guildId, userId, ids, idioma, cfg) {
     const col = await ColeccionMascotas.findOne({ guildId, userId }).select('cartas mazo holos seriesCompletas').lean();
@@ -482,9 +504,24 @@ async function mazo(guildId, userId, ids, idioma, cfg) {
     const m = C.prepararMazo(col?.mazo || [], cartas, col?.seriesCompletas || [], col?.holos || []);
     const e = new EmbedBuilder().setColor('#7c3aed').setTitle(t(idioma, '🎴 Tu mazo de combate', '🎴 Your battle deck'))
         .setDescription(m.length ? m.map((c, i) => `**${i + 1}.** ${(col.holos || []).includes(c.id) ? '🌈 ' : ''}**${K.def(c.id).es}** (${K.RAREZAS[K.def(c.id).rareza].emoji} ${'★'.repeat((cartas.find((x) => x.id === c.id) || {}).estrellas || 1)})\n　⚔️ ${t(idioma, c.tecnica.es, c.tecnica.en)}: ${C.textoTecnica(c.tecnica, idioma)}`).join('\n')
-            : t(idioma, 'Aún no tienes mazo. Elige hasta 3 cartas de tu álbum: `/jugar combate mazo carta1:… carta2:… carta3:…`', 'No deck yet. Pick up to 3 cards from your album: `/games fight deck card1:… card2:… card3:…`'))
+            : cartas.length ? t(idioma, 'Aún no tienes mazo. **Elige hasta 3 cartas en el desplegable de abajo** 👇', 'No deck yet. **Pick up to 3 cards in the menu below** 👇')
+                : t(idioma, 'Aún no tienes cartas. Consíguelas con `/jugar carta diaria` (gratis cada día) o `/jugar carta abrir`, y vuelve aquí para elegir 3.', 'You have no cards yet. Get them with `/games card daily` (free every day) or `/games card open`, then come back to pick 3.'))
         .setFooter({ text: t(idioma, `Cada carta se usa una vez por combate. Dos de la misma serie: +${Math.round(C.SINERGIA_MAZO * 100)} % de fuerza. Más estrellas = más fuerte.`, `Each card is used once per battle. Two from the same series: +${Math.round(C.SINERGIA_MAZO * 100)}% power. More stars = stronger.`) });
-    return { embeds: [e] };
+    // 3A: elegir el mazo con un desplegable de TUS cartas (sin teclear nombres).
+    const components = [];
+    if (cartas.length && cfg?.compis?.anime) {
+        const holos = col?.holos || [];
+        const ops = [...cartas].sort((a, b) => (K.RAREZAS[K.def(b.id).rareza].orden * 10 + (b.estrellas || 1)) - (K.RAREZAS[K.def(a.id).rareza].orden * 10 + (a.estrellas || 1)))
+            .slice(0, 25).map((c) => {
+                const d = K.def(c.id);
+                const tec = C.tecnicaDe(c.id, C.fuerzaCarta(c.id, c.estrellas || 1));
+                return { label: `${holos.includes(c.id) ? '🌈 ' : ''}${d.es} ${'★'.repeat(c.estrellas || 1)}`.slice(0, 100), description: `⚔ ${t(idioma, tec.es, tec.en)}`.slice(0, 100), value: c.id, default: (col?.mazo || []).includes(c.id) };
+            });
+        components.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cbt_mz:${userId}`)
+            .setPlaceholder(t(idioma, 'Elige hasta 3 cartas para tu mazo', 'Pick up to 3 cards for your deck'))
+            .setMinValues(1).setMaxValues(Math.min(C.MAZO_MAX, ops.length)).addOptions(ops)));
+    }
+    return { embeds: [e], components };
 }
 async function verPerfil(interaction, cfg, idioma, usuario = null) {
     const quien = usuario || interaction.user;
@@ -503,10 +540,27 @@ async function verPerfil(interaction, cfg, idioma, usuario = null) {
     }).catch(() => null);
     const e = new EmbedBuilder().setColor(rango.color).setTitle(t(idioma, `📊 Combate · ${nombre}`, `📊 Battle · ${nombre}`));
     if (img) e.setImage('attachment://perfil.png');
-    else e.setDescription(`${rango.emoji} ${t(idioma, rango.es, rango.en)} · ${t(idioma, `${pf.elo} puntos de rango`, `${pf.elo} ELO`)}\n${t(idioma, `${pf.victorias} victorias · ${pf.derrotas} derrotas`, `${pf.victorias} W · ${pf.derrotas} L`)}`);
+    // 3A: el resumen va siempre en texto (la imagen puede no cargar) y, sin combates, qué hacer.
+    const lineas = [
+        `${rango.emoji} ${t(idioma, rango.es, rango.en)} · ${t(idioma, `${pf.elo} puntos de rango`, `${pf.elo} rank points`)}`,
+        t(idioma, `${pf.victorias} victorias · ${pf.derrotas} derrotas · ${torreTxt}`, `${pf.victorias} W · ${pf.derrotas} L · ${torreTxt}`),
+    ];
+    const propio = !usuario || usuario.id === interaction.user.id;
+    const components = [];
+    if (!pf.victorias && !pf.derrotas) {
+        lineas.push('', propio
+            ? (yo ? t(idioma, '👶 **Aún no has combatido.** Empieza con una **práctica**: sin riesgo y aprendes los botones. Luego sube la **torre** para ganar premios.', '👶 **No battles yet.** Start with a **practice**: no risk, and you learn the buttons. Then climb the **tower** for rewards.')
+                : t(idioma, '🥚 Para combatir necesitas una mascota: consíguela con `/jugar cofre abrir`.', '🥚 To fight you need a pet: get one with `/games chest open`.'))
+            : t(idioma, 'Aún no ha combatido.', 'No battles yet.'));
+        if (propio && yo) components.push(new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId(`cbt_otra:${quien.id}`).setEmoji('🎯').setStyle(ButtonStyle.Success).setLabel(t(idioma, 'Practicar', 'Practice')),
+            new ButtonBuilder().setCustomId(`cbt_torre:${quien.id}`).setEmoji('🗼').setStyle(ButtonStyle.Primary).setLabel(t(idioma, 'Subir la torre', 'Climb the tower')),
+        ));
+    }
+    e.setDescription(lineas.join('\n'));
     const sig = C.RANGOS.find((r) => r.desde > pf.elo);
     e.setFooter({ text: sig ? t(idioma, `Siguiente rango: ${sig.es} (${sig.desde} puntos) · tu mejor marca: ${pf.mejorElo}`, `Next rank: ${sig.en} (${sig.desde} ELO) · best ELO ${pf.mejorElo}`) : t(idioma, `Rango máximo · tu mejor marca: ${pf.mejorElo}`, `Top rank · best ELO ${pf.mejorElo}`) });
-    return { embeds: [e], files: img ? [new AttachmentBuilder(img, { name: 'perfil.png' })] : [], allowedMentions: { parse: [] } };
+    return { embeds: [e], components, files: img ? [new AttachmentBuilder(img, { name: 'perfil.png' })] : [], allowedMentions: { parse: [] } };
 }
 async function ranking(interaction, idioma) {
     const top = await PerfilCombate.find({ guildId: interaction.guildId, $or: [{ victorias: { $gt: 0 } }, { derrotas: { $gt: 0 } }] }).sort({ elo: -1 }).limit(10).lean();
@@ -580,19 +634,25 @@ async function manejar(interaction) {
         const otro = interaction.user.id === a ? b : a;
         const rival = await interaction.client.users.fetch(otro).catch(() => null);
         const r = await retar(interaction, cfg, idioma, rival, Number(ap) || 0);
-        if (r.error) await interaction.reply({ content: `❌ ${r.error}`, flags: 64 }); else await interaction.reply(r.msg);
+        if (r.error) await interaction.reply({ content: `❌ ${r.error}`, components: r.components || [], flags: 64 }); else await interaction.reply(r.msg);
         return true;
     }
     if (tipo === 'cbt_torre' || tipo === 'cbt_otra') {
         if (resto[0] !== interaction.user.id) { await interaction.reply({ content: t(idioma, 'Este botón es de otra persona. Usa `/jugar combate torre` o `/jugar combate practica`.', 'This button belongs to someone else. Use `/games fight tower` or `/games fight practice`.'), flags: 64 }); return true; }
         const r = tipo === 'cbt_torre' ? await torre(interaction, cfg, idioma) : await practica(interaction, cfg, idioma);
-        await interaction.reply({ content: r.error ? `❌ ${r.error}` : r.texto, flags: 64 });
+        await interaction.reply({ content: r.error ? `❌ ${r.error}` : r.texto, components: r.components || [], flags: 64 });
         return true;
     }
     if (tipo === 'cbt_jefe') {
         await interaction.deferReply();
         const r = await require('./jefe.js').atacar(interaction, cfg, idioma);
         if (r.error) { await interaction.deleteReply().catch(() => {}); await interaction.followUp({ content: `❌ ${r.error}`, flags: 64 }); } else await interaction.editReply(r);
+        return true;
+    }
+    if (tipo === 'cbt_mz') {
+        if (resto[0] !== interaction.user.id) { await interaction.reply({ content: t(idioma, 'Este mazo es de otra persona. Usa `/jugar combate mazo`.', 'This deck belongs to someone else. Use `/games fight deck`.'), flags: 64 }); return true; }
+        const r = await mazo(interaction.guildId, interaction.user.id, interaction.values || [], idioma, cfg);
+        await interaction.update(r.error ? { content: `❌ ${r.error}`, embeds: [], components: [] } : { content: t(idioma, '✅ Mazo guardado.', '✅ Deck saved.'), ...r });
         return true;
     }
     if (tipo === 'cbt_perfil') { await interaction.deferReply({ flags: 64 }); await interaction.editReply(await verPerfil(interaction, cfg, idioma)); return true; }

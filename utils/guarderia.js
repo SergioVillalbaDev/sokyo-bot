@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const K = require('./cofresNucleo.js');
 const P = require('./compisNucleo.js');
-const { t } = require('./i18n.js');
+const { t, tapado } = require('./i18n.js');
 
 const fmt = (n, idioma) => Math.round(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
 const nombre = (m, idioma) => m.apodo || t(idioma, K.def(m.id).es, K.def(m.id).en).split(',')[0];
@@ -26,15 +26,18 @@ async function vista(guildId, userId, idioma, aviso = '') {
     const nivelMax = mascotas.reduce((x, m) => Math.max(x, P.nivel(m.afinidad || 0)), 0);
     const listas = mascotas.filter((m) => P.nivel(m.afinidad || 0) >= P.CRIA.nivel).length;
     const bloqueo = listas < 2 ? t(idioma,
-        `🔒 **Aún no puedes usarla.** Necesitas **2 mascotas de nivel ${P.CRIA.nivel}** (tienes ${listas}; la más alta va por el nivel ${nivelMax}). Súbelas cuidándolas cada día en /mascotas ver: 🍖 comer, 🎾 jugar y 🤗 mimar.`,
-        `🔒 **You can’t use it yet.** You need **2 pets at level ${P.CRIA.nivel}** (you have ${listas}; your highest is level ${nivelMax}). Level them up by caring for them every day in /pets view: 🍖 feed, 🎾 play and 🤗 cuddle.`) : null;
+        `🔒 **Aún no puedes usarla:** tienes **${listas} de 2** mascotas de nivel ${P.CRIA.nivel} (la más alta va por el nivel ${nivelMax}).`,
+        `🔒 **Not available yet:** you have **${listas} of 2** pets at level ${P.CRIA.nivel} (your highest is level ${nivelMax}).`) : null;
     const e = new EmbedBuilder().setColor('#f59e0b').setTitle(t(idioma, '🥚 Guardería', '🥚 Nursery'))
         .setDescription([
             aviso,
             bloqueo,
-            t(idioma, `Elige **dos mascotas de nivel ${P.CRIA.nivel} o más** y tendrán un huevo. Sale de la rareza del mejor de los dos y **a veces una más** (más fácil si los dos son de la misma rareza). El huevo se abre a las **${P.CRIA.incubarH} h** y los padres descansan **${P.CRIA.descansoH / 24} días**.`,
-                `Pick **two pets at level ${P.CRIA.nivel} or higher** and they’ll have an egg. It hatches at the better parent’s rarity and **sometimes one higher** (likelier if both share a rarity). The egg hatches in **${P.CRIA.incubarH} h** and the parents rest for **${P.CRIA.descansoH / 24} days**.`),
-            t(idioma, `✨ Si uno de los padres es brillante, es más fácil que el bebé brille (1 de ${Math.round(1 / P.CRIA.brillantePadre)} en vez de 1 de ${Math.round(1 / P.CRIA.brillante)}).`, `✨ If a parent is shiny, the baby is likelier to shine (1 in ${Math.round(1 / P.CRIA.brillantePadre)} instead of 1 in ${Math.round(1 / P.CRIA.brillante)}).`),
+            // 3A: en 3 pasos (antes, un muro de texto).
+            [
+                t(idioma, `1️⃣ Sube **dos mascotas a nivel ${P.CRIA.nivel}** cuidándolas cada día (\`/mascotas ver\`).`, `1️⃣ Get **two pets to level ${P.CRIA.nivel}** by caring for them daily (\`/pets view\`).`),
+                t(idioma, '2️⃣ Elígelas en los desplegables de abajo y pulsa **💞 Criar** (cuesta oro).', '2️⃣ Pick them in the menus below and press **💞 Breed** (costs gold).'),
+                t(idioma, `3️⃣ El huevo se abre a las **${P.CRIA.incubarH} h**: a veces sale una mascota más rara o ✨ brillante. Los padres descansan ${P.CRIA.descansoH / 24} días.`, `3️⃣ The egg hatches in **${P.CRIA.incubarH} h**: sometimes a rarer or ✨ shiny pet. Parents rest ${P.CRIA.descansoH / 24} days.`),
+            ].join('\n'),
         ].filter(Boolean).join('\n\n'));
     if (huevos.length) {
         e.addFields({ name: t(idioma, `Tus huevos (${huevos.length}/${P.CRIA.maxHuevos})`, `Your eggs (${huevos.length}/${P.CRIA.maxHuevos})`), value: huevos.map((h) => {
@@ -167,7 +170,7 @@ async function manejar(interaction) {
         const nom = t(idioma, d.es, d.en);
         const gif = await require('./casinoArte.js').gifEclosion(r.id, { rareza: r.rareza, nombre: nom, rarezaTexto: `${r.brillante ? '✨ ' : ''}${t(idioma, K.RAREZAS[r.rareza].es, K.RAREZAS[r.rareza].en).toUpperCase()}`, nuevo: r.nuevo, estrellas: r.estrellas, textoNuevo: t(idioma, '¡NUEVO!', 'NEW!'), variante: r.brillante ? 'brillante' : null }).catch(() => null);
         const texto = [
-            `||${d.emoji} ${nom} · ${rz(r.rareza, idioma)} · ${r.nuevo ? t(idioma, '🆕 ¡nuevo!', '🆕 new!') : r.devuelto ? t(idioma, `ya tenía 5 ★: +🪙 ${fmt(r.devuelto, idioma)}`, `already 5 ★: +🪙 ${fmt(r.devuelto, idioma)}`) : '★'.repeat(r.estrellas)}${r.brillante ? ' · ✨' : ''}||`,
+            tapado(idioma, `${d.emoji} ${nom} · ${rz(r.rareza, idioma)} · ${r.nuevo ? t(idioma, '🆕 ¡nuevo!', '🆕 new!') : r.devuelto ? t(idioma, `ya tenía 5 ★: +🪙 ${fmt(r.devuelto, idioma)}`, `already 5 ★: +🪙 ${fmt(r.devuelto, idioma)}`) : '★'.repeat(r.estrellas)}${r.brillante ? ' · ✨' : ''}`),
             ...require('./granja.js').textoHitos(r.hitos || [], idioma),
         ].join('\n');
         const e = new EmbedBuilder().setColor(K.RAREZAS[r.rareza].color).setTitle(t(idioma, '🐣 ¡El huevo se abre!', '🐣 The egg hatches!')).setDescription(texto);

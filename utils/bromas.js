@@ -78,7 +78,8 @@ function comprobar({ cfg, tipo, autorId, objetivoId, objetivoBot, perfilAutor, p
 function textoError(codigo, idioma, extra = {}) {
     const T = {
         apagadas: ['🃏 Las bromas no están activadas en este servidor.', '🃏 Pranks aren’t turned on on this server.'],
-        tipo: ['Esa broma no está disponible en este servidor.', 'That prank isn’t available on this server.'],
+        // 3A: dice por qué y qué hay en su lugar.
+        tipo: [`El equipo del servidor ha apagado esa broma.${extra.hay ? ` Aquí puedes usar: ${extra.hay}.` : ''} Mira precios con \`/comunidad broma precios\`.`, `The server staff turned that prank off.${extra.hayEn ? ` Here you can use: ${extra.hayEn}.` : ''} See prices with \`/community prank prices\`.`],
         tuyo: ['No puedes gastarte una broma a ti mismo 😄', 'You can’t prank yourself 😄'],
         bot: ['A los bots no se les pueden gastar bromas.', 'You can’t prank bots.'],
         autorFuera: ['Te saliste de las bromas. Para volver a jugar: `/comunidad broma volver`.', 'You opted out of pranks. To play again: `/community prank rejoin`.'],
@@ -180,7 +181,8 @@ async function gastar({ client, guild, cfg, autor, objetivo, tipo, texto = '', c
     });
     if (codigo) {
         const extra = codigo === 'escudo' ? { hasta: `<t:${Math.floor(new Date(perfilObjetivo.escudoHasta).getTime() / 1000)}:t>` }
-            : codigo === 'espera' ? { min: `<t:${Math.floor((new Date(perfilAutor.ultimaBroma).getTime() + esperaMin(cfg.bromas) * 60000) / 1000)}:R>` } : {};
+            : codigo === 'espera' ? { min: `<t:${Math.floor((new Date(perfilAutor.ultimaBroma).getTime() + esperaMin(cfg.bromas) * 60000) / 1000)}:R>` }
+                : codigo === 'tipo' ? (() => { const on = TIPOS.filter((x) => cfg.bromas?.tipos?.[x]?.activo); return { hay: on.map((x) => `${INFO[x].emoji} ${INFO[x].es}`).join(', '), hayEn: on.map((x) => `${INFO[x].emoji} ${INFO[x].en}`).join(', ') }; })() : {};
         return { error: textoError(codigo, idioma, extra) };
     }
     if (tipo === 'apodo' && !apodoValido(texto, cfg)) return { error: textoError('apodo', idioma) };

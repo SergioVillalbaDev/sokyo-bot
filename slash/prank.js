@@ -35,8 +35,8 @@ module.exports = {
             .setDescription('What each prank costs here')
             .setDescriptionLocalizations(ES('Lo que cuesta cada broma aquí')))
         .addSubcommand((s) => s.setName('optout').setNameLocalizations(ES('salir'))
-            .setDescription('Don’t take part in pranks (you can’t make them either)')
-            .setDescriptionLocalizations(ES('No jugar a las bromas (tampoco podrás gastarlas)')))
+            .setDescription('Opt out: nobody can prank you and you can’t prank (undo with rejoin)')
+            .setDescriptionLocalizations(ES('Salirte: nadie te gasta bromas y tú tampoco (se deshace con «volver»)')))
         .addSubcommand((s) => s.setName('rejoin').setNameLocalizations(ES('volver'))
             .setDescription('Play pranks again')
             .setDescriptionLocalizations(ES('Volver a jugar a las bromas'))),
