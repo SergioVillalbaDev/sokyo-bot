@@ -1,5 +1,5 @@
 // Páginas legales (Privacidad y Términos). Contenido vía i18n (legal.<page>).
-// Necesarias para cobrar con Stripe y cumplir RGPD. Mismo papel y tinta que la
+// Necesarias para cobrar con Stripe y cumplir RGPD. Mismos colores que la
 // landing (src/landing.css). `page` = 'privacidad' | 'terminos'.
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';

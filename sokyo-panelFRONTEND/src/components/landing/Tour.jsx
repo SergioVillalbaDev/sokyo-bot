@@ -44,43 +44,43 @@ export default function Tour({ onEnterDashboard }) {
   };
 
   return (
-    <section id="panel" className="sl-diferido sl-seccion sl-filete">
+    <section id="panel" className="sl-diferido sl-seccion">
       <div className="sl-caja grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="min-w-0 lg:col-span-4">
-          <p className="sl-indice sl-mono"><b>01</b> {t('landing.tour.eyebrow')}</p>
-          <h2 className="sl-titular mt-5 text-[clamp(2.1rem,4.4vw,3.4rem)]">{t('landing.tour.title')}</h2>
+          <p className="sl-indice sl-mono"><i className="sl-rombo text-[10px]" /><b>01</b> {t('landing.tour.eyebrow')}</p>
+          <h2 className="sl-titular mt-5 text-[clamp(2rem,4vw,3.1rem)]">{t('landing.tour.title')}</h2>
           <p className="sl-texto mt-5 max-w-md">{t('landing.tour.subtitle')}</p>
 
           <div role="tablist" aria-label={t('landing.tour.eyebrow')} onKeyDown={alTeclado}
-            className="sl-deslizable -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-10 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0">
+            className="sl-deslizable -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-10 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
             {PESTANAS.map((pe, i) => (
               <button
                 key={pe.id} ref={(el) => { botones.current[i] = el; }} type="button" role="tab" id={`tour-tab-${pe.id}`}
                 aria-selected={i === activa} aria-controls="tour-panel" tabIndex={i === activa ? 0 : -1}
                 onClick={() => setActiva(i)} className="sl-pestana"
               >
-                <span className="sl-mono hidden w-6 shrink-0 opacity-60 lg:inline">{String(i + 1).padStart(2, '0')}</span>
+                <span className="sl-mono hidden w-6 shrink-0 opacity-70 lg:inline">{String(i + 1).padStart(2, '0')}</span>
                 <span>{t(`landing.tour.tabs.${pe.id}.label`)}</span>
-                {pe.pro && <span className="sl-mono text-[10px] opacity-70">PRO</span>}
+                {pe.pro && <span className="sl-mono sl-pro text-[10px] font-bold">PRO</span>}
               </button>
             ))}
           </div>
         </div>
 
         <div id="tour-panel" role="tabpanel" aria-labelledby={`tour-tab-${p.id}`} className="min-w-0 lg:col-span-8 lg:pt-2">
-          <div className="sl-figura">
+          <div className="sl-losa sl-losa-oro"><div className="sl-figura">
             {/* La key cambia con la pestaña (y el idioma): cada vídeo empieza desde el principio. */}
             <VideoDemo key={`${p.video}-${i18n.language}`} id={p.video} alt={textos.alt || ''} />
-          </div>
-          <p className="sl-mono sl-pie-foto">{t('landing.tour.where')} {textos.where}</p>
+          </div></div>
+          <p className="sl-mono sl-pie-foto mt-7">{t('landing.tour.where')} {textos.where}</p>
 
           <div className="mt-8 grid gap-6 md:grid-cols-[1fr_1fr] md:gap-10">
-            <h3 className="sl-titular text-[26px] leading-[1.1]">{textos.title}</h3>
-            <ul className="sl-lista text-[15px]">
-              {(Array.isArray(textos.points) ? textos.points : []).map((txt) => <li key={txt} className="py-2.5">{txt}</li>)}
+            <h3 className="sl-titular text-[24px] leading-[1.15]">{textos.title}</h3>
+            <ul className="sl-rombos grid gap-3 text-[15px]">
+              {(Array.isArray(textos.points) ? textos.points : []).map((txt) => <li key={txt}>{txt}</li>)}
             </ul>
           </div>
-          <EnlacePanel onEnterDashboard={onEnterDashboard} className="sl-enlace mt-8 inline-block text-[15px] font-medium">{t('landing.tour.cta')}</EnlacePanel>
+          <EnlacePanel onEnterDashboard={onEnterDashboard} className="sl-btn sl-btn-borde sl-btn-chico mt-9">{t('landing.tour.cta')}</EnlacePanel>
         </div>
       </div>
     </section>

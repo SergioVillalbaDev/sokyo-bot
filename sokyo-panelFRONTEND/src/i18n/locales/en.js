@@ -50,6 +50,7 @@ export default {
     },
     hero: {
       kicker: 'Discord bot with a web panel',
+      badge: 'Bot · all in one',
       title1: 'Run your Discord server',
       titleMark: 'without memorising',
       title2: ' commands.',
@@ -63,6 +64,8 @@ export default {
       alt: 'Screenshot of the Sokyo control panel: the home screen with tickets, satisfaction and the status of the server’s features',
       altPhone: 'Screenshot of My account on a phone',
     },
+    // Banda que corre bajo la portada (lo que hace el bot, entre compis).
+    strip: ['Tickets', 'Moderation', 'Welcomes', 'Levels', 'Music', 'Pets', 'Cards', 'Battles', 'Casino', 'Giveaways'],
     tour: {
       eyebrow: 'The panel',
       title: 'What it looks like inside',

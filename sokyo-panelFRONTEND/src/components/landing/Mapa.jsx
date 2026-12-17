@@ -17,7 +17,7 @@ function Bloque({ sec, ancho = false }) {
   const { t } = useTranslation();
   return (
     <div className={`sl-filete pt-4 ${ORDEN[navSections.indexOf(sec)] || ''} lg:order-none ${ancho ? 'lg:col-span-2' : ''}`}>
-      <p className="sl-mono sl-gris">{t(`landing.map.sections.${sec.id}`)}</p>
+      <p className="sl-mono sl-hielo uppercase tracking-[.12em]">{t(`landing.map.sections.${sec.id}`)}</p>
       <div className={ancho ? 'sm:columns-2 sm:gap-10' : ''}>
         {sec.groups.filter((id) => GRUPOS[id]).map((id) => (
           <div key={id} className="break-inside-avoid pt-5">
@@ -26,7 +26,7 @@ function Bloque({ sec, ancho = false }) {
               {GRUPOS[id].items.filter((it) => !it.soloOwner).map((it) => (
                 <li key={it.tab}>
                   {t(`landing.map.items.${it.tab}`)}
-                  {it.premium && <span className="sl-mono ml-1.5 text-[10px] text-[var(--hielo-osc)]">PRO</span>}
+                  {it.premium && <span className="sl-mono ml-1.5 text-[10px] text-[var(--oro)]">PRO</span>}
                 </li>
               ))}
             </ul>
@@ -45,7 +45,7 @@ export default function Mapa() {
   return (
     <div id="mapa" className="sl-caja scroll-mt-24 pt-20 lg:pt-28">
       <div className="grid gap-6 lg:grid-cols-12">
-        <h3 className="sl-titular text-[28px] leading-tight lg:col-span-4">{t('landing.map.title')}</h3>
+        <h3 className="sl-titular text-[26px] leading-tight lg:col-span-4">{t('landing.map.title')}</h3>
         <p className="sl-texto lg:col-span-6 lg:col-start-5">{t('landing.map.subtitle')}</p>
       </div>
       {/* El bloque con más grupos ocupa dos columnas (con sus grupos en dos

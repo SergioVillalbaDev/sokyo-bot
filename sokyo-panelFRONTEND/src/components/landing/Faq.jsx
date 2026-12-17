@@ -11,13 +11,13 @@ export default function Faq() {
   const [abierto, setAbierto] = useState(0);
 
   return (
-    <section id="faq" className="sl-diferido sl-seccion sl-filete">
+    <section id="faq" className="sl-diferido sl-seccion sl-banda-2">
       <div className="sl-caja grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <p className="sl-indice sl-mono"><b>05</b> {t('landing.faq.eyebrow')}</p>
-          <h2 className="sl-titular mt-5 text-[clamp(2.1rem,4.4vw,3.4rem)]">{t('landing.faq.title')}</h2>
+          <p className="sl-indice sl-mono"><i className="sl-rombo text-[10px]" /><b>05</b> {t('landing.faq.eyebrow')}</p>
+          <h2 className="sl-titular mt-5 text-[clamp(2rem,4vw,3.1rem)]">{t('landing.faq.title')}</h2>
           <p className="sl-texto mt-5 max-w-sm">
-            {t('landing.faq.subtitle')} <a href="mailto:soporte@sokyo.studio" className="sl-enlace text-[var(--tinta)]">soporte@sokyo.studio</a>
+            {t('landing.faq.subtitle')} <a href="mailto:soporte@sokyo.studio" className="sl-enlace text-[var(--texto)]">soporte@sokyo.studio</a>
           </p>
         </div>
         <ul className="sl-lista lg:col-span-7 lg:col-start-6">

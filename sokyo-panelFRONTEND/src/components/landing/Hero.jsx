@@ -1,6 +1,7 @@
-// Portada: qué es Sokyo en una frase, el botón de añadirlo y, debajo, el panel
-// de verdad en grande (se sale por la derecha en el ordenador) con «Mi cuenta»
-// en el móvil delante. Textos vía i18n (landing.hero).
+// Portada: qué es Sokyo en una frase y el botón de añadirlo, con su ficha de
+// personaje al lado (la chica del logo saliendo de una losa de hielo, como en
+// una pantalla de elegir personaje). Debajo, el panel de verdad en grande con
+// «Mi cuenta» en el móvil delante. Textos vía i18n (landing.hero).
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { inviteUrl, URL_CUENTA } from '../../lib/landingConfig';
@@ -16,47 +17,72 @@ export function LogoDiscord({ size = 18 }) {
   );
 }
 
+// Ficha de Sokyo (el recorte del logo: public/assets/sokyo-recorte.webp). Es
+// adorno: el nombre ya va en la cabecera, así que la imagen no lleva alt.
+export function FichaSokyo({ className = '' }) {
+  const { t } = useTranslation();
+  return (
+    <div className={`sl-ficha ${className}`} aria-hidden="true">
+      <div className="sl-ficha-fondo" />
+      <div className="sl-ficha-pj">
+        <img src="/assets/sokyo-recorte.webp" alt="" width="337" height="357" decoding="async" />
+      </div>
+      <p className="sl-ficha-nombre">
+        <span className="sl-titular text-[22px] lg:text-[26px]">Sokyo</span>
+        <span className="sl-mono uppercase">{t('landing.hero.badge')}</span>
+      </p>
+      <i className="sl-chispa -left-4 top-[22%]" />
+      <i className="sl-chispa sl-chispa-hielo -right-3 top-[8%] h-[10px] w-[10px]" />
+      <i className="sl-chispa -right-6 top-[40%] h-[8px] w-[8px]" />
+    </div>
+  );
+}
+
 export default function Hero() {
   const { t, i18n } = useTranslation();
   const panel = captura(i18n.language, 'inicio');
 
   return (
-    <section id="top" className="overflow-x-clip pb-20 lg:pb-28">
-      <div className="sl-caja pt-12 sm:pt-16 lg:pt-24">
-        <p className="sl-mono sl-gris">{t('landing.hero.kicker')}</p>
-        {/* Sin animación de entrada: el titular es lo primero que se pinta (LCP). */}
-        <h1 className="sl-titular mt-5 max-w-[17ch] text-[clamp(2.6rem,7.2vw,6rem)]">
-          {t('landing.hero.title1')} <span className="sl-marca">{t('landing.hero.titleMark')}</span>{t('landing.hero.title2')}
-        </h1>
-
-        <div className="mt-8 grid gap-8 lg:mt-12 lg:grid-cols-12 lg:items-end">
-          <p className="sl-texto max-w-[36rem] text-[17px] sm:text-lg lg:col-span-6">{t('landing.hero.subtitle')}</p>
-          <div className="lg:col-span-5 lg:col-start-8">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-              <a href={inviteUrl} target="_blank" rel="noreferrer" className="sl-btn"><LogoDiscord /> {t('landing.hero.cta')}</a>
-              <a href="#panel" className="sl-enlace inline-flex items-center gap-1.5 text-[15px] font-medium">{t('landing.hero.see')} <ArrowDown size={15} /></a>
-            </div>
-            <p className="sl-mono sl-gris mt-4">{t('landing.hero.note')}</p>
+    <section id="top" className="sl-portada pb-20 lg:pb-24">
+      <div className="sl-caja relative grid gap-10 pt-10 sm:pt-14 lg:grid-cols-12 lg:items-center lg:gap-8 lg:pt-16">
+        <div className="lg:col-span-7">
+          <p className="sl-chip sl-mono"><i className="sl-rombo sl-rombo-oro" /> {t('landing.hero.kicker')}</p>
+          {/* Sin animación de entrada: el titular es lo primero que se pinta (LCP). */}
+          <h1 className="sl-titular mt-6 text-[clamp(2.3rem,5.2vw,4.1rem)]">
+            {t('landing.hero.title1')} <span className="sl-marca">{t('landing.hero.titleMark')}</span>{t('landing.hero.title2')}
+          </h1>
+          <p className="sl-texto mt-6 max-w-[36rem] text-[17px] sm:text-lg">{t('landing.hero.subtitle')}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
+            <a href={inviteUrl} target="_blank" rel="noreferrer" className="sl-btn"><LogoDiscord /> {t('landing.hero.cta')}</a>
+            <a href="#panel" className="sl-btn sl-btn-borde">{t('landing.hero.see')} <ArrowDown size={16} /></a>
           </div>
+          <p className="sl-mono mt-5 flex items-center gap-2 text-[var(--oro)]"><i className="sl-rombo sl-rombo-oro text-[10px]" /> {t('landing.hero.note')}</p>
+        </div>
+        <div className="hidden lg:col-span-4 lg:col-start-9 lg:block">
+          <FichaSokyo className="mx-auto w-full max-w-[340px]" />
         </div>
       </div>
 
       <div className="sl-caja relative mt-14 lg:mt-20">
-        <figure className="relative pb-0 sm:ml-[12%] lg:-mr-[10%] lg:ml-[16%]">
-          <div className="sl-figura">
-            <img src={panel.src} srcSet={panel.srcSet} sizes="(min-width: 1024px) 1100px, (min-width: 640px) 80vw, 92vw"
-              width={ANCHO} height={ALTO} alt={t('landing.hero.alt')} fetchPriority="high" decoding="async" />
+        {/* En el móvil, Sokyo asoma por encima de la captura. */}
+        <FichaSokyo className="sl-ficha-movil absolute -top-[92px] right-6 z-10 w-[132px] sm:-top-[120px] sm:w-[170px] lg:hidden" />
+        <figure className="relative sm:ml-[12%] lg:-mr-[6%] lg:ml-[18%]">
+          <div className="sl-losa">
+            <div className="sl-figura">
+              <img src={panel.src} srcSet={panel.srcSet} sizes="(min-width: 1024px) 1080px, (min-width: 640px) 80vw, 92vw"
+                width={ANCHO} height={ALTO} alt={t('landing.hero.alt')} fetchPriority="high" decoding="async" />
+            </div>
           </div>
-          <figcaption className="sl-mono sl-pie-foto">{t('landing.hero.caption')}</figcaption>
+          <figcaption className="sl-mono sl-pie-foto mt-7">{t('landing.hero.caption')}</figcaption>
         </figure>
         <Movil imagen={capturaMovil(i18n.language, 'cuenta')} sizes="(min-width: 1024px) 220px, 26vw" alt={t('landing.hero.altPhone')}
-          className="absolute bottom-10 left-5 hidden w-[24%] max-w-[230px] sm:left-8 sm:block lg:left-12" />
+          className="absolute bottom-12 left-5 hidden w-[24%] max-w-[230px] sm:left-8 sm:block lg:left-12" />
       </div>
 
-      <div className="sl-caja mt-10 sm:mt-14">
+      <div className="sl-caja mt-10 sm:mt-12">
         <p className="text-[15px]">
           <span className="sl-gris">{t('landing.hero.member')}</span>{' '}
-          <a href={URL_CUENTA} className="sl-enlace whitespace-nowrap font-medium">{t('landing.hero.memberCta')} <ArrowRight size={14} className="inline align-[-2px]" /></a>
+          <a href={URL_CUENTA} className="sl-enlace whitespace-nowrap font-semibold">{t('landing.hero.memberCta')} <ArrowRight size={14} className="inline align-[-2px]" /></a>
         </p>
       </div>
     </section>

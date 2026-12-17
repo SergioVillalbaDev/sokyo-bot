@@ -1,4 +1,5 @@
-// Juegos — la única banda oscura de la página. Cada juego, como sale en Discord:
+// Juegos: la parte con más color (azul hielo profundo y compis que flotan).
+// Cada juego, como sale en Discord:
 // la imagen REAL que dibuja el bot (public/juegos, scripts/landing/generarJuegos.js)
 // dentro de un mensaje con su texto y sus botones de verdad. Textos vía i18n (landing.games).
 import { useTranslation } from 'react-i18next';
@@ -48,14 +49,20 @@ export default function Juegos() {
   const { t, i18n } = useTranslation();
   const lng = String(i18n.language || '').startsWith('en') ? 'en' : 'es';
   return (
-    <section id="juegos" className="sl-diferido sl-oscuro sl-seccion">
+    <section id="juegos" className="sl-diferido sl-juegos sl-puntos sl-seccion overflow-hidden">
       <div className="sl-caja">
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <p className="sl-indice sl-mono"><b>03</b> {t('landing.games.eyebrow')}</p>
-            <h2 className="sl-titular mt-5 text-[clamp(2.1rem,4.6vw,3.6rem)]">{t('landing.games.title')}</h2>
+        <div className="relative grid gap-6 lg:grid-cols-12">
+          {/* Compis del juego (los dibujos reales de public/sprites, reducidos), flotando. */}
+          <div aria-hidden="true" className="pointer-events-none absolute -top-10 right-0 hidden h-28 w-72 lg:block">
+            <img src="/landing/compis/zorro.webp" alt="" width="120" height="120" loading="lazy" decoding="async" className="sl-compi left-0 top-6" />
+            <img src="/landing/compis/dragon.webp" alt="" width="120" height="120" loading="lazy" decoding="async" className="sl-compi sl-compi-2 left-24 -top-2" />
+            <img src="/landing/compis/pinguino.webp" alt="" width="120" height="120" loading="lazy" decoding="async" className="sl-compi sl-compi-3 left-48 top-8" />
           </div>
-          <p className="sl-texto lg:col-span-4 lg:col-start-9 lg:self-end">{t('landing.games.subtitle')}</p>
+          <div className="lg:col-span-7">
+            <p className="sl-indice sl-mono"><i className="sl-rombo text-[10px]" /><b>03</b> {t('landing.games.eyebrow')}</p>
+            <h2 className="sl-titular mt-5 text-[clamp(2.1rem,4.4vw,3.4rem)]">{t('landing.games.title')}</h2>
+          </div>
+          <p className="sl-texto lg:col-span-5 lg:col-start-8 lg:self-end lg:pt-24">{t('landing.games.subtitle')}</p>
         </div>
 
         <div className="mt-14 grid gap-x-8 gap-y-14 lg:mt-20 lg:grid-cols-12">
@@ -64,19 +71,19 @@ export default function Juegos() {
             return (
               <article key={j.id} className={`flex min-w-0 flex-col ${j.col}`}>
                 <div className="flex items-baseline gap-3">
-                  <span className="sl-mono sl-gris">{String(i + 1).padStart(2, '0')}</span>
-                  <h3 className="sl-titular text-[24px] leading-tight">{textos.title}</h3>
+                  <span className="sl-mono font-bold text-[var(--oro)]">{String(i + 1).padStart(2, '0')}</span>
+                  <h3 className="sl-titular text-[22px] leading-tight">{textos.title}</h3>
                 </div>
                 <p className="sl-texto mt-2 max-w-xl text-[15px]">{textos.line}</p>
-                <div className="mt-5"><MensajeDiscord juego={j} textos={textos} lng={lng} hoy={t('landing.games.today')} /></div>
+                <div className={`mt-5 sl-juego ${j.vertical ? 'sl-juego-carta' : ''}`}><MensajeDiscord juego={j} textos={textos} lng={lng} hoy={t('landing.games.today')} /></div>
                 {textos.caption && <p className="sl-mono sl-pie-foto">{textos.caption}</p>}
               </article>
             );
           })}
         </div>
 
-        <p className="sl-filete mt-16 max-w-3xl pt-6 text-[15px] leading-relaxed lg:mt-20">
-          {t('landing.games.casino')}
+        <p className="sl-nota-juegos mt-16 flex max-w-3xl gap-4 text-[15px] leading-relaxed lg:mt-20">
+          <i className="sl-rombo mt-[.45em] !bg-[var(--tinta)] text-[11px]" /> <span>{t('landing.games.casino')}</span>
         </p>
       </div>
     </section>

@@ -29,7 +29,7 @@ function Idiomas({ className = '' }) {
           <span key={idioma.code} className="flex items-center gap-1">
             {i > 0 && <span className="sl-gris" aria-hidden="true">/</span>}
             <button type="button" onClick={() => cambiarIdioma(idioma.code)} aria-pressed={activo} title={idioma.label}
-              className={activo ? 'font-semibold' : 'sl-gris hover:text-[var(--tinta)]'}>
+              className={activo ? 'font-semibold' : 'sl-gris hover:text-[var(--texto)]'}>
               {idioma.code.toUpperCase()}
             </button>
           </span>

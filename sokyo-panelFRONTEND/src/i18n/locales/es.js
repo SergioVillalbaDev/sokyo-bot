@@ -50,6 +50,7 @@ export default {
     },
     hero: {
       kicker: 'Bot de Discord con panel web',
+      badge: 'Bot · todo en uno',
       title1: 'Tu servidor de Discord,',
       titleMark: 'sin pelearte',
       title2: ' con comandos.',
@@ -63,6 +64,8 @@ export default {
       alt: 'Captura del panel de control de Sokyo: la pantalla de inicio con los tickets, la valoración y el estado de las funciones del servidor',
       altPhone: 'Captura de Mi cuenta en el móvil',
     },
+    // Banda que corre bajo la portada (lo que hace el bot, entre compis).
+    strip: ['Tickets', 'Moderación', 'Bienvenidas', 'Niveles', 'Música', 'Mascotas', 'Cartas', 'Combates', 'Casino', 'Sorteos'],
     tour: {
       eyebrow: 'El panel',
       title: 'Así es por dentro',

@@ -1,119 +1,205 @@
-/* Landing y páginas legales: «papel y tinta» (docs/agentes/landing.md).
-   Fondo claro cálido, texto casi negro, líneas finas y un solo color de marca,
-   el azul hielo del pelo del logo. Las capturas del panel y los mensajes de
-   Discord son oscuros: sobre el papel destacan solos, sin halos ni cristal.
-   Solo se animan transform y opacity (Lighthouse). */
+/* Landing y páginas legales: «noche de hielo» (docs/agentes/landing.md).
+   Fondo azul noche, el azul hielo del pelo de Sokyo como color de marca y el
+   oro de los juegos como acento cálido. El rombo de sus horquillas es el motivo
+   de la página (viñetas, adornos, la banda). Colores planos: nada de degradados
+   de texto, halos difuminados ni cristal. Solo se animan transform y opacity
+   (Lighthouse), y nada se mueve con «reducir movimiento». */
 
 @font-face {
-  font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 700; font-display: swap;
-  src: url('/fonts/bricolage-latin-700.woff2') format('woff2');
+  font-family: 'Dela Gothic One'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('/fonts/dela-gothic-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 700; font-display: swap;
-  src: url('/fonts/bricolage-latin-ext-700.woff2') format('woff2');
+  font-family: 'Dela Gothic One'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('/fonts/dela-gothic-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+@keyframes sl-banda { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes sl-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes sl-entra { from { opacity: 0; transform: translateY(28px) rotate(var(--giro, 0deg)); } to { opacity: 1; transform: rotate(var(--giro, 0deg)); } }
+
 @layer components {
   .sl {
-    --papel: #f3f0e8;
-    --papel-2: #ebe6da;
-    --tinta: #17151b;
-    --tinta-2: #2a272f;
-    --gris: #5d5862;
-    --linea: #d6cfc0;
-    --hielo: #9dd3ee;
-    --hielo-osc: #1f6f96;
+    --noche: #0b1120;
+    --noche-2: #111a2e;
+    --noche-3: #182440;
+    --linea: #243556;
+    --texto: #ecf3fb;
+    --gris: #9badc8;
+    --hielo: #8fd8ff;
+    --hielo-2: #4fb6ec;
+    --hielo-osc: #0d2a44;
+    --oro: #ffc94d;
+    --tinta: #0b1120;
     min-height: 100vh;
-    background: var(--papel);
-    color: var(--tinta);
+    overflow-x: clip;
+    background: var(--noche);
+    color: var(--texto);
     font-family: 'Inter', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   .sl section[id] { scroll-margin-top: 64px; }
   .sl ::selection { background: var(--hielo); color: var(--tinta); }
-  .sl :focus-visible { outline: 2px solid var(--hielo-osc); outline-offset: 3px; }
+  .sl :focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
 
-  /* Medida de la página: 1200 px de contenido con márgenes que respiran. */
   .sl-caja { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 20px; }
   @media (min-width: 640px) { .sl-caja { padding-inline: 32px; } }
   @media (min-width: 1024px) { .sl-caja { padding-inline: 48px; } }
 
-  .sl-titular { font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-weight: 700; letter-spacing: -.028em; line-height: 1.02; text-wrap: balance; }
-  .sl-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 500; letter-spacing: .01em; }
+  /* Titulares: Dela Gothic One, de cartel de videojuego japonés. */
+  .sl-titular { font-family: 'Dela Gothic One', 'Inter', system-ui, sans-serif; font-weight: 400; letter-spacing: -.01em; line-height: 1.08; text-wrap: balance; }
+  .sl-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 500; letter-spacing: .02em; }
   .sl-gris { color: var(--gris); }
-  .sl-texto { color: var(--gris); line-height: 1.6; text-wrap: pretty; }
+  .sl-texto { color: var(--gris); line-height: 1.65; text-wrap: pretty; }
+  .sl-hielo { color: var(--hielo); }
+  .sl-oro { color: var(--oro); }
 
-  /* Subrayado de rotulador azul hielo (una vez por pantalla, no más). */
-  .sl-marca { background: linear-gradient(to top, transparent .06em, var(--hielo) .06em, var(--hielo) .36em, transparent .36em); padding-inline: .04em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  /* Palabra destacada del titular: en hielo, con un trazo de oro debajo. */
+  .sl-marca { color: var(--hielo); background: linear-gradient(var(--oro), var(--oro)) no-repeat 0 92% / 100% .09em; padding-bottom: .04em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
-  /* Botones planos: tinta llena o contorno. Al pasar el ratón solo se mueven. */
-  .sl-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; padding: 0 22px; border-radius: 8px; font-size: 15px; font-weight: 600; line-height: 1.1; background: var(--tinta); color: var(--papel); transition: transform .15s ease; white-space: nowrap; }
-  .sl-btn:hover { transform: translateY(-1px); }
-  .sl-btn:active { transform: translateY(0); }
-  .sl-btn-borde { background: transparent; color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--tinta); }
-  .sl-btn-papel { background: var(--papel); color: var(--tinta); }
-  .sl-btn-chico { min-height: 38px; padding: 0 14px; font-size: 14px; border-radius: 7px; }
+  /* Rombo de las horquillas de Sokyo: viñetas y adornos. */
+  .sl-rombo { display: inline-block; width: .5em; height: .5em; flex-shrink: 0; background: var(--hielo); transform: rotate(45deg); }
+  .sl-rombo-oro { background: var(--oro); }
 
-  .sl-enlace { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
-  .sl-enlace:hover { text-decoration-color: currentColor; }
+  /* Etiqueta de sección: «◆ 01 · El panel», como un rótulo de menú de juego. */
+  .sl-indice { display: inline-flex; align-items: center; gap: 10px; color: var(--hielo); text-transform: uppercase; letter-spacing: .12em; }
+  .sl-indice b { color: var(--oro); font-weight: 700; }
 
-  /* Filetes y etiquetas de sección («01 — El panel» no: número y nombre en mono). */
+  /* Botones: hielo lleno (el principal) o contorno. Solo se mueven. */
+  .sl-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 50px; padding: 0 24px; border-radius: 12px; font-size: 15px; font-weight: 700; line-height: 1.1; background: var(--hielo); color: var(--tinta); box-shadow: 0 4px 0 var(--hielo-2); transition: transform .15s ease, box-shadow .15s ease; white-space: nowrap; }
+  .sl-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--hielo-2); }
+  .sl-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--hielo-2); }
+  .sl-btn-borde { background: transparent; color: var(--texto); box-shadow: inset 0 0 0 1.5px var(--linea); }
+  .sl-btn-borde:hover { box-shadow: inset 0 0 0 1.5px var(--hielo); }
+  .sl-btn-borde:active { box-shadow: inset 0 0 0 1.5px var(--hielo); }
+  .sl-btn-oro { background: var(--oro); box-shadow: 0 4px 0 #c98f12; }
+  .sl-btn-oro:hover { box-shadow: 0 6px 0 #c98f12; }
+  .sl-btn-oscuro { background: var(--tinta); color: var(--texto); box-shadow: 0 4px 0 #000; }
+  .sl-btn-oscuro:hover { box-shadow: 0 6px 0 #000; }
+  .sl-btn-chico { min-height: 40px; padding: 0 16px; font-size: 14px; border-radius: 10px; box-shadow: 0 3px 0 var(--hielo-2); }
+  .sl-btn-chico.sl-btn-borde { box-shadow: inset 0 0 0 1.5px var(--linea); }
+
+  .sl-enlace { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, var(--hielo) 55%, transparent); }
+  .sl-enlace:hover { color: var(--hielo); text-decoration-color: var(--hielo); }
+
   .sl-filete { border-top: 1px solid var(--linea); }
-  .sl-seccion { padding-block: 88px; }
-  @media (min-width: 1024px) { .sl-seccion { padding-block: 128px; } }
-  .sl-indice { display: flex; align-items: baseline; gap: 14px; color: var(--gris); }
-  .sl-indice b { color: var(--tinta); font-weight: 600; }
+  .sl-seccion { position: relative; padding-block: 88px; }
+  @media (min-width: 1024px) { .sl-seccion { padding-block: 120px; } }
+  /* Banda más clara para alternar secciones. */
+  .sl-banda-2 { background: var(--noche-2); }
+  /* Trama de puntos (una imagen de fondo fija: no cuesta al desplazarse). */
+  .sl-puntos { background-image: radial-gradient(color-mix(in srgb, var(--hielo) 14%, transparent) 1px, transparent 1.5px); background-size: 22px 22px; }
 
-  /* Capturas: marco fino oscuro, sin barra de navegador ni halo. */
-  .sl-figura { position: relative; overflow: hidden; border-radius: 10px; background: #0d0c12; box-shadow: 0 0 0 1px rgba(23, 21, 27, .85), 0 40px 70px -40px rgba(23, 21, 27, .55); }
+  /* Capturas: borde de hielo y una losa maciza desplazada detrás (sin halo). */
+  .sl-figura { position: relative; overflow: hidden; border-radius: 14px; background: #0d0c12; box-shadow: 0 0 0 1px color-mix(in srgb, var(--hielo) 40%, transparent); }
   .sl-figura img, .sl-figura video { display: block; width: 100%; height: auto; }
-  .sl-movil { overflow: hidden; border-radius: 26px; background: #0d0c12; padding: 6px; box-shadow: 0 0 0 1px rgba(23, 21, 27, .9), 0 30px 50px -24px rgba(23, 21, 27, .6); }
+  .sl-losa { position: relative; }
+  .sl-losa::before { content: ''; position: absolute; inset: 0; border-radius: 14px; background: var(--hielo); transform: translate(14px, 14px); }
+  .sl-losa-oro::before { background: var(--oro); }
+  @media (min-width: 1024px) { .sl-losa::before { transform: translate(22px, 22px); } }
+  .sl-movil { overflow: hidden; border-radius: 26px; background: #05070d; padding: 6px; box-shadow: 0 0 0 1.5px var(--hielo), 10px 10px 0 var(--oro); }
   .sl-movil img { display: block; width: 100%; height: auto; border-radius: 21px; }
-  .sl-pie-foto { margin-top: 12px; color: var(--gris); }
+  .sl-pie-foto { margin-top: 14px; color: var(--gris); }
 
-  /* Cabecera: papel con filete al hacer scroll. */
-  .sl-cabecera { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--papel) 94%, transparent); border-bottom: 1px solid transparent; }
+  /* Cabecera: noche casi opaca con filete al bajar. */
+  .sl-cabecera { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--noche) 92%, transparent); border-bottom: 1px solid transparent; }
   .sl-cabecera.sl-con-filete { border-bottom-color: var(--linea); }
-  .sl-nav-enlace { font-size: 14px; color: var(--gris); }
-  .sl-nav-enlace:hover { color: var(--tinta); }
+  .sl-nav-enlace { font-size: 14px; font-weight: 500; color: var(--gris); }
+  .sl-nav-enlace:hover { color: var(--texto); }
 
-  /* Lista numerada con filetes (sustituye a las rejillas de tarjetas). */
   .sl-lista > li { border-top: 1px solid var(--linea); }
   .sl-lista > li:last-child { border-bottom: 1px solid var(--linea); }
+  /* Lista con rombos en vez de filetes. */
+  .sl-rombos > li { position: relative; padding-left: 22px; }
+  .sl-rombos > li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; background: var(--hielo); transform: rotate(45deg); }
 
-  /* Pestañas del recorrido: texto, el activo con barra de tinta a la izquierda. */
-  .sl-pestana { position: relative; display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 9px 0 9px 16px; text-align: left; color: var(--gris); font-size: 15px; }
-  .sl-pestana::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--tinta); transform: scaleY(0); transition: transform .2s ease; }
-  .sl-pestana[aria-selected='true'] { color: var(--tinta); font-weight: 600; }
-  .sl-pestana[aria-selected='true']::before { transform: scaleY(1); }
-  .sl-pestana:hover { color: var(--tinta); }
+  /* ---- Portada ---- */
+  .sl-portada { position: relative; }
+  .sl-portada::before { content: ''; position: absolute; inset: 0 0 30% 0; pointer-events: none; background-image: radial-gradient(color-mix(in srgb, var(--hielo) 13%, transparent) 1px, transparent 1.5px); background-size: 22px 22px; -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent); mask-image: linear-gradient(to bottom, #000 40%, transparent); }
+  .sl-chip { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 7px 14px 7px 12px; background: var(--noche-3); box-shadow: inset 0 0 0 1px var(--linea); color: var(--texto); }
+
+  /* Ficha de Sokyo, como en una pantalla de elegir personaje: losa de hielo
+     con rombos, ella sale por arriba y su nombre abajo. */
+  .sl-ficha { position: relative; aspect-ratio: 337 / 400; --giro: 2.5deg; transform: rotate(var(--giro)); animation: sl-entra .7s cubic-bezier(.2, .8, .2, 1) .15s both; }
+  .sl-ficha-fondo { position: absolute; inset: 24% 0 0 0; border-radius: 22px; background-color: var(--hielo); background-image: linear-gradient(45deg, transparent 46%, color-mix(in srgb, var(--hielo-2) 55%, transparent) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, color-mix(in srgb, var(--hielo-2) 55%, transparent) 46% 54%, transparent 54%); background-size: 46px 46px; box-shadow: 12px 12px 0 var(--oro); }
+  .sl-ficha-pj { position: absolute; inset: 0; clip-path: inset(-20% 0 0 0 round 0 0 22px 22px); }
+  .sl-ficha-pj img { position: absolute; left: 0; bottom: -14px; width: 100%; height: auto; animation: sl-flota 6s ease-in-out 1s infinite; }
+  .sl-ficha-nombre { position: absolute; left: 18px; bottom: 16px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .sl-ficha-nombre span { border-radius: 8px; padding: 6px 12px 7px; background: var(--tinta); color: var(--texto); }
+  .sl-ficha-nombre .sl-mono { padding: 4px 9px; font-size: 11px; color: var(--oro); }
+  /* Rombos sueltos alrededor (las horquillas). */
+  .sl-chispa { position: absolute; width: 14px; height: 14px; background: var(--oro); transform: rotate(45deg); }
+  .sl-chispa-hielo { background: var(--hielo); }
+
+  /* ---- Banda que corre (compis y lo que hace el bot) ---- */
+  .sl-cinta { position: relative; z-index: 2; margin-block: -8px; transform: rotate(-2deg); background: var(--hielo); color: var(--tinta); box-shadow: 0 6px 0 var(--hielo-2); overflow: hidden; }
+  .sl-cinta-pista { display: flex; width: max-content; animation: sl-banda 48s linear infinite; }
+  .sl-cinta-trozo { display: flex; align-items: center; gap: 26px; padding: 10px 13px; }
+  .sl-cinta-trozo img { width: 60px; height: 60px; }
+  .sl-cinta-trozo span { white-space: nowrap; font-size: 22px; }
+  .sl-cinta-trozo i { width: 10px; height: 10px; background: var(--tinta); transform: rotate(45deg); }
+  @media (min-width: 1024px) { .sl-cinta-trozo img { width: 72px; height: 72px; } .sl-cinta-trozo span { font-size: 28px; } }
+
+  /* Pestañas del recorrido: fichas; la activa, en hielo. */
+  .sl-pestana { position: relative; display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 10px; text-align: left; color: var(--gris); font-size: 15px; transition: transform .15s ease; }
+  .sl-pestana:hover { color: var(--texto); transform: translateX(3px); }
+  .sl-pestana[aria-selected='true'] { background: var(--hielo); color: var(--tinta); font-weight: 700; }
+  .sl-pestana[aria-selected='true']:hover { transform: none; }
   @media (max-width: 1023px) {
     .sl-pestana { width: auto; flex-shrink: 0; padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--linea); white-space: nowrap; }
-    .sl-pestana::before { display: none; }
-    .sl-pestana[aria-selected='true'] { background: var(--tinta); color: var(--papel); box-shadow: none; }
+    .sl-pestana:hover { transform: none; }
+    .sl-pestana[aria-selected='true'] { box-shadow: none; }
   }
+  .sl-pro { color: var(--oro); }
+  .sl-pestana[aria-selected='true'] .sl-pro { color: var(--tinta); }
   .sl-deslizable { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .sl-deslizable::-webkit-scrollbar { display: none; }
 
-  /* Banda oscura (juegos): la única de la página. */
-  .sl-oscuro { --gris: #a7a1ab; --linea: #37333c; background: var(--tinta); color: #efebe3; }
-  .sl-oscuro .sl-btn { background: var(--papel); color: var(--tinta); }
-  .sl-oscuro .sl-indice b, .sl-plan-pro .sl-indice b { color: #efebe3; }
+  /* Número grande de cada punto (funciones). */
+  .sl-num { font-family: 'Dela Gothic One', 'Inter', sans-serif; font-size: 40px; line-height: 1; color: var(--oro); }
+  .sl-punto { transition: transform .2s ease; }
+
+  /* ---- Juegos: la parte con más color ---- */
+  .sl-juegos { background-color: var(--hielo-osc); }
+  .sl-juegos .sl-texto, .sl-juegos .sl-gris { color: #a9c3dd; }
+  .sl-compi { position: absolute; width: 84px; height: 84px; animation: sl-flota 5s ease-in-out infinite; }
+  .sl-compi-2 { animation-delay: -1.6s; animation-duration: 5.6s; }
+  .sl-compi-3 { animation-delay: -3.1s; animation-duration: 4.6s; }
+  .sl-juego { transition: transform .25s ease; }
+  .sl-juego-carta { --giro: -2deg; transform: rotate(var(--giro)); }
+  .sl-juego:hover { transform: translateY(-4px); }
+  .sl-juego-carta:hover { transform: rotate(0deg) translateY(-4px); }
+  .sl-nota-juegos { border-radius: 16px; padding: 22px 24px; background: var(--oro); color: var(--tinta); font-weight: 600; }
 
   /* Precios */
-  .sl-precio { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
-  .sl-plan-pro { background: var(--tinta); color: #efebe3; --gris: #a7a1ab; --linea: #3a3640; }
-  .sl-plan-pro .sl-btn { background: var(--hielo); color: var(--tinta); }
+  .sl-precio { font-family: 'Dela Gothic One', 'Inter', sans-serif; font-weight: 400; letter-spacing: -.02em; line-height: 1; }
+  .sl-plan { border-radius: 20px; background: var(--noche-2); box-shadow: inset 0 0 0 1px var(--linea); }
+  .sl-plan-pro { background: var(--hielo); color: var(--tinta); box-shadow: 12px 12px 0 var(--oro); --gris: #1f4664; --linea: color-mix(in srgb, var(--tinta) 22%, transparent); }
+  .sl-plan-pro .sl-rombos > li::before { background: var(--tinta); }
+  .sl-plan-pro .sl-btn { background: var(--tinta); color: var(--texto); box-shadow: 0 4px 0 #000; }
+  .sl-etiqueta { border-radius: 999px; padding: 5px 11px; background: var(--tinta); color: var(--oro); }
 
-  /* Preguntas: acordeón con filetes */
+  /* Preguntas: acordeón */
   .sl-pregunta { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 20px 0; text-align: left; font-size: 17px; font-weight: 600; }
-  .sl-pregunta .sl-mas { flex-shrink: 0; margin-top: 2px; transition: transform .2s ease; }
-  .sl-pregunta[aria-expanded='true'] .sl-mas { transform: rotate(45deg); }
+  .sl-pregunta:hover { color: var(--hielo); }
+  .sl-pregunta .sl-mas { flex-shrink: 0; margin-top: 2px; color: var(--hielo); transition: transform .2s ease; }
+  .sl-pregunta[aria-expanded='true'] .sl-mas { transform: rotate(45deg); color: var(--oro); }
+
+  /* Final: bloque de hielo con Sokyo asomando. */
+  .sl-final { position: relative; overflow: hidden; border-radius: 28px; background-color: var(--hielo); color: var(--tinta); }
+  .sl-final .sl-texto { color: #1f4664; }
+  /* Volteada: el corte recto del dibujo queda contra el borde derecho y ella mira al texto. */
+  .sl-final-pj { position: absolute; right: 0; bottom: 0; width: 230px; height: auto; pointer-events: none; transform: scaleX(-1); }
+  @media (min-width: 640px) { .sl-final-pj { width: 260px; } }
+  @media (min-width: 1024px) { .sl-final-pj { width: 400px; } }
+  .sl-ficha-movil .sl-ficha-nombre { display: none; }
+
+  .sl-pie { background: #070b15; }
 
   /* Mensajes de Discord con las imágenes reales del bot */
-  .sl-dc { display: flex; gap: .75rem; border-radius: 10px; padding: 1rem; background: #313338; color: #dbdee1; font-size: .875rem; line-height: 1.375; }
+  .sl-dc { display: flex; gap: .75rem; border-radius: 12px; padding: 1rem; background: #313338; color: #dbdee1; font-size: .875rem; line-height: 1.375; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 8px 8px 0 rgba(0, 0, 0, .28); }
   .sl-dc-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; object-fit: cover; }
   .sl-dc-cabecera { display: flex; align-items: center; gap: .4rem; color: #f2f3f5; }
   .sl-dc-app { border-radius: 4px; padding: 0 .3rem; font-size: .625rem; font-weight: 700; line-height: 1rem; background: #5865f2; color: #fff; }
@@ -137,4 +223,9 @@
   /* Lo de abajo no se pinta hasta que se acerca (ver Landing.jsx). */
   .sl-diferido { content-visibility: auto; contain-intrinsic-size: auto 900px; }
   .sl-listo .sl-diferido { content-visibility: visible; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sl-ficha, .sl-ficha-pj img, .sl-cinta-pista, .sl-compi { animation: none; }
+    .sl-btn, .sl-pestana, .sl-juego { transition: none; }
+  }
 }

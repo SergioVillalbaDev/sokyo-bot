@@ -1,4 +1,4 @@
-// Landing: «papel y tinta» (src/landing.css, docs/agentes/landing.md). Siete
+// Landing: «noche de hielo» (src/landing.css, docs/agentes/landing.md). Siete
 // partes, contadas de una en una: qué es (hero, con el panel real), verlo
 // funcionando (vídeos), lo que le quita de encima a un admin, los juegos para la
 // comunidad, precios, preguntas y añadirlo a Discord.
