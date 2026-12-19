@@ -478,7 +478,17 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
 
             // Si Discord la retiene (su límite de cambios), se responde igual a los
             // pocos segundos: el orden se aplica solo en cuanto Discord lo permita.
-            const peticion = guild.channels.setPositions(posiciones);
+            // discord.js, al terminar, solo apunta en su memoria la POSICIÓN nueva de cada canal, no su categoría (llega
+            // más tarde, cuando Discord avisa). Sin esto el panel, que vuelve a pedir la estructura nada más guardar,
+            // veía el canal en su categoría de antes y, al mover otra cosa enseguida, lo devolvía allí (bug 2.7.25).
+            const apuntarCategorias = () => {
+                for (const p of posiciones) {
+                    if (p.parent === undefined) continue;
+                    const canal = guild.channels.cache.get(p.channel);
+                    if (canal) canal.parentId = p.parent || null;
+                }
+            };
+            const peticion = guild.channels.setPositions(posiciones).then((r) => { apuntarCategorias(); return r; });
             let temporizador;
             const plazo = new Promise((resolve) => { temporizador = setTimeout(() => resolve('en-cola'), ESPERA_MAXIMA); });
             const resultado = await Promise.race([peticion.then(() => 'hecho'), plazo]).finally(() => clearTimeout(temporizador));

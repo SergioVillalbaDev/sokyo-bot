@@ -2489,7 +2489,7 @@ export default {
       logTickets: 'Ticket activity', logTicketsDesc: 'Openings, closings, claims and ratings.',
       logEntradas: 'Server joins', logEntradasDesc: 'When a user joins.',
       logSalidas: 'Server leaves', logSalidasDesc: 'When a user leaves.',
-      logBorrados: 'Deleted messages', logBorradosDesc: 'Records deleted messages.',
+      logBorrados: 'Deleted messages', logBorradosDesc: 'Records deleted messages: who wrote them and who deleted them.',
       logEditados: 'Edited messages', logEditadosDesc: 'Records message edits.',
       logsChannel: 'Logs channel', logsChannelHint: 'Every recorded event (tickets, joins/leaves, deleted/edited messages) is also posted to this Discord channel, including any images.',
       logsChannelNone: 'No channel (web panel only)',

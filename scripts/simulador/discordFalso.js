@@ -153,7 +153,9 @@ function servidor(client, id, name) {
         cache: new Collection(),
         async create(o = {}) { return g._crearCanal(o.name || 'canal', o.type ?? ChannelType.GuildText, o.parent?.id || o.parent || null); },
         async fetch(cid) { return cid ? g.channels.cache.get(cid) : g.channels.cache; },
-        async setPositions() {}, resolve: (c) => g.channels.cache.get(typeof c === 'string' ? c : c?.id),
+        // Como discord.js 14: al ordenar solo apunta la posición nueva (la categoría llega luego, cuando Discord avisa).
+        async setPositions(p = []) { for (const x of p) { const c = g.channels.cache.get(x.channel?.id || x.channel); if (c) c.rawPosition = x.position; } return g; },
+        resolve: (c) => g.channels.cache.get(typeof c === 'string' ? c : c?.id),
     };
     g._crearCanal = (nombre, tipo = ChannelType.GuildText, parentId = null) => { const c = canal(g, nuevoId(), nombre, tipo, parentId); g.channels.cache.set(c.id, c); client.channels.cache.set(c.id, c); return c; };
     g.members = {

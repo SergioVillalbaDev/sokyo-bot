@@ -132,9 +132,10 @@ const MODULOS = [
         pasos: { es: ['`/referidos ver` tu código.', 'Si otro servidor lo canjea y se queda, ganas Premium.'], en: ['`/referrals view` your code.', 'If another server redeems it and stays, you earn Premium.'] } },
     // ---------------- 🛡️ Staff ----------------
     { id: 'moderacion', emoji: '🛡️', zona: 'staff', es: 'Moderación', en: 'Moderation', tab: 'mod-miembros',
-        activo: activoSi(() => true), comandos: ['ban', 'kick', 'timeout', 'warn', 'sanction', 'unban', 'history', 'Sanction', 'View profile'],
-        frase: { es: 'Avisar, aislar, expulsar y banear, con historial y «Deshacer».', en: 'Warn, time out, kick and ban, with history and “Undo”.' },
-        pasos: { es: ['Clic derecho en alguien → Apps → Sancionar.', '`/historial` para ver sus sanciones.'], en: ['Right-click someone → Apps → Sanction.', '`/history` to see their sanctions.'] } },
+        activo: activoSi(() => true), comandos: ['ban', 'kick', 'timeout', 'warn', 'sanction', 'unban', 'history', 'clear', 'Sanction', 'View profile', 'Delete from here down'],
+        frase: { es: 'Avisar, aislar, expulsar y banear, con historial y «Deshacer». Y borrar mensajes de golpe.', en: 'Warn, time out, kick and ban, with history and “Undo”. And delete messages at once.' },
+        pasos: { es: ['Clic derecho en alguien → Apps → Sancionar.', '`/historial` para ver sus sanciones.', '`/limpiar` borra de golpe hasta 100 mensajes (de alguien, solo bots o con un texto). O clic derecho en un mensaje → Apps → Borrar desde aquí hacia abajo.'],
+            en: ['Right-click someone → Apps → Sanction.', '`/history` to see their sanctions.', '`/clear` deletes up to 100 messages at once (from someone, bots only or containing a text). Or right-click a message → Apps → Delete from here down.'] } },
     { id: 'reportes', campo: 'reportes.activo', emoji: '🚩', zona: 'staff', es: 'Reportes', en: 'Reports', tab: 'mod-reportes',
         activo: activoSi((c) => c.reportes?.activo), comandos: ['report', 'Report message'],
         frase: { es: 'Avisar al equipo del servidor de un mensaje o de alguien.', en: 'Tell the staff about a message or someone.' },

@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.25': [
+        { tab: 'logs-todos', es: '🗑️ **Mensajes borrados más claros:** el registro dice quién escribió el mensaje y quién lo borró (o si lo borró su propio autor). Si se borran muchos de golpe, sale una sola entrada con cuántos fueron y de quién.', en: '🗑️ **Clearer deleted messages:** the log shows who wrote the message and who deleted it (or whether its own author did). When many are deleted at once, you get a single entry with how many and whose they were.' },
+        { tab: 'mod-miembros', es: '🧹 **Borra mensajes de golpe:** con `/limpiar` borras hasta 100 de una vez (de alguien, solo de bots o que contengan un texto). O clic derecho en un mensaje → Apps → «Borrar desde aquí hacia abajo». Queda apuntado quién limpió y cuántos.', en: '🧹 **Delete messages at once:** with `/clear` you delete up to 100 at a time (from someone, bots only or containing a text). Or right-click a message → Apps → “Delete from here down”. Who cleared and how many is logged.' },
+        { tab: 'config-canales', es: '🔀 **Mover canales ya no se deshace:** al pasar un canal a otra categoría y seguir ordenando enseguida, a veces volvía a su sitio de antes. Arreglado.', en: '🔀 **Moving channels no longer reverts:** moving a channel to another category and reordering right after sometimes sent it back. Fixed.' },
+    ],
     '2.7.24': [
         { tab: 'inicio', es: '📐 **Retoque de espacios en la web:** el botón de todas las funciones del panel queda pegado a la imagen y ya no hay un hueco enorme debajo.', en: '📐 **Spacing touch-up on the website:** the button for all panel features now sits right under the image, with no huge gap below.' },
     ],

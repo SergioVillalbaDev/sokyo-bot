@@ -53,7 +53,9 @@ describe('ordenar canales y categorías', () => {
         base = `http://127.0.0.1:${servidor.address().port}`;
     });
     after(() => servidor.close());
-    beforeEach(() => { llamadas = []; });
+    // La ruta apunta en memoria la categoría nueva de lo que mueve: cada prueba parte del servidor de arriba.
+    const inicial = canales.map((c) => [c, c.parentId]);
+    beforeEach(() => { llamadas = []; for (const [c, p] of inicial) c.parentId = p; });
 
     it('la estructura sale como la enseña Discord: texto primero y la voz debajo', async () => {
         const r = await fetch(`${base}/api/config/${GUILD}/canales/estructura`);
@@ -573,5 +575,110 @@ describe('permisos de miembros al guardar (modo simple y avanzado)', () => {
         const lista = enviado();
         assert.strictEqual(lista.find((o) => o.id === 'u-invitado')?.type, 1);
         assert.ok(!lista.some((o) => o.id === 'u-ticket'), 'el miembro quitado sigue');
+    });
+});
+
+// Bug 2.7.25 («al mover canales se deshace»): discord.js, al aplicar un orden con setPositions, solo apunta en su
+// memoria la nueva POSICIÓN de cada canal, no su nueva categoría (esa llega después, cuando Discord avisa). El panel
+// vuelve a pedir la estructura nada más guardar y veía el canal en su categoría de antes; y al mover otra cosa
+// enseguida, mandaba ese canal de vuelta a la categoría vieja. Ahora la ruta apunta la categoría nueva al terminar.
+describe('ordenar: varios movimientos seguidos (memoria de discord.js)', () => {
+    const mk = (id, type, parentId, rawPosition) => ({ id, type, parentId, rawPosition, name: id, permissionOverwrites: { cache: new Collection() } });
+    const lista = [
+        mk('cat-a', ChannelType.GuildCategory, null, 0),
+        mk('cat-b', ChannelType.GuildCategory, null, 1),
+        mk('a1', ChannelType.GuildText, 'cat-a', 0),
+        mk('a2', ChannelType.GuildText, 'cat-a', 1),
+        mk('av', ChannelType.GuildVoice, 'cat-a', 0),
+        mk('b1', ChannelType.GuildText, 'cat-b', 0),
+        mk('suelto', ChannelType.GuildText, null, 0),
+    ];
+    let enviados = [];
+    let retraso = 0;
+    const g = {
+        id: '900000000000000003',
+        roles: { cache: new Collection() },
+        members: { cache: new Collection() },
+        channels: {
+            cache: new Collection(lista.map((c) => [c.id, c])),
+            // Como discord.js 14 (GuildChannelsPositionUpdate): solo rawPosition, la categoría NO.
+            setPositions: async (p) => {
+                enviados.push(p);
+                if (retraso) await new Promise((r) => setTimeout(r, retraso));
+                for (const x of p) { const c = g.channels.cache.get(x.channel); if (c) c.rawPosition = x.position; }
+                return g;
+            },
+        },
+    };
+    const cli = { guilds: { cache: new Map([[g.id, g]]) } };
+    let s; let url;
+    const pedir = (cuerpo) => fetch(`${url}/api/config/${g.id}/canales/orden`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo),
+    }).then(async (r) => ({ status: r.status, ...(await r.json()) }));
+    const estructura = () => fetch(`${url}/api/config/${g.id}/canales/estructura`).then((r) => r.json());
+    // Lo que manda el panel (OrdenarCanales.jsx) a partir de la estructura que enseña.
+    const cuerpoDe = (e) => ({
+        categorias: e.categorias.map((c) => c.id),
+        canales: [...e.sinCategoria.map((c) => ({ id: c.id, categoriaId: null })), ...e.categorias.flatMap((c) => c.canales.map((x) => ({ id: x.id, categoriaId: c.id })))],
+    });
+    const vista = (e) => [['', e.sinCategoria.map((c) => c.id)], ...e.categorias.map((c) => [c.id, c.canales.map((x) => x.id)])];
+
+    before(async () => {
+        process.env.CANALES_ESPERA_MS = '150';
+        const app = express();
+        app.use(express.json());
+        app.use('/api', rutasCanales({ client: cli }));
+        s = await new Promise((resolve) => { const srv = app.listen(0, '127.0.0.1', () => resolve(srv)); });
+        url = `http://127.0.0.1:${s.address().port}`;
+    });
+    after(() => { s.close(); delete process.env.CANALES_ESPERA_MS; });
+
+    it('mover a otra categoría, a sin categoría y volver a ordenar: la vista no se deshace', async () => {
+        // 1) a2 pasa a cat-b (debajo de b1).
+        let e = await estructura();
+        let c = cuerpoDe(e);
+        c.canales = c.canales.map((x) => (x.id === 'a2' ? { ...x, categoriaId: 'cat-b' } : x));
+        c.canales.push(c.canales.splice(c.canales.findIndex((x) => x.id === 'a2'), 1)[0]);
+        assert.strictEqual((await pedir(c)).success, true);
+        e = await estructura();
+        assert.deepStrictEqual(vista(e), [['', ['suelto']], ['cat-a', ['a1', 'av']], ['cat-b', ['b1', 'a2']]]);
+
+        // 2) Enseguida, en la estructura nueva: a2 sube encima de b1. No debe volver a cat-a.
+        enviados = [];
+        c = cuerpoDe(e);
+        const b = c.canales.filter((x) => x.categoriaId === 'cat-b');
+        c.canales = [...c.canales.filter((x) => x.categoriaId !== 'cat-b'), b[1], b[0]];
+        assert.strictEqual((await pedir(c)).success, true);
+        assert.deepStrictEqual(enviados, [[{ channel: 'a2', position: 0 }, { channel: 'b1', position: 1 }]], 'solo se reordena cat-b, sin cambiar categorías');
+        e = await estructura();
+        assert.deepStrictEqual(vista(e), [['', ['suelto']], ['cat-a', ['a1', 'av']], ['cat-b', ['a2', 'b1']]]);
+
+        // 3) a1 a «sin categoría» (debajo de suelto) y las categorías al revés, de una vez.
+        enviados = [];
+        c = cuerpoDe(e);
+        c.categorias = ['cat-b', 'cat-a'];
+        c.canales = [{ id: 'suelto', categoriaId: null }, { id: 'a1', categoriaId: null }, { id: 'av', categoriaId: 'cat-a' }, { id: 'a2', categoriaId: 'cat-b' }, { id: 'b1', categoriaId: 'cat-b' }];
+        assert.strictEqual((await pedir(c)).success, true);
+        assert.ok(enviados[0].some((x) => x.channel === 'a1' && x.parent === null && x.lockPermissions === false));
+        e = await estructura();
+        assert.deepStrictEqual(vista(e), [['', ['suelto', 'a1']], ['cat-b', ['a2', 'b1']], ['cat-a', ['av']]]);
+
+        // 4) Lo mismo otra vez: ya no hay nada que cambiar.
+        enviados = [];
+        assert.strictEqual((await pedir(cuerpoDe(e))).sinCambios, true);
+        assert.deepStrictEqual(enviados, []);
+    });
+
+    it('si Discord lo aplica con retraso (en cola), la categoría nueva se apunta al terminar', async () => {
+        retraso = 400;
+        let e = await estructura();
+        const c = cuerpoDe(e);
+        c.canales = c.canales.map((x) => (x.id === 'av' ? { ...x, categoriaId: 'cat-b' } : x));
+        const r = await pedir(c);
+        assert.strictEqual(r.aviso, 'en_cola');
+        await new Promise((res) => setTimeout(res, 600));
+        retraso = 0;
+        e = await estructura();
+        assert.deepStrictEqual(e.categorias.find((x) => x.id === 'cat-b').canales.map((x) => x.id), ['a2', 'b1', 'av']);
     });
 });

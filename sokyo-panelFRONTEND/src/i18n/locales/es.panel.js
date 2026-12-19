@@ -2495,7 +2495,7 @@ export default {
       logTickets: 'Actividad de tickets', logTicketsDesc: 'Aperturas, cierres, reclamaciones y valoraciones.',
       logEntradas: 'Entradas al servidor', logEntradasDesc: 'Cuando un usuario se une.',
       logSalidas: 'Salidas del servidor', logSalidasDesc: 'Cuando un usuario se va.',
-      logBorrados: 'Mensajes eliminados', logBorradosDesc: 'Registra los mensajes borrados.',
+      logBorrados: 'Mensajes eliminados', logBorradosDesc: 'Registra los mensajes borrados: quién los escribió y quién los borró.',
       logEditados: 'Mensajes editados', logEditadosDesc: 'Registra las ediciones de mensajes.',
       logsChannel: 'Canal de logs', logsChannelHint: 'Cada evento registrado (tickets, entradas/salidas, mensajes borrados/editados) se publica también en este canal de Discord, incluidas las imágenes.',
       logsChannelNone: 'Sin canal (solo panel web)',
