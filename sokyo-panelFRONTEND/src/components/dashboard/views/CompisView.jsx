@@ -14,6 +14,7 @@ import { RAREZAS, COMPANEROS, INTERACCIONES, PODERES, GRANJA, PASE, VUELTA_MAX }
 import { svgMascota, spriteCompanero } from '../../../lib/mascota';
 import { API_URL } from '../../../lib/api';
 import { preguntar } from '../../../lib/preguntar';
+import ReinicioMascotas from './ReinicioMascotas';
 
 const ORDEN_R = ['comun', 'rara', 'epica', 'legendaria', 'mitica', 'divina'];
 const RAREZAS_PROPIAS = ['comun', 'rara', 'epica', 'legendaria', 'mitica'];
@@ -549,6 +550,10 @@ export default function CompisView({ dash }) {
         )}
         <p className="mt-4 text-xs text-muted">{t('dashboard.compis_v.comandos')}</p>
       </div>
+      </Plegable>
+      {/* 2.7.26: empezar de cero (a un miembro o a todo el servidor), con «Deshacer» durante 7 días. */}
+      <Plegable id="compis-reinicio" emoji="🔄" titulo={t('dashboard.compis_v.reinicio.titulo')} sub={t('dashboard.compis_v.reinicio.sub')}>
+        <ReinicioMascotas dash={dash} onCambio={recargar} />
       </Plegable>
     </div>
   );

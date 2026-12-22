@@ -9,7 +9,7 @@ const C = require('./catalogo.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 // Nombre dentro de la puerta cuando no vale el del comando (companion → «ver»).
-const RENOMBRE = { petsmenu: { en: 'menu', es: 'menu' }, companion: { en: 'view', es: 'ver' }, pet: { en: 'guardian', es: 'guardiana' } }; // 2.7.0: «guardiana del servidor» → «guardiana» (no confundir con tus mascotas)
+const RENOMBRE = { petsmenu: { en: 'menu', es: 'menu' }, petsreset: { en: 'reset', es: 'reiniciar' }, companion: { en: 'view', es: 'ver' }, pet: { en: 'guardian', es: 'guardiana' } }; // 2.7.0: «guardiana del servidor» → «guardiana» (no confundir con tus mascotas)
 const PUERTAS = {
     jugar: { en: 'games', es: 'jugar', desc: { en: '🎮 Play: chests, cards, battles, market, pass and profile', es: '🎮 Jugar: cofres, cartas, combates, mercado, pase y perfil' } },
     mascotas: { en: 'pets', es: 'mascotas', desc: { en: '🐾 My pets: start with «menu» (everything in one place), or see them, farm, expeditions…', es: '🐾 Mis mascotas: empieza por «menu» (todo en un sitio), o verlas, granja, expediciones…' } },

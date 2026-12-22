@@ -427,6 +427,15 @@ const EN = {
     'Elige Twitch, YouTube, Kick, Reddit o RSS': 'Pick Twitch, YouTube, Kick, Reddit or RSS',
     'Esa dirección no está permitida': 'That address isn’t allowed',
     'No puedo leer esa dirección': 'I can’t read that address',
+    // 2.7.26: empezar de cero con las mascotas (api/routes/modulos.js → compis/reinicio)
+    'Elige a un miembro': 'Pick a member',
+    'Está en un combate ahora mismo: espera a que termine.': 'They’re in a battle right now: wait until it ends.',
+    'No tiene mascotas que reiniciar.': 'They have no pets to reset.',
+    'No se pudo reiniciar': 'Couldn’t reset it',
+    'Ya hay un reinicio de todo el servidor de esta semana: deshazlo o espera a que pasen sus 7 días.': 'There’s already a whole-server reset this week: undo it or wait for its 7 days to pass.',
+    'Ya se está reiniciando: espera un momento.': 'It’s already being reset: wait a moment.',
+    'Ya no se puede deshacer: han pasado los 7 días o ya se deshizo.': 'It can’t be undone anymore: the 7 days have passed or it was already undone.',
+    'No se pudo deshacer': 'Couldn’t undo it',
 };
 
 // CAL-0109: errores con una parte que cambia (un número, el mensaje de Discord). [patrón, traducción con $1…].
@@ -434,6 +443,8 @@ const PATRONES = [
     [/^Discord no ha aceptado el evento \((.*)\)$/s, 'Discord didn’t accept the event ($1)'],
     [/^(Twitch|YouTube|YouTube API|Kick) respondió (\d+)$/, '$1 answered $2'],
     [/^La web respondió (\d+)$/, 'The website answered $1'],
+    [/^Para confirmar, escribe su nombre: (.*)$/s, 'To confirm, type their name: $1'],
+    [/^Para confirmar, escribe el nombre del servidor: (.*)$/s, 'To confirm, type the server name: $1'],
     [/^Como mucho (\d+) fuentes por servidor$/, 'At most $1 sources per server'],
     [/^El servidor ya tiene los (\d+) emojis (animados|estáticos) que permite su nivel de mejoras\. Borra alguno o sube de nivel para que quepan más\.$/,
         (m, n, tipo) => `The server already has the ${n} ${tipo === 'animados' ? 'animated' : 'static'} emojis its boost level allows. Delete one or boost the server to fit more.`],

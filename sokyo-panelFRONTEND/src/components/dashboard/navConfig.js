@@ -108,7 +108,7 @@ export const navGroups = [
     items: [
       { tab: 'com-dinamicas', icon: Gamepad2, area: 'comunidad', kw: 'dinamicas juegos trivia reto diario racha minijuegos games' },
       { tab: 'com-mascota', icon: PawPrint, area: 'comunidad', kw: 'mascota pet tamagotchi huevo dragon zorro cuidar alimentar oro combates criatura egg creature feed' },
-      { tab: 'com-compis', icon: Heart, area: 'comunidad', kw: 'compañeros compi companion tamagotchi personajes anime cuidar expediciones misiones racha coleccion cofres fotos propios characters care expeditions missions streak' },
+      { tab: 'com-compis', icon: Heart, area: 'comunidad', kw: 'compañeros compi companion tamagotchi personajes anime cuidar expediciones misiones racha coleccion cofres fotos propios characters care expeditions missions streak reiniciar empezar de cero temporada nueva deshacer reset start over new season undo' },
       { tab: 'com-casino', icon: Coins, area: 'comunidad', kw: 'casino tragaperras slots ruleta roulette blackjack crash minas mines apuestas gambling bote jackpot cofres lootbox mascotas carrera duelo coinflip moneda' },
       { tab: 'com-tienda', icon: ShoppingBag, area: 'roles', kw: 'tienda shop roles colores comprar oro vender vip titulo colour color buy sell' },
       { tab: 'com-economia', icon: Coins, area: 'comunidad', kw: 'economia economy oro gold resumen juegos casino cofres ricos top circulacion' },

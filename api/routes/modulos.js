@@ -991,6 +991,79 @@ module.exports = ({ client, exigeArea, tieneAreaAcceso }) => {
         } catch (e) { console.error('DELETE compis:', e.message); res.status(500).json({ error: 'Fallo interno' }); }
     });
 
+    // ===================== EMPEZAR DE CERO CON LAS MASCOTAS (2.7.26, utils/reinicioMascotas.js) =====================
+    // A un miembro (confirmando con su nombre) o a todo el servidor (con el nombre del servidor); se deshace en 7 días.
+    const RM = require('../../utils/reinicioMascotas.js');
+    const areaComunidad = exigeArea('comunidad');
+    const quienPanel = (req) => (req.staff && req.staff.username) || 'Panel Web';
+    const igualNombre = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase() && String(a || '').trim() !== '';
+    // Miembros con mascotas (los que más tienen, o los que coinciden con `q`), lo que se puede deshacer y el total.
+    router.get(ruta('compis/reinicio'), areaComunidad, async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            const ColeccionMascotas = require('../../models/ColeccionMascotas.js');
+            const q = String(req.query.q || '').trim().toLowerCase().slice(0, 50);
+            const conMascotas = { guildId: guild.id, 'mascotas.0': { $exists: true } };
+            let filtro = conMascotas;
+            if (q) {
+                const ids = guild.members.cache.filter((m) => !m.user.bot && (m.user.username.toLowerCase().includes(q) || m.displayName.toLowerCase().includes(q))).first(200).map((m) => m.id);
+                if (/^\d{17,20}$/.test(q)) ids.push(q);
+                filtro = { ...conMascotas, userId: { $in: ids } };
+            }
+            const [filas, total, copias, lote] = await Promise.all([
+                ColeccionMascotas.aggregate([{ $match: filtro }, { $project: { userId: 1, n: { $size: '$mascotas' }, h: { $size: { $ifNull: ['$huevos', []] } } } }, { $sort: { n: -1 } }, { $limit: 10 }]),
+                ColeccionMascotas.aggregate([{ $match: conMascotas }, { $group: { _id: null, personas: { $sum: 1 }, mascotas: { $sum: { $size: '$mascotas' } } } }]),
+                RM.copiasVigentes(guild.id),
+                RM.loteVigente(guild.id),
+            ]);
+            const miembros = await Promise.all(filas.map(async (f) => ({ ...(await usuario(guild, f.userId)), mascotas: f.n, huevos: f.h })));
+            const copiasCon = await Promise.all(copias.map(async (c) => ({ id: String(c._id), tipo: c.tipo, usuario: await usuario(guild, c.userId), mascotas: c.mascotas, por: c.porNombre, fecha: c.creada, caduca: new Date(new Date(c.creada).getTime() + RM.DESHACER_MS) })));
+            res.json({ servidor: guild.name, personas: total[0]?.personas || 0, mascotas: total[0]?.mascotas || 0, miembros, copias: copiasCon, lote });
+        } catch (e) { console.error('GET compis/reinicio:', e.message); res.status(500).json({ error: 'Fallo interno' }); }
+    });
+    router.post(ruta('compis/reinicio/miembro'), areaComunidad, async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            const userId = String(req.body?.userId || '');
+            if (!/^\d{17,20}$/.test(userId)) return res.status(400).json({ error: 'Elige a un miembro' });
+            const u = await usuario(guild, userId);
+            const m = guild.members.cache.get(userId);
+            const nombres = [u.nombre, m?.user?.username, m?.user?.globalName].filter(Boolean);
+            if (!nombres.some((x) => igualNombre(x, req.body?.confirmar))) return res.status(400).json({ error: `Para confirmar, escribe su nombre: ${u.nombre}`, codigo: 'confirmar' });
+            const r = await RM.reiniciar(guild.id, userId, { tipo: 'admin', porId: req.staff?.id || null, porNombre: quienPanel(req) });
+            if (!r.ok) return res.status(400).json({ error: r.fallo === 'combate' ? 'Está en un combate ahora mismo: espera a que termine.' : 'No tiene mascotas que reiniciar.', codigo: r.fallo });
+            await RM.apuntar(client, guild.id, { accion: '🔄 Mascotas de un miembro reiniciadas', usuario: quienPanel(req), detalles: `${quienPanel(req)} ha reiniciado desde el panel las mascotas de <@${userId}> (${r.mascotas}). Se puede deshacer durante 7 días.` });
+            res.json({ success: true, mascotas: r.mascotas, copia: String(r.copia._id) });
+        } catch (e) { console.error('POST compis/reinicio/miembro:', e.message); res.status(500).json({ error: 'No se pudo reiniciar' }); }
+    });
+    router.post(ruta('compis/reinicio/servidor'), areaComunidad, async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            if (!igualNombre(guild.name, req.body?.confirmar)) return res.status(400).json({ error: `Para confirmar, escribe el nombre del servidor: ${guild.name}`, codigo: 'confirmar' });
+            const r = await RM.reiniciarServidor(guild.id, { porId: req.staff?.id || null, porNombre: quienPanel(req) });
+            if (!r.ok) return res.status(409).json({ error: r.fallo === 'yaHay' ? 'Ya hay un reinicio de todo el servidor de esta semana: deshazlo o espera a que pasen sus 7 días.' : 'Ya se está reiniciando: espera un momento.', codigo: r.fallo });
+            await RM.apuntar(client, guild.id, { accion: '🌱 Temporada nueva de mascotas', usuario: quienPanel(req), detalles: `${quienPanel(req)} ha reiniciado las mascotas de todo el servidor: ${r.personas} personas, ${r.mascotas} mascotas.${r.saltados ? ` ${r.saltados} estaban en un combate y no se han tocado.` : ''} Se puede deshacer durante 7 días.`, color: '#ef4444' });
+            res.json({ success: true, personas: r.personas, mascotas: r.mascotas, saltados: r.saltados, lote: r.lote });
+        } catch (e) { console.error('POST compis/reinicio/servidor:', e.message); res.status(500).json({ error: 'No se pudo reiniciar' }); }
+    });
+    // Deshacer: { id } (una copia de un miembro) o { lote } (todo el servidor).
+    router.post(ruta('compis/reinicio/deshacer'), areaComunidad, async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            const quien = quienPanel(req);
+            if (req.body?.lote) {
+                const r = await RM.deshacerServidor(guild.id, String(req.body.lote), { porNombre: quien });
+                if (!r.ok) return res.status(404).json({ error: 'Ya no se puede deshacer: han pasado los 7 días o ya se deshizo.' });
+                await RM.apuntar(client, guild.id, { accion: '↩️ Temporada nueva de mascotas deshecha', usuario: quien, detalles: `${quien} ha devuelto las mascotas a todo el servidor: ${r.personas} personas, ${r.mascotas} mascotas.`, color: '#22c55e' });
+                return res.json({ success: true, personas: r.personas, mascotas: r.mascotas });
+            }
+            const r = await RM.deshacer(guild.id, String(req.body?.id || ''), { porNombre: quien });
+            if (!r.ok) return res.status(404).json({ error: 'Ya no se puede deshacer: han pasado los 7 días o ya se deshizo.' });
+            await RM.apuntar(client, guild.id, { accion: '↩️ Reinicio de mascotas deshecho', usuario: quien, detalles: `${quien} ha devuelto desde el panel sus mascotas a <@${r.copia.userId}> (${r.copia.mascotas}).`, color: '#22c55e' });
+            res.json({ success: true, mascotas: r.copia.mascotas });
+        } catch (e) { console.error('POST compis/reinicio/deshacer:', e.message); res.status(500).json({ error: 'No se pudo deshacer' }); }
+    });
+
     // ============================ TIENDA DEL SERVIDOR (2.0.0) ============================
     // Roles cosméticos a la venta por oro (utils/tiendaServidor.js). Poner o cambiar productos
     // reparte roles: pide el área «roles» y que quien los pone pueda dar esos roles él mismo.

@@ -38,6 +38,8 @@ async function manejar(interaction, client) {
         // 1.32.0: combates (retos, rondas, torre, jefe semanal).
         if (id.startsWith('cbt_')) return await require('./combate.js').manejar(interaction, client);
         if (id.startsWith('menu:')) return await require('./menu.js').manejar(interaction, client);
+        // 2.7.26: empezar de cero con las mascotas (y deshacerlo).
+        if (id.startsWith('rmc:')) return await require('./reinicioMascotas.js').manejar(interaction, client);
         if (id.startsWith('cfg:')) return await require('./configurar.js').manejar(interaction, client);
         if (id.startsWith('ayu_no')) return await require('./navegacion.js').manejarNoEntiendo(interaction, client);
         if (id.startsWith('casa_')) return await require('./casa.js').manejar(interaction, client);

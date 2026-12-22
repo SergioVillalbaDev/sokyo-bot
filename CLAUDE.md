@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.25.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.26.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -96,6 +96,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Canales: Discord limita nombre/tema a 2 cambios/10 min; `guardarEnDiscord` manda una sola petición; 50013 rechaza el orden entero.
 - `guild.channels.setPositions` de discord.js NO actualiza `parentId` en caché: la ruta de orden lo apunta a mano (si no, el canal «vuelve»).
 - Mensajes borrados: autor del mensaje en caché y quién lo borró por auditoría (`utils/quienBorro.js`); lo que borra `/limpiar` lo marca `utils/limpiarMensajes.js` para no apuntarlo dos veces.
+- Reiniciar mascotas: `utils/reinicioMascotas.js` (solo `CAMPOS` de ColeccionMascotas; copia en `CopiaMascotas`, 7 días; uno mismo 1×/30 días). Campo nuevo de mascotas → ¿va en `CAMPOS`? Rutas `compis/reinicio*`, `/mascotas reiniciar`, botón `rmc:`.
 - Panel «Preséntate»/«Nueva sugerencia»: panel fijo nuevo → `utils/panelMensaje.js` + apuntar en `utils/panelesPublicados.js`.
 - Campos que lleva el bot por su cuenta: `utils/camposInternos.js` (no se deshacen, copian ni importan).
 - `messageReactionAdd/Remove`: discord.js manda `(reaction, user, detalles)`; el `client` va 4.º.

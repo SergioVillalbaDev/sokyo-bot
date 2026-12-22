@@ -82,6 +82,8 @@ const ColeccionMascotasSchema = new mongoose.Schema({
     tickets: { type: Object, default: {} },
     logros: { type: [String], default: [] },
     tituloPase: { type: String, default: null },
+    // 2.7.26 (utils/reinicioMascotas.js): última vez que la persona empezó de cero con sus mascotas (una vez cada 30 días).
+    reinicio: { ultimo: { type: Date, default: null } },
 }, { minimize: false });
 ColeccionMascotasSchema.index({ guildId: 1, userId: 1 }, { unique: true });
 

@@ -419,6 +419,10 @@ async function vistaMascotas(interaction, cfg, idioma) {
     if (pista) lineas.push('', pista);
     const emb = new EmbedBuilder().setColor(C.ZONAS.mascotas?.color || '#ec4899').setTitle(t(idioma, '🐾 Mis mascotas', '🐾 My pets')).setDescription(lineas.join('\n').slice(0, 4000))
         .setFooter({ text: t(idioma, 'Todo lo de tus mascotas está aquí. Vuelve con /mascotas menu o desde /menu.', 'Everything about your pets is here. Come back with /pets menu or from /menu.') });
+    // 2.7.26: «⚙️ Ajustes» (empezar de cero y deshacerlo, utils/reinicioMascotas.js): al final, no a la vista.
+    // Sin mascotas también sale si hay un reinicio propio que aún se puede deshacer.
+    const deshacible = !e.mascotas && (await require('./reinicioMascotas.js').copiasVigentes(interaction.guildId, { userId, tipos: ['propio'], limite: 1 }).catch(() => [])).length > 0;
+    if (e.mascotas || deshacible) abiertos.push(new ButtonBuilder().setCustomId(`rmc:aj:${userId}`).setEmoji('⚙️').setLabel(t(idioma, 'Ajustes', 'Settings')).setStyle(ButtonStyle.Secondary));
     const filas = [];
     for (let i = 0; i < Math.min(10, abiertos.length); i += 5) filas.push(new ActionRowBuilder().addComponents(abiertos.slice(i, i + 5)));
     if (e.mascotas) filas.push(require('./casaMascotas.js').fila(userId, null, idioma, { volver: false }));
