@@ -381,6 +381,7 @@ async function barrerInvitaciones(client) {
     const vencidas = await Invitacion.find({ estado: 'pendiente', guildId: { $in: activos }, confirmarEn: { $lte: new Date() } })
         .sort({ confirmarEn: 1 }).limit(200);
     for (const doc of vencidas) {
+     if (!require('./funciones.js').activa('invitaciones', doc.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         try { await confirmar(doc, client); } catch (e) { console.error('Barrido de invitaciones:', e.message); }
     }
 }

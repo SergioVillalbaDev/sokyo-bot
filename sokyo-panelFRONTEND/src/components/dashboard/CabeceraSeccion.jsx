@@ -36,8 +36,10 @@ export default function CabeceraSeccion({ tab, dash }) {
   const problemas = (diag?.problemas || []).filter((p) => p.tab === tab);
   const errores = problemas.filter((p) => p.nivel === 'error').length;
   const encendida = estadoModulos[tab] ?? mods.some((m) => m.activo);
-  const estado = !encendida ? 'apagada' : errores ? 'error' : problemas.length ? 'aviso' : 'bien';
-  const punto = { bien: 'bg-success', aviso: 'bg-warning', error: 'bg-danger', apagada: 'bg-muted/50' }[estado];
+  // 2.7.27: «En pausa» si los propietarios del bot han pausado la función en todo Sokyo (utils/funciones.js).
+  const pausada = mods.some((m) => m.pausada);
+  const estado = pausada ? 'pausa' : !encendida ? 'apagada' : errores ? 'error' : problemas.length ? 'aviso' : 'bien';
+  const punto = { bien: 'bg-success', aviso: 'bg-warning', error: 'bg-danger', apagada: 'bg-muted/50', pausa: 'bg-warning' }[estado];
   const copiar = (c) => { navigator.clipboard?.writeText(c).then(() => { setCopiado(c); setTimeout(() => setCopiado(''), 1500); }).catch(() => {}); };
   return (
     <div className="sk-aparece mb-4 rounded-2xl border border-line bg-card/70 px-4 py-3 text-sm shadow-soft" data-cabecera-seccion>

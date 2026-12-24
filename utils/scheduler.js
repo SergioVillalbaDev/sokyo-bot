@@ -58,6 +58,7 @@ async function enviarAnunciosPendientes(client) {
     const ahora = new Date();
     const pendientes = await AnuncioProgramado.find({ enviado: false, fallido: { $ne: true }, fechaEnvio: { $lte: ahora } });
     for (const a of pendientes) {
+        if (!require('./funciones.js').activa('anuncios', a.guildId)) continue; // en pausa por los propietarios: sale al volver
         // CAL-0047: antes un fallo se marcaba igual como enviado y nadie se enteraba. Ahora se apunta el motivo.
         let error = null;
         try {
@@ -102,6 +103,7 @@ async function enviarRecordatoriosPendientes(client) {
     const ahora = new Date();
     const pendientes = await Recordatorio.find({ avisado: false, fechaAviso: { $lte: ahora } });
     for (const r of pendientes) {
+        if (!require('./funciones.js').activa('recordatorios', r.guildId)) continue; // en pausa por los propietarios: avisa al volver
         try {
             const cfg = r.guildId ? await ServidorConfig.findOne({ guildId: r.guildId }).lean().catch(() => null) : null;
             const idioma = await idiomaMiembro(r.userId, { cfg });

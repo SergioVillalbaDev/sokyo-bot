@@ -4,6 +4,10 @@
 // test/erroresApi.test.js comprueba que TODOS los errores fijos del código tienen aquí su
 // traducción: si añades un `error: '…'` nuevo, añádelo también aquí.
 const EN = {
+    // 2.7.27: interruptores de funciones de los propietarios (utils/funciones.js, api/server.js)
+    'Esta función está en pausa por mantenimiento: ahora no se puede guardar. Vuelve a intentarlo más tarde; no se ha perdido nada.': 'This feature is paused for maintenance: it can’t be saved right now. Try again later; nothing has been lost.',
+    'Esa función no existe.': 'That feature doesn’t exist.',
+    'Estado no válido.': 'Invalid state.',
     // Tanda 5: emojis y stickers (PRB-0119, CAL-0094), sin textos técnicos
     'Discord no ha aceptado el cambio. Inténtalo de nuevo en un momento.': 'Discord didn’t accept the change. Try again in a moment.',
     'Al bot le falta el permiso «Gestionar expresiones» en el servidor.': 'The bot is missing the “Manage Expressions” permission on the server.',

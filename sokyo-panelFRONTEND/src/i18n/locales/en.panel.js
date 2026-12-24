@@ -3,6 +3,30 @@
 export default {
   dashboard: {
     brand: 'Sokyo Bot',
+    ownerFunciones: {
+      loading: 'Loading the features…', loadErr: 'The features couldn’t be loaded.',
+      intro: 'From here you pause a feature across all of Sokyo, without deploying, if it fails or you’re not happy with it. It takes effect in a few seconds. Nothing is deleted: when you turn it back on, everything is as it was. Only the bot owners can see and change this.',
+      estados: { activa: 'On', pruebas: 'Test servers only', apagada: 'Off' },
+      corto: { activa: 'On', pruebas: 'Test', apagada: 'Off' },
+      descActiva: 'works on every server',
+      descPruebas: 'only on the test servers ({{s}}), to try it first',
+      descApagada: 'paused everywhere: its commands and buttons say “under maintenance” and its panel section shows “Paused”',
+      pausadas_one: 'Paused now: {{n}}', pausadas_other: 'Paused now ({{count}}): {{n}}',
+      todoActivo: '✅ Everything is on right now.',
+      buscar: 'Search a feature…', nada: 'No feature matches the search.',
+      resumenOk: 'All on', resumenPausa_one: '{{count}} paused', resumenPausa_other: '{{count}} paused',
+      motivo: 'Reason', ultimo: 'Last change: {{p}} · {{f}}', estadoDe: 'State of {{n}}',
+      confApagar: 'Turn off “{{n}}” on every server?', confPruebas: 'Keep “{{n}}” on the test servers only?',
+      confDesc: 'Its commands, buttons and notices will stop working wherever it isn’t on, and its panel section will show “Paused”. Nothing is deleted.',
+      motivoOpc: 'Reason (optional; you and the admins see it in its section)', motivoEj: 'For example: opening packs fails, we’re checking it',
+      cancelar: 'Cancel', siApagar: 'Yes, turn it off', siPruebas: 'Yes, test servers only',
+      saved: '✅ {{n}}: {{e}}. It takes effect in a few seconds.', saveErr: 'Couldn’t save.',
+    },
+    pausa: {
+      titulo: '⏸️ Paused for maintenance: {{n}}',
+      desc: 'The Sokyo team has paused it for a moment on every server. Meanwhile it doesn’t work on Discord and changes can’t be saved here. All your stuff is still saved: when it comes back, it’ll be as you left it.',
+      motivo: 'Reason:',
+    },
     botonGuardar: { ok: '✅ Saved.', error: 'Couldn’t save. Please try again.' },
     ownerEntrada: {
       loading: 'Loading the entry message…', loadErr: 'Couldn’t load the entry message.',
@@ -82,7 +106,7 @@ export default {
     soloPropietario: { titulo: 'This section is only for the bot owner', texto: 'You opened it from a link, but your account doesn’t have access. Go back home to keep setting up your server.', volver: 'Back to home' },
     cabecera: {
       enDiscord: 'On Discord', copiar: 'Copy', guia: 'Guide', verProblemas_one: 'See {{count}} problem', verProblemas_other: 'See {{count}} problems',
-      estado: { bien: 'Working', aviso: 'With warnings', error: 'With problems', apagada: 'Off' },
+      estado: { bien: 'Working', aviso: 'With warnings', error: 'With problems', apagada: 'Off', pausa: 'Paused for maintenance' },
     },
     economia_v: {
       intro: 'Everything that moves gold on the server. Gold is virtual: it can’t be bought or exchanged for money. What the house keeps in games disappears, so there isn’t too much gold.',
@@ -213,6 +237,7 @@ export default {
         'config-cambios': 'Change history',
         'owner-subs': 'Subscriptions',
         'owner-entrada': 'Entry message',
+        'owner-funciones': 'Feature switches',
         'owner-soporte': 'Support access',
       },
     },
@@ -229,6 +254,7 @@ export default {
       'owner-subs': { title: 'Subscriptions', subtitle: 'Control each server\'s plan and expiry. Bot owners only.' },
       'owner-soporte': { title: 'Support access', subtitle: 'A key to review and fix the servers’ configuration. Bot owners only.' },
       'owner-entrada': { title: 'Entry message', subtitle: 'What the bot sends when it joins a new server. Bot owners only.' },
+      'owner-funciones': { title: 'Feature switches', subtitle: 'Pause a feature across all of Sokyo without deploying. Bot owners only.' },
       'tickets-gestion': { title: 'Ticket inbox', subtitle: 'Manage your server’s active requests.' },
       'tickets-usuarios': { title: 'Users & ratings', subtitle: 'Stats and global count of users in your server.' },
       'tickets-config': { title: 'Ticket settings', subtitle: 'The whole ticket system in one place: panel, rules, close, notifications, urgencies and quick replies.' },
@@ -764,6 +790,10 @@ export default {
       'owner-entrada': {
         title: '💌 Entry message',
         desc: 'Bot owners only: the message Sokyo sends when it joins a new server, explaining everything it does and how to set it up. It applies to every server.',
+      },
+      'owner-funciones': {
+        title: '🎛️ Feature switches',
+        desc: 'Bot owners only: pause a feature on every server (or keep it on test servers only) if it fails or you’re not happy with it. Nothing is deleted: when you turn it back on, everything is as it was.',
       },
     },
     sectionTours: {

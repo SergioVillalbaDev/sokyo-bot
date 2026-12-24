@@ -123,6 +123,7 @@ async function barrerBumps(client) {
         'crecimiento.bump.proximoBump': { $lte: new Date() },
     }).select('guildId idioma crecimiento.bump').limit(100);
     for (const cfg of pendientes) {
+     if (!require('./funciones.js').activa('bump', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         const conf = cfg.crecimiento.bump;
         try {
             const guild = client.guilds.cache.get(cfg.guildId);

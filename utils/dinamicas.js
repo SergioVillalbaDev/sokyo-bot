@@ -345,6 +345,7 @@ async function barrerDinamicas(client) {
     });
 
     for (const cfg of configs) {
+     if (!require('./funciones.js').activa('dinamicas', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         const guild = client.guilds.cache.get(cfg.guildId);
         if (!guild) continue;
         const d = cfg.dinamicas || {};

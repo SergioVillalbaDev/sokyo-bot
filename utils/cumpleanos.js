@@ -155,6 +155,7 @@ async function barrerCumpleanos(client) {
     if (!cfgs.length) return;
     let cumpleaneros = null;
     for (const cfg of cfgs) {
+     if (!require('./funciones.js').activa('cumpleanos', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         if (ahora.getUTCHours() < (cfg.cumpleanos.hora ?? 9)) continue;
         const guild = client.guilds.cache.get(cfg.guildId);
         if (!guild) continue;

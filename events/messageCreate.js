@@ -9,24 +9,26 @@ const { revisarAutoRespuestas } = require('../utils/autoRespuestas.js');
 const { marcarParticipacion } = require('../utils/embudo.js');
 const { t } = require('../utils/i18n.js');
 const bump = require('../utils/bump.js');
+const F = require('../utils/funciones.js'); // interruptores de los propietarios: en pausa, no actúa
 
 module.exports = {
     name: Events.MessageCreate,
     async execute(message, client) {
         // Mensaje fijo abajo: cualquier mensaje (también de otros bots, no del nuestro)
         // hace que el bot lo vuelva a publicar al final del canal.
-        if (message.guild) require('../utils/mensajesFijos.js').alMensaje(message, client);
+        if (message.guild && F.activa('fijos', message.guildId)) require('../utils/mensajesFijos.js').alMensaje(message, client);
 
         // Crecimiento: respuesta de DISBOARD a un /bump (es un bot, va antes del filtro).
         if (message.author.id === bump.DISBOARD_ID) {
-            await bump.procesarMensaje(message).catch((e) => console.error('Bump (DISBOARD):', e.message));
+            if (F.activa('bump', message.guildId)) await bump.procesarMensaje(message).catch((e) => console.error('Bump (DISBOARD):', e.message));
             return;
         }
         if (message.author.bot) return;
 
         // Por privado: lo que no es un comando va a los tickets por privado.
         if (!message.guild && !message.content.startsWith('!')) {
-            await require('../utils/ticketsPrivado.js').alMensajePrivado(message, client).catch((e) => console.error('Tickets por privado:', e.message));
+            // Por privado aún no hay servidor: solo se frena si está apagada del todo (el botón de cada servidor ya mira el suyo).
+            if (F.estadoDe('tickets') !== 'apagada') await require('../utils/ticketsPrivado.js').alMensajePrivado(message, client).catch((e) => console.error('Tickets por privado:', e.message));
             return;
         }
 
@@ -35,7 +37,7 @@ module.exports = {
         if (message.guild) {
             const confesiones = require('../utils/confesiones.js');
             const cfgConf = await getConfigCached(message.guildId).catch(() => null);
-            if (confesiones.esMensajeDeConfesion(message, cfgConf)) {
+            if (F.activa('confesiones', message.guildId) && confesiones.esMensajeDeConfesion(message, cfgConf)) {
                 const { idiomaMiembro } = require('../utils/preferencias.js');
                 const idioma = await idiomaMiembro(message.author.id, { cfg: cfgConf }).catch(() => cfgConf);
                 await confesiones.desdeMensaje(message, cfgConf, idioma).catch((e) => console.error('Confesión (mensaje):', e.message));
@@ -56,28 +58,29 @@ module.exports = {
                     return !!nombre && (client.commands.has(nombre) || [...client.commands.values()].some((c) => Array.isArray(c.aliases) && c.aliases.includes(nombre)));
                 })();
                 // Automod primero: si actúa (borra el mensaje), no seguimos con XP ni comandos.
-                if (!esComando && await revisarMensaje(message, cfgAct, client)) return;
+                const conAutomod = F.activa('automod', message.guildId);
+                if (conAutomod && !esComando && await revisarMensaje(message, cfgAct, client)) return;
                 // Moderación por IA (Pro): no bloquea el flujo; actúa por su cuenta si toca.
-                if (!esComando) revisarConIA(message, cfgAct, client).catch(() => {});
+                if (conAutomod && !esComando) revisarConIA(message, cfgAct, client).catch(() => {});
                 await registrarMensaje(message, !!(cfgAct && cfgAct.esPremium));
-                await otorgarXp(message, cfgAct);
+                if (F.activa('niveles', message.guildId)) await otorgarXp(message, cfgAct);
                 // Embudo A/B: anota el primer mensaje del usuario (participación).
                 if (cfgAct && cfgAct.embudoAB && cfgAct.embudoAB.activo) {
                     await marcarParticipacion(message.guildId, message.author.id).catch(() => {});
                 }
                 // Modo ausente: quien vuelve a escribir deja de estar ausente, y se avisa
                 // de quién está ausente entre los mencionados.
-                await require('../utils/ausente.js').alMensaje(message, cfgAct).catch((e) => console.error('Ausente:', e.message));
+                if (F.activa('ausente', message.guildId)) await require('../utils/ausente.js').alMensaje(message, cfgAct).catch((e) => console.error('Ausente:', e.message));
                 // Mascota (lo vivo que está el servidor) y bromas que actúan al escribir (reacción, loro).
-                if (cfgAct?.mascota?.activo && !message.author.bot) require('../utils/mascota.js').registrarMensaje(message.guildId, message.createdAt);
-                if (cfgAct?.bromas?.activo) require('../utils/bromas.js').alMensaje(message, cfgAct).catch((e) => console.error('Bromas:', e.message));
+                if (cfgAct?.mascota?.activo && !message.author.bot && F.activa('guardiana', message.guildId)) require('../utils/mascota.js').registrarMensaje(message.guildId, message.createdAt);
+                if (cfgAct?.bromas?.activo && F.activa('bromas', message.guildId)) require('../utils/bromas.js').alMensaje(message, cfgAct).catch((e) => console.error('Bromas:', e.message));
             } catch (e) { console.error('Error registrando actividad de mensaje:', e.message); }
 
             // 0.5. Comunidad · Sugerencias: si el mensaje cae en el canal de
             // sugerencias, lo convertimos en un embed con votos y no seguimos.
             try {
                 const cfgSug = await getConfigCached(message.guildId);
-                if (cfgSug?.canalSugerencias && message.channelId === cfgSug.canalSugerencias) {
+                if (cfgSug?.canalSugerencias && message.channelId === cfgSug.canalSugerencias && F.activa('sugerencias', message.guildId)) {
                     await require('../utils/comunidad.js').manejarMensajeSugerencia(message, cfgSug);
                     return;
                 }
@@ -87,7 +90,7 @@ module.exports = {
             // QOTD). El contador "consume" el mensaje (su canal es de uso exclusivo).
             try {
                 const cfgDin = await getConfigCached(message.guildId);
-                if (cfgDin?.dinamicas) {
+                if (cfgDin?.dinamicas && F.activa('dinamicas', message.guildId)) {
                     const consumido = await require('../utils/dinamicas.js').procesarMensaje(message, cfgDin, client);
                     if (consumido) return;
                 }
@@ -170,7 +173,7 @@ module.exports = {
         }
         if (!message.content.startsWith(prefijo)) {
             // No es un comando: comprobamos si coincide con una auto-respuesta.
-            if (message.guild) await revisarAutoRespuestas(message, cfg).catch((e) => console.error('Auto-respuesta:', e.message));
+            if (message.guild && F.activa('autorespuestas', message.guildId)) await revisarAutoRespuestas(message, cfg).catch((e) => console.error('Auto-respuesta:', e.message));
             return;
         }
 
@@ -180,6 +183,9 @@ module.exports = {
         const command = client.commands.get(commandName)
             || [...client.commands.values()].find((c) => Array.isArray(c.aliases) && c.aliases.includes(commandName));
         if (!command) return;
+
+        // 2.7.27: función en pausa por los propietarios del bot (utils/funciones.js).
+        if (await F.bloquearMensaje(message, command, cfg)) return;
 
         try {
             await command.execute(message, args, client, cfg);

@@ -72,6 +72,9 @@ module.exports = {
         esperarMongo().then(() => require('../utils/comandosServidor.js').sincronizarTodos(client)).catch((e) => console.error('Comandos por servidor:', e.message));
         esperarMongo().then(() => require('../utils/guiaServidor.js').ponerAlDiaTodas(client)).catch((e) => console.error('Guía automática:', e.message));
 
+        // 2.7.27: interruptores de funciones de los propietarios (utils/funciones.js): se leen y se refrescan cada 10 s.
+        require('../utils/funciones.js').iniciar();
+
         // Mensaje de entrada (panel → Propietario): se tiene a mano para /setup y el botón de idioma.
         esperarMongo().then(() => require('../utils/onboarding.js').cargarMensajeEntrada()).catch(() => {});
 
@@ -104,7 +107,7 @@ module.exports = {
             for (const guild of client.guilds.cache.values()) {
                 try {
                     const cfg = await getConfigCached(guild.id);
-                    if (!cfg?.nivelesActivo || !cfg.xpVozActivo) continue;
+                    if (!cfg?.nivelesActivo || !cfg.xpVozActivo || !require('../utils/funciones.js').activa('niveles', guild.id)) continue;
                     for (const vs of guild.voiceStates.cache.values()) {
                         if (!vs.channelId || !vs.member || vs.member.user.bot) continue;
                         // Ensordecido (por sí mismo o por el staff): no está escuchando a nadie, no suma XP.

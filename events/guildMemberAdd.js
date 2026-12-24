@@ -8,6 +8,7 @@ const { enviarLogADiscord } = require('../utils/logsManager.js');
 const { manejarEntradaServidorSoporte } = require('../utils/soporte.js');
 const { registrarEntrada } = require('../utils/invitaciones.js');
 const { t } = require('../utils/i18n.js');
+const F = require('../utils/funciones.js'); // interruptores de los propietarios: en pausa, no actúa
 
 module.exports = {
     name: Events.GuildMemberAdd,
@@ -39,9 +40,11 @@ module.exports = {
         } catch (error) { console.error('Error en anti-raid:', error.message); }
 
         // --- Autorol al entrar (bots y personas usan listas distintas) ---
-        try {
+        const conVerificacion = F.activa('verificacion', member.guild.id);
+        if (F.activa('roles', member.guild.id)) try {
             let roles = member.user.bot ? (cfg?.autoRolesBots || []) : (cfg?.autoRoles || []);
             // CAL-0018: con la verificación encendida, el rol de acceso solo se da al verificarse (el Diagnóstico lo avisa).
+            // Aunque la verificación esté en pausa: el rol de acceso NUNCA se da sin verificarse.
             if (!member.user.bot) roles = require('../utils/puertaEntrada.js').autoRolesSinAcceso(cfg, roles).dar;
             if (roles.length > 0) {
                 // Solo los roles que el bot realmente puede asignar (jerarquía).
@@ -62,7 +65,7 @@ module.exports = {
         // --- Embudo de bienvenida A/B: asignar variante al entrar ---
         // Si la entrega incluye MD, se le manda su onboarding por privado.
         // (la entrega por panel es un botón fijo publicado en el canal)
-        try {
+        if (conVerificacion) try {
             const cohorte = await asignarCohorte(member, cfg);
             const entrega = cfg?.embudoAB?.entrega;
             if (cohorte && !member.user.bot && (entrega === 'md' || entrega === 'ambos')) {
@@ -71,7 +74,7 @@ module.exports = {
         } catch (error) { console.error('Error en embudo de bienvenida:', error.message); }
 
         // --- Mensaje de bienvenida en el canal (editable, con embed/GIFs) ---
-        if (!member.user.bot) {
+        if (!member.user.bot && F.activa('bienvenidas', member.guild.id)) {
             try {
                 const r = await enviarBienvenida(member, cfg);
                 // Encendida pero no ha podido salir (sin permiso, canal borrado…):
@@ -89,7 +92,7 @@ module.exports = {
             } catch (error) { console.error('Error en bienvenidas extra:', error.message); }
 
             // La guardiana del servidor saluda a quien llega.
-            require('../utils/mascota.js').saludarNuevo(client, member, cfg).catch((e) => console.error('Mascota · saludo:', e.message));
+            if (F.activa('guardiana', member.guild.id)) require('../utils/mascota.js').saludarNuevo(client, member, cfg).catch((e) => console.error('Mascota · saludo:', e.message));
         }
 
         // --- Log de entrada (comportamiento existente) ---

@@ -218,6 +218,7 @@ async function avisarRecordatorios(client) {
     const vencidos = await RecordatorioVoto.find({ activo: true, proximoAviso: { $ne: null, $lte: new Date() } }).limit(100);
     const { idiomaMiembro } = require('./preferencias.js');
     for (const r of vencidos) {
+     if (!require('./funciones.js').activa('votos', r.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         // Se marca antes de enviar: nunca se manda dos veces el mismo aviso.
         const ok = await RecordatorioVoto.updateOne({ _id: r._id, proximoAviso: r.proximoAviso }, { $set: { proximoAviso: null } });
         if (!ok.modifiedCount) continue;

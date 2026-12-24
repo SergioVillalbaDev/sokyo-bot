@@ -10,6 +10,7 @@ async function revisarAutoCierre(client) {
     try {
         const configs = await ServidorConfig.find({ autoCierreDias: { $gt: 0 } });
         for (const cfg of configs) {
+            if (!require('./funciones.js').activa('tickets', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
             const limite = Date.now() - cfg.autoCierreDias * 24 * 60 * 60 * 1000;
             const tickets = await Ticket.find({ guildId: cfg.guildId, estado: 'Abierto' });
             for (const t of tickets) {

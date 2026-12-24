@@ -523,6 +523,10 @@ async function lanzar(interaction, client, cfg, idioma, mod, clave, extra = {}) 
     const a = accion(mod, clave);
     const m = C.modulo(mod);
     if (!a || !m) return interaction.reply({ content: '❌', flags: 64 });
+    // 2.7.27: en pausa por los propietarios (utils/funciones.js): el aviso de mantenimiento, no «apagado».
+    const F = require('./funciones.js');
+    const fPausa = [F.deComando(a[4]), F.deModulo(m.id)].find((x) => x && !F.activa(x, interaction.guildId));
+    if (fPausa) return interaction.reply({ content: F.textoPausa(fPausa, idioma), flags: 64 });
     if (!m.activo(cfg)) return interaction.reply({ content: t(idioma, `${m.emoji} **${m.es}** está apagado en este servidor.`, `${m.emoji} **${m.en}** is turned off on this server.`), flags: 64 });
     const [, , , , cmd, sub, ops, pide] = a;
     // Lo que falta (a quién, a dónde): se pregunta con un desplegable y se vuelve aquí.

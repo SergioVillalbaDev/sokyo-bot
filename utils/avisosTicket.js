@@ -46,6 +46,7 @@ async function avisarRespuesta(client, ticket, quien, contenido) {
 async function avisarSinRespuesta(client) {
     const cfgs = await ServidorConfig.find({ avisoSinRespuestaHoras: { $gt: 0 } }).select('guildId avisoSinRespuestaHoras rolStaffId idioma').lean();
     for (const cfg of cfgs) {
+     if (!require('./funciones.js').activa('tickets', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         const limite = new Date(Date.now() - cfg.avisoSinRespuestaHoras * 3600 * 1000);
         const tickets = await Ticket.find({ guildId: cfg.guildId, estado: { $ne: 'Cerrado' }, esperaRespuesta: true, avisoSinRespuesta: null, ultimoMensajeUsuario: { $lte: limite } }).limit(20);
         for (const tk of tickets) {

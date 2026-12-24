@@ -183,6 +183,7 @@ async function barrerTemporadas(client) {
     const ahora = new Date();
     const cfgs = await ServidorConfig.find({ 'temporadas.activo': true }).select('guildId idioma temporadas');
     for (const cfg of cfgs) {
+     if (!require('./funciones.js').activa('temporadas', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         const guild = client.guilds.cache.get(cfg.guildId);
         if (!guild) continue;
         try {

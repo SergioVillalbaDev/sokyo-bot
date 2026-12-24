@@ -1091,18 +1091,21 @@ async function barrerComunidad(client) {
     // Encuestas vencidas.
     const encuestas = await Encuesta.find({ activa: true, fechaFin: { $lte: ahora } });
     for (const enc of encuestas) {
+     if (!require('./funciones.js').activa('encuestas', enc.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         try { await cerrarEncuesta(client, enc); } catch (e) { console.error('Cierre encuesta:', e.message); }
     }
 
     // Sorteos vencidos.
     const sorteos = await Sorteo.find({ activo: true, fechaFin: { $lte: ahora } });
     for (const s of sorteos) {
+     if (!require('./funciones.js').activa('sorteos', s.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         try { await finalizarSorteo(client, s); } catch (e) { console.error('Fin sorteo:', e.message); }
     }
 
     // Sorteos largos: «queda 1 hora» en su canal, para que nadie se lo pierda.
     const pronto = await Sorteo.find({ activo: true, avisoFinalEnviado: { $ne: true }, fechaFin: { $gt: ahora, $lte: new Date(ahora.getTime() + 60 * 60000) } });
     for (const s of pronto) {
+     if (!require('./funciones.js').activa('sorteos', s.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         s.avisoFinalEnviado = true;
         await s.save().catch(() => {});
         // Solo si duraba más de 3 horas (en uno corto sobra el aviso).

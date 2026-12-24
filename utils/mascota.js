@@ -404,6 +404,7 @@ async function pasadaServidor(client, cfg) {
 async function barrerMascotas(client) {
     const cfgs = await ServidorConfig.find({ 'mascota.activo': true }).select('guildId idioma mascota').lean();
     for (const cfg of cfgs) {
+     if (!require('./funciones.js').activa('guardiana', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         try { await pasadaServidor(client, cfg); } catch (e) { console.error(`Mascota ${cfg.guildId}:`, e.message); }
     }
 }

@@ -386,6 +386,8 @@ function textoTacticas(c, lado, idioma) {
 }
 
 async function barrerLiga(client) {
+    // En pausa por los propietarios (utils/funciones.js): la Liga es entre servidores, así que se para entera.
+    if (!require('./funciones.js').activa('liga', null)) return;
     const ahora = new Date();
     try { await cerrarMes(client, ahora); } catch (e) { console.error('Liga · cierre:', e.message); }
     try { await prepararCombates(client, ahora); } catch (e) { console.error('Liga · combates:', e.message); }

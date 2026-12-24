@@ -145,7 +145,7 @@ const MODULOS = [
         frase: { es: 'Pedir ayuda al equipo del servidor en un canal privado.', en: 'Ask the staff for help in a private channel.' },
         pasos: { es: ['Pulsa «Abrir ticket» en el panel de soporte.', 'O clic derecho en un mensaje → Apps → Pedir ayuda con esto.'], en: ['Press “Open ticket” on the support panel.', 'Or right-click a message → Apps → Open ticket about this.'] } },
     { id: 'herramientas', emoji: '🧰', zona: 'staff', es: 'Herramientas', en: 'Tools', tab: null,
-        activo: activoSi(() => true), comandos: ['configure', 'ping', 'activity', 'role', 'emoji', 'sticker', 'language', 'setup', 'quicksetup', 'system'],
+        activo: activoSi(() => true), comandos: ['configure', 'ping', 'activity', 'role', 'emoji', 'sticker', 'language', 'setup', 'quicksetup', 'system', 'owner'],
         frase: { es: 'Configurar el bot, roles, emojis y utilidades.', en: 'Set up the bot, roles, emojis and utilities.' },
         pasos: { es: ['`/configurar` para encender o apagar funciones desde Discord.', '`/setup-rapido` deja el bot listo con unas preguntas.'], en: ['`/configure` to turn features on or off from Discord.', '`/quicksetup` gets the bot ready with a few questions.'] } },
     // ---------------- ✨ Lo básico ----------------
@@ -155,6 +155,15 @@ const MODULOS = [
         pasos: { es: ['`/menu`: todo lo tuyo y a dónde ir, con botones.', '`/menu` te guía paso a paso la primera vez (`/empezar` y `/ayuda` también llevan ahí).', '`/preferencias`: idioma y qué avisos quieres.', 'Recordatorio: `/recordar`, en cuándo «30m» y en qué «sacar la pizza»: te aviso a esa hora.', 'Traducir: clic derecho en un mensaje → Apps → **Traducir**.'],
             en: ['`/menu`: all your stuff and where to go, with buttons.', '`/menu` guides you step by step the first time (`/start` and `/help` lead there too).', '`/preferences`: language and which notices you want.', 'Reminder: `/remind`, when “30m” and what “take out the pizza”: I’ll ping you then.', 'Translate: right-click a message → Apps → **Translate**.'] } },
 ];
+
+// 2.7.27: interruptores de los propietarios (utils/funciones.js). `activo` = encendido en el servidor Y no está en
+// pausa en todo Sokyo (lo usan /ayuda, /menu, la guía y la lista de funciones). `activoBase` = solo lo del servidor:
+// lo usan los comandos registrados (así siguen ahí y contestan «en pausa») y /configurar (lo que ha elegido el admin).
+for (const m of MODULOS) {
+    const base = m.activo;
+    m.activoBase = base;
+    m.activo = (cfg) => base(cfg) && require('./funciones.js').activa(require('./funciones.js').deModulo(m.id), cfg?.guildId);
+}
 
 // Comandos que van en TODOS los sitios (también por privado): se registran globales. El resto, por servidor.
 const GLOBALES = new Set(['account', 'preferences', 'remind', 'reminders', 'help', 'Translate', 'invite']);
@@ -167,7 +176,7 @@ function moduloDeComando(nombreCmd) {
     return MODULOS.find((m) => (m.comandos || []).includes(nombreCmd) || (m.partes || []).some(([, c]) => c === nombreCmd)) || null;
 }
 // ¿Está disponible ese comando en este servidor? (los que no están en el catálogo, siempre)
-const comandoActivo = (nombreCmd, cfg) => { const m = moduloDeComando(nombreCmd); return !m || m.activo(cfg); };
+const comandoActivo = (nombreCmd, cfg) => { const m = moduloDeComando(nombreCmd); return !m || m.activoBase(cfg); };
 // Comandos que se quitaron de la lista de «/» porque ahora van dentro de una puerta.
 const EN_PUERTA = new Set(MODULOS.flatMap((m) => (m.partes || []).map(([, c]) => c)));
 

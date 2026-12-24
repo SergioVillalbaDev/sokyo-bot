@@ -1,6 +1,7 @@
 // Contenedor del Dashboard — une el layout (Sidebar + Header) con las vistas.
 // Toda la lógica vive en useDashboard(); aquí solo se decide QUÉ vista mostrar.
 import AvisoApagado from './AvisoApagado';
+import AvisoPausa from './AvisoPausa';
 import CabeceraSeccion from './CabeceraSeccion';
 import DeUnVistazo from './DeUnVistazo';
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore, lazy, Suspense } from 'react';
@@ -69,6 +70,7 @@ const CARGAR_VISTA = {
   OwnerSubsView: () => import('./views/OwnerSubsView'),
   OwnerEntradaView: () => import('./views/OwnerEntradaView'),
   OwnerSoporteView: () => import('./views/OwnerSoporteView'),
+  OwnerFuncionesView: () => import('./views/OwnerFuncionesView'),
   FuncionesView: () => import('./views/FuncionesView'),
   SorteosView: () => import('./views/SorteosView'),
   EventosView: () => import('./views/EventosView'),
@@ -396,6 +398,7 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
     if (activeTab === 'owner-subs') return <V.OwnerSubsView dash={dash} />;
     if (activeTab === 'owner-entrada') return <V.OwnerEntradaView dash={dash} />;
     if (activeTab === 'owner-soporte') return <V.OwnerSoporteView dash={dash} />;
+    if (activeTab === 'owner-funciones') return <V.OwnerFuncionesView dash={dash} />;
     if (activeTab === 'datos-analitica') return <V.AnaliticaView dash={dash} />;
     if (activeTab === 'datos-resumen') return <V.ResumenView dash={dash} />;
     if (activeTab === 'config-app') return <V.AppMovilView />;
@@ -484,6 +487,8 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
           {/* «Esto está apagado» con «⚡ Activarlo ahora» (1.17.1) */}
           {/* Cabecera común (1.34.0): estado, comandos de Discord y guía de la sección */}
           <CabeceraSeccion key={`cab:${guildId}:${activeTab}`} tab={activeTab} dash={dash} />
+          {/* «En pausa» (2.7.27): función pausada por los propietarios del bot en todo Sokyo */}
+          <AvisoPausa tab={activeTab} guildId={guildId} />
           <AvisoApagado key={`${guildId}:${activeTab}`} tab={activeTab} dash={dash} />
           {/* Todas las partes de la sección, de un vistazo (2.6.0, sale de los <Plegable>) */}
           <DeUnVistazo />

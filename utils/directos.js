@@ -428,6 +428,7 @@ async function fuentesActivas(client, tipo) {
     const cfgs = new Map();
     const out = [];
     for (const f of fuentes) {
+     if (!require('./funciones.js').activa('directos', f.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         if (!client.guilds.cache.has(f.guildId)) continue;
         if (!cfgs.has(f.guildId)) cfgs.set(f.guildId, await getConfigCached(f.guildId).catch(() => null));
         const cfg = cfgs.get(f.guildId);

@@ -39,6 +39,9 @@ async function manejar(interaction, client) {
     const id = interaction.customId || '';
     if (!id) return false;
 
+    // --- 2.7.27: /propietario funciones (interruptores de funciones, solo propietarios) ---
+    if (id.startsWith('prop:')) return require('../slash/propietario.js').manejar(interaction);
+
     // --- Ayuda: cambiar de categoría ---
     if (interaction.isStringSelectMenu() && id === 'ayuda:cat') {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);

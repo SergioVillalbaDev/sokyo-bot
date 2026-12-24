@@ -14,7 +14,7 @@ module.exports = {
         // Seguridad (1.13.0): si con sus roles nuevos alguien gana o pierde el acceso al panel, se avisa.
         avisarCambioDeAcceso(antes, despues, client).catch((e) => console.error('Alerta de acceso:', e.message));
         const nuevos = despues.roles.cache.filter((r) => !antes.roles.cache.has(r.id)).map((r) => r.id);
-        if (!nuevos.length) return;
+        if (!nuevos.length || !require('../utils/funciones.js').activa('bienvenidas', despues.guild.id)) return;
         try {
             const cfg = await getConfigCached(despues.guild.id);
             const hay = (cfg?.bienvenidasExtra || []).some((m) => m && m.activo && m.cuando === 'rol' && nuevos.includes(m.rolId));

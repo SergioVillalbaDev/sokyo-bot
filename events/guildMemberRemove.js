@@ -24,7 +24,7 @@ module.exports = {
         } catch (error) { console.error('Error obteniendo config en guildMemberRemove:', error.message); return; }
 
         // --- Mensaje de despedida en el canal (editable, con embed/GIFs) ---
-        if (!member.user.bot) {
+        if (!member.user.bot && require('../utils/funciones.js').activa('bienvenidas', member.guild.id)) {
             try {
                 const r = await enviarDespedida(member, cfg);
                 // Encendida pero no ha podido salir: que el staff lo vea en el Registro.

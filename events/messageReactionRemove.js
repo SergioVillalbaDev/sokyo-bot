@@ -10,9 +10,9 @@ module.exports = {
         try {
             if (reaction.partial) await reaction.fetch();
             // Salón de la fama: si se quita una estrella, se actualiza el número.
-            await require('../utils/salonFama.js').alReaccionar(reaction, user, client).catch((e) => console.error('Salón de la fama:', e.message));
+            if (require('../utils/funciones.js').activa('salon', reaction.message.guildId)) await require('../utils/salonFama.js').alReaccionar(reaction, user, client).catch((e) => console.error('Salón de la fama:', e.message));
             const panel = await RolePanel.findOne({ messageId: reaction.message.id, tipo: 'reaccion' });
-            if (!panel) return;
+            if (!panel || !require('../utils/funciones.js').activa('roles', reaction.message.guildId)) return;
             if (panel.permitirQuitar === false) return; // este panel no permite quitarse el rol
 
             const emoji = emojiDeReaccion(reaction);

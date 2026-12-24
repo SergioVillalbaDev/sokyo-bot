@@ -162,6 +162,7 @@ const ultimoBote = new Map();
 async function refrescar(client) {
     const cfgs = await ServidorConfig.find({ 'casino.activo': true, 'casino.lobby.mensajeId': { $ne: null } }).select('guildId idioma casino').lean();
     for (const cfg of cfgs) {
+     if (!require('./funciones.js').activa('casino', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         try {
             const guild = client.guilds.cache.get(cfg.guildId);
             const canal = guild?.channels.cache.get(cfg.casino.lobby.canalId);

@@ -74,6 +74,7 @@ async function premiarAsistencia(client) {
         fechaInicio: { $lte: new Date(ahora - MIN_PARA_PREMIO * 60000), $gte: new Date(ahora - 6 * 3600 * 1000) },
     }).limit(50);
     for (const ev of eventos) {
+     if (!require('./funciones.js').activa('eventos', ev.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         const reservado = await Evento.findOneAndUpdate({ _id: ev._id, premioDado: { $ne: true } }, { $set: { premioDado: true } });
         if (!reservado) continue;
         try {

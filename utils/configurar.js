@@ -12,12 +12,16 @@ const { t } = require('./i18n.js');
 const ZONAS_CFG = ['jugar', 'mascotas', 'comunidad', 'musica', 'crecimiento', 'staff'];
 const conmutable = (m) => !!m.campo;
 
+// 🟢 encendida · ⚪ apagada · ⏸️ encendida pero en pausa en todo Sokyo (utils/funciones.js).
+const icono = (x, cfg) => (x.activoBase(cfg) ? (x.activo(cfg) ? '🟢' : '⏸️') : '⚪');
 function vista(cfg, idioma, userId, zona = null, modId = null, aviso = '') {
     const e = new EmbedBuilder().setColor('#64748b').setTitle(t(idioma, '⚙️ Configurar el bot', '⚙️ Set up the bot'));
     const filas = [];
     const m = modId ? C.modulo(modId) : null;
     if (m) {
-        const on = m.activo(cfg);
+        const on = m.activoBase(cfg); // lo que ha elegido el admin (aunque esté en pausa en todo Sokyo)
+        const enPausa = on && !m.activo(cfg);
+        if (enPausa) aviso = [aviso, t(idioma, '⏸️ Ahora está en pausa en todo Sokyo por mantenimiento; vuelve sola, con todo como estaba.', '⏸️ It’s paused across Sokyo for maintenance right now; it’ll come back on its own, with everything as it was.')].filter(Boolean).join('\n');
         e.setTitle(`${m.emoji} ${t(idioma, m.es, m.en)} · ${on ? t(idioma, '🟢 encendido', '🟢 on') : t(idioma, '⚪ apagado', '⚪ off')}`)
             .setDescription([aviso, t(idioma, m.frase.es, m.frase.en), '', ...t(idioma, m.pasos.es, m.pasos.en).map((l) => `• ${l}`)].filter((x) => x !== null).join('\n'));
         const b = [];
@@ -28,11 +32,11 @@ function vista(cfg, idioma, userId, zona = null, modId = null, aviso = '') {
         filas.push(new ActionRowBuilder().addComponents(b));
     } else {
         const zs = zona ? [zona] : ZONAS_CFG;
-        e.setDescription([aviso, t(idioma, 'Elige una función para ver qué hace y encenderla o apagarla. 🟢 = encendida · ⚪ = apagada.', 'Pick a feature to see what it does and turn it on or off. 🟢 = on · ⚪ = off.'), '',
-            ...zs.map((z) => `${C.ZONAS[z].emoji} **${t(idioma, C.ZONAS[z].es, C.ZONAS[z].en)}**: ${C.MODULOS.filter((x) => x.zona === z).map((x) => `${x.activo(cfg) ? '🟢' : '⚪'} ${t(idioma, x.es, x.en)}`).join(' · ')}`)].filter((x) => x !== null).join('\n'));
+        e.setDescription([aviso, t(idioma, 'Elige una función para ver qué hace y encenderla o apagarla. 🟢 = encendida · ⚪ = apagada · ⏸️ = en pausa por mantenimiento.', 'Pick a feature to see what it does and turn it on or off. 🟢 = on · ⚪ = off · ⏸️ = paused for maintenance.'), '',
+            ...zs.map((z) => `${C.ZONAS[z].emoji} **${t(idioma, C.ZONAS[z].es, C.ZONAS[z].en)}**: ${C.MODULOS.filter((x) => x.zona === z).map((x) => `${icono(x, cfg)} ${t(idioma, x.es, x.en)}`).join(' · ')}`)].filter((x) => x !== null).join('\n'));
         const mods = C.MODULOS.filter((x) => zs.includes(x.zona) && (conmutable(x) || x.activar || x.tab));
         filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cfg:m:${userId}`).setPlaceholder(t(idioma, 'Elige una función…', 'Pick a feature…'))
-            .addOptions(mods.slice(0, 25).map((x) => ({ value: x.id, emoji: x.emoji, label: `${x.activo(cfg) ? '🟢' : '⚪'} ${t(idioma, x.es, x.en)}`.slice(0, 100), description: t(idioma, x.frase.es, x.frase.en).slice(0, 100) })))));
+            .addOptions(mods.slice(0, 25).map((x) => ({ value: x.id, emoji: x.emoji, label: `${icono(x, cfg)} ${t(idioma, x.es, x.en)}`.slice(0, 100), description: t(idioma, x.frase.es, x.frase.en).slice(0, 100) })))));
         filas.push(new ActionRowBuilder().addComponents(ZONAS_CFG.slice(0, 5).map((z) => new ButtonBuilder().setCustomId(`cfg:z:${z}:${userId}`).setEmoji(C.ZONAS[z].emoji).setLabel(t(idioma, C.ZONAS[z].es, C.ZONAS[z].en).slice(0, 80)).setStyle(z === zona ? ButtonStyle.Primary : ButtonStyle.Secondary))));
         filas.push(new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId(`cfg:guia:${userId}`).setEmoji('📖').setLabel(cfg?.guiaCanal?.activo ? t(idioma, 'Canal «Cómo funciona» (encendido)', '“How it works” channel (on)') : t(idioma, 'Crear el canal «Cómo funciona»', 'Create the “How it works” channel')).setStyle(cfg?.guiaCanal?.activo ? ButtonStyle.Secondary : ButtonStyle.Success),
@@ -70,13 +74,13 @@ async function cambiar(interaction, client, modId, encender, idioma) {
     let despues = await ServidorConfig.findOne({ guildId: interaction.guildId }).lean() || {};
     // El setup no toca lo ya encendido: si la función tiene su propio interruptor apagado (p. ej. los cofres con el
     // casino ya encendido), se enciende también.
-    if (encender && !m.activo(despues) && m.campo && m.activar !== 'campo') {
+    if (encender && !m.activoBase(despues) && m.campo && m.activar !== 'campo') {
         await ServidorConfig.updateOne({ guildId: interaction.guildId }, { $set: { [m.campo]: true } });
         despues = await ServidorConfig.findOne({ guildId: interaction.guildId }).lean() || {};
     }
     await apuntar(interaction.guildId, interaction.user, antes, despues);
     // Lo que depende de otra función (los combates, de los cofres): se dice qué falta en vez de «encendido».
-    if (encender && !m.activo(despues)) {
+    if (encender && !m.activoBase(despues)) {
         const falta = m.necesita ? C.modulo(m.necesita) : null;
         return falta
             ? t(idioma, `⚠️ **${m.es}** necesita que antes esté encendido **${falta.emoji} ${falta.es}**. Enciéndelo y se activará solo.`, `⚠️ **${m.en}** needs **${falta.emoji} ${falta.en}** to be on first. Turn it on and this will work too.`)

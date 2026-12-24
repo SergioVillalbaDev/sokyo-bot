@@ -22,7 +22,7 @@ function mensajes(cfg) {
         .setImage('attachment://mapa.png');
     out.push({ clave: 'cab', embeds: [cab], mapa: true, botones: true });
     for (const z of ZONAS_GUIA) {
-        const ms = C.MODULOS.filter((m) => m.zona === z && m.activo(cfg || {}));
+        const ms = C.MODULOS.filter((m) => m.zona === z && m.activoBase(cfg || {}));
         if (!ms.length) continue;
         const e = new EmbedBuilder().setColor(C.ZONAS[z].color).setTitle(`${C.ZONAS[z].emoji} ${t(idioma, C.ZONAS[z].es, C.ZONAS[z].en)}`)
             .setDescription(ms.map((m) => `**${m.emoji} ${t(idioma, m.es, m.en)}** — ${t(idioma, m.frase.es, m.frase.en)}\n${t(idioma, m.pasos.es, m.pasos.en).slice(0, 2).map((l) => `> ${l}`).join('\n')}`).join('\n\n').slice(0, 4000));

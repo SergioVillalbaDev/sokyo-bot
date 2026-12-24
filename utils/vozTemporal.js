@@ -63,7 +63,8 @@ function nombreCanal(plantilla, member, count) {
 async function manejarVoz(oldState, newState, client) {
     const guild = newState.guild || oldState.guild;
     const vcfg = await getVozCfg(guild.id);
-    if (!vcfg || !vcfg.activo) {
+    // 2.7.27: en pausa por los propietarios (utils/funciones.js) = como apagado: no se crean salas, las vacías se limpian.
+    if (!vcfg || !vcfg.activo || !require('./funciones.js').activa('vozTemporal', guild.id)) {
         // Aun apagado, si dejó vacío un canal temporal conocido, lo limpiamos.
         if (oldState.channelId && oldState.channelId !== newState.channelId) {
             await borrarSiVacio(oldState.guild, oldState.channelId).catch(() => {});

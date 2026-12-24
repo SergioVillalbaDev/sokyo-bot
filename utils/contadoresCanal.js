@@ -73,6 +73,7 @@ async function actualizarServidor(guild, cfg, { forzar = false } = {}) {
 async function barrerContadores(client) {
     const cfgs = await ServidorConfig.find({ 'contadoresCanal.0': { $exists: true } }).select('guildId contadoresCanal idioma').lean();
     for (const cfg of cfgs) {
+     if (!require('./funciones.js').activa('contadores', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         const guild = client.guilds.cache.get(cfg.guildId);
         if (!guild) continue;
         try { await actualizarServidor(guild, cfg); } catch (e) { console.error(`Contadores ${cfg.guildId}:`, e.message); }

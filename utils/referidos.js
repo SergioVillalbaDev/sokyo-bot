@@ -173,6 +173,7 @@ async function barrerReferidos(client, { forzar = false } = {}) {
     const ahora = Date.now();
     const pendientes = await Referido.find({ tipo: 'canje', estado: 'pendiente', fecha: { $lte: new Date(ahora - DIAS_ESPERA * DIA) } }).limit(200);
     for (const c of pendientes) {
+     if (!require('./funciones.js').activa('referidos', c.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         try {
             const anular = (motivo) => Referido.updateOne({ _id: c._id, estado: 'pendiente' }, { $set: { estado: 'anulado', motivo, resueltoEn: new Date() } });
             const guild = client.guilds.cache.get(c.guildId);

@@ -193,6 +193,7 @@ async function barrerClanes(client) {
     const semana = semanaISO();
     const cfgs = await ServidorConfig.find({ 'clanes.activo': true, 'clanes.lastSemana': { $ne: semana } }).lean();
     for (const cfg of cfgs) {
+     if (!require('./funciones.js').activa('clanes', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         const antes = cfg.clanes.lastSemana;
         const r = await ServidorConfig.updateOne({ guildId: cfg.guildId, 'clanes.lastSemana': antes }, { $set: { 'clanes.lastSemana': semana } });
         if (!r.modifiedCount) continue;

@@ -26,7 +26,7 @@ module.exports = function rutasExperiencia({ client, exigeArea, idiomaPanel }) {
                     id: m.id, emoji: m.emoji, zona: m.zona, tab: m.tab, nombre: idioma === 'es' ? m.es : m.en,
                     frase: idioma === 'es' ? m.frase.es : m.frase.en, pasos: idioma === 'es' ? m.pasos.es : m.pasos.en,
                     comandos: A.comandosDe(m, idioma).map((x) => x.replace(/`/g, '')),
-                    activo: cfg ? m.activo(cfg) : null, guia: ayudaWeb.enlace(m.id, idioma) || `/ayuda/${m.id}${idioma === 'en' ? '?lang=en' : ''}`,
+                    activo: cfg ? m.activo(cfg) : null, pausada: cfg ? (m.activoBase(cfg) && !m.activo(cfg)) : false, guia: ayudaWeb.enlace(m.id, idioma) || `/ayuda/${m.id}${idioma === 'en' ? '?lang=en' : ''}`,
                 })),
             });
         } catch (e) { console.error('Catálogo:', e.message); res.status(500).json({ error: 'Fallo interno' }); }

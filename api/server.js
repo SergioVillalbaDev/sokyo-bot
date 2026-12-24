@@ -332,6 +332,23 @@ module.exports = (client) => {
         next();
     });
 
+    // 2.7.27: interruptores de los propietarios (utils/funciones.js). Lo que guarda una función en pausa en ese servidor
+    // da 423 con un texto claro (el panel lo enseña); leer sigue funcionando y no se borra nada.
+    require('../utils/funciones.js').iniciar();
+    app.use('/api', require('../utils/funciones.js').middlewareApi({
+        // Con «solo pruebas»: el servidor del recurso cuando la petición no lo dice (por su id o por su canal).
+        resolver: async (req) => {
+            const AR = require('../utils/areasRutas.js');
+            const regla = AR.areaDeRuta(req.method, req.path) || { modelo: null, area: null };
+            const r = await AR.servidoresAComprobar(req, regla, {
+                buscarDoc: (modelo, id) => require(`../models/${modelo}.js`).findById(id).select('guildId').lean().catch(() => null),
+                guildDeCanal: async (sf) => client.channels.cache.get(sf)?.guildId
+                    || (await Ticket.findOne({ canalId: sf }).select('guildId').lean().catch(() => null))?.guildId || null,
+            });
+            return r.servidores || [];
+        },
+    }));
+
     // --- AUTENTICACIÓN del panel de staff ---
     // Acepta: (1) sesión de staff (JWT con staff:true) acotada a SUS servidores, o
     //         (2) la API key del propietario (acceso total), por retrocompatibilidad.
@@ -1086,6 +1103,33 @@ module.exports = (client) => {
             res.status(500).json({ error: 'No se pudo guardar' });
         }
     });
+    // --- 2.7.27: Interruptores de funciones (solo propietarios): pausar una función en todo Sokyo sin desplegar ---
+    app.get('/api/owner/funciones', exigeOwner, async (req, res) => {
+        try {
+            const F = require('../utils/funciones.js');
+            const pruebas = require('../utils/servidorPruebas.js').lista().map((id) => ({ id, nombre: client.guilds.cache.get(id)?.name || null }));
+            res.json({ funciones: await F.listaCompleta(), grupos: F.GRUPOS, pruebas });
+        } catch (error) {
+            console.error('Error leyendo los interruptores:', error);
+            res.status(500).json({ error: 'Error del servidor' });
+        }
+    });
+    app.put('/api/owner/funciones/:id', exigeOwner, async (req, res) => {
+        try {
+            const F = require('../utils/funciones.js');
+            const id = String(req.params.id || '');
+            const estado = String(req.body?.estado || '');
+            if (!F.funcion(id)) return res.status(404).json({ error: 'Esa función no existe.' });
+            if (!F.ESTADOS.includes(estado)) return res.status(400).json({ error: 'Estado no válido.' });
+            const motivo = typeof req.body?.motivo === 'string' ? req.body.motivo : '';
+            const cambio = await F.cambiar(id, estado, { motivo, porId: req.staff.id || null, porNombre: req.staff.username || req.staff.id || null });
+            res.json({ success: true, cambio });
+        } catch (error) {
+            console.error('Error cambiando un interruptor:', error);
+            res.status(500).json({ error: 'No se pudo guardar' });
+        }
+    });
+
     // Manda a tu privado el mensaje tal como está en el panel (sin guardar), como si el
     // bot entrara ahora en el servidor que tienes abierto en el panel (o en uno de ejemplo).
     // Los botones salen desactivados (es una prueba).
@@ -1360,6 +1404,13 @@ app.get('/api/logs', async (req, res) => {
 });
 
 // --- RUTA: USO DE MEMORIA DEL PLAN + DATOS DEL SERVIDOR (para el dashboard) ---
+// 2.7.27: funciones en pausa por los propietarios en un servidor (el panel pone «En pausa» en su sección). No es
+// nada privado: lo mismo vale para todos los servidores (salvo los de pruebas).
+app.get('/api/funciones/pausadas', (req, res) => {
+    const F = require('../utils/funciones.js');
+    const guildId = typeof req.query.guildId === 'string' ? req.query.guildId : null;
+    res.json({ pausadas: F.pausadasEn(guildId).map((p) => { const f = F.funcion(p.id); return { ...p, emoji: f.emoji, es: f.es, en: f.en, tabs: f.tabs || [] }; }) });
+});
 app.get('/api/stats/uso', async (req, res) => {
     try {
         const { guildId } = req.query;

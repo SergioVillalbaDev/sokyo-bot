@@ -18,7 +18,7 @@ import {
   BarChart3, Mail, ScrollText, Settings, FolderTree, Smile, KeyRound, Type, DatabaseBackup, Crown, Smartphone, CircleUserRound,
   Stethoscope, FileClock, Cake, ClipboardCheck, Star, Shield, MessageSquareHeart, Moon, Pin, Hash, Dices,
   Vote, Handshake, Trophy, Award, Laugh, PawPrint, Medal, Coins, Heart, LifeBuoy,
-  ShoppingBag, Palette,
+  ShoppingBag, Palette, ToggleRight,
 } from 'lucide-react';
 import { getStaffSession } from '../../lib/api';
 
@@ -191,6 +191,7 @@ export const navGroups = [
       { tab: 'owner-subs', icon: Crown, kw: 'suscripciones servidores propietario owner' },
       { tab: 'owner-soporte', icon: LifeBuoy, kw: 'soporte acceso clave token api configuracion servidores revisar propietario owner support access key' },
       { tab: 'owner-entrada', icon: MessageSquareHeart, kw: 'mensaje de entrada bienvenida al entrar el bot servidor nuevo onboarding propietario owner entry message welcome join' },
+      { tab: 'owner-funciones', icon: ToggleRight, kw: 'interruptores funciones pausar apagar desactivar activar mantenimiento quitar probar servidores de prueba propietario owner feature switches flags pause disable enable maintenance kill switch' },
     ],
   },
 ];

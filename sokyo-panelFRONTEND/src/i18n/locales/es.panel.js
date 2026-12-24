@@ -3,6 +3,30 @@
 export default {
   dashboard: {
     brand: 'Sokyo Bot',
+    ownerFunciones: {
+      loading: 'Cargando las funciones…', loadErr: 'No se han podido cargar las funciones.',
+      intro: 'Desde aquí pausáis una función en todo Sokyo, sin desplegar, si falla o no os convence. Surte efecto en unos segundos. No se borra nada: al volver a activarla, todo sigue como estaba. Lo ven y lo cambian solo los propietarios del bot.',
+      estados: { activa: 'Activa', pruebas: 'Solo servidores de prueba', apagada: 'Apagada' },
+      corto: { activa: 'Activa', pruebas: 'Pruebas', apagada: 'Apagada' },
+      descActiva: 'funciona en todos los servidores',
+      descPruebas: 'solo en los servidores de prueba ({{s}}), para probarla antes',
+      descApagada: 'en pausa en todos: sus comandos y botones avisan «en mantenimiento» y su sección del panel sale «En pausa»',
+      pausadas_one: 'En pausa ahora: {{n}}', pausadas_other: 'En pausa ahora ({{count}}): {{n}}',
+      todoActivo: '✅ Ahora mismo todo está activo.',
+      buscar: 'Buscar una función…', nada: 'Ninguna función coincide con la búsqueda.',
+      resumenOk: 'Todo activo', resumenPausa_one: '{{count}} en pausa', resumenPausa_other: '{{count}} en pausa',
+      motivo: 'Motivo', ultimo: 'Último cambio: {{p}} · {{f}}', estadoDe: 'Estado de {{n}}',
+      confApagar: '¿Apagar «{{n}}» en todos los servidores?', confPruebas: '¿Dejar «{{n}}» solo en los servidores de prueba?',
+      confDesc: 'Sus comandos, botones y avisos dejarán de funcionar donde no esté activa, y su sección del panel saldrá «En pausa». No se borra nada.',
+      motivoOpc: 'Motivo (opcional, lo veis vosotros y los admins en su sección)', motivoEj: 'Por ejemplo: falla al abrir sobres, lo estamos revisando',
+      cancelar: 'Cancelar', siApagar: 'Sí, apagarla', siPruebas: 'Sí, solo en pruebas',
+      saved: '✅ {{n}}: {{e}}. Surte efecto en unos segundos.', saveErr: 'No se ha podido guardar.',
+    },
+    pausa: {
+      titulo: '⏸️ En pausa por mantenimiento: {{n}}',
+      desc: 'El equipo de Sokyo la ha pausado un momento en todos los servidores. Mientras tanto no funciona en Discord y no se pueden guardar cambios aquí. Todo lo tuyo sigue guardado: cuando vuelva, estará como lo dejaste.',
+      motivo: 'Motivo:',
+    },
     botonGuardar: { ok: '✅ Guardado.', error: 'No se ha podido guardar. Vuelve a intentarlo.' },
     ownerEntrada: {
       loading: 'Cargando el mensaje de entrada…', loadErr: 'No se ha podido cargar el mensaje de entrada.',
@@ -82,7 +106,7 @@ export default {
     soloPropietario: { titulo: 'Esta sección es solo para el propietario del bot', texto: 'La has abierto con un enlace, pero tu cuenta no tiene acceso. Vuelve al inicio para seguir configurando tu servidor.', volver: 'Volver al inicio' },
     cabecera: {
       enDiscord: 'En Discord', copiar: 'Copiar', guia: 'Guía', verProblemas_one: 'Ver {{count}} problema', verProblemas_other: 'Ver {{count}} problemas',
-      estado: { bien: 'Funcionando', aviso: 'Con avisos', error: 'Con problemas', apagada: 'Apagado' },
+      estado: { bien: 'Funcionando', aviso: 'Con avisos', error: 'Con problemas', apagada: 'Apagado', pausa: 'En pausa por mantenimiento' },
     },
     economia_v: {
       intro: 'Todo lo que mueve oro en el servidor. El oro es virtual: no se compra ni se cambia por dinero. Lo que se queda la casa en los juegos desaparece, y así no hay demasiado oro.',
@@ -213,6 +237,7 @@ export default {
         'config-cambios': 'Historial de cambios',
         'owner-subs': 'Suscripciones',
         'owner-entrada': 'Mensaje de entrada',
+        'owner-funciones': 'Interruptores de funciones',
         'owner-soporte': 'Acceso de soporte',
       },
     },
@@ -229,6 +254,7 @@ export default {
       'owner-subs': { title: 'Suscripciones', subtitle: 'Controla el plan y la caducidad de cada servidor. Solo para propietarios del bot.' },
       'owner-soporte': { title: 'Acceso de soporte', subtitle: 'Una clave para revisar y arreglar la configuración de los servidores. Solo para propietarios del bot.' },
       'owner-entrada': { title: 'Mensaje de entrada', subtitle: 'Lo que manda el bot al entrar en un servidor nuevo. Solo para propietarios del bot.' },
+      'owner-funciones': { title: 'Interruptores de funciones', subtitle: 'Pausa una función en todo Sokyo sin desplegar. Solo para propietarios del bot.' },
       'tickets-gestion': { title: 'Bandeja de tickets', subtitle: 'Administra las solicitudes activas de tu servidor.' },
       'tickets-usuarios': { title: 'Usuarios y valoraciones', subtitle: 'Estadísticas y recuento global de los usuarios en tu servidor.' },
       'tickets-config': { title: 'Ajustes de tickets', subtitle: 'Todo el sistema de tickets en un sitio: panel, reglas, cierre, notificaciones, urgencias y respuestas rápidas.' },
@@ -764,6 +790,10 @@ export default {
       'owner-entrada': {
         title: '💌 Mensaje de entrada',
         desc: 'Solo para propietarios del bot: el mensaje que manda Sokyo al entrar en un servidor nuevo, explicando todo lo que hace y cómo ponerlo en marcha. Vale para todos los servidores.',
+      },
+      'owner-funciones': {
+        title: '🎛️ Interruptores de funciones',
+        desc: 'Solo para propietarios del bot: pon en pausa una función en todos los servidores (o déjala solo en los de prueba) si falla o no os convence. No se borra nada: al activarla, todo sigue como estaba.',
       },
     },
     sectionTours: {

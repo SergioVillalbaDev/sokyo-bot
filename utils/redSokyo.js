@@ -83,6 +83,7 @@ async function barrerRed(client) {
         }));
     const ahora = Date.now();
     for (const receptor of cfgs) {
+     if (!require('./funciones.js').activa('red', receptor.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         const r = receptor.crecimiento.red;
         const guild = client.guilds.cache.get(receptor.guildId);
         if (!guild || !r.canalId) continue;

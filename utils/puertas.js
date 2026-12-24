@@ -43,7 +43,7 @@ function jsonPuerta(puerta, cfg = null) {
     const P = PUERTAS[puerta];
     const options = [];
     for (const parte of partesDe(puerta)) {
-        if (cfg && !parte.modulo.activo(cfg)) continue;
+        if (cfg && !parte.modulo.activoBase(cfg)) continue; // en pausa (utils/funciones.js) sigue registrada: contesta el aviso
         const j = comandos().get(parte.cmd).data.toJSON();
         const subs = (j.options || []).filter((o) => o.type === 1);
         options.push({
@@ -96,7 +96,8 @@ function crearPuerta(puerta) {
             const { t } = require('./i18n.js');
             const idioma = await require('./preferencias.js').idiomaInteraccion(interaction, cfg).catch(() => 'es');
             if (!d) return interaction.reply({ content: t(idioma, 'Eso ya no está aquí: mira `/menu`.', 'That’s no longer here: see `/menu`.'), flags: 64 });
-            if (!d.parte.modulo.activo(cfg)) {
+            // activoBase: la pausa de los propietarios ya la ha avisado events/interactionCreate.js (utils/funciones.js).
+            if (!d.parte.modulo.activoBase(cfg)) {
                 return interaction.reply({ content: t(idioma, `${d.parte.modulo.emoji} **${d.parte.modulo.es}** está apagado en este servidor. Un admin puede encenderlo con \`/configurar\`.`, `${d.parte.modulo.emoji} **${d.parte.modulo.en}** is turned off on this server. An admin can turn it on with \`/configure\`.`), flags: 64 });
             }
             return d.comando.execute(adaptar(interaction, d.parte.cmd, d.sub), client, cfg);

@@ -397,6 +397,7 @@ async function barrerSinVerificar(client) {
         try {
             const guild = client.guilds.cache.get(cfg.guildId);
             if (!guild || !rolAccesoActivo(cfg)) continue;
+            if (!require('./funciones.js').activa('verificacion', cfg.guildId)) continue; // en pausa: ni avisos ni expulsiones
             const o = opciones(cfg);
             const miembros = await miembrosDe(guild);
             const [pend, hechos] = await Promise.all([

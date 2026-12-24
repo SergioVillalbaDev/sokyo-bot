@@ -523,6 +523,7 @@ async function barrerLoteria(client) {
     const ahora = Date.now();
     const pend = await LoteriaSemana().find({ sorteado: false }).lean();
     for (const l of pend) {
+     if (!require('./funciones.js').activa('casino', l.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         if (ahora < C.sorteoDe(l.semana).getTime()) continue;
         const res = C.sortearLoteria(l.boletos || {});
         const hecho = await LoteriaSemana().updateOne({ _id: l._id, sorteado: false }, { $set: { sorteado: true, bote: res.bote, ganadores: res.ganadores } });

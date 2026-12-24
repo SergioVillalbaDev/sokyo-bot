@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.26.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.27.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -103,6 +103,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Botones nuevos de comunidad pasan por `utils/interaccionesComunidad.js`; extras por `utils/interaccionesExtra.js`.
 - Direcciones escritas por el staff pasan por `utils/redSegura.js` (sin IPs privadas).
 - Lavalink: el token de YouTube NO va en `lavalink/application.yml` (uno caducado tumba el arranque); DAVE exige Lavalink 4.2+.
+- Interruptores de funciones (propietarios, `utils/funciones.js`): función, comando `/`/`!`, prefijo de botón, sección del panel, ruta que guarda o tarea NUEVOS → apuntarlos en su función del mapa (o en `NUCLEO_*`); `test/funciones.test.js` avisa. En pausa NUNCA se borra nada; tareas y eventos miran `F.activa(id, guildId)`.
 - **IA apagada de momento**: interruptor `IA_ACTIVA` en `utils/ia.js` (se enciende con `IA_ACTIVA=1` en el `.env`). Todo el bot y el panel cuelgan de `ia.iaDisponible()` / `iaActiva`; no prometer IA en ningún texto mientras esté apagada.
 - Pro nunca da oro, cofres, cartas ni ventajas de juego; el oro es virtual (no se compra). Premios de oro con `limites.TOPES_ORO`/`topeOro()`.
 - Propietarios (`utils/propietarios.js`): oro infinito y sin límites en sus pruebas; rutas de propietario exigen `req.staff.owner`.

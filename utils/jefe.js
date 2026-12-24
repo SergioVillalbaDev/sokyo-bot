@@ -150,6 +150,7 @@ async function barrerJefes(client) {
     for (const j of await JefeServidor.find({ repartido: false, semana: { $lt: semana } }).lean()) await repartir(client, j).catch((e) => console.error('Jefe (repartir):', e.message));
     const cfgs = await ServidorConfig.find({ 'casino.activo': true, 'combate.activo': { $ne: false }, 'combate.jefe': { $ne: false } }).lean();
     for (const cfg of cfgs) {
+     if (!require('./funciones.js').activa('combates', cfg.guildId)) continue; // en pausa por los propietarios (utils/funciones.js)
         const guild = client.guilds.cache.get(cfg.guildId);
         const canalId = canalDe(cfg);
         if (!guild || !canalId) continue;

@@ -213,6 +213,9 @@ module.exports = {
         await require('../utils/navegacion.js').envolver(interaction).catch((e) => console.warn('Navegación:', e.message));
         // 2.5.0: lo que solo ves tú cambia en su mismo mensaje (y una ventana nueva sustituye a la anterior).
         try { require('../utils/ventana.js').preparar(interaction); } catch (e) { console.warn('Ventana:', e.message); }
+        // 2.7.27: función en pausa por los propietarios del bot (utils/funciones.js): su comando, botón, menú o
+        // ventana contesta un aviso amable (solo lo ve quien lo usa) y no se hace nada más.
+        if (await require('../utils/funciones.js').bloquearInteraccion(interaction)) return;
 
         // --- SLASH COMMANDS ---
         if (interaction.isChatInputCommand()) {
