@@ -325,7 +325,7 @@ async function crearTicket(client, { guildId, creador, motivo = 'Support', titul
 
     // Webhook saliente (Pro): avisa de un ticket nuevo (útil para los urgentes).
     enviarWebhook(cfg, 'ticketNuevo', {
-        text: `🎫 New ticket [${prioridad}]: "${titulo}" from ${(creador && creador.username) || 'System'} — ${motivo}`,
+        text: `🎫 New ticket [${prioridad}]: "${titulo}" from ${(creador && creador.username) || 'System'}: ${motivo}`,
         data: { canalId: canal.id, titulo, motivo, prioridad, creadorId: (creador && creador.id) || null },
     }).catch(() => {});
 

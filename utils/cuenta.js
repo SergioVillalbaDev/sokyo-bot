@@ -71,7 +71,7 @@ function mensajeAcceso(user, idioma, vista = 'inicio') {
         .setColor('#a855f7')
         .setAuthor({ name: t(idioma, 'Tu cuenta Sokyo', 'Your Sokyo account'), iconURL: typeof user.displayAvatarURL === 'function' ? user.displayAvatarURL() : undefined })
         // 3A: con título (antes solo salía el autor pequeñito y no se sabía qué era).
-        .setTitle(t(idioma, '✨ Mi cuenta en la web', '✨ My account on the web'))
+        .setTitle(t(idioma, 'Mi cuenta en la web', 'My account on the web'))
         .setDescription(t(idioma,
             'Pulsa el botón y entrarás **directamente en tu cuenta de la web de Sokyo**, sin contraseñas.\n\n🏠 Tu resumen · 🎫 Tickets · 🛒 Tienda del servidor · 🎵 Música · 🎨 Tarjeta de nivel',
             'Press the button and you’ll go **straight into your account on the Sokyo website**, no passwords.\n\n🏠 Your overview · 🎫 Tickets · 🛒 Server shop · 🎵 Music · 🎨 Level card'))
@@ -124,7 +124,7 @@ function embedCuentaDefecto(cfg) {
     const web = urlCuenta().replace(/^https?:\/\//, '');
     return {
         color: '#a855f7',
-        titulo: t(cfg, '✨ Tu cuenta Sokyo: todo lo tuyo en un sitio', '✨ Your Sokyo account: all your stuff in one place'),
+        titulo: t(cfg, 'Tu cuenta Sokyo: tus cosas del servidor', 'Your Sokyo account: your server stuff'),
         descripcion: t(cfg,
             'Cada miembro tiene **su propia web** con lo suyo de este servidor:\n\n'
             + '🎫 **Tus tickets** · habla con el equipo del servidor también desde el móvil\n'

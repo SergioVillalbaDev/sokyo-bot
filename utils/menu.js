@@ -165,7 +165,7 @@ function lineasHoy(e, idioma) {
     if (e.jefe && e.abiertas.has('combates')) fila(e.jefe.quedan <= 0, t(idioma, `🐉 Jefe de la semana: ${e.jefe.quedan > 0 ? `te ${e.jefe.quedan === 1 ? 'queda 1 ataque' : `quedan ${e.jefe.quedan} ataques`} hoy` : 'ya le has pegado hoy'}`, `🐉 Weekly boss: ${e.jefe.quedan > 0 ? `${e.jefe.quedan} attack${e.jefe.quedan === 1 ? '' : 's'} left today` : 'done for today'}`));
     if (h.voto) fila(!h.voto.listo, t(idioma, '🗳️ Votar (oro y cofre gratis; se abre la web top.gg)', '🗳️ Vote (gold and free chest; opens the top.gg website)'), !h.voto.listo ? t(idioma, ` · otra vez ${cuandoTxt(h.voto.cuando)}`, ` · again ${cuandoTxt(h.voto.cuando)}`) : '');
     const hechas = l.filter((x) => x.startsWith('✅')).length;
-    return { titulo: t(idioma, `📅 **Hoy** · ${hechas}/${l.length}${hechas === l.length ? ' ¡todo hecho! 🎉' : ''}`, `📅 **Today** · ${hechas}/${l.length}${hechas === l.length ? ' all done! 🎉' : ''}`), lineas: l };
+    return { titulo: t(idioma, `📅 **Hoy** · ${hechas}/${l.length}${hechas === l.length ? ' ¡todo hecho!' : ''}`, `📅 **Today** · ${hechas}/${l.length}${hechas === l.length ? ' all done!' : ''}`), lineas: l };
 }
 // Qué se puede recoger de golpe (sin animación ni sitio concreto): oro diario, carta gratis y granja.
 const recogibles = (e) => [e.hoy?.diario?.listo && 'diario', e.hoy?.carta?.listo && e.abiertas?.has('dosDias') && 'carta', e.granja && !e.granja.nueva && e.granja.oro >= 1 && 'granja'].filter(Boolean);
@@ -208,7 +208,7 @@ async function hacerHoy(interaction, cfg, idioma, que) {
         const r = await require('./economia.js').en(g).reclamarDaily(u);
         if (r.ok) {
             res.push(t(idioma, `🪙 **+${fmt(r.total, idioma)}** de oro diario · 🔥 racha de ${r.racha} ${r.racha === 1 ? 'día' : 'días'}`, `🪙 **+${fmt(r.total, idioma)}** daily gold · 🔥 ${r.racha}-day streak`));
-            if (r.jackpot) res.push(t(idioma, `🎉 Bonus de racha: +🪙 ${fmt(r.jackpot, idioma)}`, `🎉 Streak bonus: +🪙 ${fmt(r.jackpot, idioma)}`));
+            if (r.jackpot) res.push(t(idioma, `Bonus de racha: +🪙 ${fmt(r.jackpot, idioma)}`, `Streak bonus: +🪙 ${fmt(r.jackpot, idioma)}`));
             if (r.extraCompa) res.push(t(idioma, `🐾 Tu mascota te trae +🪙 ${fmt(r.extraCompa, idioma)}`, `🐾 Your pet brings +🪙 ${fmt(r.extraCompa, idioma)}`));
             if (r.extraClan) res.push(t(idioma, `🛡️ Tu clan ganó la semana: +🪙 ${fmt(r.extraClan, idioma)}`, `🛡️ Your clan won the week: +🪙 ${fmt(r.extraClan, idioma)}`));
             if (r.extraEvento && r.evento) res.push(`${r.evento.emoji} ${t(idioma, r.evento.es, r.evento.en)}: +🪙 ${fmt(r.extraEvento, idioma)}`);
@@ -307,7 +307,7 @@ async function vistaMenu(interaction, cfg, idioma, { resultado = [], completo = 
             // Lo que se abrió durante la guía ya lo ha visto: no se le repite como «🔓 Nuevo para ti».
             await ColeccionMascotas.updateOne({ guildId, userId }, { $addToSet: { etapasVistas: { $each: ['inicioHecho', ...e.nuevas.map((x) => x.id)] } } }).catch(() => {});
             e.vistas.push('inicioHecho'); e.nuevas = [];
-            resultado = [...resultado, t(idioma, '🎉 **¡Ya sabes lo básico!** Desde ahora ves tu menú completo. Lo nuevo se te irá abriendo poco a poco.', '🎉 **You know the basics!** From now on you see your full menu. New things will open up little by little.')];
+            resultado = [...resultado, t(idioma, '**¡Ya sabes lo básico!** Desde ahora ves tu menú completo. Lo nuevo se te irá abriendo poco a poco.', '**You know the basics!** From now on you see your full menu. New things will open up little by little.')];
         } else return vistaInicial(e, userId, nombre, idioma, { resultado, pista: await G.pista(guildId, userId, e, idioma) });
     }
     // Lo que ya sale en «Hoy» no se repite en los avisos.
@@ -325,7 +325,7 @@ async function vistaMenu(interaction, cfg, idioma, { resultado = [], completo = 
     const conPase = e.abiertas.has('pase');
     lineas.push(t(idioma, `🪙 **${fmt(e.oro, idioma)}** · 🔥 racha ${e.racha} · 🐾 ${e.mascotas} ${e.mascotas === 1 ? 'mascota' : 'mascotas'}${conPase ? ` · 🎟️ pase nivel ${e.pase.nivel}` : ''}`, `🪙 **${fmt(e.oro, idioma)}** · 🔥 streak ${e.racha} · 🐾 ${e.mascotas} pet${e.mascotas === 1 ? '' : 's'}${conPase ? ` · 🎟️ pass level ${e.pase.nivel}` : ''}`));
     if (e.equipada) lineas.push(t(idioma, `${e.equipada.emoji} **${e.equipada.nombre}** (nivel ${e.equipada.nivel}) va contigo.`, `${e.equipada.emoji} **${e.equipada.nombreEn}** (level ${e.equipada.nivel}) is with you.`));
-    if (e.guerra) lineas.push(t(idioma, `⚔️ Guerra: ${e.guerra.yo.emoji} ${e.guerra.yo.nombre} **${fmt(e.guerra.yo.puntos, idioma)}** — **${fmt(e.guerra.rival.puntos, idioma)}** ${e.guerra.rival.emoji} ${e.guerra.rival.nombre}`, `⚔️ War: ${e.guerra.yo.emoji} ${e.guerra.yo.nombre} **${fmt(e.guerra.yo.puntos, idioma)}** — **${fmt(e.guerra.rival.puntos, idioma)}** ${e.guerra.rival.emoji} ${e.guerra.rival.nombre}`));
+    if (e.guerra) lineas.push(t(idioma, `⚔️ Guerra: ${e.guerra.yo.emoji} ${e.guerra.yo.nombre} **${fmt(e.guerra.yo.puntos, idioma)}** - **${fmt(e.guerra.rival.puntos, idioma)}** ${e.guerra.rival.emoji} ${e.guerra.rival.nombre}`, `⚔️ War: ${e.guerra.yo.emoji} ${e.guerra.yo.nombre} **${fmt(e.guerra.yo.puntos, idioma)}** - **${fmt(e.guerra.rival.puntos, idioma)}** ${e.guerra.rival.emoji} ${e.guerra.rival.nombre}`));
     const hoy = lineasHoy(e, idioma);
     lineas.push('', hoy.titulo, ...hoy.lineas);
     if (lista.length) lineas.push('', t(idioma, '🔔 **Para ti**', '🔔 **For you**'), ...lista.map((a) => a.texto));
@@ -387,7 +387,7 @@ async function vistaMascotas(interaction, cfg, idioma) {
     const abiertos = []; const cerrados = [];
     const poner = (etapaId, boton, emoji, es, en, cuanto) => {
         if (e.abiertas.has(etapaId)) abiertos.push(boton);
-        else cerrados.push(`🔒 ${emoji} **${t(idioma, es, en)}** — ${t(idioma, PR.etapa(etapaId).pista?.es || '…', PR.etapa(etapaId).pista?.en || '…')}${cuanto ? ` (${cuanto})` : ''}`);
+        else cerrados.push(`🔒 ${emoji} **${t(idioma, es, en)}**: ${t(idioma, PR.etapa(etapaId).pista?.es || '…', PR.etapa(etapaId).pista?.en || '…')}${cuanto ? ` (${cuanto})` : ''}`);
     };
     if (!e.mascotas) {
         lineas.push(t(idioma, '🐾 **Aún no tienes mascotas.** La primera sale de un **cofre**: ábrelo con tu oro y te quedas lo que salga.', '🐾 **You don’t have pets yet.** Your first one comes from a **chest**: open it with your gold and keep what comes out.'));
@@ -414,7 +414,7 @@ async function vistaMascotas(interaction, cfg, idioma) {
         if (on('cartas')) poner('dosDias', b('cartas', 'album', '🃏', 'Cartas (poderes)', 'Cards (powers)'), '🃏', 'Cartas: dan poderes a tus mascotas', 'Cards: give your pets powers', null);
     }
     // 4A: sin cerrojos ni números («🔒 Casa 1/3» confundía): una sola frase. Lo que falta, en /menu → «Todo lo que hay».
-    if (cerrados.length) lineas.push('', t(idioma, '✨ *Sigue cuidando y subiendo a tu mascota: se te irán abriendo sorpresas.*', '✨ *Keep caring for your pet and levelling it up: surprises will open up for you.*'));
+    if (cerrados.length) lineas.push('', t(idioma, '*Sigue cuidando y subiendo a tu mascota: se te irán abriendo sorpresas.*', '*Keep caring for your pet and levelling it up: surprises will open up for you.*'));
     const pista = await require('./glosario.js').pista(interaction.guildId, userId, e, idioma);
     if (pista) lineas.push('', pista);
     const emb = new EmbedBuilder().setColor(C.ZONAS.mascotas?.color || '#ec4899').setTitle(t(idioma, '🐾 Mis mascotas', '🐾 My pets')).setDescription(lineas.join('\n').slice(0, 4000))
@@ -444,14 +444,14 @@ async function vistaZona(interaction, cfg, idioma, zona) {
         const acc = (ACCIONES[m.id] || []).filter((a) => e.abiertas.has(a[8] || 'base') && !(a[4] === 'vote' && !process.env.TOPGG_WEBHOOK_AUTH));
         const todas = ACCIONES[m.id] || [];
         if (todas.length && !acc.length) { cerrados.push(m); continue; }
-        lineas.push(`${m.emoji} **${t(idioma, m.es, m.en)}** — ${t(idioma, m.frase.es, m.frase.en)}`);
+        lineas.push(`${m.emoji} **${t(idioma, m.es, m.en)}**: ${t(idioma, m.frase.es, m.frase.en)}`);
         for (const a of acc) ops.push({ value: `${m.id}:${a[0]}`, emoji: a[1], label: t(idioma, a[2], a[3]).slice(0, 100), description: t(idioma, m.es, m.en).slice(0, 100) });
     }
     if (cerrados.length) {
         lineas.push('', t(idioma, '**Se abrirá pronto para ti:**', '**Opening soon for you:**'));
         for (const m of cerrados) {
             const et = PR.etapa((ACCIONES[m.id] || [])[0]?.[8]);
-            lineas.push(`🔒 ${m.emoji} ${t(idioma, m.es, m.en)} — 👉 ${t(idioma, et.pista?.es || '…', et.pista?.en || '…')}`);
+            lineas.push(`🔒 ${m.emoji} ${t(idioma, m.es, m.en)}. 👉 ${t(idioma, et.pista?.es || '…', et.pista?.en || '…')}`);
         }
     }
     if (!mods.length) lineas.push(t(idioma, 'Aquí no hay nada encendido en este servidor todavía. Un admin puede activarlo con `/configurar`.', 'Nothing is turned on here on this server yet. An admin can turn it on with `/configure`.'));

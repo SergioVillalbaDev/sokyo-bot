@@ -125,8 +125,8 @@ describe('/ayuda según quién la lee (2.8.2)', () => {
             for (const p of A.paginasZona(zona, idioma, null, true, quien)) assert.ok(p.length <= 4096, `${zona}: ${p.length}`);
         }
         const jugar = A.paginasZona('jugar', 'es', null, true, quien).join('\n');
-        assert.match(jugar, /`\/casino ruleta` — /);
-        assert.match(jugar, /`\/jugar cofre abrir` — /);
+        assert.match(jugar, /`\/casino ruleta`: /);
+        assert.match(jugar, /`\/jugar cofre abrir`: /);
     });
     it('las páginas se pasan con ◀ ▶', () => {
         const m = A.mensajeAyuda('es', '!', { categoria: 'jugar', staff: true });

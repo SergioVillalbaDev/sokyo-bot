@@ -103,7 +103,7 @@ export default function SolicitudesView({ dash }) {
             <VistaDiscord
               embed={{
                 titulo: form.titulo || t('dashboard.solic_v.defaultTitle'), color: '#8b5cf6',
-                descripcion: [form.descripcion || '', '', ...forms.filter((f) => f.abierto !== false && f.nombre).map((f) => `${f.emoji || '📝'} **${f.nombre}**${f.descripcion ? ` — ${f.descripcion}` : ''}`)].join('\n').trim(),
+                descripcion: [form.descripcion || '', '', ...forms.filter((f) => f.abierto !== false && f.nombre).map((f) => `${f.emoji || '📝'} **${f.nombre}**${f.descripcion ? `: ${f.descripcion}` : ''}`)].join('\n').trim(),
                 pie: forms.some((f) => f.abierto !== false && f.nombre) ? '' : t('dashboard.solic_v.noOpen'),
               }}
               botones={forms.filter((f) => f.abierto !== false && f.nombre).slice(0, 25).map((f) => ({ texto: `${f.emoji || '📝'} ${f.nombre}`, estilo: 'azul' }))} />

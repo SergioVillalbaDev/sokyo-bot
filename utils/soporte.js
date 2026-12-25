@@ -40,7 +40,7 @@ async function otorgarAcceso(client, compradorId) {
         if (usuario) {
             await usuario.send(
                 `🎫 ¡Gracias por hacerte Premium! Aquí tienes tu acceso al servidor de **soporte prioritario**: ${invite.url}\n` +
-                `Este enlace es personal y de un solo uso — no lo compartas.`
+                `Este enlace es personal y de un solo uso. No lo compartas.`
             ).catch(() => {}); // MDs cerrados: no bloquea la activación del plan
         }
     } catch (e) { console.error('Soporte: no se pudo crear/enviar el invite:', e.message); }

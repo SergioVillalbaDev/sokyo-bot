@@ -45,7 +45,7 @@ function construirEmbed(data, guild, cfg) {
     if (insights.length) {
         const linea = insights.map((i) => {
             const icono = i.tipo === 'warn' ? '⚠️' : i.tipo === 'ok' ? '✅' : '💡';
-            return `${icono} **${i.titulo}** — ${i.texto}`;
+            return `${icono} **${i.titulo}**: ${i.texto}`;
         }).join('\n\n').slice(0, 1024);
         embed.addFields({ name: t(cfg, '🌱 Ideas de crecimiento', '🌱 Growth tips'), value: linea, inline: false });
     }

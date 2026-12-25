@@ -265,7 +265,7 @@ async function manejar(interaction) {
         return true;
     }
     if (quitarSolo) await responder(mios.length ? t(idioma, '✅ Listo: tu nombre vuelve a su color de siempre.', '✅ Done: your name is back to its usual colour.') : t(idioma, 'No tenías ningún color puesto.', 'You didn’t have a colour on.'));
-    else await responder(t(idioma, `${circuloDe(elegido.hex)} ¡Hecho! Ahora tu nombre es **${elegido.nombre}**. Si no se nota, es que otro rol tuyo con color está más arriba.`, `${circuloDe(elegido.hex)} Done! Your name is now **${elegido.nombre}**. If you can’t see it, another coloured role of yours is higher up.`));
+    else await responder(t(idioma, `${circuloDe(elegido.hex)} Hecho. Ahora tu nombre es **${elegido.nombre}**. Si no se nota, es que otro rol tuyo con color está más arriba.`, `${circuloDe(elegido.hex)} Done. Your name is now **${elegido.nombre}**. If you can’t see it, another coloured role of yours is higher up.`));
     return true;
 }
 

@@ -96,7 +96,7 @@ export default function FichaRapida({ userId, guildId, children, onSancionar, cl
               {datos.sanciones.ultimas.length > 0 && (
                 <ul className="mt-2 space-y-0.5 text-[11.5px] text-muted">
                   {datos.sanciones.ultimas.map((s, i) => (
-                    <li key={i} className={`truncate ${s.revocada ? 'line-through' : ''}`}>• {t(`dashboard.ficha.accion.${s.accion}`, { defaultValue: s.accion })} · {fecha(s.fecha, i18n.language)}{s.motivo ? ` — ${s.motivo}` : ''}</li>
+                    <li key={i} className={`truncate ${s.revocada ? 'line-through' : ''}`}>• {t(`dashboard.ficha.accion.${s.accion}`, { defaultValue: s.accion })} · {fecha(s.fecha, i18n.language)}{s.motivo ? `: ${s.motivo}` : ''}</li>
                   ))}
                 </ul>
               )}

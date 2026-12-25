@@ -23,7 +23,7 @@ module.exports = {
         // Gate Pro: el 24/7 es un extra. La música normal es gratis para todos.
         if (!esPro(cfg)) {
             return interaction.reply({
-                content: t(cfg, '✨ El modo **24/7** es un extra del plan **Pro**. La música normal es gratis; Pro añade 24/7, filtros y más. Echa un vistazo a los planes en el panel.', '✨ **24/7** mode is a **Pro** plan extra. Regular music is free; Pro adds 24/7, filters and more. Check out the plans in the panel.'),
+                content: t(cfg, 'El modo **24/7** es un extra del plan **Pro**. La música normal es gratis; Pro añade 24/7, filtros y más. Los planes están en el panel.', '**24/7** mode is a **Pro** plan extra. Regular music is free; Pro adds 24/7, filters and more. See the plans in the panel.'),
                 flags: 64,
             });
         }

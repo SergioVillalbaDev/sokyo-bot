@@ -29,7 +29,7 @@ module.exports = {
         const lineas = sanciones.map((s) => {
             const ts = Math.floor(new Date(s.fecha).getTime() / 1000);
             const rev = s.revocada ? t(cfg, ' · ↩️ revocada', ' · ↩️ revoked') : '';
-            return `${ICONO[s.accion] || ''} **${s.tipoNombre || s.accion}**${dur(s.duracionMin)} — <t:${ts}:R> · ${t(cfg, 'por', 'by')} ${s.moderadorTag}${rev}\n┕ ${s.motivo || t(cfg, '_sin motivo_', '_no reason_')}`;
+            return `${ICONO[s.accion] || ''} **${s.tipoNombre || s.accion}**${dur(s.duracionMin)} · <t:${ts}:R> · ${t(cfg, 'por', 'by')} ${s.moderadorTag}${rev}\n┕ ${s.motivo || t(cfg, '_sin motivo_', '_no reason_')}`;
         });
 
         const embed = new EmbedBuilder()

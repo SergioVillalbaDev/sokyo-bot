@@ -423,7 +423,7 @@ async function embedInvitaciones(guild, usuario, cfg) {
         const medallas = ['🥇', '🥈', '🥉'];
         embed.addFields({
             name: t(cfg, '🏆 Top del servidor', '🏆 Server top'),
-            value: top.map((f, i) => `${medallas[i] || `\`${i + 1}.\``} <@${f.userId}> — **${f.validas}**${f.pendientes ? ` (+${f.pendientes} ⏳)` : ''}`).join('\n'),
+            value: top.map((f, i) => `${medallas[i] || `\`${i + 1}.\``} <@${f.userId}>: **${f.validas}**${f.pendientes ? ` (+${f.pendientes} ⏳)` : ''}`).join('\n'),
         });
     }
     return embed;

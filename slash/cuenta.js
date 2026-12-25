@@ -7,7 +7,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('account')
         .setNameLocalizations({ 'es-ES': 'cuenta', 'es-419': 'cuenta' })
-        .setDescription('Open your Sokyo account on the web in one click (tickets, shop, music, card)')
+        .setDescription('Open your Sokyo account on the web (tickets, shop, music, card)')
         .setDescriptionLocalizations({ 'es-ES': 'Abre tu cuenta de Sokyo en la web con un clic (tickets, tienda, música, tarjeta)', 'es-419': 'Abre tu cuenta de Sokyo en la web con un clic (tickets, tienda, música, tarjeta)' })
         .addStringOption((o) => o.setName('section').setNameLocalizations({ 'es-ES': 'seccion', 'es-419': 'seccion' })
             .setDescription('Which screen to open (overview by default)')

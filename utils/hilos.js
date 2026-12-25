@@ -12,7 +12,7 @@ async function publicar(interaction, cfg, titulo, payload, idioma = 'es') {
     if (puede) {
         let hilo = null;
         try {
-            const aviso = await interaction.editReply({ content: t(idioma, `${titulo} — la partida está en el hilo de abajo 👇`, `${titulo} — the game is in the thread below 👇`), embeds: [], components: [], files: [] });
+            const aviso = await interaction.editReply({ content: t(idioma, `${titulo}: la partida está en el hilo de abajo 👇`, `${titulo}: the game is in the thread below 👇`), embeds: [], components: [], files: [] });
             hilo = await aviso.startThread({ name: titulo.replace(/[*_`]/g, '').slice(0, 90), autoArchiveDuration: 60 });
             const msg = await hilo.send(payload);
             // 3A: botón directo a la partida (en móvil el hilo «de abajo» no siempre se ve).

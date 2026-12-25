@@ -136,7 +136,7 @@ async function vista(guildId, userId, idioma) {
     e.setDescription([
         t(idioma, `${yo.emoji} **${yo.nombre}** contra ${rival.emoji} **${rival.nombre}** · acaba <t:${Math.floor(lunes / 1000)}:R>.`, `${yo.emoji} **${yo.nombre}** vs ${rival.emoji} **${rival.nombre}** · ends <t:${Math.floor(lunes / 1000)}:R>.`),
         t(idioma, `**Cómo se suman puntos:** cada XP que ganáis cuenta 1 y cada combate (\`/jugar combate\`) que ganéis a alguien de ${rival.nombre}, **+${PUNTOS_COMBATE}**. El clan que gane se lleva una 🏆 copa y oro para cada miembro.`, `**How to score:** every XP you earn counts 1 and every fight (\`/games fight\`) you win against someone from ${rival.nombre}, **+${PUNTOS_COMBATE}**. The winning clan gets a 🏆 cup and gold for each member.`),
-        png ? '' : `${fmt(yo.puntosSemana, idioma)} — ${fmt(rival.puntosSemana, idioma)}`,
+        png ? '' : `${fmt(yo.puntosSemana, idioma)} - ${fmt(rival.puntosSemana, idioma)}`,
     ].filter(Boolean).join('\n\n'));
     if (png) e.setImage('attachment://guerra.png');
     return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'guerra.png' })] : [] };

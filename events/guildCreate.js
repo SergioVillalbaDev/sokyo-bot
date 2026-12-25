@@ -65,7 +65,7 @@ module.exports = {
                 }
             }
 
-            console.log(`🎉 Bot añadido a un servidor nuevo: ${guild.name} (${guild.id})`);
+            console.log(`Bot añadido a un servidor nuevo: ${guild.name} (${guild.id})`);
         } catch (error) {
             console.error('Error en el onboarding (guildCreate):', error);
         }

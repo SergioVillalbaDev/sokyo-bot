@@ -136,7 +136,7 @@ async function anunciarGranPremio(client, cfg, jugada, premio, extra = '') {
     const canal = guild && cfg.casino?.anunciosId ? guild.channels.cache.get(cfg.casino.anunciosId) : null;
     if (!canal?.isTextBased()) return;
     const j = JUEGOS[jugada.juego] || { emoji: '🎰', es: jugada.juego, en: jugada.juego };
-    await canal.send({ content: t(cfg, `🎉💰 **¡GRAN PREMIO!** <@${jugada.userId}> ha ganado **🪙 ${fmt(premio, cfg)}** en ${j.emoji} ${j.es} (×${Math.round(premio / jugada.apuesta)}).${extra}`, `🎉💰 **BIG WIN!** <@${jugada.userId}> won **🪙 ${fmt(premio, cfg)}** at ${j.emoji} ${j.en} (×${Math.round(premio / jugada.apuesta)}).${extra}`), allowedMentions: { users: [jugada.userId] } }).catch(() => {});
+    await canal.send({ content: t(cfg, `💰 **¡GRAN PREMIO!** <@${jugada.userId}> ha ganado **🪙 ${fmt(premio, cfg)}** en ${j.emoji} ${j.es} (×${Math.round(premio / jugada.apuesta)}).${extra}`, `💰 **BIG WIN!** <@${jugada.userId}> won **🪙 ${fmt(premio, cfg)}** at ${j.emoji} ${j.en} (×${Math.round(premio / jugada.apuesta)}).${extra}`), allowedMentions: { users: [jugada.userId] } }).catch(() => {});
 }
 
 // 1.33.0: devolver lo apostado sin que cuente como partida (llegar tarde a una mesa, levantarse del póker antes de
@@ -180,7 +180,7 @@ const saldoDe = async (guildId, userId) => (await require('./economia.js').en(gu
 const oculto = (s) => `||${s}||`;
 // 2.7.9: frase clara de cómo ha ido (dentro del spoiler, para no destripar la animación) + una línea visible que
 // dice qué hacer: antes quien juega por primera vez veía solo emojis ocultos y no sabía si había ganado.
-const veredicto = (premio, apuesta, idioma) => (premio > apuesta ? t(idioma, `🎉 ¡Has ganado 🪙 ${fmt(premio - apuesta, idioma)}!`, `🎉 You won 🪙 ${fmt(premio - apuesta, idioma)}!`)
+const veredicto = (premio, apuesta, idioma) => (premio > apuesta ? t(idioma, `¡Has ganado 🪙 ${fmt(premio - apuesta, idioma)}!`, `You won 🪙 ${fmt(premio - apuesta, idioma)}!`)
     : premio > 0 && premio === apuesta ? t(idioma, '😅 Recuperas lo apostado: ni ganas ni pierdes.', '😅 You get your bet back: no win, no loss.')
         : premio > 0 ? t(idioma, `😅 Recuperas 🪙 ${fmt(premio, idioma)} de lo apostado.`, `😅 You get 🪙 ${fmt(premio, idioma)} of your bet back.`)
             : apuesta ? t(idioma, '💨 Esta vez no ha habido suerte.', '💨 No luck this time.') : t(idioma, '💨 Esta vez no ha habido premio, pero no has gastado nada.', '💨 No prize this time, but it cost you nothing.'));
@@ -238,8 +238,8 @@ async function tragaperras({ interaction, client, cfg, idioma, cantidad, gratis 
     } else {
         const simb = r.rodillos.map((id) => C.simbolo(id).emoji).join(' │ ');
         const texto = r.bote
-            ? t(idioma, `💎💎💎 **¡¡BOTE!!** <@${userId}> se lleva **🪙 ${fmt(premio, idioma)}** 🎉🎉🎉`, `💎💎💎 **JACKPOT!!** <@${userId}> takes **🪙 ${fmt(premio, idioma)}** 🎉🎉🎉`)
-            : premio > base ? t(idioma, `🎉 ¡Premio! **×${r.mult}** → **🪙 ${fmt(premio, idioma)}**`, `🎉 Winner! **×${r.mult}** → **🪙 ${fmt(premio, idioma)}**`)
+            ? t(idioma, `💎💎💎 **¡¡BOTE!!** <@${userId}> se lleva **🪙 ${fmt(premio, idioma)}**`, `💎💎💎 **JACKPOT!!** <@${userId}> takes **🪙 ${fmt(premio, idioma)}**`)
+            : premio > base ? t(idioma, `¡Premio! **×${r.mult}** → **🪙 ${fmt(premio, idioma)}**`, `Winner! **×${r.mult}** → **🪙 ${fmt(premio, idioma)}**`)
                 : premio > 0 ? t(idioma, `😅 Recuperas **🪙 ${fmt(premio, idioma)}**`, `😅 You get back **🪙 ${fmt(premio, idioma)}**`)
                     : t(idioma, '💨 Esta vez no… ¡la próxima!', '💨 Not this time… next one!');
         e.setColor(premio > base ? '#16a34a' : '#7f1d1d').setDescription(`${simb}\n\n${texto}`).setFooter({ text: pieSaldo(idioma, saldo, vuelta) });
@@ -279,7 +279,7 @@ async function ruleta({ interaction, client, cfg, idioma, cantidad, apuesta, num
         const color = { verde: '🟢', rojo: '🔴', negro: '⚫' }[C.colorNumero(sale)];
         e.setColor(premio ? '#16a34a' : '#7f1d1d').setFooter({ text: pieSaldo(idioma, saldo, vuelta) })
             .setDescription(`${t(idioma, 'Ha salido', 'It landed on')} ${color} **${sale}**\n\n${premio
-                ? t(idioma, `🎉 ¡Ganas **🪙 ${fmt(premio, idioma)}**! (×${mult})`, `🎉 You win **🪙 ${fmt(premio, idioma)}**! (×${mult})`)
+                ? t(idioma, `¡Ganas **🪙 ${fmt(premio, idioma)}**! (×${mult})`, `You win **🪙 ${fmt(premio, idioma)}**! (×${mult})`)
                 : t(idioma, `💨 Pierdes **🪙 ${fmt(cantidad, idioma)}**.`, `💨 You lose **🪙 ${fmt(cantidad, idioma)}**.`)}`);
     }
     await interaction.editReply({ embeds: [e], files: gif ? [new AttachmentBuilder(gif, { name: 'ruleta.gif' })] : [], components: [filaOtraVez('ruleta', cantidad, idioma, `${apuesta}${apuesta === 'numero' ? `-${numero}` : ''}`)], allowedMentions: { parse: [] } });
@@ -303,7 +303,7 @@ async function moneda({ interaction, client, cfg, idioma, cantidad, lado }) {
     if (gif) e.setImage('attachment://moneda.gif').setDescription(oculto(`${nom(sale)}  ${masMenos(premio, cantidad, idioma)} · 🪙 ${fmt(saldo, idioma)}`));
     else {
         e.setColor(premio ? '#16a34a' : '#7f1d1d').setFooter({ text: pieSaldo(idioma, saldo, vuelta) })
-            .setDescription(`${t(idioma, 'Ha salido', 'It’s')} **${nom(sale)}**\n\n${premio ? t(idioma, `🎉 ¡Ganas **🪙 ${fmt(premio, idioma)}**!`, `🎉 You win **🪙 ${fmt(premio, idioma)}**!`) : t(idioma, '💨 ¡Mala suerte!', '💨 Bad luck!')}`);
+            .setDescription(`${t(idioma, 'Ha salido', 'It’s')} **${nom(sale)}**\n\n${premio ? t(idioma, `¡Ganas **🪙 ${fmt(premio, idioma)}**!`, `You win **🪙 ${fmt(premio, idioma)}**!`) : t(idioma, '💨 ¡Mala suerte!', '💨 Bad luck!')}`);
     }
     await interaction.editReply({ embeds: [e], files: gif ? [new AttachmentBuilder(gif, { name: 'moneda.gif' })] : [], components: [filaOtraVez('moneda', cantidad, idioma, lado)], allowedMentions: { parse: [] } });
     anunciarDespues(gif ? 2000 : 0, client, cfg, a.jugada, premio);
@@ -419,7 +419,7 @@ async function terminarBlackjack(interaction, client, p, yaEditado = false) {
     const saldo = await saldoDe(p.jugada.guildId, p.userId);
     const textos = {
         blackjack: t(idioma, `🂡 **¡BLACKJACK!** Ganas **🪙 ${fmt(premio, idioma)}**`, `🂡 **BLACKJACK!** You win **🪙 ${fmt(premio, idioma)}**`),
-        gana: t(idioma, `🎉 ¡Ganas **🪙 ${fmt(premio, idioma)}**!`, `🎉 You win **🪙 ${fmt(premio, idioma)}**!`),
+        gana: t(idioma, `¡Ganas **🪙 ${fmt(premio, idioma)}**!`, `You win **🪙 ${fmt(premio, idioma)}**!`),
         empate: t(idioma, '🤝 Empate: recuperas tu apuesta.', '🤝 Push: you get your bet back.'),
         pasa: t(idioma, `💥 Te has pasado (${C.puntos(p.jugador).total}). Pierdes **🪙 ${fmt(apuesta, idioma)}**.`, `💥 Bust (${C.puntos(p.jugador).total}). You lose **🪙 ${fmt(apuesta, idioma)}**.`),
         pierde: t(idioma, `😞 Gana la banca. Pierdes **🪙 ${fmt(apuesta, idioma)}**.`, `😞 Dealer wins. You lose **🪙 ${fmt(apuesta, idioma)}**.`),

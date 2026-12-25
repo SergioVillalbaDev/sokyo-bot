@@ -78,6 +78,6 @@ module.exports = {
         });
         if (r.error) return interaction.editReply(`❌ ${r.error}`);
         const rebaja = r.descuentoCompa ? t(idioma, ` · −${Math.round(r.descuentoCompa * 100)} % por tu compañero`, ` · −${Math.round(r.descuentoCompa * 100)}% from your pet`) : '';
-        return interaction.editReply(t(idioma, `🃏 ¡Hecho! (🪙 ${cifra(r.coste, idioma)}${rebaja}). Te quedan 🪙 ${cifra(r.saldo, idioma)}.`, `🃏 Done! (🪙 ${cifra(r.coste, idioma)}${rebaja}). You have 🪙 ${cifra(r.saldo, idioma)} left.`));
+        return interaction.editReply(t(idioma, `🃏 Hecho (🪙 ${cifra(r.coste, idioma)}${rebaja}). Te quedan 🪙 ${cifra(r.saldo, idioma)}.`, `🃏 Done (🪙 ${cifra(r.coste, idioma)}${rebaja}). You have 🪙 ${cifra(r.saldo, idioma)} left.`));
     },
 };

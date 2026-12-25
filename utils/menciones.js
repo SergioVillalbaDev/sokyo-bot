@@ -69,12 +69,12 @@ function enlazar(texto, mapas) {
 
 // 2.7.0: los avisos de «te falta oro» o «no tienes permiso» dicen siempre qué hacer después.
 const PISTAS = [
-    { si: /No tienes 🪙|No tienes suficiente oro|no te llega el oro/i, ya: /\/(diario|daily)|Consigue oro|consigue oro/i, es: '💡 Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger).' },
-    { si: /You don’t have 🪙|You don't have 🪙|not enough gold/i, ya: /\/(daily|diario)|Get gold|get gold/i, en: '💡 Get free gold every day with /daily (and check /menu for what’s ready to collect).' },
-    { si: /No tienes permiso/i, ya: /admin|staff|moderador/i, es: '💡 Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.' },
-    { si: /You don’t have permission|You don't have permission/i, ya: /admin|staff|moderator/i, en: '💡 This is for the server team: ask an admin or moderator.' },
-    { si: /^❌ (Algo ha ido mal|Ha habido un error|Error al)/i, ya: /prueba|vuelve|\/menu/i, es: '💡 Prueba otra vez en unos segundos. Si sigue pasando, vuelve a abrir /menu.' },
-    { si: /^❌ (Something went wrong|Error )/i, ya: /try|again|\/menu/i, en: '💡 Try again in a few seconds. If it keeps happening, open /menu again.' },
+    { si: /No tienes 🪙|No tienes suficiente oro|no te llega el oro/i, ya: /\/(diario|daily)|Consigue oro|consigue oro/i, es: 'Consigue oro gratis cada día con /diario (y mira en /menu lo que tienes listo para recoger).' },
+    { si: /You don’t have 🪙|You don't have 🪙|not enough gold/i, ya: /\/(daily|diario)|Get gold|get gold/i, en: 'Get free gold every day with /daily (and check /menu for what’s ready to collect).' },
+    { si: /No tienes permiso/i, ya: /admin|staff|moderador/i, es: 'Esto lo hace el equipo del servidor: pídeselo a un admin o moderador.' },
+    { si: /You don’t have permission|You don't have permission/i, ya: /admin|staff|moderator/i, en: 'This is for the server team: ask an admin or moderator.' },
+    { si: /^❌ (Algo ha ido mal|Ha habido un error|Error al)/i, ya: /prueba|vuelve|\/menu/i, es: 'Prueba otra vez en unos segundos. Si sigue pasando, vuelve a abrir /menu.' },
+    { si: /^❌ (Something went wrong|Error )/i, ya: /try|again|\/menu/i, en: 'Try again in a few seconds. If it keeps happening, open /menu again.' },
 ];
 function pistas(texto) {
     if (typeof texto !== 'string' || texto.length > 1700) return texto;

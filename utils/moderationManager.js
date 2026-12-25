@@ -135,7 +135,7 @@ async function aplicarSancion(client, { guildId, usuarioId, tipo, motivo = '', p
     // Webhook saliente (Pro): avisa a un endpoint externo de la sanción.
     const meta = META[sancion.accion] || META.aviso;
     enviarWebhook(cfg, 'sancion', {
-        text: `${meta.emoji} ${meta.etiqueta}: ${sancion.usuarioTag} (${sancion.usuarioId})${motivo ? ` — ${motivo}` : ''}`,
+        text: `${meta.emoji} ${meta.etiqueta}: ${sancion.usuarioTag} (${sancion.usuarioId})${motivo ? `: ${motivo}` : ''}`,
         data: {
             usuarioId: sancion.usuarioId, usuarioTag: sancion.usuarioTag, accion: sancion.accion,
             motivo, duracionMin: sancion.duracionMin, moderador: sancion.moderadorTag, sancionId: String(sancion._id),
@@ -297,7 +297,7 @@ async function registrarEnCanal(client, guild, sancion) {
         const enlazables = sancion.pruebas.filter((p) => /^https?:\/\//i.test(p));
         const valor = enlazables.length
             ? enlazables.map((p, i) => `[${t(cfg, 'Prueba', 'Evidence')} ${i + 1}](${p})`).join(' · ')
-            : t(cfg, `${sancion.pruebas.length} archivo(s) adjunto(s) — mira el panel`, `${sancion.pruebas.length} attachment(s) — see in the panel`);
+            : t(cfg, `${sancion.pruebas.length} archivo(s) adjunto(s), mira el panel`, `${sancion.pruebas.length} attachment(s), see in the panel`);
         embed.addFields({ name: t(cfg, 'Pruebas', 'Evidence'), value: valor });
     }
     await canal.send({ embeds: [embed] }).catch(() => {});

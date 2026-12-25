@@ -430,7 +430,7 @@ function PanelModal({ panel, canales, emojis, subirImagen, roles, onClose, onGua
           const nombreRol = (id) => (roles.find((x) => x.id === id) || {}).nombre;
           const BOTON = { primary: 'azul', secondary: 'gris', success: 'verde', danger: 'rojo' };
           const etiqueta = (it) => it.label || nombreRol(it.roleId) || t('dashboard.paneles_v.prevRole');
-          const lineas = tipo === 'reaccion' ? items.map((it) => `${it.emoji || '•'} — ${etiqueta(it)}`).join('\n') : '';
+          const lineas = tipo === 'reaccion' ? items.map((it) => `${it.emoji || '•'} ${etiqueta(it)}`).join('\n') : '';
           return (
             <div className="mt-5">
               <p className="mb-1.5 text-xs font-semibold text-muted">{t('dashboard.paneles_v.prevTitle')}</p>

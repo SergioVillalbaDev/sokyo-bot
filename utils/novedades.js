@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.8.6': [
+        { es: '**Textos más claros:** el bot y el panel hablan más corto y directo, con menos emojis y menos frases de relleno. Los comandos y botones son los mismos.', en: '**Plainer text:** the bot and the panel now write shorter and more directly, with fewer emojis and less filler. Commands and buttons are the same.', tab: 'config-textos' },
+    ],
     '2.8.5': [
         { es: '🛡️ **Centro de mando más claro:** dice en qué se diferencia de «Miembros», te lleva al buscador si aún no has elegido a quién, y si no tienes tipos de sanción, los 4 habituales se crean de un clic.', en: '🛡️ **Clearer command centre:** it explains how it differs from “Members”, takes you to the search if you haven’t picked anyone yet, and if you have no sanction types, the 4 usual ones are created in one click.', tab: 'mod-centro' },
         { es: '📜 **Historial de sanciones con filtros:** por fecha, moderador y activas/revocadas, y botón «Exportar» a Excel. Sus ajustes se guardan solos.', en: '📜 **Sanction history with filters:** by date, moderator and active/revoked, plus an “Export” button for Excel. Its settings save on their own.', tab: 'mod-registro' },
@@ -696,12 +699,10 @@ function mensajeNovedades(version) {
     const lista = NOVEDADES[version];
     if (!lista || !lista.length) return null;
     const texto = [
-        `🚀 **Sokyo se ha actualizado (v${version})**`,
+        `**Sokyo se ha actualizado (v${version})**`,
         '',
         '**Novedades:**',
         ...lista.map((l) => `• ${textoDe(l)}`),
-        '',
-        '¡Gracias por usar Sokyo!',
     ].join('\n');
     return texto.length <= 2000 ? texto : `${texto.slice(0, 1990)}…`;
 }
@@ -715,13 +716,12 @@ function partesNovedades(version) {
     const lista = NOVEDADES[version];
     if (!lista || !lista.length) return null;
     const partes = [];
-    let actual = [`🚀 **Sokyo se ha actualizado (v${version})**`, '', '**Novedades:**'];
+    let actual = [`**Sokyo se ha actualizado (v${version})**`, '', '**Novedades:**'];
     for (const l of lista) {
         const linea = `• ${textoDe(l)}`.slice(0, 1900);
         if ([...actual, linea].join('\n').length > 1900) { partes.push(actual.join('\n')); actual = []; }
         actual.push(linea);
     }
-    actual.push('', '¡Gracias por usar Sokyo!');
     partes.push(actual.join('\n'));
     return partes;
 }

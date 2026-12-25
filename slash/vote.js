@@ -54,7 +54,7 @@ module.exports = {
                 t(idioma, '📦 **Un cofre básico gratis** con tu primer voto de cada día', '📦 **A free basic chest** with your first vote each day'),
                 t(idioma, '💜 **Un cofre épico** cada 7 días seguidos votando', '💜 **An epic chest** every 7 days in a row'),
                 t(idioma, '🎟️ XP para tu pase de temporada', '🎟️ XP for your season pass'),
-                extras.length ? t(idioma, `✨ Y en este servidor, además: ${extras.join(' y ')}.`, `✨ And on this server, also: ${extras.join(' and ')}.`) : null,
+                extras.length ? t(idioma, `Y en este servidor, además: ${extras.join(' y ')}.`, `And on this server, also: ${extras.join(' and ')}.`) : null,
                 '',
                 racha ? t(idioma, `🔥 Racha: **${racha} ${racha === 1 ? 'día' : 'días'}**${faltan ? ` · cofre épico en ${faltan} ${faltan === 1 ? 'día' : 'días'}` : ' · ¡hoy toca cofre épico!'}`, `🔥 Streak: **${racha} day${racha === 1 ? '' : 's'}**${faltan ? ` · epic chest in ${faltan} day${faltan === 1 ? '' : 's'}` : ' · epic chest today!'}`) : null,
                 proximo

@@ -278,7 +278,7 @@ async function trasVerificarse(member, cfg, { via = 'verificado', detalle = '' }
         else fallo = true;
     }
     if (o.dmActivo) {
-        const fabrica = t(cfg, '🎉 ¡Ya estás dentro de **{server}**, {user}! Pásate por los canales y preséntate.', '🎉 You’re in **{server}** now, {user}! Have a look around the channels and say hi.');
+        const fabrica = t(cfg, '¡Ya estás dentro de **{server}**, {user}! Pásate por los canales y preséntate.', 'You’re in **{server}** now, {user}! Have a look around the channels and say hi.');
         await member.send({ content: rellenar(o.mensajeDM.trim() || fabrica, { user: `<@${member.id}>`, server: guild.name }).slice(0, 2000), allowedMentions: { parse: [] } }).catch(() => {});
     }
     limpiarCaptcha(guild.id, member.id);

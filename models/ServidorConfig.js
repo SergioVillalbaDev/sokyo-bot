@@ -279,7 +279,7 @@ const ServidorConfigSchema = new mongoose.Schema({
     // Anuncios de subida
     anuncioTipo: { type: String, enum: ['canal', 'dm', 'off'], default: 'canal' },
     canalNivelesId: { type: String, default: null },         // canal de anuncios (null = donde escribió)
-    mensajeSubida: { type: String, default: '🎉 {mention} reached **level {level}**!' },
+    mensajeSubida: { type: String, default: '{mention} reached **level {level}**!' },
     // Recompensas por nivel
     recompensasNivel: { type: [{ nivel: Number, rolId: String }], default: [] },
     recompensaAcumulativa: { type: Boolean, default: true }, // true = acumula roles; false = sustituye por el más alto
@@ -376,7 +376,7 @@ const ServidorConfigSchema = new mongoose.Schema({
 
         // Variante A — reglas en texto plano + captcha
         varianteA: {
-            titulo: { type: String, default: '📋 Welcome — Read the rules' },
+            titulo: { type: String, default: '📋 Welcome: read the rules' },
             reglas: { type: String, default: '1. Be respectful to everyone.\n2. No spam or advertising.\n3. Use channels for their topic.\n\nSolve the captcha to get access.' },
             captcha: { type: Boolean, default: true },       // exigir captcha de imagen
             textoBoton: { type: String, default: '✅ Accept and enter' },
@@ -398,7 +398,7 @@ const ServidorConfigSchema = new mongoose.Schema({
     bienvenida: {
         activo: { type: Boolean, default: false },
         canalId: { type: String, default: null },
-        contenido: { type: String, default: 'Welcome {mention} to **{server}**! 🎉 We are now {members} members.' },
+        contenido: { type: String, default: 'Welcome {mention} to **{server}**! We are now {members} members.' },
         mencionar: { type: Boolean, default: true },        // pingear al usuario que entra
         embed: { type: mongoose.Schema.Types.Mixed, default: null }, // embed opcional (null = solo texto)
     },
@@ -799,7 +799,7 @@ const ServidorConfigSchema = new mongoose.Schema({
         canalId: { type: String, default: null },
         rolId: { type: String, default: null },             // rol que se lleva durante su día (opcional)
         hora: { type: Number, default: 9 },                 // hora UTC (0-23) de la felicitación
-        mensaje: { type: String, default: '🎂 Happy birthday {mention}! The whole **{server}** wishes you an amazing day 🎉' },
+        mensaje: { type: String, default: '🎂 Happy birthday {mention}! The whole **{server}** wishes you an amazing day' },
         oro: { type: Number, default: 0 },                  // regalo de oro (economía)
         xp: { type: Number, default: 0 },                   // regalo de XP (niveles)
         lastDia: { type: String, default: '' },             // (interno) 'YYYY-MM-DD' del último día felicitado

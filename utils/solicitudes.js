@@ -26,7 +26,7 @@ function mensajePanel(cfg) {
         .setDescription([
             s.descripcion || '',
             '',
-            ...forms.map((f) => `${f.emoji && require('./embeds.js').esEmojiValido(f.emoji) ? f.emoji : '📝'} **${f.nombre}**${f.descripcion ? ` — ${f.descripcion}` : ''}`),
+            ...forms.map((f) => `${f.emoji && require('./embeds.js').esEmojiValido(f.emoji) ? f.emoji : '📝'} **${f.nombre}**${f.descripcion ? `: ${f.descripcion}` : ''}`),
         ].join('\n').slice(0, 4000) || '—');
     if (!forms.length) embed.setFooter({ text: t(cfg, 'Ahora mismo no hay solicitudes abiertas', 'There are no open applications right now') });
     const filas = [];
@@ -143,7 +143,7 @@ async function resolver(client, id, { aceptar, motivo = '', revisor }) {
         const idioma = await idiomaMiembro(sol.userId, { cfg });
         const servidor = guild ? guild.name : '';
         const texto = aceptar
-            ? (form?.mensajeAceptado || t(idioma, `🎉 ¡Tu solicitud «${sol.formularioNombre}» en **${servidor}** ha sido aceptada!`, `🎉 Your “${sol.formularioNombre}” application on **${servidor}** has been accepted!`))
+            ? (form?.mensajeAceptado || t(idioma, `¡Tu solicitud «${sol.formularioNombre}» en **${servidor}** ha sido aceptada!`, `Your “${sol.formularioNombre}” application on **${servidor}** has been accepted!`))
             : t(idioma, `Tu solicitud «${sol.formularioNombre}» en **${servidor}** no ha salido esta vez.${sol.motivo ? `\n> ${sol.motivo}` : ''}`, `Your “${sol.formularioNombre}” application on **${servidor}** wasn’t accepted this time.${sol.motivo ? `\n> ${sol.motivo}` : ''}`);
         await user.send({ content: texto.slice(0, 2000) }).catch(() => {});
     }

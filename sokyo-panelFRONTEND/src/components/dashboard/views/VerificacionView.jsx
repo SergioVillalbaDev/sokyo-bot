@@ -36,7 +36,7 @@ const VERIF_DEF = {
 };
 const AB_DEF = {
   activo: false, entrega: 'panel', canalId: null, rolVerificadoId: null,
-  varianteA: { titulo: '📋 Welcome — Read the rules', reglas: '', captcha: true, textoBoton: '✅ Accept and enter' },
+  varianteA: { titulo: '📋 Welcome: read the rules', reglas: '', captcha: true, textoBoton: '✅ Accept and enter' },
   varianteB: { titulo: '👋 Welcome!', descripcion: '', color: '#5865F2', reglas: '', textoBoton: '🎉 Join' },
   // Mensaje del panel público (texto, embed y botón «Empezar»). Embed vacío = el de siempre.
   panel: { contenido: '', embed: null, textoBoton: '', estiloBoton: 'verde' },
@@ -203,7 +203,7 @@ export default function VerificacionView({ dash }) {
         {!esAB && (
           <div className="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="min-w-0">
-              <p className="mb-1.5 text-sm font-semibold text-fg">✨ {t('dashboard.verif_v.pl.titulo')}</p>
+              <p className="mb-1.5 text-sm font-semibold text-fg">{t('dashboard.verif_v.pl.titulo')}</p>
               <div className="flex flex-wrap gap-2">
                 {PLANTILLAS_VERIF.map((p) => (
                   <button key={p.id} type="button" onClick={() => { setVerifPanel('embed', { ...EMBED_VACIO, color: p.color, titulo: t(`dashboard.verif_v.pl.${p.id}.titulo`), descripcion: t(`dashboard.verif_v.pl.${p.id}.desc`) }); setVerifPanel('textoBoton', t(`dashboard.verif_v.pl.${p.id}.boton`)); }}

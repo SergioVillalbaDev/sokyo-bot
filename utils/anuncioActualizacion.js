@@ -15,7 +15,7 @@ const { quiereDM } = require('./preferencias.js');
 const SERVIDOR = process.env.ANUNCIO_SERVIDOR ?? 'Tokyto';
 // Con novedades apuntadas para esta versión (utils/novedades.js) se mandan esas;
 // si no, el texto de ANUNCIO_MENSAJE o el genérico.
-const MENSAJE = mensajeNovedades(version) || process.env.ANUNCIO_MENSAJE || '🚀 **Bot actualizado**\nYa están disponibles las últimas mejoras. ¡Gracias por usar Sokyo!';
+const MENSAJE = mensajeNovedades(version) || process.env.ANUNCIO_MENSAJE || '🚀 **Bot actualizado**\nYa están las últimas mejoras.';
 // 2.0.1: si las novedades no caben en un mensaje, van en varios (partesNovedades).
 const MENSAJES = require('./novedades.js').partesNovedades(version) || [MENSAJE];
 // Mandar el mismo DM a muchísima gente es lo que Discord considera spam: por encima

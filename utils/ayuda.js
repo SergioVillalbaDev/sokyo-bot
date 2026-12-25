@@ -23,8 +23,8 @@ function nombreComando(nombre, idioma) {
 // La portada (la misma en /ayuda y en la presentación fija, utils/presentacionSokyo.js).
 function textoPortada(idioma) {
     return t(idioma,
-        `🏠 **Todo empieza en /menu** (botón verde «🏠 Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te enseña solo 4 botones, uno detrás de otro.\n🎮 **/jugar** · 🐾 **/mascotas** · 🏘️ **/comunidad** — escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo.`,
-        `🏠 **Everything starts at /menu** (green «🏠 Open my menu» button below): your stuff, what’s ready and buttons for everything. First time? It shows you just 4 buttons, one after another.\n🎮 **/games** · 🐾 **/pets** · 🏘️ **/community** — type one and Discord shows everything inside.\n\nPick a zone in the menu below.`);
+        `🏠 **Todo empieza en /menu** (botón verde «🏠 Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te enseña solo 4 botones, uno detrás de otro.\n**/jugar** · **/mascotas** · **/comunidad**: escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo.`,
+        `🏠 **Everything starts at /menu** (green «🏠 Open my menu» button below): your stuff, what’s ready and buttons for everything. First time? It shows you just 4 buttons, one after another.\n**/games** · **/pets** · **/community**: type one and Discord shows everything inside.\n\nPick a zone in the menu below.`);
 }
 // Un campo por zona con lo que hay dentro.
 function camposZonas(idioma, cfg, staff = false, quien = quienLee({ staff })) {
@@ -91,8 +91,8 @@ function lineasComando(cmd, idioma) {
         if (o.type === 1) subs.push([`${base} ${nom(o)}`, desc(o)]);
         else if (o.type === 2) for (const s2 of o.options || []) if (s2.type === 1) subs.push([`${base} ${nom(o)} ${nom(s2)}`, desc(s2)]);
     }
-    if (!subs.length) return [`${nombre}${desc(j) ? ` — ${corto(desc(j))}` : ''}`];
-    return subs.map(([r, d]) => `\`${r}\`${d ? ` — ${corto(d)}` : ''}`);
+    if (!subs.length) return [`${nombre}${desc(j) ? `: ${corto(desc(j))}` : ''}`];
+    return subs.map(([r, d]) => `\`${r}\`${d ? `: ${corto(d)}` : ''}`);
 }
 
 // ¿Quién puede ver lo que está apagado en el servidor? Quien tiene «Gestionar servidor».
@@ -116,7 +116,7 @@ function paginasZona(zona, idioma, cfg, staff, quien) {
     const lineas = [];
     for (const m of modulosDeZona(zona, cfg, staff, quien)) {
         if (lineas.length) lineas.push('');
-        lineas.push(`**${m.emoji} ${t(idioma, m.es, m.en)}**${on(m) ? '' : t(idioma, ' · ⚪ apagado aquí', ' · ⚪ off here')} — ${t(idioma, m.frase.es, m.frase.en)}`);
+        lineas.push(`**${m.emoji} ${t(idioma, m.es, m.en)}**${on(m) ? '' : t(idioma, ' · ⚪ apagado aquí', ' · ⚪ off here')}: ${t(idioma, m.frase.es, m.frase.en)}`);
         const cmds = comandosVisibles(m, cfg?.guildId, quien).flatMap((c) => lineasComando(c, idioma));
         const vistos = new Set();
         for (const l of cmds) if (!vistos.has(l)) { vistos.add(l); lineas.push(`• ${l}`); }

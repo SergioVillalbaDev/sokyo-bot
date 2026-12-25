@@ -39,7 +39,7 @@ function aplicarPieMarca(embed, cfg) {
 
 // Línea de marca para textos planos (p. ej. transcripts). '' si es de pago.
 function lineaMarcaTexto(cfg) {
-    return esPro(cfg) ? '' : `\n— ${MARCA}\n`;
+    return esPro(cfg) ? '' : `\n${MARCA}\n`;
 }
 
 module.exports = { garantizarMarca, pieMarca, aplicarPieMarca, lineaMarcaTexto, MARCA };

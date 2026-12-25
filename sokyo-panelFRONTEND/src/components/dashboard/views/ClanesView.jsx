@@ -67,7 +67,7 @@ export default function ClanesView({ dash }) {
         <div className="mt-3">
           <VistaDiscord embed={{
             titulo: t('dashboard.clanes_v.prevName'), color: '#f59e0b', pie: t('dashboard.clanes_v.prevFooter'),
-            descripcion: [`🥇 🔥 **Phoenix** — ${n(5420)} ${t('dashboard.clanes_v.prevPts')} · 8 👥 · 🏆 2`, `🥈 🌊 **Tsunami** — ${n(4180)} ${t('dashboard.clanes_v.prevPts')} · 6 👥`, `🥉 ⚡ **Rayo** — ${n(2950)} ${t('dashboard.clanes_v.prevPts')} · 5 👥`].join('\n'),
+            descripcion: [`🥇 🔥 **Phoenix**: ${n(5420)} ${t('dashboard.clanes_v.prevPts')} · 8 👥 · 🏆 2`, `🥈 🌊 **Tsunami**: ${n(4180)} ${t('dashboard.clanes_v.prevPts')} · 6 👥`, `🥉 ⚡ **Rayo**: ${n(2950)} ${t('dashboard.clanes_v.prevPts')} · 5 👥`].join('\n'),
           }} />
         </div>
       </div>

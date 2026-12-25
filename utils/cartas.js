@@ -22,7 +22,7 @@ const textoApagadas = (idioma) => t(idioma, '🃏 Las cartas de anime no están 
 const textoPiedad = (sinEpica, idioma) => { const f = S.PIEDAD - (sinEpica || 0); return f <= 1 ? t(idioma, '🍀 ¡El próximo trae épica segura!', '🍀 Next one has a guaranteed epic!') : t(idioma, `🍀 Épica segura en ${f} sobres`, `🍀 Guaranteed epic in ${f} packs`); };
 // Vuelta 5: ×N dicho con palabras («el triple de a menudo») y qué es la serie de la semana.
 const vecesTxt = (x, idioma) => ({ 2: t(idioma, 'el doble', 'twice as'), 3: t(idioma, 'el triple', 'three times as') })[x] || `×${x}`;
-const textoDestacada = (idioma) => { const d = S.serieDestacada(require('./combateNucleo.js').semanaDe()); return d ? t(idioma, `🔥 Serie de la semana: **${d}**. Hasta el lunes, sus cartas salen ${vecesTxt(S.SERIE_DESTACADA_X, idioma)} de a menudo en los sobres.`, `🔥 Series of the week: **${d}**. Until Monday, its cards show up ${vecesTxt(S.SERIE_DESTACADA_X, idioma)} often in packs.`) : ''; };
+const textoDestacada = (idioma) => { const d = S.serieDestacada(require('./combateNucleo.js').semanaDe()); return d ? t(idioma, `Serie de la semana: **${d}**. Hasta el lunes, sus cartas salen ${vecesTxt(S.SERIE_DESTACADA_X, idioma)} de a menudo en los sobres.`, `Series of the week: **${d}**. Until Monday, its cards show up ${vecesTxt(S.SERIE_DESTACADA_X, idioma)} often in packs.`) : ''; };
 
 async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
     if (!activas(cfg)) return { error: textoApagadas(idioma) };
@@ -68,7 +68,7 @@ async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
         if (c.quitada) return t(idioma, `🪙 Carta de una serie desactivada aquí → **+${cifra(c.devuelto, idioma)}** de oro`, `🪙 Card from a series turned off here → **+${cifra(c.devuelto, idioma)}** gold`);
         const d = K.def(c.id);
         const estado = c.nuevo ? t(idioma, '🆕', '🆕') : c.devuelto ? t(idioma, `(★★★★★: +🪙 ${cifra(c.devuelto, idioma)})`, `(★★★★★: +🪙 ${cifra(c.devuelto, idioma)})`) : '★'.repeat(c.estrellas || 1);
-        return `${rz(c.rareza, idioma)} · **${d.es}** — ${d.serie} ${estado}`;
+        return `${rz(c.rareza, idioma)} · **${d.es}** · ${d.serie} ${estado}`;
     });
     const divina = r.cartas.find((c) => c.rareza === 'divina');
     const fila = new ActionRowBuilder().addComponents(
@@ -99,7 +99,7 @@ async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
     } else {
         const fin = e.setColor(divina ? '#fde68a' : def.color)
             .setDescription([
-                divina ? t(idioma, '🌈🌈🌈 **¡¡CARTA DIVINA!!** 🌈🌈🌈', '🌈🌈🌈 **DIVINE CARD!!** 🌈🌈🌈') : '',
+                divina ? t(idioma, '🌈 **¡CARTA DIVINA!**', '🌈 **DIVINE CARD!**') : '',
                 ...lineas,
                 r.piedad ? t(idioma, '🍀 ¡Sobre de la suerte! (épica asegurada)', '🍀 Lucky pack! (epic guaranteed)') : '',
                 ...r.series.map((n) => t(idioma, `📚 **¡Colección completa: ${n.serie}!** +🪙 ${fmt(n.oro, idioma)} y sus ${n.cartas} cartas son un 25 % más fuertes.`, `📚 **Collection complete: ${n.serie}!** +🪙 ${fmt(n.oro, idioma)} and its ${n.cartas} cards are 25% stronger.`)),
@@ -168,7 +168,7 @@ async function cartaDiaria({ interaction, cfg, idioma, sinGif = false }) {
     const gif = sinGif ? null : await require('./cartasArte.js').gifSobre('normal', [r.carta], { idioma, color: '#16a34a', emoji: '🎁', nombre: t(idioma, 'CARTA GRATIS', 'FREE CARD'), sub: t(idioma, 'DE HOY · 1 CARTA', 'TODAY · 1 CARD') }).catch((e) => { console.error('GIF carta gratis:', e.message); return null; });
     const c = r.carta; const d = c.id ? K.def(c.id) : null;
     const linea = c.quitada ? t(idioma, `🪙 Era de una serie desactivada aquí → **+${cifra(c.devuelto, idioma)}** de oro`, `🪙 It was from a series turned off here → **+${cifra(c.devuelto, idioma)}** gold`)
-        : `${rz(c.rareza, idioma)} · **${t(idioma, d.es, d.en || d.es)}** — ${d.serie} ${c.nuevo ? '🆕' : c.polvo ? t(idioma, `(★★★★★: +✨ ${c.polvo} de polvo)`, `(★★★★★: +✨ ${c.polvo} dust)`) : '★'.repeat(c.estrellas || 1)}${c.holo ? ' 🌈' : ''}`;
+        : `${rz(c.rareza, idioma)} · **${t(idioma, d.es, d.en || d.es)}** · ${d.serie} ${c.nuevo ? '🆕' : c.polvo ? t(idioma, `(★★★★★: +✨ ${c.polvo} de polvo)`, `(★★★★★: +✨ ${c.polvo} dust)`) : '★'.repeat(c.estrellas || 1)}${c.holo ? ' 🌈' : ''}`;
     const e = new EmbedBuilder().setColor('#16a34a').setTitle(t(idioma, '🎁 Tu carta gratis de hoy', '🎁 Your free card for today'))
         .setDescription([
             gif ? tapado(idioma, linea) : linea,
@@ -194,7 +194,7 @@ async function guiaCompleta(interaction, cfg, idioma) {
             [t(idioma, '★ Estrellas', '★ Stars'), t(idioma, 'Cada repetida sube una (hasta 5).', 'Each duplicate adds one (up to 5).'), t(idioma, 'Más estrellas, carta más fuerte.', 'More stars, stronger card.')],
             [t(idioma, '📺 Serie', '📺 Series'), t(idioma, 'Completa una serie entera:', 'Complete a whole series:'), t(idioma, 'oro y +25 % de fuerza.', 'gold and +25% power.')],
             // 4A: dos usos con nombre claro («en tu mascota» / «en combate») en vez de dos palabras nuevas (poder, técnica).
-            [t(idioma, '✨ En tu mascota', '✨ On your pet'), t(idioma, 'Úsala en tu mascota (/mascotas ver → 🃏).', 'Use it on your pet (/pets view → 🃏).'), t(idioma, `${S.CARTAS_DIA} al día · recarga en ${S.ESPERA_CARTA_H} h.`, `${S.CARTAS_DIA} a day · recharges in ${S.ESPERA_CARTA_H}h.`)],
+            [t(idioma, 'En tu mascota', 'On your pet'), t(idioma, 'Úsala en tu mascota (/mascotas ver → 🃏).', 'Use it on your pet (/pets view → 🃏).'), t(idioma, `${S.CARTAS_DIA} al día · recarga en ${S.ESPERA_CARTA_H} h.`, `${S.CARTAS_DIA} a day · recharges in ${S.ESPERA_CARTA_H}h.`)],
             [t(idioma, '⚔ En combate', '⚔ In battle'), t(idioma, 'Llévala en tu mazo de combate', 'Put it in your battle deck'), t(idioma, `(hasta ${require('./combateNucleo.js').MAZO_MAX}): una vez por combate.`, `(up to ${require('./combateNucleo.js').MAZO_MAX}): once per battle.`)],
         ],
         fuentes: { titulo: t(idioma, 'CÓMO SE CONSIGUEN', 'HOW TO GET THEM'), lista: [
@@ -271,7 +271,7 @@ async function verCarta(guildId, userId, id, idioma) {
             `${t(idioma, '✨ **En tu mascota:**', '✨ **On your pet:**')} ${P.ARQUETIPOS[d.poder.tipo].emoji} ${t(idioma, d.poder.es, d.poder.en)}`,
             P.textoEfecto(P.efectoCarta(id, c.estrellas || 1, null, (col.seriesCompletas || []).includes(d.serie) ? S.SINERGIA : 0), idioma),
             (col.seriesCompletas || []).includes(d.serie) ? t(idioma, `📚 Colección de ${d.serie} completa: +25 % de fuerza`, `📚 ${d.serie} collection complete: +25% power`) : '',
-            t(idioma, `⚔️ **En combate:** ${tec.es} — ${C.textoTecnica(tec, 'es')}`, `⚔️ **In battle:** ${tec.en} — ${C.textoTecnica(tec, 'en')}`),
+            t(idioma, `⚔️ **En combate:** ${tec.es}: ${C.textoTecnica(tec, 'es')}`, `⚔️ **In battle:** ${tec.en}: ${C.textoTecnica(tec, 'en')}`),
             (col.mazo || []).includes(id) ? t(idioma, '🎴 Está en tu mazo de combate.', '🎴 It’s in your battle deck.') : t(idioma, '🎴 Ponla en tu mazo con `/jugar combate mazo`.', '🎴 Put it in your deck with `/games fight deck`.'),
             holo ? t(idioma, '🌈 **Holográfica** (+5 % en combate)', '🌈 **Holographic** (+5% in battle)') : '',
             f ? t(idioma, `⏳ Se recarga en ${Math.ceil(f / 60)} h`, `⏳ Recharges in ${Math.ceil(f / 60)} h`) : t(idioma, '✅ Lista para usar en tu mascota (`/mascotas ver` → 🃏).', '✅ Ready to use on your pet (`/pets view` → 🃏).'),
@@ -434,9 +434,9 @@ async function elegirCarta(guildId, userId, accion, idioma, destino = '') {
     const mejores = [...cartas].sort((a, b) => K.RAREZAS[K.def(b.id).rareza].orden - K.RAREZAS[K.def(a.id).rareza].orden || (b.estrellas || 1) - (a.estrellas || 1)).slice(0, 25);
     const placeholder = {
         ver: t(idioma, '🔍 ¿Qué carta quieres ver?', '🔍 Which card do you want to see?'),
-        usar: t(idioma, '✨ ¿Qué carta quieres usar?', '✨ Which card do you want to use?'),
+        usar: t(idioma, '¿Qué carta quieres usar?', 'Which card do you want to use?'),
         regalar: t(idioma, '🎁 ¿Qué carta quieres regalar?', '🎁 Which card do you want to gift?'),
-        desencantar: t(idioma, '✨ ¿Qué carta quieres desencantar?', '✨ Which card do you want to disenchant?'),
+        desencantar: t(idioma, '¿Qué carta quieres desencantar?', 'Which card do you want to disenchant?'),
     }[accion];
     return {
         content: t(idioma, `No tienes esa carta. Elige una de las tuyas${cartas.length > 25 ? ' (salen las 25 mejores; para otra, escribe su nombre en el comando)' : ''}:`, `You don’t have that card. Pick one of yours${cartas.length > 25 ? ' (the best 25 are shown; for another one, type its name in the command)' : ''}:`),
@@ -522,7 +522,7 @@ async function manejar(interaction) {
         const nombre = interaction.member?.displayName || interaction.user.username;
         const res = await compis.accion(interaction.guildId, interaction.user.id, null, `carta:${carta}`, { idioma, dueno: nombre, bromas: !!cfg?.bromas?.activo });
         if (res.fallo === 'sin') { await interaction.editReply({ content: compis.textoFallo('sinMascota', idioma), components: [] }); return true; }
-        await interaction.editReply({ content: t(idioma, '✨ Hecho: mira el resultado abajo.', '✨ Done: see the result below.'), components: [] });
+        await interaction.editReply({ content: t(idioma, 'Hecho: mira el resultado abajo.', 'Done: see the result below.'), components: [] });
         await interaction.followUp(await compis.vista({ ownerId: interaction.user.id, duenoNombre: nombre, idioma, res, cfg })).catch(() => {});
         return true;
     }

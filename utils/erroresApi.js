@@ -462,7 +462,7 @@ const PATRONES = [
 const NO_TRADUCIR = new Set([
     '❌', '…', 'ya', 'ya_canjeado', 'sin-playlists', 'sin-codigo', 'remoto', 'lanzador', 'fecha', 'cola-llena', 'apagado',
     'Ticket not found', 'Ticket is not closed', 'Ticket already closed', 'Server not found',
-    'A job search is already running for you — wait for it to finish.',
+    'A job search is already running for you. Wait for it to finish.',
 ]);
 
 function traducirError(texto) {

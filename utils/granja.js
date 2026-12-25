@@ -134,7 +134,7 @@ async function vistaGranja(guildId, userId, idioma, mensajes = [], ahora = Date.
         ].filter(Boolean).join('\n'))
         .addFields(
             { name: t(idioma, `👷 Trabajando (${a.equipo.length}/${huecos} huecos)`, `👷 Working (${a.equipo.length}/${huecos} slots)`), value: lineas.join('\n').slice(0, 1024) || '—' },
-            { name: t(idioma, '💡 Cómo producir más', '💡 How to make more'), value: t(idioma,
+            { name: t(idioma, 'Cómo producir más', 'How to make more'), value: t(idioma,
                 `· Trabajan las que más producen. Más rareza, ★ y nivel = más oro.\n· Bien cuidadas producen hasta ×1,2; con hambre o tristes, la mitad.\n· Las que están de expedición no producen${fuera ? ` (ahora ${fuera})` : ''}.\n· El álbum abre más huecos.`,
                 `· The best producers work. Higher rarity, ★ and level = more gold.\n· Well cared for, up to ×1.2; hungry or sad, half.\n· Pets on an expedition don’t produce${fuera ? ` (now ${fuera})` : ''}.\n· The album unlocks more slots.`) },
             { name: t(idioma, `📖 Álbum: ${n}/${G.TOTAL()}`, `📖 Album: ${n}/${G.TOTAL()}`), value: sig ? t(idioma, `Próximo hito: **${nombreHito(sig, idioma)}** → 🪙 ${fmt(sig.oro, idioma)}${sig.hueco ? ' + 1 hueco' : ''}`, `Next milestone: **${nombreHito(sig, idioma)}** → 🪙 ${fmt(sig.oro, idioma)}${sig.hueco ? ' + 1 slot' : ''}`) : t(idioma, '¡Álbum completo! 👑', 'Album complete! 👑'), inline: true },

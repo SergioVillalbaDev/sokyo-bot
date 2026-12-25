@@ -251,7 +251,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                     if (r.buff.xp >= actual) {
                         colSet.buff = r.buff;
                         mensajes.push(t(idioma, `${r.emoji} **+${Math.round(r.buff.xp * 100)} % de XP** hasta <t:${Math.floor(r.buff.hasta.getTime() / 1000)}:t>.`, `${r.emoji} **+${Math.round(r.buff.xp * 100)}% XP** until <t:${Math.floor(r.buff.hasta.getTime() / 1000)}:t>.`));
-                    } else mensajes.push(t(idioma, `✨ Ya tienes un +${Math.round(actual * 100)} % de XP más fuerte activo: se queda ese.`, `✨ You already have a stronger +${Math.round(actual * 100)}% XP active: that one stays.`));
+                    } else mensajes.push(t(idioma, `Ya tienes un +${Math.round(actual * 100)} % de XP más fuerte activo: se queda ese.`, `You already have a stronger +${Math.round(actual * 100)}% XP active: that one stays.`));
                 }
                 if (r.potencia) {
                     const act = col.potencia && new Date(col.potencia.hasta) > new Date(ahora) && col.potencia.mascota === m.id ? col.potencia.valor || 0 : 0;
@@ -273,7 +273,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                     mensajes.push(t(idioma, `⚡ Vuelve corriendo de la expedición.`, `⚡ It rushes back from the expedition.`));
                     recoger();
                 }
-                if (r.lleno) { Object.assign(m, { hambre: 100, alegria: 100, energia: 100, actualizado: new Date(ahora) }); mensajes.push(t(idioma, '✨ Barriga, alegría y energía al 100.', '✨ Tummy, joy and energy at 100.')); }
+                if (r.lleno) { Object.assign(m, { hambre: 100, alegria: 100, energia: 100, actualizado: new Date(ahora) }); mensajes.push(t(idioma, 'Barriga, alegría y energía al 100.', 'Tummy, joy and energy at 100.')); }
                 else if (r.energia || r.alegria) {
                     const e = P.estado(m, ahora);
                     Object.assign(m, e, r.energia ? { energia: 100 } : {}, r.alegria ? { alegria: 100 } : {}, { actualizado: new Date(ahora) });
@@ -463,7 +463,7 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
             col.potencia && col.potencia.mascota === m.id && new Date(col.potencia.hasta) > new Date(ahora) ? t(idioma, `💥 **Potenciada +${Math.round(col.potencia.valor * 100)} %** por una carta hasta <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`, `💥 **Boosted +${Math.round(col.potencia.valor * 100)}%** by a card until <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`) : '',
             m.botinX ? t(idioma, `🍀 Su próxima expedición trae ×${String(m.botinX).replace('.', ',')} de oro`, `🍀 Its next expedition brings ×${cifra(m.botinX, idioma)} gold`) : '',
             pistaFicha || '',
-            poder.nombre && !(res.mensajes || []).some((x) => x.includes(t(idioma, poder.nombre.es, poder.nombre.en))) ? t(idioma, `${poder.emoji} **${poder.nombre.es}** — ${P.textoEfecto(poder.efecto, 'es')}`, `${poder.emoji} **${poder.nombre.en}** — ${P.textoEfecto(poder.efecto, 'en')}`) : '',
+            poder.nombre && !(res.mensajes || []).some((x) => x.includes(t(idioma, poder.nombre.es, poder.nombre.en))) ? t(idioma, `${poder.emoji} **${poder.nombre.es}**: ${P.textoEfecto(poder.efecto, 'es')}`, `${poder.emoji} **${poder.nombre.en}**: ${P.textoEfecto(poder.efecto, 'en')}`) : '',
         ]).filter(Boolean).join('\n') || null)
         .addFields(
             { name: t(idioma, '📋 Misiones de hoy', '📋 Today’s missions'), value: misiones || '—', inline: true },
@@ -575,7 +575,7 @@ function selectorTrucos(m, ownerId, msgId, idioma) {
     const nv = P.nivel(m.afinidad || 0);
     const sabe = P.trucosDe(m);
     const lineas = Object.entries(P.TRUCOS).map(([id, x]) => {
-        if (x.nivel > nv) return t(idioma, `🔒 ${x.emoji} ${x.es} — nivel ${x.nivel}`, `🔒 ${x.emoji} ${x.en} — level ${x.nivel}`);
+        if (x.nivel > nv) return t(idioma, `🔒 ${x.emoji} ${x.es} (nivel ${x.nivel})`, `🔒 ${x.emoji} ${x.en} (level ${x.nivel})`);
         const f = P.faltaTruco(m, id, ahora);
         return f ? t(idioma, `✅ ${x.emoji} **${x.es}** · premio en ${tiempo(f * 60000, idioma)}`, `✅ ${x.emoji} **${x.en}** · reward in ${tiempo(f * 60000, idioma)}`)
             : t(idioma, `✅ ${x.emoji} **${x.es}** · 💖 +${x.alegria} · 💞 +${x.afinidad}`, `✅ ${x.emoji} **${x.en}** · 💖 +${x.alegria} · 💞 +${x.afinidad}`);
@@ -784,7 +784,7 @@ async function terminarMinijuego(interaction, token, eleccion, idioma, cfg) {
     const A = require('./compisArte.js');
     const img = pa.id === 'vasos' ? A.resultadoVasos(d, eleccion, pa.correcta) : await A.gifPelota(d, eleccion, pa.correcta).catch(() => null);
     const archivo = pa.id === 'vasos' ? 'resultado.png' : 'pelota.gif';
-    const e = new EmbedBuilder().setColor(eleccion === pa.correcta ? '#22c55e' : '#f97316').setTitle(eleccion === pa.correcta ? t(idioma, '🎉 ¡Acertaste!', '🎉 You got it!') : t(idioma, '😅 ¡Uy, por poco!', '😅 Oops, so close!'))
+    const e = new EmbedBuilder().setColor(eleccion === pa.correcta ? '#22c55e' : '#f97316').setTitle(eleccion === pa.correcta ? t(idioma, '¡Acertaste!', 'You got it!') : t(idioma, '😅 ¡Uy, por poco!', '😅 Oops, so close!'))
         .setDescription((res.mensajes || []).join('\n') || '—');
     if (img) e.setImage(`attachment://${archivo}`);
     const otra = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cmp_int:${pa.owner}:${pa.comp}`).setPlaceholder(t(idioma, '🎮 Otra partida…', '🎮 Play again…'))

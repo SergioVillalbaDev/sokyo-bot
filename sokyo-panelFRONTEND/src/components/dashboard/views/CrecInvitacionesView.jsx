@@ -105,7 +105,7 @@ export default function CrecInvitacionesView({ dash }) {
           <Campo etiqueta={`🪙 ${t('dashboard.crec_v.inv.gold')}`}>
             <Numero value={form.oroPorInvitacion} onChange={set('oroPorInvitacion')} min={0} max={300} />
           </Campo>
-          <Campo etiqueta={`✨ ${t('dashboard.crec_v.inv.xp')}`} ayuda={nivelesActivos ? null : t('dashboard.crec_v.inv.xpOff')}>
+          <Campo etiqueta={t('dashboard.crec_v.inv.xp')} ayuda={nivelesActivos ? null : t('dashboard.crec_v.inv.xpOff')}>
             <Numero value={form.xpPorInvitacion} onChange={set('xpPorInvitacion')} min={0} max={100000} disabled={!nivelesActivos} />
           </Campo>
         </div>

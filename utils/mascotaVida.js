@@ -32,7 +32,7 @@ async function comprobarLogros(client, cfg, m) {
         if (id === 'leyenda') await Mascota.updateOne({ _id: m._id }, { $addToSet: { accesorios: 'corona' } });
         if (client && cfg && cfg.mascota?.avisos !== false) {
             const { enviarAlCanal } = require('./mascota.js');
-            await enviarAlCanal(client, cfg, { content: t(cfg, `🏆 **¡Logro desbloqueado!** ${l.emoji} **${l.es}** — ${m.nombre}${id === 'leyenda' ? ' y se ha ganado la 👑 corona legendaria.' : '.'}`, `🏆 **Achievement unlocked!** ${l.emoji} **${l.en}** — ${m.nombre}${id === 'leyenda' ? ' earned the 👑 legendary crown.' : '.'}`) });
+            await enviarAlCanal(client, cfg, { content: t(cfg, `🏆 **¡Logro desbloqueado!** ${l.emoji} **${l.es}** · ${m.nombre}${id === 'leyenda' ? ' y se ha ganado la 👑 corona legendaria.' : '.'}`, `🏆 **Achievement unlocked!** ${l.emoji} **${l.en}** · ${m.nombre}${id === 'leyenda' ? ' earned the 👑 legendary crown.' : '.'}`) });
         }
     }
     return reales;

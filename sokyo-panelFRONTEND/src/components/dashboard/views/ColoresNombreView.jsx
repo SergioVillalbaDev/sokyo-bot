@@ -97,7 +97,7 @@ export default function ColoresNombreView({ dash }) {
               ))}
               {colores.length === 0 && (
                 <button type="button" onClick={() => set('colores')((datos.paleta || []).slice(0, maximo).map((p) => ({ id: nuevoId(), nombre: p.nombre, hex: p.hex })))} className="inline-flex items-center gap-2 rounded-full bg-gradient-brand px-3 py-1.5 text-sm font-bold text-on-brand">
-                  ✨ {t('dashboard.colores_v.addAll')}
+                  {t('dashboard.colores_v.addAll')}
                 </button>
               )}
             </div>

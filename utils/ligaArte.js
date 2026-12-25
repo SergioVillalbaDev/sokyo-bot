@@ -61,12 +61,12 @@ async function gifCombateLiga(c, lado, { idioma = 'es', nombres = {} } = {}) {
             const { ctx } = A.lienzo(W, H);
             const k = f / 4;
             const v0 = vida[pierde]; vida[pierde] = antes - (antes - v0) * k;
-            pinta(ctx, { off: { a: 120, b: 120 }, golpe: f % 2 ? pierde : null, destello: f === 0 ? 1 : 0, rotulo: ev || `${r.a} — ${r.b}` });
+            pinta(ctx, { off: { a: 120, b: 120 }, golpe: f % 2 ? pierde : null, destello: f === 0 ? 1 : 0, rotulo: ev || `${r.a} - ${r.b}` });
             vida[pierde] = v0;
             frames.push({ ctx, delay: f === 4 ? 420 : 60 });
         }
         // Vuelven
-        for (let f = 0; f < 4; f++) { const k = 1 - f / 3; const { ctx } = A.lienzo(W, H); pinta(ctx, { off: { a: 120 * k, b: 120 * k }, rotulo: `${r.a} — ${r.b}` }); frames.push({ ctx, delay: 50 }); }
+        for (let f = 0; f < 4; f++) { const k = 1 - f / 3; const { ctx } = A.lienzo(W, H); pinta(ctx, { off: { a: 120 * k, b: 120 * k }, rotulo: `${r.a} - ${r.b}` }); frames.push({ ctx, delay: 50 }); }
     });
     // Al final, el que pierde se pone triste.
     const perdedor = c.ganador === 'a' ? 'b' : 'a';

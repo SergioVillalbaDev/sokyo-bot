@@ -52,7 +52,7 @@ export default function CrearMensajeView({ dash }) {
           </button>
         ))}
       </div>
-      <p className="rounded-2xl border border-line bg-bg px-4 py-3 text-xs text-muted">💡 {t('dashboard.crearMsg.consejo')}</p>
+      <p className="rounded-2xl border border-line bg-bg px-4 py-3 text-xs text-muted">{t('dashboard.crearMsg.consejo')}</p>
     </div>
   );
 }

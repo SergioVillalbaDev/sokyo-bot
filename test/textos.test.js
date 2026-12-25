@@ -76,6 +76,6 @@ describe('textoDeFabrica', () => {
     });
     it('lo que rellena se reconoce después como texto de fábrica', () => {
         const cfg = { embudoAB: { varianteA: { titulo: textoDeFabrica('embudoAB.varianteA.titulo', 'es') } } };
-        assert.strictEqual(cambiosParaIdioma(cfg, 'en')['embudoAB.varianteA.titulo'], '📋 Welcome — Read the rules');
+        assert.strictEqual(cambiosParaIdioma(cfg, 'en')['embudoAB.varianteA.titulo'], '📋 Welcome: read the rules');
     });
 });

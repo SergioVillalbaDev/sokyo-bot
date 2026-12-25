@@ -31,8 +31,8 @@ module.exports = {
             const r = await referidos.canjear(interaction.guild, interaction.member, interaction.options.getString('code'));
             if (r.error) return interaction.reply({ content: `❌ ${referidos.textoError(idioma, r.error)}`, flags: 64 });
             return interaction.reply({ content: t(idioma,
-                `✅ ¡Hecho! Si Sokyo sigue aquí dentro de ${referidos.DIAS_ESPERA} días y el servidor tiene al menos ${referidos.MIEMBROS_MIN} personas (sin contar bots) con cuentas de ${referidos.DIAS_CUENTA} días o más, <@${r.referidorId}> recibirá su premio.`,
-                `✅ Done! If Sokyo is still here in ${referidos.DIAS_ESPERA} days and the server has at least ${referidos.MIEMBROS_MIN} people (bots don’t count) with accounts ${referidos.DIAS_CUENTA}+ days old, <@${r.referidorId}> will get their reward.`),
+                `✅ Hecho. Si Sokyo sigue aquí dentro de ${referidos.DIAS_ESPERA} días y el servidor tiene al menos ${referidos.MIEMBROS_MIN} personas (sin contar bots) con cuentas de ${referidos.DIAS_CUENTA} días o más, <@${r.referidorId}> recibirá su premio.`,
+                `✅ Done. If Sokyo is still here in ${referidos.DIAS_ESPERA} days and the server has at least ${referidos.MIEMBROS_MIN} people (bots don’t count) with accounts ${referidos.DIAS_CUENTA}+ days old, <@${r.referidorId}> will get their reward.`),
             allowedMentions: { parse: [] } });
         }
 

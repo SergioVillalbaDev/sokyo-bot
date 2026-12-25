@@ -24,14 +24,14 @@ const label = 'mb-1.5 block text-sm font-semibold text-fg';
 // el servidor aún no tenga la dinámica guardada.
 const m = (texto = '') => ({ texto, imagen: null });
 const DEFAULTS = {
-  qotd: { activo: false, canalId: '', hora: 12, xp: 50, mencionRolId: '', preguntas: [], mensajes: { pregunta: m(), acierto: m('⭐ {user} was the first to answer! +{xp} XP 🎉') } },
-  gota: { activo: false, canalId: '', cadaMin: 120, ventanaSeg: 60, xp: 75, emoji: '🪙', mensajes: { anuncio: m('React with {emoji} to grab **{xp} XP**!\nOnly the first one gets it. Quick! ⚡'), acierto: m('{emoji} {user} grabbed the drop and wins **{xp} XP**! 🎉'), fallo: m('Nobody grabbed it in time… 😢') } },
+  qotd: { activo: false, canalId: '', hora: 12, xp: 50, mencionRolId: '', preguntas: [], mensajes: { pregunta: m(), acierto: m('⭐ {user} was the first to answer! +{xp} XP') } },
+  gota: { activo: false, canalId: '', cadaMin: 120, ventanaSeg: 60, xp: 75, emoji: '🪙', mensajes: { anuncio: m('React with {emoji} to grab **{xp} XP**!\nOnly the first one gets it. Quick! ⚡'), acierto: m('{emoji} {user} grabbed the drop and wins **{xp} XP**!'), fallo: m('Nobody grabbed it in time… 😢') } },
   contador: { activo: false, canalId: '', repetirUsuario: false, xp: 1, borrarErrores: true, mensajes: { acierto: m(''), fallo: m('💥 The count broke! The correct number was **{number}**. Start over from **1**!') } },
   trivia: { activo: false, canalId: '', hora: 18, xp: 30, segundos: 30, mensajes: { pregunta: m(), acierto: m('✅ Correct! +{xp} XP'), fallo: m('❌ Wrong answer. Better luck next time!') } },
   reto: { activo: false, canalId: '', objetivo: 20, xp: 40, avisarCanalId: '', mensajes: { acierto: m('🎯 {user} completed the daily challenge! +{xp} XP · Streak 🔥 **{streak}** day(s).') } },
   tesoro: { activo: false, canalId: '', palabra: '', xp: 60, unaVez: true, encontrada: false, mensajes: { acierto: m('🏆 {user} found the secret word!') } },
   miembroSemana: { activo: false, canalId: '', rolId: '', dia: 1, hora: 12, xp: 200, mensajes: { anuncio: m('Congrats {user}! You were the most active member of the week with **{messages}** messages.') } },
-  logros: { activo: false, canalId: '', hitosMiembros: [100, 250, 500, 1000, 5000], hitosNivel: [10, 25, 50, 100], mensajes: { miembros: m('We’re now **{members}** members in **{server}**! Thanks for being here 💜'), nivel: m('{user} is the first to reach **level {level}**! 🚀') } },
+  logros: { activo: false, canalId: '', hitosMiembros: [100, 250, 500, 1000, 5000], hitosNivel: [10, 25, 50, 100], mensajes: { miembros: m('We’re now **{members}** members in **{server}**! Thanks for being here 💜'), nivel: m('{user} is the first to reach **level {level}**!') } },
 };
 
 // Slots de mensaje por dinámica y placeholders disponibles en cada uno.
@@ -76,7 +76,7 @@ function Toggle({ checked, onChange, children }) {
 function CanalSelect({ value, onChange, canales, placeholder, allowAny }) {
   return (
     <select value={value || ''} onChange={(e) => onChange(e.target.value)} className={input}>
-      <option value="">{allowAny ? placeholder : `— ${placeholder} —`}</option>
+      <option value="">{placeholder}</option>
       {canales.map((c) => <option key={c.id} value={c.id}>#{c.nombre}</option>)}
       <OpcionCrear tipo="canal" />
     </select>

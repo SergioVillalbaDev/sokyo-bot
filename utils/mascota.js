@@ -136,7 +136,7 @@ function embedMascota(m, idioma, extra = {}) {
     const X = require('./mascotaExtras.js');
     const per = X.PERSONALIDADES[m.personalidad];
     const st = m.stats || {};
-    if (per) e.addFields({ name: t(idioma, '🧬 Personalidad', '🧬 Personality'), value: `${per.emoji} **${t(idioma, per.es, per.en)}** — ${t(idioma, per.desc.es, per.desc.en)}` });
+    if (per) e.addFields({ name: t(idioma, '🧬 Personalidad', '🧬 Personality'), value: `${per.emoji} **${t(idioma, per.es, per.en)}**: ${t(idioma, per.desc.es, per.desc.en)}` });
     e.addFields({ name: t(idioma, '🏋️ Entrenamiento', '🏋️ Training'), value: `${Object.entries(X.STATS).map(([k, v]) => `${v.emoji} ${st[k] || 5}`).join(' · ')} · ⚡ ${m.energia ?? 100}%`, inline: true });
     if (m.accesorio || (m.habitat && m.habitat !== 'prado')) {
         const acc = m.accesorio && X.ACCESORIOS[m.accesorio];
@@ -180,7 +180,7 @@ function mensajeVotacion(m, idioma) {
             `Algo se mueve dentro… Entre todos decidís **qué será** y **cómo se llamará**. Nacerá ${v.fin ? `<t:${Math.floor(new Date(v.fin).getTime() / 1000)}:R>` : 'pronto'}.\n\n${lineas.join('\n')}`,
             `Something is moving inside… Together you decide **what it will be** and **its name**. It hatches ${v.fin ? `<t:${Math.floor(new Date(v.fin).getTime() / 1000)}:R>` : 'soon'}.\n\n${lineas.join('\n')}`))
         .addFields({
-            name: t(idioma, '💡 Nombres propuestos', '💡 Suggested names'),
+            name: t(idioma, 'Nombres propuestos', 'Suggested names'),
             value: nombres.length ? nombres.map((x) => `**${x.nombre}** · ${x.votos.length} 🗳️`).join('\n') : t(idioma, 'Todavía ninguno: ¡propón el primero!', 'None yet: suggest the first one!'),
         })
         .setImage('attachment://mascota.png');
@@ -239,8 +239,8 @@ async function eclosionar(client, cfg, m) {
     const per = require('./mascotaExtras.js').PERSONALIDADES[hecho.personalidad];
     await enviarAlCanal(client, cfg, {
         content: t(cfg,
-            `🎉 **¡El huevo se ha abierto!** Ha nacido **${hecho.nombre}**, un ${esp.emoji} **${esp.es.toLowerCase()}** ${per.emoji} **${per.es.toLowerCase()}** (${per.desc.es.charAt(0).toLowerCase()}${per.desc.es.slice(1, -1)}). Cuidadla entre todos: \`/comunidad guardiana alimentar\`, \`/comunidad guardiana acariciar\`, \`/comunidad guardiana jugar\` y \`/comunidad guardiana entrenar\`. Cuanto más viva esté el servidor, más rápido crecerá.`,
-            `🎉 **The egg has hatched!** Meet **${hecho.nombre}**, a ${per.emoji} **${per.en.toLowerCase()}** ${esp.emoji} **${esp.en.toLowerCase()}** (${per.desc.en.charAt(0).toLowerCase()}${per.desc.en.slice(1, -1)}). Look after it together: \`/community guardian feed\`, \`/community guardian pet\`, \`/community guardian play\` and \`/community guardian train\`. The livelier the server, the faster it grows.`),
+            `**¡El huevo se ha abierto!** Ha nacido **${hecho.nombre}**, un ${esp.emoji} **${esp.es.toLowerCase()}** ${per.emoji} **${per.es.toLowerCase()}** (${per.desc.es.charAt(0).toLowerCase()}${per.desc.es.slice(1, -1)}). Cuidadla entre todos: \`/comunidad guardiana alimentar\`, \`/comunidad guardiana acariciar\`, \`/comunidad guardiana jugar\` y \`/comunidad guardiana entrenar\`. Cuanto más viva esté el servidor, más rápido crecerá.`,
+            `**The egg has hatched!** Meet **${hecho.nombre}**, a ${per.emoji} **${per.en.toLowerCase()}** ${esp.emoji} **${esp.en.toLowerCase()}** (${per.desc.en.charAt(0).toLowerCase()}${per.desc.en.slice(1, -1)}). Look after it together: \`/community guardian feed\`, \`/community guardian pet\`, \`/community guardian play\` and \`/community guardian train\`. The livelier the server, the faster it grows.`),
         embeds: [embedMascota(hecho, cfg, { imagen: !!adj })],
         files: adj ? [adj] : [],
     });
@@ -517,7 +517,7 @@ async function resolverJuego(interaction, clave, eleccion, idioma) {
     const vasos = [0, 1, 2].map((i) => (i === j.premio ? '🍬' : (i === eleccion ? '❌' : '🥤'))).join(' ');
     return interaction.update({
         content: acierto
-            ? t(idioma, `${vasos}\n🎉 ¡La has encontrado! **${m.nombre}** está encantada (+🪙 ${cifra(ORO_JUEGO, idioma)}).`, `${vasos}\n🎉 You found it! **${m.nombre}** loves it (+🪙 ${cifra(ORO_JUEGO, idioma)}).`)
+            ? t(idioma, `${vasos}\n¡La has encontrado! **${m.nombre}** está encantada (+🪙 ${cifra(ORO_JUEGO, idioma)}).`, `${vasos}\nYou found it! **${m.nombre}** loves it (+🪙 ${cifra(ORO_JUEGO, idioma)}).`)
             : t(idioma, `${vasos}\n😅 ¡Casi! **${m.nombre}** se ha reído igual. Vuelve a jugar en ${HORAS_JUEGO} h.`, `${vasos}\n😅 So close! **${m.nombre}** had fun anyway. Play again in ${HORAS_JUEGO} h.`),
         components: [],
     });
@@ -636,7 +636,7 @@ async function manejar(interaction, client) {
                     : t(idioma, 'Esta votación ya ha terminado.', 'This vote has already ended.'), flags: 64 });
             return true;
         }
-        await interaction.reply({ content: t(idioma, `💡 Has propuesto **${nombre}** (y le has dado tu voto).`, `💡 You suggested **${nombre}** (and voted for it).`), flags: 64 });
+        await interaction.reply({ content: t(idioma, `Has propuesto **${nombre}** (y le has dado tu voto).`, `You suggested **${nombre}** (and voted for it).`), flags: 64 });
         await refrescarVotacion(client, r.doc, cfg);
         return true;
     }

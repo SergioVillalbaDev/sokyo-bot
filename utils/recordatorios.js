@@ -80,7 +80,7 @@ async function mensajeRecordatorios(userId, idioma) {
             'You have none pending.\nCreate one with `/remind`: for example, **when** `2h` and **what** “take out the trash”.'));
         return { embeds: [embed], components: [] };
     }
-    embed.setDescription(lista.map((r, i) => `**${i + 1}.** ${marca(r.fechaAviso)} — ${(r.mensaje || t(idioma, '(sin texto)', '(no text)')).slice(0, 120)}${r.porMD ? ' ✉️' : ''}`).join('\n'));
+    embed.setDescription(lista.map((r, i) => `**${i + 1}.** ${marca(r.fechaAviso)}: ${(r.mensaje || t(idioma, '(sin texto)', '(no text)')).slice(0, 120)}${r.porMD ? ' ✉️' : ''}`).join('\n'));
     if (total > lista.length) embed.setFooter({ text: t(idioma, `…y ${total - lista.length} más. Se ven los ${MOSTRAR} más próximos.`, `…and ${total - lista.length} more. Showing the ${MOSTRAR} soonest.`) });
     else embed.setFooter({ text: t(idioma, 'Pulsa 🗑️ con su número para borrar uno.', 'Press 🗑️ with its number to delete one.') });
     const filas = [];

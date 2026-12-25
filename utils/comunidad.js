@@ -159,7 +159,7 @@ function construirEmbedSorteo(s, color, finalizado = false, idioma) {
     if (reqs.length) embed.addFields({ name: t(idioma, '📋 Requisitos', '📋 Requirements'), value: reqs.join(' · '), inline: false });
     if (s.multiplicadores?.length) {
         embed.addFields({
-            name: t(idioma, '✨ Multiplicadores', '✨ Multipliers'),
+            name: t(idioma, 'Multiplicadores', 'Multipliers'),
             value: s.multiplicadores.map((m) => `<@&${m.rolId}> ×${m.multiplicador}`).join(' · '),
             inline: false,
         });
@@ -180,7 +180,7 @@ function construirEmbedSorteo(s, color, finalizado = false, idioma) {
         const ganadores = s.ganadoresSeleccionados.length
             ? s.ganadoresSeleccionados.map((g) => `<@${g.id}>`).join(', ')
             : t(idioma, 'Nadie cumplió los requisitos 😢', 'Nobody met the requirements 😢');
-        embed.setTitle(t(idioma, `🎊 ${s.nombre} — ¡Terminado!`, `🎊 ${s.nombre} — Ended!`)).addFields({ name: t(idioma, '🏆 Ganador(es)', '🏆 Winner(s)'), value: ganadores });
+        embed.setTitle(t(idioma, `🎊 ${s.nombre} · ¡Terminado!`, `🎊 ${s.nombre} · Ended!`)).addFields({ name: t(idioma, '🏆 Ganador(es)', '🏆 Winner(s)'), value: ganadores });
     } else {
         embed.addFields({ name: t(idioma, '⏰ Termina', '⏰ Ends'), value: `<t:${Math.floor(new Date(s.fechaFin).getTime() / 1000)}:R>`, inline: false },
             // 2.7.5: cómo se participa, para quien nunca ha visto un sorteo.
@@ -390,8 +390,8 @@ async function avisarGanadores(client, s, ganadores, guild) {
         const user = await client.users.fetch(g.id).catch(() => null);
         if (!user) continue;
         await user.send(t(idioma,
-            `🎉 ¡Has ganado el sorteo **${s.nombre}**${guild ? ` en **${guild.name}**` : ''}!\n🎁 Premio: **${s.premio}**\nHabla con el equipo del servidor para recibirlo.${enlace ? `\n${enlace}` : ''}`,
-            `🎉 You won the giveaway **${s.nombre}**${guild ? ` on **${guild.name}**` : ''}!\n🎁 Prize: **${s.premio}**\nTalk to the server staff to claim it.${enlace ? `\n${enlace}` : ''}`)).catch(() => {});
+            `¡Has ganado el sorteo **${s.nombre}**${guild ? ` en **${guild.name}**` : ''}!\n🎁 Premio: **${s.premio}**\nHabla con el equipo del servidor para recibirlo.${enlace ? `\n${enlace}` : ''}`,
+            `You won the giveaway **${s.nombre}**${guild ? ` on **${guild.name}**` : ''}!\n🎁 Prize: **${s.premio}**\nTalk to the server staff to claim it.${enlace ? `\n${enlace}` : ''}`)).catch(() => {});
     }
 }
 
@@ -542,7 +542,7 @@ async function manejarMensajeSugerencia(message, cfg) {
 // Lo de fábrica del mensaje «Nueva sugerencia», en el idioma del bot en el servidor.
 function defectoPanelSugerencias(cfg) {
     return {
-        titulo: t(cfg, '💡 Sugerencias', '💡 Suggestions'),
+        titulo: t(cfg, 'Sugerencias', 'Suggestions'),
         descripcion: t(cfg, 'Pulsa el botón para enviar tu sugerencia. La comunidad puede votarla con 👍/👎.', 'Click the button to submit your suggestion. The community can vote it up/down 👍/👎.'),
         color: (cfg && cfg.colorEmbed) || COLOR,
         textoBoton: t(cfg, '💡 Nueva sugerencia', '💡 New suggestion'),

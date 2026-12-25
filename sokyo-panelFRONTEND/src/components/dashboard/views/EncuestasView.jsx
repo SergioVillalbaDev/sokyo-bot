@@ -241,7 +241,7 @@ export default function EncuestasView({ dash }) {
         {editando && <p className="mb-4 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.editar.editing', { n: pregunta })} {t('dashboard.editar.optionsLocked')}</p>}
         {!editando && (
           <div className="mb-4">
-            <p className="mb-1.5 text-sm font-semibold text-fg">✨ {t('dashboard.encuestas_v.plantillas')}</p>
+            <p className="mb-1.5 text-sm font-semibold text-fg">{t('dashboard.encuestas_v.plantillas')}</p>
             <div className="flex flex-wrap gap-2">
               {PLANTILLAS_ENCUESTA.map((p) => (
                 <button key={p.id} type="button" aria-pressed={plUsada === p.id} onClick={() => usarPlantilla(p)}

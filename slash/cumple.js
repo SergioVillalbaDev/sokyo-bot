@@ -54,8 +54,8 @@ module.exports = {
         const lista = await proximos(interaction.guild, 10);
         const mio = await cumpleDe(interaction.user.id);
         const lineas = lista.map((c) => {
-            const cuando = c.faltan === 0 ? t(idioma, '🎉 **¡hoy!**', '🎉 **today!**') : c.faltan === 1 ? t(idioma, 'mañana', 'tomorrow') : t(idioma, `en ${c.faltan} días`, `in ${c.faltan} days`);
-            return `🎂 **${c.member.displayName}** — ${textoFecha(c.dia, c.mes, idioma)} · ${cuando}`;
+            const cuando = c.faltan === 0 ? t(idioma, '**¡hoy!**', '**today!**') : c.faltan === 1 ? t(idioma, 'mañana', 'tomorrow') : t(idioma, `en ${c.faltan} días`, `in ${c.faltan} days`);
+            return `🎂 **${c.member.displayName}**: ${textoFecha(c.dia, c.mes, idioma)} · ${cuando}`;
         });
         const embed = new EmbedBuilder()
             .setColor('#f472b6')

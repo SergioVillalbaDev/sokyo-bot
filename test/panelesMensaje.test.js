@@ -72,7 +72,7 @@ describe('panel «Preséntate» (utils/comunidad.js)', () => {
 describe('panel «Nueva sugerencia» (utils/comunidad.js)', () => {
     it('de fábrica y personalizado', () => {
         const d = comunidad.contenidoPanelSugerencias({ guildId: 'G1', idioma: 'es' });
-        assert.strictEqual(d.embeds[0].data.title, '💡 Sugerencias');
+        assert.strictEqual(d.embeds[0].data.title, 'Sugerencias');
         assert.strictEqual(boton(d).label, '💡 Nueva sugerencia');
         assert.strictEqual(boton(d).custom_id, 'sug_nueva:G1');
         assert.strictEqual(boton(d).style, ButtonStyle.Primary);
@@ -85,7 +85,7 @@ describe('panel «Nueva sugerencia» (utils/comunidad.js)', () => {
     it('lo de fábrica para el editor lleva el pie del servidor, nunca «Powered by Sokyo»', () => {
         const cfg = { idioma: 'es', ...pro, footerPersonalizado: 'Mi marca' };
         const e = embedDeFabrica(comunidad.defectoPanelSugerencias(cfg), cfg);
-        assert.strictEqual(e.titulo, '💡 Sugerencias');
+        assert.strictEqual(e.titulo, 'Sugerencias');
         assert.strictEqual(e.footer, 'Mi marca');
         assert.deepStrictEqual(e.campos, []);
         // Free sin pie propio: vacío (si se guardara la marca en su embed, seguiría al pasar a Pro)…

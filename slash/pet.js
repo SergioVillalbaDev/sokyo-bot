@@ -111,7 +111,7 @@ module.exports = {
         if (sub === 'carers') {
             const lista = await mascota.rankingCuidadores(gid, 10);
             const texto = lista.length
-                ? lista.map((c, i) => `${MEDALLAS[i] || `**${i + 1}.**`} <@${c.userId}> — ${c.puntos} ${t(idioma, 'puntos', 'points')}`).join('\n')
+                ? lista.map((c, i) => `${MEDALLAS[i] || `**${i + 1}.**`} <@${c.userId}>: ${c.puntos} ${t(idioma, 'puntos', 'points')}`).join('\n')
                 : t(idioma, 'Nadie la ha cuidado todavía este mes. ¡Sé el primero!', 'Nobody has looked after it yet this month. Be the first!');
             return interaction.reply({ content: `${t(idioma, '🏅 **Cuidadores de este mes**', '🏅 **This month’s carers**')}\n${texto}\n-# ${t(idioma, 'El primero a final de mes es el «Cuidador del mes».', 'Whoever is first at the end of the month becomes “Carer of the month”.')}`, allowedMentions: { parse: [] } });
         }
@@ -126,8 +126,8 @@ module.exports = {
                 agilidad: t(idioma, 'esquiva todo lo que le lanzas', 'dodges everything you throw'),
             };
             return interaction.reply({ content: t(idioma,
-                `🏋️ <@${uid}> entrena con **${r.m.nombre}**, que ${frases[stat]}. ${v.emoji} ${v.es} **${r.nuevo}** (+${r.sube})${r.perfecto ? ' ✨ ¡Entreno perfecto!' : ''} · ⚡ ${r.m.energia}%`,
-                `🏋️ <@${uid}> trains with **${r.m.nombre}**, who ${frases[stat]}. ${v.emoji} ${v.en} **${r.nuevo}** (+${r.sube})${r.perfecto ? ' ✨ Perfect session!' : ''} · ⚡ ${r.m.energia}%`), allowedMentions: { parse: [] } });
+                `🏋️ <@${uid}> entrena con **${r.m.nombre}**, que ${frases[stat]}. ${v.emoji} ${v.es} **${r.nuevo}** (+${r.sube})${r.perfecto ? ' Entreno perfecto.' : ''} · ⚡ ${r.m.energia}%`,
+                `🏋️ <@${uid}> trains with **${r.m.nombre}**, who ${frases[stat]}. ${v.emoji} ${v.en} **${r.nuevo}** (+${r.sube})${r.perfecto ? ' Perfect session.' : ''} · ⚡ ${r.m.energia}%`), allowedMentions: { parse: [] } });
         }
         if (sub === 'shop') {
             const m = await Mascota.findOne({ guildId: gid, estado: 'viva' });

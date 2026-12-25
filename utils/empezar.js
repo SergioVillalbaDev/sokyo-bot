@@ -87,7 +87,7 @@ function textoTema(tema, idioma, cfg) {
             '7️⃣ **Casa** (`/mascotas casa`): compra muebles y decórala; cuanto más cómoda, más produce tu granja.',
             '8️⃣ **Expedición en grupo** (`/mascotas expedicion`): todo el canal manda a sus mascotas juntas; cuantos más, más oro.',
             '',
-            '💡 Si no las cuidas no les pasa nada malo, pero producen menos en la granja.',
+            'Si no las cuidas no les pasa nada malo, pero producen menos en la granja.',
         ],
         granja: [
             '🧺 **Tus mejores mascotas trabajan solas en tu granja** y producen oro aunque no estés.',
@@ -136,7 +136,7 @@ function textoTema(tema, idioma, cfg) {
             '5️⃣ `/jugar combate perfil` → tu rango (de Bronce a Maestro) y `/jugar perfil` tu tarjeta de jugador.',
             '6️⃣ ¿Estás en un clan? `/clan guerra`: cada combate que ganes a alguien del clan rival suma **+300** para la guerra de la semana.',
             '',
-            '💡 Elementos: 🔥 gana a 🌿, 🌿 a 💧, 💧 a 🔥… `/jugar combate ayuda` lo explica todo.',
+            'Elementos: 🔥 gana a 🌿, 🌿 a 💧, 💧 a 🔥… `/jugar combate ayuda` lo explica todo.',
         ],
         rutina: [
             '⏱️ **Si solo tienes 5 minutos al día:**',
@@ -176,7 +176,7 @@ function textoTema(tema, idioma, cfg) {
             '7️⃣ **House** (`/pets house`): buy furniture and decorate it; the comfier it is, the more your farm makes.',
             '8️⃣ **Group expedition** (`/pets expedition`): the whole channel sends their pets together; the more, the more gold.',
             '',
-            '💡 Nothing bad happens if you don’t care for them, but they make less on the farm.',
+            'Nothing bad happens if you don’t care for them, but they make less on the farm.',
         ],
         granja: [
             '🧺 **Your best pets work on their own on your farm** and make gold even when you’re away.',
@@ -225,7 +225,7 @@ function textoTema(tema, idioma, cfg) {
             '5️⃣ `/games fight profile` → your rank (Bronze to Master) and `/games profile` your player card.',
             '6️⃣ In a clan? `/clan war`: every fight you win against someone from the rival clan adds **+300** to this week’s war.',
             '',
-            '💡 Elements: 🔥 beats 🌿, 🌿 beats 💧, 💧 beats 🔥… `/games fight help` explains everything.',
+            'Elements: 🔥 beats 🌿, 🌿 beats 💧, 💧 beats 🔥… `/games fight help` explains everything.',
         ],
         rutina: [
             '⏱️ **If you only have 5 minutes a day:**',

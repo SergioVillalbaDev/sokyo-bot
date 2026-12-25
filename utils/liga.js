@@ -120,7 +120,7 @@ function embedClasificacion(top, idioma, { mio = null, titulo = null } = {}) {
     const fmt = (n) => Number(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
     const lineas = top.map((x) => {
         const d = DIVISIONES.find((v) => v.id === x.division) || DIVISIONES[0];
-        return `${MEDALLAS[x.posicion - 1] || `**${x.posicion}.**`} **${x.nombre}** — ${fmt(x.puntos)} pts · ${d.emoji} ${t(idioma, d.es, d.en)}`;
+        return `${MEDALLAS[x.posicion - 1] || `**${x.posicion}.**`} **${x.nombre}**: ${fmt(x.puntos)} pts · ${d.emoji} ${t(idioma, d.es, d.en)}`;
     });
     const e = new EmbedBuilder()
         .setColor('#a855f7')

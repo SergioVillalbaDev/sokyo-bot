@@ -178,7 +178,7 @@ async function diagnosticar(client, guildId, cfg, idioma) {
             add({
                 id: 'permisos', nivel: faltan.some(([k]) => ['ViewChannel', 'SendMessages'].includes(k)) ? 'error' : 'aviso',
                 titulo: t(idioma, `Al bot le faltan ${faltan.length} permisos`, `The bot is missing ${faltan.length} permissions`),
-                detalle: faltan.map(([, es, en, paraEs, paraEn]) => `• ${t(idioma, es, en)} — ${t(idioma, `para ${paraEs}`, `for ${paraEn}`)}`).join('\n'),
+                detalle: faltan.map(([, es, en, paraEs, paraEn]) => `• ${t(idioma, es, en)} (${t(idioma, `para ${paraEs}`, `for ${paraEn}`)})`).join('\n'),
                 solucion: t(idioma, 'Pulsa «Dar los permisos»: Discord te pedirá confirmarlo y el bot los tendrá al momento. (O dáselos a su rol en Ajustes del servidor → Roles.)', 'Press “Grant permissions”: Discord will ask you to confirm and the bot will have them right away. (Or give them to its role in Server settings → Roles.)'),
                 tab: null, arreglo: urlInvitar(guildId, TODOS) ? { accion: 'invitar', url: urlInvitar(guildId, TODOS) } : null,
             });

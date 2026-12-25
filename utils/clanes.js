@@ -114,7 +114,7 @@ async function sumarPuntos(guildId, userId, puntos) {
 const ranking = (guildId, limite = 10) => Clan.find({ guildId }).sort({ puntosSemana: -1, puntosTotal: -1 }).limit(limite).lean();
 
 function embedRanking(clanes, idioma, titulo) {
-    const lineas = clanes.map((c, i) => `${MEDALLAS[i] || `**${i + 1}.**`} ${c.emoji} **${c.nombre}** — ${c.puntosSemana.toLocaleString(t(idioma, 'es-ES', 'en-US'))} ${t(idioma, 'pts', 'pts')} · ${c.miembros.length} 👥${c.victorias ? ` · 🏆 ${c.victorias}` : ''}`);
+    const lineas = clanes.map((c, i) => `${MEDALLAS[i] || `**${i + 1}.**`} ${c.emoji} **${c.nombre}**: ${c.puntosSemana.toLocaleString(t(idioma, 'es-ES', 'en-US'))} ${t(idioma, 'pts', 'pts')} · ${c.miembros.length} 👥${c.victorias ? ` · 🏆 ${c.victorias}` : ''}`);
     return new EmbedBuilder()
         .setColor('#f59e0b')
         .setTitle(titulo || t(idioma, '🛡️ Clanes · esta semana', '🛡️ Clans · this week'))

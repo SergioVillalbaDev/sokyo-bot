@@ -136,7 +136,7 @@ async function vista(guildId, userId, idioma, { buscar = '' } = {}) {
     const e = new EmbedBuilder().setColor('#0ea5e9').setTitle(t(idioma, '🏪 Mercado de cartas', '🏪 Card market'))
         .setDescription(lista.length ? lista.slice(0, 15).map((o) => {
             const d = K.def(o.carta); const tec = C.tecnicaDe(o.carta);
-            return `${rz(o.carta).emoji} **${nombreCarta(o.carta, idioma)}**${o.holo ? t(idioma, ' (holográfica)', ' (holographic)') : ''} · ${d.serie} · ⚔ ${t(idioma, tec.es, tec.en)} — **🪙 ${fmt(o.precio, idioma)}** · <@${o.vendedor}>`;
+            return `${rz(o.carta).emoji} **${nombreCarta(o.carta, idioma)}**${o.holo ? t(idioma, ' (holográfica)', ' (holographic)') : ''} · ${d.serie} · ⚔ ${t(idioma, tec.es, tec.en)} · **🪙 ${fmt(o.precio, idioma)}** · <@${o.vendedor}>`;
         }).join('\n') + (ofertas.length > 15 ? t(idioma, `\n…y ${ofertas.length - 15} más (búscalas por nombre).`, `\n…and ${ofertas.length - 15} more (search by name).`) : '')
             : t(idioma, q ? 'No hay nada con ese nombre a la venta.' : 'No hay nada a la venta todavía.\n**Para vender una carta tuya:** escribe `/jugar mercado vender`, elige la carta de la lista y ponle precio. Cuando alguien la compre, el oro te llega solo.', q ? 'Nothing with that name is for sale.' : 'Nothing for sale yet.\n**To sell one of your cards:** type `/games market sell`, pick the card from the list and set a price. When someone buys it, the gold comes to you automatically.'))
         .setFooter({ text: t(idioma, `Comisión del ${Math.round(COMISION * 100)} % para quien vende · las ofertas caducan en ${CADUCA_DIAS} días`, `${Math.round(COMISION * 100)}% fee for the seller · listings expire in ${CADUCA_DIAS} days`) });

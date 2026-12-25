@@ -119,7 +119,7 @@ async function felicitarServidor(client, guild, cfg, cumpleaneros) {
     const miembros = [...(await miembrosDe(guild, cumpleaneros.map((x) => x.userId))).values()].filter((m) => !m.user.bot);
     if (!miembros.length) return 0;
 
-    const plantilla = c.mensaje || t(cfg, '🎂 ¡Feliz cumpleaños, {mention}! 🎉', '🎂 Happy birthday {mention}! 🎉');
+    const plantilla = c.mensaje || t(cfg, '🎂 ¡Feliz cumpleaños, {mention}!', '🎂 Happy birthday {mention}!');
     const regalo = [c.oro > 0 ? `🪙 ${c.oro}` : '', c.xp > 0 && cfg.nivelesActivo ? `✨ ${c.xp} XP` : ''].filter(Boolean).join(' · ');
     const lineaRegalo = regalo ? t(cfg, `\n🎁 Regalo de cumpleaños: ${regalo}`, `\n🎁 Birthday gift: ${regalo}`) : '';
     if (miembros.length <= MAX_FELICITADOS) {

@@ -177,7 +177,7 @@ async function vista(guild, cfg, member, idioma) {
         const falta = !tiene && !agotado && (yo.balance || 0) < p.precio ? p.precio - (yo.balance || 0) : 0;
         const extra = [duracion(p.horas, idioma), p.quedan != null ? t(idioma, `quedan ${p.quedan}`, `${p.quedan} left`) : null, tiene ? t(idioma, '✅ lo tienes', '✅ you have it') : null,
             falta ? t(idioma, `te faltan 🪙 ${fmt(falta, idioma)}`, `you need 🪙 ${fmt(falta, idioma)} more`) : (!tiene && !agotado ? t(idioma, '🟢 te llega', '🟢 you can afford it') : null)].filter(Boolean).join(' · ');
-        return `${p.emoji} **${p.nombre}** — 🪙 ${fmt(p.precio, idioma)}${agotado ? t(idioma, ' · **agotado**', ' · **sold out**') : ''}\n${rol ? `<@&${rol.id}>` : ''}${p.descripcion ? ` ${p.descripcion}` : ''}\n-# ${extra}`;
+        return `${p.emoji} **${p.nombre}** · 🪙 ${fmt(p.precio, idioma)}${agotado ? t(idioma, ' · **agotado**', ' · **sold out**') : ''}\n${rol ? `<@&${rol.id}>` : ''}${p.descripcion ? ` ${p.descripcion}` : ''}\n-# ${extra}`;
     }).join('\n\n').slice(0, 4000));
     const opciones = lista.filter((p) => p.quedan !== 0).slice(0, 25).map((p) => ({
         label: `${p.nombre} · ${fmt(p.precio, idioma)} ${t(idioma, 'oro', 'gold')}`.slice(0, 100),
@@ -219,7 +219,7 @@ async function manejar(interaction) {
         const r = await comprar(interaction.guild, interaction.member, id.split(':')[1], idioma);
         if (!r.ok) { await interaction.editReply(await deVuelta(`❌ ${r.error}`)); return true; }
         const cuando = r.hasta ? t(idioma, ` hasta <t:${Math.floor(r.hasta.getTime() / 1000)}:f>`, ` until <t:${Math.floor(r.hasta.getTime() / 1000)}:f>`) : t(idioma, ' para siempre', ' forever');
-        await interaction.editReply(await deVuelta(t(idioma, `✅ ¡Hecho! ${r.extendido ? 'Has alargado' : 'Ya tienes'} <@&${r.rol.id}>${cuando}. Te quedan 🪙 ${fmt(r.saldo, idioma)}.`, `✅ Done! ${r.extendido ? 'You extended' : 'You now have'} <@&${r.rol.id}>${cuando}. You have 🪙 ${fmt(r.saldo, idioma)} left.`)));
+        await interaction.editReply(await deVuelta(t(idioma, `✅ Hecho. ${r.extendido ? 'Has alargado' : 'Ya tienes'} <@&${r.rol.id}>${cuando}. Te quedan 🪙 ${fmt(r.saldo, idioma)}.`, `✅ Done. ${r.extendido ? 'You extended' : 'You now have'} <@&${r.rol.id}>${cuando}. You have 🪙 ${fmt(r.saldo, idioma)} left.`)));
         return true;
     }
     return false;

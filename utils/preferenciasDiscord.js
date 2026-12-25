@@ -22,7 +22,7 @@ async function mensajePreferencias(userId, idioma) {
             'They apply on every server with Sokyo. Changes are saved right away.'))
         .addFields(
             { name: t(idioma, '🌐 Idioma', '🌐 Language'), value: p.idioma === 'es' ? 'Español' : p.idioma === 'en' ? 'English' : t(idioma, 'Automático (el de tu Discord)', 'Automatic (your Discord’s)') },
-            { name: t(idioma, '✉️ Mensajes privados', '✉️ Direct messages'), value: TIPOS_DM.map((k) => `${p.dms[k] ? '✅' : '🚫'} **${t(idioma, TIPOS[k][1], TIPOS[k][2])}** — ${t(idioma, TIPOS[k][3], TIPOS[k][4])}`).join('\n') },
+            { name: t(idioma, '✉️ Mensajes privados', '✉️ Direct messages'), value: TIPOS_DM.map((k) => `${p.dms[k] ? '✅' : '🚫'} **${t(idioma, TIPOS[k][1], TIPOS[k][2])}**: ${t(idioma, TIPOS[k][3], TIPOS[k][4])}`).join('\n') },
         )
         .setFooter({ text: t(idioma, 'Pulsa un aviso para encenderlo o apagarlo.', 'Press a notice to turn it on or off.') });
     const menu = new StringSelectMenuBuilder()

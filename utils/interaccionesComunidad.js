@@ -93,7 +93,7 @@ async function manejarAyudaPrevia(interaction, client) {
     }
     if (accion === 'tkayuda_si') {
         await ayuda.marcarResuelta(interaction.guildId);
-        return interaction.update({ content: t(cfg, '🎉 ¡Genial! Si necesitas algo más, aquí estamos.', '🎉 Great! If you need anything else, we’re here.'), embeds: [], components: [] });
+        return interaction.update({ content: t(cfg, 'Gracias. Si necesitas algo más, escribe aquí.', 'Thanks. If you need anything else, write here.'), embeds: [], components: [] });
     }
     await interaction.update({ content: t(cfg, '⏳ Procesando tu solicitud y creando el canal...', '⏳ Processing your request and creating the channel...'), embeds: [], components: [] });
     const { abrirTicketFormulario } = require('../events/interactionCreate.js');

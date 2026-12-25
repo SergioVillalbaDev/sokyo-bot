@@ -247,7 +247,7 @@ async function jugarBingoCanal(client, b) {
             premio = 0;
         }
     }
-    const lineas = [res.linea ? lineaTxt() : null, t(idioma, `🎉 **¡BINGO!** ${quien(res.bingo.ganadores)} · 🪙 ${fmt(bote - Math.floor(bote * C.LINEA_BINGO), idioma)}`, `🎉 **BINGO!** ${quien(res.bingo.ganadores)} · 🪙 ${fmt(bote - Math.floor(bote * C.LINEA_BINGO), idioma)}`)].filter(Boolean);
+    const lineas = [res.linea ? lineaTxt() : null, t(idioma, `**¡BINGO!** ${quien(res.bingo.ganadores)} · 🪙 ${fmt(bote - Math.floor(bote * C.LINEA_BINGO), idioma)}`, `**BINGO!** ${quien(res.bingo.ganadores)} · 🪙 ${fmt(bote - Math.floor(bote * C.LINEA_BINGO), idioma)}`)].filter(Boolean);
     const salidas = bolas.slice(0, fin);
     await K.editarEnFila(b, () => ({ ...vistaBingo(b, idioma, { salidas, estado: 'fin', lineas }), allowedMentions: { users: Object.keys(porPersona) } }));
     // Los premios gordos (bote grande) se anuncian como los demás.

@@ -317,7 +317,7 @@ async function manejar(interaction, client) {
         const r = await reiniciar(interaction.guildId, dueno, { tipo: 'propio', porId: dueno, porNombre: quien });
         if (!r.ok) { await interaction.editReply({ content: textoFallo(r, idioma), embeds: [], components: [new ActionRowBuilder().addComponents(volver(dueno, idioma))] }); return true; }
         await apuntar(client, interaction.guildId, { accion: '🔄 Mascotas reiniciadas', usuario: quien, detalles: t(cfg, `<@${dueno}> ha empezado de cero con sus mascotas (${r.mascotas}). Se puede deshacer durante 7 días.`, `<@${dueno}> started over with their pets (${r.mascotas}). It can be undone for 7 days.`) });
-        const emb = new EmbedBuilder().setColor('#22c55e').setTitle(t(idioma, '🌱 ¡Listo! Empiezas de cero', '🌱 Done! You’re starting over'))
+        const emb = new EmbedBuilder().setColor('#22c55e').setTitle(t(idioma, '🌱 Empiezas de cero', '🌱 You’re starting over'))
             .setDescription([t(idioma, `Se han guardado tus ${r.mascotas} mascotas por si cambias de idea: puedes recuperarlas durante 7 días con el botón de abajo o en ⚙️ Ajustes.`, `Your ${r.mascotas} pets have been saved in case you change your mind: you can get them back for 7 days with the button below or in ⚙️ Settings.`),
                 '', t(idioma, '📦 Tu próxima mascota sale de un **cofre**: ábrelo desde 🐾 Mis mascotas.', '📦 Your next pet comes from a **chest**: open it from 🐾 My pets.')].join('\n'));
         await interaction.editReply({ content: '', embeds: [emb], components: [new ActionRowBuilder().addComponents(boton(`rmc:des:${r.copia._id}:${dueno}`, '↩️', 'Deshacer', 'Undo', idioma, ButtonStyle.Success), volver(dueno, idioma))] });

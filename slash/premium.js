@@ -41,7 +41,7 @@ function mensajePremium(idioma, cfg, admin) {
                 '🎵 Música 24/7 y filtros de sonido',
                 '📊 Estadísticas, parte diario y transcripciones de tickets',
                 '♾️ Paneles de roles, FAQs y anuncios sin límite',
-                '✨ Tarjetas de nivel animadas, temas premium y soporte prioritario',
+                'Tarjetas de nivel animadas, temas premium y soporte prioritario',
             ].join('\n'), [
                 '🏷️ No “Powered by Sokyo” on messages',
                 '🛡️ Full security (anti-raid, verification, anti-scam)',
@@ -49,7 +49,7 @@ function mensajePremium(idioma, cfg, admin) {
                 '🎵 24/7 music and sound filters',
                 '📊 Stats, daily report and ticket transcripts',
                 '♾️ Unlimited role panels, FAQs and announcements',
-                '✨ Animated level cards, premium themes and priority support',
+                'Animated level cards, premium themes and priority support',
             ].join('\n')) },
             { name: t(idioma, '🤝 Nuestra promesa: nada de pagar para ganar', '🤝 Our promise: no pay-to-win'), value: t(idioma,
                 'Pro es **del servidor**, no de cada jugador. Nadie puede comprar oro, cofres, cartas ni ventajas: en los juegos todos juegan con las mismas reglas, se pague o no.',

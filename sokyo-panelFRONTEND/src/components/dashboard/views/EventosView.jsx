@@ -223,7 +223,7 @@ export default function EventosView({ dash }) {
         {editando && <p className="mb-4 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.editar.editing', { n: titulo })} {t('dashboard.editar.channelLocked')}</p>}
         {!editando && (
           <div className="mb-4">
-            <p className="mb-1.5 text-sm font-semibold text-fg">✨ {t('dashboard.eventos_v.plantillas')}</p>
+            <p className="mb-1.5 text-sm font-semibold text-fg">{t('dashboard.eventos_v.plantillas')}</p>
             <div className="flex flex-wrap gap-2">
               {PLANTILLAS_EVENTO.map((p) => (
                 <button key={p.id} type="button" aria-pressed={plUsada === p.id} onClick={() => usarPlantilla(p)}

@@ -55,7 +55,7 @@ async function manejarMenuRol(interaction) {
         const panel = await RolePanel.findById(panelId);
         if (!panel) return interaction.reply({ content: t(cfg, '❌ Este panel ya no existe.', '❌ This panel no longer exists.'), flags: 64 });
         const { puestos, quitados } = await aplicarSeleccionMenu(interaction.member, panel, interaction.values);
-        return interaction.reply({ content: t(cfg, `✅ Roles actualizados — ${puestos} añadidos, ${quitados} quitados.`, `✅ Roles updated — ${puestos} added, ${quitados} removed.`), flags: 64 });
+        return interaction.reply({ content: t(cfg, `✅ Roles actualizados: ${puestos} añadidos, ${quitados} quitados.`, `✅ Roles updated: ${puestos} added, ${quitados} removed.`), flags: 64 });
     } catch (e) {
         console.error('Error en menú de rol:', e);
         if (!interaction.replied) interaction.reply({ content: t(cfg, '❌ Algo ha ido mal.', '❌ Something went wrong.'), flags: 64 }).catch(() => {});

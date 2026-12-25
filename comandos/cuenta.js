@@ -11,7 +11,7 @@ module.exports = {
     async execute(message, args, client, cfg) {
         const enviado = await message.author.send(mensajeAcceso(message.author, cfg)).then(() => true).catch(() => false);
         const texto = enviado
-            ? t(cfg, '📬 Te he mandado por MD un botón para entrar en tu cuenta con un clic.', '📬 I’ve sent you a DM with a button to open your account in one click.')
+            ? t(cfg, '📬 Te he mandado por MD un botón para entrar en tu cuenta con un clic.', '📬 I’ve sent you a DM with a button to open your account.')
             : t(cfg, `🔒 No puedo mandarte MD. Usa **/cuenta** (solo lo verás tú) o entra en ${urlCuenta()}`, `🔒 I can’t DM you. Use **/account** (only you will see it) or go to ${urlCuenta()}`);
         await message.reply({ content: texto, allowedMentions: { repliedUser: false } }).catch(() => {});
     },

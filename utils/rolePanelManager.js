@@ -43,7 +43,7 @@ async function construirMensaje(panel, guild) {
     if (panel.tipo === 'reaccion') {
         const lineas = panel.items.map((it) => {
             const rol = guild.roles.cache.get(it.roleId);
-            return `${it.emoji || '•'} — ${it.label || (rol ? rol.name : t(cfg, 'rol', 'role'))}`;
+            return `${it.emoji || '•'} ${it.label || (rol ? rol.name : t(cfg, 'rol', 'role'))}`;
         });
         desc += (desc ? '\n\n' : '') + lineas.join('\n');
     }

@@ -147,7 +147,7 @@ function textoRecuerdo(r, idioma) {
         nacio: [`🐣 Nació del huevo y la llamaron ${d.nombre}.`, `🐣 Hatched from the egg and was named ${d.nombre}.`],
         nivel: [`⬆️ Llegó al nivel ${d.nivel}.`, `⬆️ Reached level ${d.nivel}.`],
         fase: [`🌱 Creció: ahora es ${d.fase_es}.`, `🌱 Grew up: it’s now ${d.fase_en}.`],
-        forma: [`✨ Se hizo adulta en su forma ${d.forma_es}.`, `✨ Became an adult in its ${d.forma_en} form.`],
+        forma: [`Se hizo adulta en su forma ${d.forma_es}.`, `Became an adult in its ${d.forma_en} form.`],
         hiberna: ['💤 Se fue a hibernar: nadie la cuidaba.', '💤 Went into hibernation: nobody looked after it.'],
         despierta: [`☀️ ${d.quien || 'Alguien'} la despertó dándole de comer.`, `☀️ ${d.quien || 'Someone'} woke it up by feeding it.`],
         combate: [d.gana ? `⚔️ Ganó a ${d.rival}.` : `⚔️ Perdió contra ${d.rival}.`, d.gana ? `⚔️ Beat ${d.rival}.` : `⚔️ Lost to ${d.rival}.`],

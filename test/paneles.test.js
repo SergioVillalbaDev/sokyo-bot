@@ -1,6 +1,6 @@
 // ============================================================================
 // Tests de la 1.9.6: el panel público de la Doble bienvenida («¡Bienvenido al
-// servidor!» + «🚀 Empezar») y el de verificación se personalizan enteros: texto,
+// servidor!» + «Empezar») y el de verificación se personalizan enteros: texto,
 // embed con imágenes/GIF, «#canal» como enlace y el botón (texto y color).
 // Solo la parte que arma el mensaje, sin Discord ni base de datos.
 // ============================================================================
@@ -17,10 +17,10 @@ const guild = { id: 'G1', channels: { cache: new Map([['R1', { id: 'R1', name: '
 const boton = (payload) => payload.components[0].components[0].data;
 
 describe('panel de la Doble bienvenida (utils/embudo.js)', () => {
-    it('sin personalizar, sale el de siempre con «🚀 Empezar» en verde', () => {
+    it('sin personalizar, sale el de siempre con «Empezar» en verde', () => {
         const p = embudo.contenidoPanel('G1', { varianteB: { color: '#5865F2' } }, cfg, guild);
         assert.strictEqual(p.embeds[0].data.title, '👋 ¡Bienvenido al servidor!');
-        assert.strictEqual(boton(p).label, '🚀 Empezar');
+        assert.strictEqual(boton(p).label, 'Empezar');
         assert.strictEqual(boton(p).style, ButtonStyle.Success);
         assert.strictEqual(boton(p).custom_id, 'embudo_inicio:G1');
         assert.strictEqual(p.content, undefined);
@@ -50,7 +50,7 @@ describe('panel de la Doble bienvenida (utils/embudo.js)', () => {
         const p = embudo.contenidoPanel('G1', { panel: { contenido: '¡Hola!', embed: null, textoBoton: '   ', estiloBoton: 'rojo' }, varianteB: {} }, cfg, guild);
         assert.strictEqual(p.content, '¡Hola!');
         assert.strictEqual(p.embeds[0].data.title, '👋 ¡Bienvenido al servidor!');
-        assert.strictEqual(boton(p).label, '🚀 Empezar');
+        assert.strictEqual(boton(p).label, 'Empezar');
         assert.strictEqual(boton(p).style, ButtonStyle.Danger);
     });
 });

@@ -140,7 +140,7 @@ function textoInicio(p, idioma) {
     return [
         fila('a'), fila('b'),
         // Vuelta 5: el icono del tipo, con su nombre (🔥 Fuego), para que se entienda quién gana a quién.
-        fe !== 1 ? (() => { const [g, p2] = fe > 1 ? ['a', 'b'] : ['b', 'a']; const n = (k) => `${C.ELEMENTOS[p.c[k].el].emoji} ${t(idioma, C.ELEMENTOS[p.c[k].el].es, C.ELEMENTOS[p.c[k].el].en)}`; return t(idioma, `💡 Tipos: ${n(g)} gana a ${n(p2)} (pega más fuerte).`, `💡 Types: ${n(g)} beats ${n(p2)} (hits harder).`); })() : '',
+        fe !== 1 ? (() => { const [g, p2] = fe > 1 ? ['a', 'b'] : ['b', 'a']; const n = (k) => `${C.ELEMENTOS[p.c[k].el].emoji} ${t(idioma, C.ELEMENTOS[p.c[k].el].es, C.ELEMENTOS[p.c[k].el].en)}`; return t(idioma, `Tipos: ${n(g)} gana a ${n(p2)} (pega más fuerte).`, `Types: ${n(g)} beats ${n(p2)} (hits harder).`); })() : '',
         p.jugadores.b ? t(idioma, `<@${p.jugadores.a}> y <@${p.jugadores.b}>: elegid vuestra jugada a la vez.`, `<@${p.jugadores.a}> and <@${p.jugadores.b}>: pick your moves at the same time.`) : t(idioma, `<@${p.jugadores.a}>, elige tu jugada.`, `<@${p.jugadores.a}>, pick your move.`),
         t(idioma, `*⚔️ ataque (+1⚡) · 🛡️ defensa (menos daño, +1⚡) · ✨ especial (${C.ENERGIA_ESPECIAL}⚡) · 🃏 cada carta del mazo, una vez*`, `*⚔️ attack (+1⚡) · 🛡️ defend (less damage, +1⚡) · ✨ special (${C.ENERGIA_ESPECIAL}⚡) · 🃏 each deck card, once*`),
         ...['a', 'b'].filter((k) => p.c[k].mazoAuto && p.jugadores[k]).map((k) => (p.jugadores.b ? `<@${p.jugadores[k]}>: ` : '') + t(idioma, '🃏 He elegido tu mejor mazo (tus cartas más fuertes). Puedes cambiarlo en **🃏 Mi mazo**.', '🃏 I picked your best deck (your strongest cards). You can change it in **🃏 My deck**.')),
@@ -194,7 +194,7 @@ async function menuCartas(interaction, pid, idioma) {
     const fila = new ActionRowBuilder().addComponents(l.mazo.map((c, i) => new ButtonBuilder()
         .setCustomId(`cbt_a:${pid}:carta:${i}`).setStyle(c.usada ? ButtonStyle.Secondary : ButtonStyle.Primary).setDisabled(c.usada)
         .setLabel(`${K.def(c.id).es.split(' ')[0]} · ${t(idioma, c.tecnica.es, c.tecnica.en)}`.slice(0, 80)).setEmoji(c.usada ? '✖️' : '🃏')));
-    const lineas = l.mazo.map((c) => `${c.usada ? '~~' : ''}🃏 **${K.def(c.id).es}** — ${t(idioma, c.tecnica.es, c.tecnica.en)}: ${C.textoTecnica(c.tecnica, idioma)}${c.usada ? '~~' : ''}`);
+    const lineas = l.mazo.map((c) => `${c.usada ? '~~' : ''}🃏 **${K.def(c.id).es}** · ${t(idioma, c.tecnica.es, c.tecnica.en)}: ${C.textoTecnica(c.tecnica, idioma)}${c.usada ? '~~' : ''}`);
     return interaction.reply({ content: `${lineas.join('\n')}\n*${t(idioma, 'Cada carta, una vez por combate.', 'Each card, once per battle.')}*`, components: [fila], flags: 64 });
 }
 async function rendirse(interaction, pid, idioma) {

@@ -229,7 +229,7 @@ function contenidoPanel(gid, e, cfg, guild) {
         payload = { embeds: [embed] };
         if (contenido) payload.content = String(contenido).slice(0, 2000);
     }
-    const etiqueta = String(p.textoBoton || '').trim().slice(0, 80) || t(cfg, '🚀 Empezar', '🚀 Get started');
+    const etiqueta = String(p.textoBoton || '').trim().slice(0, 80) || t(cfg, 'Empezar', 'Get started');
     payload.components = [new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`embudo_inicio:${gid}`).setLabel(etiqueta).setStyle(estiloBoton(p.estiloBoton)),
     )];
@@ -317,7 +317,7 @@ async function manejarAceptar(interaction, client) {
     if (await require('./preguntasEntrada.js').siHayPreguntas(interaction, { gid, cfg, origen: 'embudo' })) return;
     const err = await conceder(member, e, cfg);
     if (!err) await marcarVerificado(gid, member.id);
-    return interaction.reply({ content: err || t(cfg, '✅ ¡Listo! Ya tienes acceso al servidor. 🎉', '✅ Done! You now have access to the server. 🎉'), flags: 64 });
+    return interaction.reply({ content: err || t(cfg, '✅ Ya tienes acceso al servidor.', '✅ You now have access to the server.'), flags: 64 });
 }
 
 // Variante A — botón "Introducir código": abre el modal del captcha.
@@ -355,7 +355,7 @@ async function manejarModal(interaction, client) {
     if (await require('./preguntasEntrada.js').siHayPreguntas(interaction, { gid, cfg, origen: 'embudo' })) return;
     const err = await conceder(member, e, cfg);
     if (!err) await marcarVerificado(gid, member.id);
-    return interaction.reply({ content: err || t(cfg, '✅ ¡Listo! Ya tienes acceso al servidor. 🎉', '✅ Done! You now have access to the server. 🎉'), flags: 64 });
+    return interaction.reply({ content: err || t(cfg, '✅ Ya tienes acceso al servidor.', '✅ You now have access to the server.'), flags: 64 });
 }
 
 module.exports = {

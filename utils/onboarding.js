@@ -13,7 +13,7 @@ const TEXTOS_BIENVENIDA = {
     en: {
         title: '👋 Hi! I’m Sokyo',
         descPlantilla: 'Thanks for adding me to **{server}**! I do two things: I **run your server** (tickets, moderation, welcomes, roles…) and I **keep it alive** (pets, casino, cards, battles, levels…). Everything is set up from a web panel, with no commands to learn.',
-        trial: (d) => `\n> 🎁 **You have Pro free for ${d} day${d !== 1 ? 's' : ''}** — try everything, no card needed.`,
+        trial: (d) => `\n> 🎁 **You have Pro free for ${d} day${d !== 1 ? 's' : ''}**: try everything, no card needed.`,
         stepsTitle: '⚡ Ready in 1 minute',
         step1: 'Press **⚡ Set up in 1 minute**: you say what kind of server it is and I create the channels, roles and settings for you.',
         step2: 'Change anything whenever you want: in the **web panel** or with **`/configure`** right here in Discord.',

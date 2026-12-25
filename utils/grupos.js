@@ -341,7 +341,7 @@ async function avisarLleno(canal, g, cfg) {
     if (!canal?.isTextBased?.()) return;
     const sala = g.salaVozId ? t(cfg, ` Vuestra sala: <#${g.salaVozId}>`, ` Your room: <#${g.salaVozId}>`) : '';
     await canal.send({
-        content: t(cfg, `🎉 ¡Grupo de **${g.juego}** completo! ${g.miembros.map((m) => `<@${m}>`).join(' ')}${sala}`, `🎉 The **${g.juego}** group is full! ${g.miembros.map((m) => `<@${m}>`).join(' ')}${sala}`).slice(0, 2000),
+        content: t(cfg, `¡Grupo de **${g.juego}** completo! ${g.miembros.map((m) => `<@${m}>`).join(' ')}${sala}`, `The **${g.juego}** group is full! ${g.miembros.map((m) => `<@${m}>`).join(' ')}${sala}`).slice(0, 2000),
         allowedMentions: { users: g.miembros },
     }).catch(() => {});
 }

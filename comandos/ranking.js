@@ -17,7 +17,7 @@ module.exports = {
         const medallas = ['🥇', '🥈', '🥉'];
         const lineas = top.map((u, i) => {
             const pos = medallas[i] || `**${i + 1}.**`;
-            return t(cfg, `${pos} <@${u.userId}> — Nivel **${u.nivel}** · ${u.xp} XP`, `${pos} <@${u.userId}> — Level **${u.nivel}** · ${u.xp} XP`);
+            return t(cfg, `${pos} <@${u.userId}>: Nivel **${u.nivel}** · ${u.xp} XP`, `${pos} <@${u.userId}>: Level **${u.nivel}** · ${u.xp} XP`);
         });
 
         const titulo = t(cfg, `🏆 Ranking de ${message.guild.name}`, `🏆 ${message.guild.name} leaderboard`);

@@ -161,12 +161,12 @@ function embedListo(cfg, { conseguidos, fallo, guild, user }) {
     const propio = puerta.textoExito(cfg, guild, user); // el «¡Listo!» personalizado (Verificación → Al verificarse)
     return new EmbedBuilder()
         .setColor(0x2ecc71)
-        .setTitle(t(cfg, '✅ ¡Listo! Ya tienes acceso al servidor', '✅ Done! You now have access to the server'))
+        .setTitle(t(cfg, '✅ Ya tienes acceso al servidor', '✅ You now have access to the server'))
         .setDescription([
             propio || '',
             conseguidos.length ? `${t(cfg, 'Tus roles:', 'Your roles:')} ${conseguidos.map((id) => `<@&${id}>`).join(' ')}` : '',
             fallo ? t(cfg, '⚠️ Algún rol no se ha podido dar (el rol del bot tiene que estar por encima). Avisa al equipo del servidor.', '⚠️ Some role couldn’t be given (the bot’s role must be higher). Let the staff know.') : '',
-        ].filter(Boolean).join('\n\n') || t(cfg, '¡Bienvenido/a! 🎉', 'Welcome! 🎉'));
+        ].filter(Boolean).join('\n\n') || t(cfg, '¡Bienvenido/a!', 'Welcome!'));
 }
 
 // ---------------------------------------------------------------------------

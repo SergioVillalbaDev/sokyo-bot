@@ -51,7 +51,7 @@ module.exports = {
         const cfg = await ServidorConfig.findOne({ guildId: interaction.guildId });
         if (!esPro(cfg)) {
             return interaction.reply({
-                content: t(cfg, '✨ Los filtros de audio son un extra del plan **Pro**. La música normal es gratis; Pro añade filtros de sonido y el modo 24/7. Echa un vistazo a los planes en el panel.', '✨ Audio filters are a **Pro** plan extra. Regular music is free; Pro adds sound filters and 24/7 mode. Check out the plans in the panel.'),
+                content: t(cfg, 'Los filtros de audio son un extra del plan **Pro**. La música normal es gratis; Pro añade filtros de sonido y el modo 24/7. Los planes están en el panel.', 'Audio filters are a **Pro** plan extra. Regular music is free; Pro adds sound filters and 24/7 mode. See the plans in the panel.'),
                 flags: 64,
             });
         }

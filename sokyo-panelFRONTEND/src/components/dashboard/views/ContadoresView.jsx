@@ -100,7 +100,7 @@ export default function ContadoresView({ dash }) {
       {datos.contadores.length < datos.max && !['miembros', 'enVoz', 'boosts'].every((x) => datos.contadores.some((c) => c.tipo === x)) && (
         <div className={`${tarjeta} flex flex-wrap items-center gap-3`}>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-fg">✨ {t('dashboard.contadores_v.tipicosTitle')}</p>
+            <p className="text-sm font-bold text-fg">{t('dashboard.contadores_v.tipicosTitle')}</p>
             <p className="text-xs text-muted">{t('dashboard.contadores_v.tipicosSub')}</p>
           </div>
           <button type="button" onClick={crearTipicos} disabled={ocupado === 'tipicos'}

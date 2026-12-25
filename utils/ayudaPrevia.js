@@ -61,7 +61,7 @@ function tomarPendiente(clave, userId) {
 function mensajeSugerencia(sug, clave, idioma) {
     const embed = new EmbedBuilder()
         .setColor('#22c55e')
-        .setTitle(t(idioma, '💡 Puede que esto te ayude', '💡 This might help'))
+        .setTitle(t(idioma, 'Puede que esto te ayude', 'This might help'))
         .setDescription(sug.texto)
         .setFooter({ text: sug.fuente === 'ia'
             ? t(idioma, 'Respuesta escrita por la IA a partir de las respuestas del servidor', 'Answer written by AI from the server’s answers')

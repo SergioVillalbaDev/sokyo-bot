@@ -11,18 +11,18 @@ const TEXTOS = [
     ['footerPersonalizado', 'Sokyo management system', 'Sistema de gestión Sokyo'],
     ['textoBoton', '📩 Open a ticket', '📩 Abrir un ticket'],
     ['mensajeBienvenida', 'A team member will review it shortly.', 'Un miembro del equipo lo revisará en breve.'],
-    ['mensajeSubida', '🎉 {mention} reached **level {level}**!', '🎉 ¡{mention} ha llegado al **nivel {level}**!'],
+    ['mensajeSubida', '{mention} reached **level {level}**!', '¡{mention} ha llegado al **nivel {level}**!'],
     ['verificacion.titulo', '🔒 Verification', '🔒 Verificación'],
     ['verificacion.descripcion', 'Click the button to verify and access the server.', 'Pulsa el botón para verificarte y acceder al servidor.'],
     ['verificacion.textoBoton', '✅ Verify me', '✅ Verificarme'],
-    ['embudoAB.varianteA.titulo', '📋 Welcome — Read the rules', '📋 Bienvenida — Lee las normas'],
+    ['embudoAB.varianteA.titulo', '📋 Welcome: read the rules', '📋 Bienvenida: lee las normas'],
     ['embudoAB.varianteA.reglas', '1. Be respectful to everyone.\n2. No spam or advertising.\n3. Use channels for their topic.\n\nSolve the captcha to get access.', '1. Respeta a todo el mundo.\n2. Nada de spam ni publicidad.\n3. Usa cada canal para su tema.\n\nResuelve el captcha para entrar.'],
     ['embudoAB.varianteA.textoBoton', '✅ Accept and enter', '✅ Aceptar y entrar'],
     ['embudoAB.varianteB.titulo', '👋 Welcome!', '👋 ¡Te damos la bienvenida!'],
     ['embudoAB.varianteB.descripcion', 'We’re glad to have you here. Click **View rules** to get to know the community, then **Join** to access all channels.', 'Nos alegra tenerte aquí. Pulsa **Ver normas** para conocer la comunidad y después **Entrar** para acceder a todos los canales.'],
     ['embudoAB.varianteB.reglas', '1. Be respectful to everyone.\n2. No spam or advertising.\n3. Use channels for their topic.', '1. Respeta a todo el mundo.\n2. Nada de spam ni publicidad.\n3. Usa cada canal para su tema.'],
     ['embudoAB.varianteB.textoBoton', '🎉 Join', '🎉 Entrar'],
-    ['bienvenida.contenido', 'Welcome {mention} to **{server}**! 🎉 We are now {members} members.', '¡Te damos la bienvenida a **{server}**, {mention}! 🎉 Ya somos {members} miembros.'],
+    ['bienvenida.contenido', 'Welcome {mention} to **{server}**! We are now {members} members.', '¡Te damos la bienvenida a **{server}**, {mention}! Ya somos {members} miembros.'],
     ['despedida.contenido', '👋 **{user}** left **{server}**. We are now {members}.', '👋 **{user}** ha salido de **{server}**. Ahora somos {members}.'],
     ['presentaciones.plantilla', 'Age: \nWhere you’re from: \nHobbies: \nWhy you’re joining: ', 'Edad: \nDe dónde eres: \nAficiones: \nPor qué te unes: '],
     ['vozTemporal.panelTitulo', '🔊 Your voice channel', '🔊 Tu canal de voz'],
@@ -33,10 +33,19 @@ const TEXTOS = [
     ['crecimiento.directos.mensaje', '🔴 **{streamer}** is live!', '🔴 ¡**{streamer}** está en directo!'],
     ['crecimiento.directos.mensajeVideo', '📺 **{streamer}** just posted on YouTube!', '📺 ¡**{streamer}** acaba de publicar en YouTube!'],
     ['crecimiento.directos.mensajePost', '📰 New post from **{streamer}**', '📰 Nueva publicación de **{streamer}**'],
-    ['cumpleanos.mensaje', '🎂 Happy birthday {mention}! The whole **{server}** wishes you an amazing day 🎉', '🎂 ¡Feliz cumpleaños, {mention}! Todo **{server}** te desea un día genial 🎉'],
+    ['cumpleanos.mensaje', '🎂 Happy birthday {mention}! The whole **{server}** wishes you an amazing day', '🎂 ¡Feliz cumpleaños, {mention}! Todo **{server}** te desea un día genial'],
     ['crecimiento.votos.mensaje', '🗳️ Thanks for voting for Sokyo, {mention}! You got **{gold} gold**{extra}. You can vote again {next}.', '🗳️ ¡Gracias por votar por Sokyo, {mention}! Te llevas **{gold} de oro**{extra}. Puedes volver a votar {next}.'],
     ['solicitudes.titulo', '📝 Applications', '📝 Solicitudes'],
     ['solicitudes.descripcion', 'Want to join the team? Pick a form below and answer a few questions.', '¿Quieres formar parte del equipo? Elige un formulario y responde a unas preguntas.'],
+];
+
+// Redacciones de fábrica anteriores (mismo orden: inglés, español). Un servidor que
+// aún tenga una no la ha personalizado: al cambiar de idioma también se traduce.
+const ANTERIORES = [
+    ['mensajeSubida', '🎉 {mention} reached **level {level}**!', '🎉 ¡{mention} ha llegado al **nivel {level}**!'],
+    ['embudoAB.varianteA.titulo', '📋 Welcome — Read the rules', '📋 Bienvenida — Lee las normas'],
+    ['bienvenida.contenido', 'Welcome {mention} to **{server}**! 🎉 We are now {members} members.', '¡Te damos la bienvenida a **{server}**, {mention}! 🎉 Ya somos {members} miembros.'],
+    ['cumpleanos.mensaje', '🎂 Happy birthday {mention}! The whole **{server}** wishes you an amazing day 🎉', '🎂 ¡Feliz cumpleaños, {mention}! Todo **{server}** te desea un día genial 🎉'],
 ];
 
 // Motivos de ticket de fábrica (se comparan por nombre; la urgencia se conserva).
@@ -55,6 +64,10 @@ function cambiosParaIdioma(cfg, idioma) {
     const cambios = {};
     for (const fila of TEXTOS) {
         if (leer(cfg, fila[0]) === fila[origen]) cambios[fila[0]] = fila[destino];
+    }
+    for (const fila of ANTERIORES) {
+        const valor = leer(cfg, fila[0]);
+        if (valor === fila[origen]) cambios[fila[0]] = textoDeFabrica(fila[0], idioma);
     }
     const motivos = Array.isArray(cfg.motivos) ? cfg.motivos : [];
     const nombresOrigen = MOTIVOS.map((m) => m[origen - 1]);

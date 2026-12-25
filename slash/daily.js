@@ -29,8 +29,8 @@ module.exports = {
             .setColor('#f5b942')
             .setTitle(t(cfg, '🪙 ¡Recompensa diaria reclamada!', '🪙 Daily reward claimed!'))
             .setDescription(t(cfg,
-                `Has recibido **${cifra(r.total, cfg)}** de oro.${r.jackpot ? `\n🎉 ¡Bonus de racha! **+${r.jackpot}** extra por llegar a ${r.racha} días.` : ''}${r.extraCompa ? `\n🐾 Tu compañero te trae **+${r.extraCompa}** más.` : ''}`,
-                `You received **${cifra(r.total, cfg)}** gold.${r.jackpot ? `\n🎉 Streak bonus! **+${r.jackpot}** extra for reaching ${r.racha} days.` : ''}${r.extraCompa ? `\n🐾 Your pet brings you **+${r.extraCompa}** more.` : ''}`))
+                `Has recibido **${cifra(r.total, cfg)}** de oro.${r.jackpot ? `\n¡Bonus de racha! **+${r.jackpot}** extra por llegar a ${r.racha} días.` : ''}${r.extraCompa ? `\n🐾 Tu compañero te trae **+${r.extraCompa}** más.` : ''}`,
+                `You received **${cifra(r.total, cfg)}** gold.${r.jackpot ? `\nStreak bonus! **+${r.jackpot}** extra for reaching ${r.racha} days.` : ''}${r.extraCompa ? `\n🐾 Your pet brings you **+${r.extraCompa}** more.` : ''}`))
             .addFields(
                 { name: t(cfg, 'Racha', 'Streak'), value: t(cfg, `🔥 **${r.racha}** día(s) seguidos`, `🔥 **${r.racha}** day(s) in a row`), inline: true },
                 { name: t(cfg, 'Saldo', 'Balance'), value: `🪙 **${cifra(r.balance, cfg)}**`, inline: true },

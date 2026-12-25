@@ -21,7 +21,7 @@ module.exports = {
             const user = await client.users.fetch(u.discordId).catch(() => null);
             const nombre = user ? user.username : t(cfg, 'Usuario desconocido', 'Unknown user');
             const pos = medallas[i] || `\`${i + 1}.\``;
-            return `${pos} **${nombre}** — 🪙 ${cifra(u.balance, cfg)}`;
+            return `${pos} **${nombre}** · 🪙 ${cifra(u.balance, cfg)}`;
         }));
 
         const embed = new EmbedBuilder()

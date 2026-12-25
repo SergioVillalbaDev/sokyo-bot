@@ -201,7 +201,7 @@ async function dinQotdRespuesta(message, q, cfg) {
     await darRecompensa(message.guild, message.member, { xp: q.xp, oro: q.oro }, cfg, message.channel);
     const p = payloadMensaje(q.mensajes?.acierto, {
         color: cfg.colorEmbed || COLOR, vars: { user: `<@${message.author.id}>`, xp: q.xp },
-        fallback: t(cfg, '⭐ ¡{user} ha sido el primero en responder! +{xp} XP 🎉', '⭐ {user} was the first to answer! +{xp} XP 🎉'), mention: message.author.id,
+        fallback: t(cfg, '⭐ ¡{user} ha sido el primero en responder! +{xp} XP', '⭐ {user} was the first to answer! +{xp} XP'), mention: message.author.id,
     });
     if (p) await message.reply(p).catch(() => {});
 }
@@ -431,7 +431,7 @@ async function tickGota(client, guild, cfg, g, ahora) {
         await darRecompensa(guild, member, { xp: g.xp, oro: g.oro }, cfg, canal);
         const p = payloadMensaje(g.mensajes?.acierto, {
             color, vars: { user: `<@${user.id}>`, xp: g.xp, emoji },
-            fallback: t(cfg, '{emoji} ¡{user} ha cogido la gota y gana **{xp} XP**! 🎉', '{emoji} {user} grabbed the drop and wins **{xp} XP**! 🎉'), mention: user.id,
+            fallback: t(cfg, '{emoji} ¡{user} ha cogido la gota y gana **{xp} XP**!', '{emoji} {user} grabbed the drop and wins **{xp} XP**!'), mention: user.id,
         });
         if (p) await canal.send(p).catch(() => {});
         const recogida = EmbedBuilder.from(dropEmbed).setColor('#2ecc71').setDescription(t(cfg, `Recogida por <@${user.id}> 🎉`, `Collected by <@${user.id}> 🎉`)).setImage(null);
@@ -503,7 +503,7 @@ async function tickTrivia(client, guild, cfg, triviaCfg, hoy, horaUTC) {
         const cerrado = EmbedBuilder.from(embed).addFields({ name: t(cfg, '✔️ Respuesta correcta', '✔️ Correct answer'), value: `**${opciones[q.correcta] ?? '—'}**` });
         if (aciertos.length) cerrado.addFields({ name: t(cfg, `Acertaron (${aciertos.length})`, `Got it right (${aciertos.length})`), value: aciertos.slice(0, 15).map((id) => `<@${id}>`).join(', ') });
         const top = await topTriviaSemana(guild.id, 5);
-        if (top.length) cerrado.addFields({ name: t(cfg, '🏆 Ranking semanal', '🏆 Weekly leaderboard'), value: top.map((u, i) => `**${i + 1}.** <@${u.userId}> — ${u.triviaPuntos} pts`).join('\n') });
+        if (top.length) cerrado.addFields({ name: t(cfg, '🏆 Ranking semanal', '🏆 Weekly leaderboard'), value: top.map((u, i) => `**${i + 1}.** <@${u.userId}>: ${u.triviaPuntos} pts`).join('\n') });
         const filaFinal = new ActionRowBuilder().addComponents(
             opciones.map((op, idx) => new ButtonBuilder().setCustomId(`trivia_done:${idx}`).setLabel(String(op).slice(0, 80)).setStyle(idx === q.correcta ? ButtonStyle.Success : ButtonStyle.Secondary).setDisabled(true)),
         );
@@ -595,7 +595,7 @@ async function tickLogrosMiembros(client, guild, cfg, l) {
         if ((count - h) <= 50 && canal?.isTextBased()) {
             const embed = new EmbedBuilder()
                 .setColor(cfg.colorEmbed || COLOR)
-                .setTitle(t(cfg, '🎉 ¡Nuevo hito!', '🎉 New milestone!'))
+                .setTitle(t(cfg, '¡Nuevo hito!', 'New milestone!'))
                 .setDescription(rellenar(l.mensajes?.miembros?.texto || t(cfg, '¡Ya somos **{members}** miembros en **{server}**! Gracias por estar aquí 💜', 'We’re now **{members}** members in **{server}**! Thanks for being here 💜'), { miembros: h, servidor: guild.name, members: h, server: guild.name }));
             const img = urlAbs(l.mensajes?.miembros?.imagen);
             if (img) embed.setImage(img);
@@ -623,7 +623,7 @@ async function comprobarLogroNivel(guild, member, nivelNuevo, cfg, canalFallback
     const embed = new EmbedBuilder()
         .setColor(cfg.colorEmbed || COLOR)
         .setTitle(t(cfg, '🏅 ¡Logro de nivel!', '🏅 Level achievement!'))
-        .setDescription(rellenar(l.mensajes?.nivel?.texto || t(cfg, '¡{user} es el primero en llegar al **nivel {level}**! 🚀', '{user} is the first to reach **level {level}**! 🚀'), { user: `<@${member.id}>`, nivel: nivelNuevo, level: nivelNuevo }));
+        .setDescription(rellenar(l.mensajes?.nivel?.texto || t(cfg, '¡{user} es el primero en llegar al **nivel {level}**!', '{user} is the first to reach **level {level}**!'), { user: `<@${member.id}>`, nivel: nivelNuevo, level: nivelNuevo }));
     const img = urlAbs(l.mensajes?.nivel?.imagen);
     if (img) embed.setImage(img);
     await canal.send({ embeds: [embed] }).catch(() => {});

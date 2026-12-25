@@ -9,7 +9,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('account-panel')
         .setNameLocalizations({ 'es-ES': 'panel-cuenta', 'es-419': 'panel-cuenta' })
-        .setDescription('Post a button so every member can open their Sokyo account in one click')
+        .setDescription('Post a button so every member can open their Sokyo account')
         .setDescriptionLocalizations({
             'es-ES': 'Publica un botón para que cada miembro abra su cuenta de Sokyo con un clic',
             'es-419': 'Publica un botón para que cada miembro abra su cuenta de Sokyo con un clic',
@@ -43,6 +43,6 @@ module.exports = {
         const { mensaje, actualizado } = publicado;
         await interaction.editReply(actualizado
             ? t(cfg, `✅ He actualizado el botón de «Mi cuenta» en <#${canal.id}>: ${mensaje.url}`, `✅ I updated the “My account” button in <#${canal.id}>: ${mensaje.url}`)
-            : t(cfg, `✅ Listo: <#${canal.id}> ya tiene el botón para que cada miembro entre a su cuenta con un clic.`, `✅ Done: <#${canal.id}> now has the button so every member can open their account in one click.`));
+            : t(cfg, `✅ Listo: <#${canal.id}> ya tiene el botón para que cada miembro entre a su cuenta con un clic.`, `✅ Done: <#${canal.id}> now has the button so every member can open their account.`));
     },
 };

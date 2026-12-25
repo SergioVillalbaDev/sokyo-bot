@@ -405,7 +405,7 @@ function BulkModal({ dash, onClose, onDone }) {
                   {resultado.fallidas.map((f) => (
                     <div key={f.usuarioId} className="rounded-lg border border-line bg-bg px-3 py-2 text-xs">
                       <span className="font-mono text-fg">{f.usuarioId}</span>
-                      <span className="text-muted"> — {f.error}</span>
+                      <span className="text-muted">: {f.error}</span>
                     </div>
                   ))}
                 </div>

@@ -222,11 +222,11 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
         await interaction.editReply({ embeds: [e], files: [new AttachmentBuilder(gif, { name: 'cofre.gif' })], components: [fila], allowedMentions: { parse: [] } });
         const extras = [
             r.devuelto ? estado : '',
-            r.brillante ? t(idioma, `✨🌈 **¡¡BRILLANTE!!** Tu ${nombre(r.id, idioma)} tiene colores rarísimos (1 de cada ${Math.round(1 / K.PROB_BRILLANTE)}).`, `✨🌈 **SHINY!!** Your ${nombre(r.id, idioma)} has ultra-rare colours (1 in ${Math.round(1 / K.PROB_BRILLANTE)}).`) : '',
+            r.brillante ? t(idioma, `✨🌈 **¡BRILLANTE!** Tu ${nombre(r.id, idioma)} tiene colores rarísimos (1 de cada ${Math.round(1 / K.PROB_BRILLANTE)}).`, `✨🌈 **SHINY!** Your ${nombre(r.id, idioma)} has ultra-rare colours (1 in ${Math.round(1 / K.PROB_BRILLANTE)}).`) : '',
             r.piedad ? t(idioma, '🍀 ¡La suerte del décimo cofre! (épica asegurada)', '🍀 Tenth-chest luck! (epic guaranteed)') : '',
             ...G.textoHitos(hitos, idioma), ...delPase,
             // 1.34.0: el siguiente paso justo cuando toca (mismas etapas que utils/progreso.js).
-            r.nuevo && (col.mascotas || []).length === 0 ? t(idioma, '🎉 **¡Tu primera mascota!** Ahora, 3 cosas:\n**1.** 🐾 **Cuídala** (botón «Cuidarla»): dale de comer y juega con ella cada día para que suba de nivel.\n**2.** 🧺 **Granja**: produce oro sola mientras no estás. Pasa a recogerlo.\n**3.** 📋 Todo lo de tus mascotas está en `/mascotas menu`.', '🎉 **Your first pet!** Now, 3 things:\n**1.** 🐾 **Care for it** (“Look after it” button): feed it and play every day so it levels up.\n**2.** 🧺 **Farm**: it makes gold on its own while you’re away. Come collect it.\n**3.** 📋 Everything about your pets is in `/pets menu`.') : '',
+            r.nuevo && (col.mascotas || []).length === 0 ? t(idioma, '**¡Tu primera mascota!** Ahora, 3 cosas:\n**1.** 🐾 **Cuídala** (botón «Cuidarla»): dale de comer y juega con ella cada día para que suba de nivel.\n**2.** 🧺 **Granja**: produce oro sola mientras no estás. Pasa a recogerlo.\n**3.** 📋 Todo lo de tus mascotas está en `/mascotas menu`.', '**Your first pet!** Now, 3 things:\n**1.** 🐾 **Care for it** (“Look after it” button): feed it and play every day so it levels up.\n**2.** 🧺 **Farm**: it makes gold on its own while you’re away. Come collect it.\n**3.** 📋 Everything about your pets is in `/pets menu`.') : '',
             r.nuevo && (col.mascotas || []).length === 2 ? t(idioma, '👉 **Ya tienes 3 mascotas:** se abre su **casa**. Decórala y tu granja producirá más: `/mascotas casa`.', '👉 **You have 3 pets now:** their **house** opens. Decorate it and your farm makes more: `/pets house`.') : '',
         ].filter(Boolean);
         if (extras.length) {
@@ -235,7 +235,7 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
         }
     } else {
         e.setColor(rz.color).setDescription([
-            r.rareza === 'divina' ? t(idioma, '🌈🌈🌈 **¡¡¡DIVINA!!!** 🌈🌈🌈', '🌈🌈🌈 **DIVINE!!!** 🌈🌈🌈') : '',
+            r.rareza === 'divina' ? t(idioma, '🌈 **¡DIVINA!**', '🌈 **DIVINE!**') : '',
             `${comp.emoji} **${nombre(r.id, idioma)}** · ${rarezaTxt(r.rareza, idioma)}${comp.serie ? `\n📺 ${comp.serie}` : ''}`,
             estado,
             r.piedad ? t(idioma, '🍀 ¡La suerte del décimo cofre! (épica asegurada)', '🍀 Tenth-chest luck! (epic guaranteed)') : '',
@@ -304,7 +304,7 @@ function embedProbabilidades(idioma, cfg = null, { completo = false } = {}) {
         const n = K.idsAnime(cfg.compis.animeFuera || []).length;
         e.addFields({ name: t(idioma, '🃏 Cartas de anime', '🃏 Anime cards'), value: t(idioma, `Los personajes de anime (${n} aquí) no salen en los cofres: son **cartas** que potencian a tu mascota. Se consiguen en sobres con \`/jugar carta abrir\`.`, `Anime characters (${n} here) don’t drop from chests: they’re **cards** that power up your pet. Get them in packs with \`/games card open\`.`) });
     }
-    e.addFields({ name: t(idioma, '✨ Ventajas por rareza', '✨ Perks by rarity'), value: Object.keys(K.RAREZAS).map((r) => `${rarezaTxt(r, idioma)}: ${textoVentajas({ xp: K.RAREZAS[r].xp, diario: K.RAREZAS[r].diario, vuelta: K.RAREZAS[r].vuelta }, idioma)}`).join('\n') });
+    e.addFields({ name: t(idioma, 'Ventajas por rareza', 'Perks by rarity'), value: Object.keys(K.RAREZAS).map((r) => `${rarezaTxt(r, idioma)}: ${textoVentajas({ xp: K.RAREZAS[r].xp, diario: K.RAREZAS[r].diario, vuelta: K.RAREZAS[r].vuelta }, idioma)}`).join('\n') });
     return e;
 }
 function botonVerTodo(idioma) {

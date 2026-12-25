@@ -44,7 +44,7 @@ async function sugerenciasCanciones(client, escrito, idioma) {
     for (const tr of (res?.tracks || []).slice(0, 8)) {
         const info = tr.info || {};
         if (!info.uri || info.uri.length > 100) continue;
-        const nombre = `${info.title || '?'}${info.author ? ` — ${info.author.replace(/ - Topic$/, '')}` : ''}`;
+        const nombre = `${info.title || '?'}${info.author ? ` · ${info.author.replace(/ - Topic$/, '')}` : ''}`;
         opciones.push({ name: recortar(`${nombre} (${formatDuration(info.duration, idioma)})`, 100), value: info.uri });
     }
     if (res) {

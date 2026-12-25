@@ -30,7 +30,7 @@ const GENERAL = {
         ['Me siento con energía para mil aventuras.', 'I feel ready for a thousand adventures.'],
         ['Si fuese una barra de vida, estaría llena.', 'If I were a health bar, I’d be full.'],
         ['Gracias por no olvidarte de mí. Significa mucho.', 'Thanks for not forgetting me. It means a lot.'],
-        ['¡Hoy brillo! ✨', 'I’m shining today! ✨'],
+        ['¡Hoy brillo!', 'I’m shining today!'],
     ],
     hambre: [
         ['Oye… ¿y si comemos algo? Mi barriga hace ruidos raros.', 'Hey… how about a snack? My tummy is making weird noises.'],
@@ -210,7 +210,7 @@ const VOCES = {
     idol: [
         ['🎤 ¡Esta canción va para ti, {d}!', '🎤 This song is for you, {d}!'], ['¡Gracias por ser mi fan número uno!', 'Thanks for being my number one fan!'],
         ['*hace un corazón con las manos*', '*makes a heart with their hands*'], ['Hoy ensayo un baile nuevo. ¿Lo ves?', 'I’m rehearsing a new dance today. Want to watch?'],
-        ['El escenario es bonito, pero contigo es mejor.', 'The stage is nice, but it’s better with you.'], ['¡La-la-la! ✨ Me sale solo.', 'La-la-la! ✨ It just comes out.'],
+        ['El escenario es bonito, pero contigo es mejor.', 'The stage is nice, but it’s better with you.'], ['¡La-la-la! Me sale solo.', 'La-la-la! It just comes out.'],
     ],
     vampiro: [
         ['Buenas noches, {d}. Aunque sea de día.', 'Good evening, {d}. Even if it’s daytime.'], ['No muerdo. Bueno, solo galletas.', 'I don’t bite. Well, only cookies.'],
@@ -281,7 +281,7 @@ const EXTRA = {
         ['He pedido a las estrellas un buen día para ti. Concedido.', 'I asked the stars for a good day for you. Granted.'], ['*el cielo se abre por un instante*', '*the sky opens for a moment*'], ['Un pequeño milagro, solo para ti.', 'A little miracle, just for you.'],
     ],
     poder: [
-        ['✨ ¡Mira lo que sé hacer!', '✨ Look what I can do!'], ['Poder desbloqueado. Agárrate.', 'Power unlocked. Hold on.'],
+        ['¡Mira lo que sé hacer!', 'Look what I can do!'], ['Poder desbloqueado. Agárrate.', 'Power unlocked. Hold on.'],
         ['Esto lo llevo entrenando mucho tiempo.', 'I’ve been training this for a long time.'], ['¡Para ti, con todo mi poder!', 'For you, with all my power!'],
     ],
 };

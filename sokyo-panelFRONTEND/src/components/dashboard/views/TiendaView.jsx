@@ -119,7 +119,7 @@ export default function TiendaView({ dash }) {
         <div className="mt-3">
           <VistaDiscord embed={{
             titulo: t('dashboard.tienda_v.prevTitle'), color: '#c9a227', pie: t('dashboard.tienda_v.prevFooter'),
-            descripcion: (productos.filter((p) => p.nombre && p.activo !== false).slice(0, 4).map((p) => `${p.emoji} **${p.nombre}** — 🪙 ${n(p.precio)}\n-# ${duracion(p.horas)}`).join('\n\n')) || `${t('dashboard.tienda_v.prevSample')}\n\n🎨 **${t('dashboard.tienda_v.sample1')}** — 🪙 ${n(500)}\n-# ${duracion(0)}\n\n👑 **${t('dashboard.tienda_v.sample2')}** — 🪙 ${n(2500)}\n-# ${duracion(168)}`,
+            descripcion: (productos.filter((p) => p.nombre && p.activo !== false).slice(0, 4).map((p) => `${p.emoji} **${p.nombre}** · 🪙 ${n(p.precio)}\n-# ${duracion(p.horas)}`).join('\n\n')) || `${t('dashboard.tienda_v.prevSample')}\n\n🎨 **${t('dashboard.tienda_v.sample1')}** · 🪙 ${n(500)}\n-# ${duracion(0)}\n\n👑 **${t('dashboard.tienda_v.sample2')}** · 🪙 ${n(2500)}\n-# ${duracion(168)}`,
           }} />
         </div>
       </div>

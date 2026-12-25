@@ -318,7 +318,7 @@ export default function SorteosView({ dash }) {
         {/* 2.7.7: plantillas de un clic (rellenan el formulario; la vista previa de abajo enseña cómo queda) */}
         {!editando && (
           <div className="mb-4">
-            <p className="mb-1.5 text-sm font-semibold text-fg">✨ {t('dashboard.sorteos_v.plantillas')}</p>
+            <p className="mb-1.5 text-sm font-semibold text-fg">{t('dashboard.sorteos_v.plantillas')}</p>
             <div className="flex flex-wrap gap-2">
               {PLANTILLAS_SORTEO.map((p) => (
                 <button key={p.id} type="button" aria-pressed={plUsada?.id === p.id} onClick={() => usarPlantilla(p)}
@@ -473,7 +473,7 @@ export default function SorteosView({ dash }) {
               const mult = multiplicadores.filter((m) => m.rolId);
               const extra = Number(entradasPorInvitacion) > 0;
               return {
-                titulo: `🎉 ${nombre || t('dashboard.sorteos_v.prevNameSample')}`,
+                titulo: nombre || t('dashboard.sorteos_v.prevNameSample'),
                 descripcion: t('dashboard.sorteos_v.prevPrize', { premio: premio || t('dashboard.sorteos_v.prevPrizeSample') }),
                 color: configServidor?.colorEmbed || '#5865F2',
                 campos: [
