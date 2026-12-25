@@ -181,6 +181,8 @@ module.exports = (client) => {
         return v;
     };
     app.use((req, res, next) => { sinDolar(req.body); next(); });
+    // 2.7.28: nada de /api en la caché del navegador ni 304 (traía una sesión vieja: utils/sinCacheApi.js).
+    app.use('/api', require('../utils/sinCacheApi.js').sinCacheApi);
     // Con el panel en inglés, los errores de la API salen en inglés (utils/erroresApi.js).
     app.use('/api', require('../utils/erroresApi.js').middlewareErrores);
 

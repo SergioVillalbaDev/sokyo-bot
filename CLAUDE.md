@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.27.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.28.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -99,6 +99,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Reiniciar mascotas: `utils/reinicioMascotas.js` (solo `CAMPOS` de ColeccionMascotas; copia en `CopiaMascotas`, 7 días; uno mismo 1×/30 días). Campo nuevo de mascotas → ¿va en `CAMPOS`? Rutas `compis/reinicio*`, `/mascotas reiniciar`, botón `rmc:`.
 - Panel «Preséntate»/«Nueva sugerencia»: panel fijo nuevo → `utils/panelMensaje.js` + apuntar en `utils/panelesPublicados.js`.
 - Campos que lleva el bot por su cuenta: `utils/camposInternos.js` (no se deshacen, copian ni importan).
+- Sesión del panel: `/api` va con `no-store` y sin 304 (`utils/sinCacheApi.js`); la caché devolvía una `X-Sokyo-Token` vieja y cerraba la sesión. Renovar solo con `aceptarRenovacion` (`src/lib/sesionStaff.js`: mismo usuario y dura más).
 - `messageReactionAdd/Remove`: discord.js manda `(reaction, user, detalles)`; el `client` va 4.º.
 - Botones nuevos de comunidad pasan por `utils/interaccionesComunidad.js`; extras por `utils/interaccionesExtra.js`.
 - Direcciones escritas por el staff pasan por `utils/redSegura.js` (sin IPs privadas).

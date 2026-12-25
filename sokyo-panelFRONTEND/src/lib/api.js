@@ -6,6 +6,7 @@
 // ============================================================================
 
 import i18n from '../i18n';
+import { leerToken, aceptarRenovacion } from './sesionStaff';
 
 // URL base de la API del bot. En producción la API y el panel se sirven en el
 // MISMO dominio, así que por defecto usamos rutas relativas (mismo origen) y no
@@ -21,18 +22,7 @@ export const getStaffToken = () => localStorage.getItem('sokyoStaffToken') || ''
 
 // Decodifica el payload del token de staff (solo para mostrar info en la UI,
 // no es validación de seguridad — eso lo hace el servidor con la firma).
-export const getStaffSession = () => {
-  const tk = getStaffToken();
-  if (!tk || !tk.includes('.')) return null;
-  try {
-    let b64 = tk.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
-    while (b64.length % 4) b64 += '=';
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes));
-  } catch {
-    return null;
-  }
-};
+export const getStaffSession = () => leerToken(getStaffToken());
 
 // Wrapper de fetch que añade la autenticación a todas las llamadas.
 // Si hay sesión de staff, manda el token (Bearer); además incluye la API key
@@ -43,11 +33,15 @@ export const apiFetch = (path, options = {}) => {
   // (recomendaciones, informes…) salgan en el mismo idioma.
   const headers = { ...(options.headers || {}), 'x-api-key': API_KEY, 'X-Sokyo-Lang': i18n.language || 'en' };
   if (token) headers.Authorization = `Bearer ${token}`;
-  return fetch(`${API_URL}${path}`, { ...options, headers }).then((res) => {
+  // cache 'no-store': nada de la API sale de la caché del navegador (2.7.28: una respuesta guardada traía una
+  // X-Sokyo-Token vieja y cerraba la sesión recién iniciada; ver lib/sesionStaff.js).
+  return fetch(`${API_URL}${path}`, { cache: 'no-store', ...options, headers }).then((res) => {
+    // Con qué sesión se hizo: un «sesión caducada» de una sesión que ya no es la de ahora no cierra la nueva.
+    res.tokenUsado = token;
     // El servidor renueva la sesión mientras se use (X-Sokyo-Token): así no caduca.
-    // Solo se guarda si no se ha cerrado sesión mientras tanto.
+    // Solo se guarda si no se ha cerrado sesión mientras tanto y si es del mismo usuario y dura más.
     const renovada = res.headers.get('X-Sokyo-Token');
-    if (renovada && token && getStaffToken() === token) localStorage.setItem('sokyoStaffToken', renovada);
+    if (renovada && token && getStaffToken() === token && aceptarRenovacion(token, renovada)) localStorage.setItem('sokyoStaffToken', renovada);
     // Un guardado que cambió la configuración: el panel ofrece «Deshacer» un momento.
     const cambio = res.headers.get('X-Sokyo-Cambio');
     if (cambio) window.dispatchEvent(new CustomEvent('sokyo-cambio', { detail: { id: cambio } }));
@@ -84,6 +78,7 @@ export const procesarRespuesta = async (res) => {
       // Con el code el panel sabe que debe ofrecer volver a entrar con Discord.
       const err = new Error(msg || 'Tu sesión ha caducado. Cierra sesión y vuelve a entrar con Discord.');
       err.code = code;
+      err.tokenUsado = res.tokenUsado;
       throw err;
     }
     if (code === 'apikey_mismatch')

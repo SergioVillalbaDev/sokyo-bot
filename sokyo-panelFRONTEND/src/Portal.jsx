@@ -22,6 +22,7 @@ import { FondoEspacial, Tarjeta, TituloVista, Avisos } from './components/portal
 import { leerHash, respuestasNuevas, leerVistos, leerSorteosVistos, marcarSorteosVistos } from './components/portal/portalUtils';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { IDIOMAS, cambiarIdioma } from './i18n';
+import { aceptarRenovacion } from './lib/sesionStaff';
 import './index.css';
 import './portal.css';
 
@@ -114,14 +115,16 @@ function Portal() {
     return () => window.removeEventListener('hashchange', alCambiar);
   }, []);
 
+  // cache 'no-store': una respuesta guardada por el navegador traería una X-Sokyo-Token vieja (lib/sesionStaff.js).
   const portalFetch = useCallback((path, options = {}) => fetch(`${API_URL}${path}`, {
+    cache: 'no-store',
     ...options,
     headers: { ...(options.headers || {}), Authorization: `Bearer ${token}`, 'X-Sokyo-Lang': i18n.language === 'en' ? 'en' : 'es' },
   }).then((res) => {
     // Sesión renovada por el servidor (X-Sokyo-Token): se guarda para la próxima
     // visita; la actual sigue con la que tiene, que aún es válida.
     const renovada = res.headers.get('X-Sokyo-Token');
-    try { if (renovada && sesionGuardada() === token) localStorage.setItem('portalToken', renovada); } catch { /* nada */ }
+    try { if (renovada && sesionGuardada() === token && aceptarRenovacion(token, renovada)) localStorage.setItem('portalToken', renovada); } catch { /* nada */ }
     return res;
   }), [token, i18n]);
 

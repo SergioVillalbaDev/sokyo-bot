@@ -8,7 +8,16 @@
 // ============================================================================
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, API_URL, procesarRespuesta, getStaffSession } from '../lib/api';
+import { apiFetch, API_URL, procesarRespuesta, getStaffSession, getStaffToken } from '../lib/api';
+import { esSesionCaducada } from '../lib/sesionStaff';
+
+// Una sola recarga aunque fallen a la vez muchas peticiones hechas con la sesión anterior.
+let recargando = false;
+const recargarConSesionNueva = () => {
+  if (recargando) return;
+  recargando = true;
+  window.location.reload();
+};
 import { isValidTheme, isPremiumTheme } from '../lib/themes';
 import { temaEfectivo, suscribirAspecto } from '../lib/aspecto';
 import { marcarEco } from './useDesdeServidor';
@@ -191,6 +200,14 @@ export function useDashboard() {
   const [recarga, setRecarga] = useState(0);
   // La API rechaza la sesión de Discord: el banner ofrece volver a entrar.
   const [sesionCaducada, setSesionCaducada] = useState(false);
+  // Con la sesión caducada, se vuelve a entrar en otra pestaña (o en la app): esta se recarga con la sesión nueva.
+  const caducadaRef = useRef(false);
+  useEffect(() => { caducadaRef.current = sesionCaducada; }, [sesionCaducada]);
+  useEffect(() => {
+    const alCambiar = (e) => { if (e.key === 'sokyoStaffToken' && e.newValue && caducadaRef.current) recargarConSesionNueva(); };
+    window.addEventListener('storage', alCambiar);
+    return () => window.removeEventListener('storage', alCambiar);
+  }, []);
 
   // Cambia de tema (valida y persiste). Bloquea temas premium en plan Free.
   const setTheme = (id) => {
@@ -203,6 +220,10 @@ export function useDashboard() {
   const reportarError = (contexto) => (err) => {
     // 403: a esta persona no le han dado esa parte del panel. No es un fallo: se queda vacío, sin banner.
     if (err && err.status === 403) return;
+    // La respuesta de una petición hecha con una sesión que ya no es la de ahora (se ha vuelto a entrar o se ha
+    // renovado mientras tanto) no dice nada de la sesión actual: ni banner ni «vuelve a entrar».
+    // Esa sesión vieja no valía, así que lo cargado con ella falta: se recarga el panel con la nueva.
+    if (err && err.code === 'session_invalid' && !esSesionCaducada(err, getStaffToken())) { recargarConSesionNueva(); return; }
     console.error(`Error ${contexto}:`, err);
     if (err && err.code === 'session_invalid') {
       setSesionCaducada(true);
