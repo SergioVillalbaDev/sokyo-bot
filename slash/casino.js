@@ -95,7 +95,7 @@ module.exports = {
         if (sub === 'lottery') {
             await interaction.deferReply({ flags: interaction.options.getInteger('tickets') ? 64 : undefined });
             const r = await X.loteria({ interaction, cfg, idioma, boletos: interaction.options.getInteger('tickets') || 0 });
-            if (r?.error) { await interaction.deleteReply().catch(() => {}); return interaction.followUp({ content: `${/^\p{Extended_Pictographic}/u.test(r.error) ? '' : '❌ '}${r.error}`, flags: 64 }); }
+            if (r?.error) { await interaction.deleteReply().catch(() => {}); return interaction.followUp(casino.respuestaError(`${/^\p{Extended_Pictographic}/u.test(r.error) ? '' : '❌ '}${r.error}`, idioma)); }
             return undefined;
         }
         // 2.5.0: los juegos solo para ti, fuera del canal del casino (o lanzados desde tu ventana privada, p. ej. /menu),
@@ -126,7 +126,7 @@ module.exports = {
         else if (sub === 'bingo') r = await X.bingo({ ...base, cantidad: interaction.options.getInteger('card') });
         if (r?.error) {
             await interaction.deleteReply().catch(() => {});
-            return interaction.followUp({ content: `${/^\p{Extended_Pictographic}/u.test(r.error) ? '' : '❌ '}${r.error}`, flags: 64 });
+            return interaction.followUp(casino.respuestaError(`${/^\p{Extended_Pictographic}/u.test(r.error) ? '' : '❌ '}${r.error}`, idioma));
         }
         return undefined;
     },

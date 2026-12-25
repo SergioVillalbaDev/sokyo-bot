@@ -422,6 +422,31 @@ function embedProbabilidades(idioma) {
     return e;
 }
 
+// 2.8.3: «No tienes esa carta» ya no manda a repetir el comando: sale un desplegable con tus cartas (las mejores primero)
+// y al elegir una se hace lo que pedías (ver, usar, regalar a <destino> o desencantar). customId crt_elegir:<accion>[:<destino>].
+const ACCIONES_ELEGIR = ['ver', 'usar', 'regalar', 'desencantar'];
+async function elegirCarta(guildId, userId, accion, idioma, destino = '') {
+    const col = await ColeccionMascotas.findOne({ guildId, userId }).select('cartas').lean();
+    const cartas = col?.cartas || [];
+    if (!cartas.length) {
+        return { content: t(idioma, '🃏 Aún no tienes cartas. Tienes una gratis cada día:', '🃏 You don’t have any cards yet. You get a free one every day:'), components: [botonesCartas(idioma, { sobre: true, guia: false })], flags: 64 };
+    }
+    const mejores = [...cartas].sort((a, b) => K.RAREZAS[K.def(b.id).rareza].orden - K.RAREZAS[K.def(a.id).rareza].orden || (b.estrellas || 1) - (a.estrellas || 1)).slice(0, 25);
+    const placeholder = {
+        ver: t(idioma, '🔍 ¿Qué carta quieres ver?', '🔍 Which card do you want to see?'),
+        usar: t(idioma, '✨ ¿Qué carta quieres usar?', '✨ Which card do you want to use?'),
+        regalar: t(idioma, '🎁 ¿Qué carta quieres regalar?', '🎁 Which card do you want to gift?'),
+        desencantar: t(idioma, '✨ ¿Qué carta quieres desencantar?', '✨ Which card do you want to disenchant?'),
+    }[accion];
+    return {
+        content: t(idioma, `No tienes esa carta. Elige una de las tuyas${cartas.length > 25 ? ' (salen las 25 mejores; para otra, escribe su nombre en el comando)' : ''}:`, `You don’t have that card. Pick one of yours${cartas.length > 25 ? ' (the best 25 are shown; for another one, type its name in the command)' : ''}:`),
+        components: [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`crt_elegir:${accion}${destino ? `:${destino}` : ''}`).setPlaceholder(placeholder)
+            .addOptions(mejores.map((c) => ({ value: c.id, label: `${t(idioma, K.def(c.id).es, K.def(c.id).en || K.def(c.id).es)} ${'★'.repeat(c.estrellas || 1)}`.slice(0, 100), description: `${t(idioma, K.RAREZAS[K.def(c.id).rareza].es, K.RAREZAS[K.def(c.id).rareza].en)} · ${K.def(c.id).serie}`.slice(0, 100) }))))],
+        flags: 64,
+    };
+}
+const tieneCarta = async (guildId, userId, id) => !!(await ColeccionMascotas.exists({ guildId, userId, 'cartas.id': id }));
+
 async function manejar(interaction) {
     const id = interaction.customId || '';
     if (!id.startsWith('crt_')) return false;
@@ -466,6 +491,41 @@ async function manejar(interaction) {
         await interaction.update({ content: `${interaction.message.content.split('\n')[0]}\n${r.texto}`, components: [], allowedMentions: { parse: [] } });
         return true;
     }
+    if (interaction.isStringSelectMenu() && id.startsWith('crt_elegir:')) {
+        const [, accion, destinoId] = id.split(':');
+        const carta = interaction.values[0];
+        if (!ACCIONES_ELEGIR.includes(accion)) return false;
+        if (accion === 'ver') {
+            await interaction.deferUpdate();
+            await interaction.editReply({ content: null, attachments: [], ...(await verCarta(interaction.guildId, interaction.user.id, carta, idioma)) });
+            return true;
+        }
+        if (!activas(cfg)) { await interaction.update({ content: textoApagadas(idioma), components: [] }); return true; }
+        if (accion === 'desencantar') {
+            const r = await desencantar(interaction.guildId, interaction.user.id, carta, idioma);
+            if (r.confirmar) { await interaction.update({ content: r.confirmar.content, components: r.confirmar.components }); return true; }
+            await interaction.update({ content: r.error ? `❌ ${r.error}` : r.texto, components: [] });
+            return true;
+        }
+        if (accion === 'regalar') {
+            await interaction.deferUpdate();
+            const destino = destinoId ? await interaction.client.users.fetch(destinoId).catch(() => null) : null;
+            const r = await regalar(interaction, idioma, destino, carta);
+            if (r.error) { await interaction.editReply({ content: `❌ ${r.error}`, components: [] }); return true; }
+            await interaction.editReply({ content: t(idioma, '🎁 ¡Regalada!', '🎁 Gifted!'), components: [] });
+            await interaction.followUp({ content: r.texto, allowedMentions: { users: [r.destino] } }).catch(() => {});
+            return true;
+        }
+        // usar: el mismo camino que /jugar carta usar.
+        await interaction.deferUpdate();
+        const compis = require('./compis.js');
+        const nombre = interaction.member?.displayName || interaction.user.username;
+        const res = await compis.accion(interaction.guildId, interaction.user.id, null, `carta:${carta}`, { idioma, dueno: nombre, bromas: !!cfg?.bromas?.activo });
+        if (res.fallo === 'sin') { await interaction.editReply({ content: compis.textoFallo('sinMascota', idioma), components: [] }); return true; }
+        await interaction.editReply({ content: t(idioma, '✨ Hecho: mira el resultado abajo.', '✨ Done: see the result below.'), components: [] });
+        await interaction.followUp(await compis.vista({ ownerId: interaction.user.id, duenoNombre: nombre, idioma, res, cfg })).catch(() => {});
+        return true;
+    }
     if (interaction.isStringSelectMenu() && id === 'crt_ver') {
         await interaction.deferReply({ flags: 64 });
         await interaction.editReply(await verCarta(interaction.guildId, interaction.user.id, interaction.values[0], idioma));
@@ -474,4 +534,4 @@ async function manejar(interaction) {
     return false;
 }
 
-module.exports = { cartaDiaria, guia, faltaGratis, botonesCartas, textoPiedad, textoDestacada, desencantar, crear, proponerIntercambio, resolverIntercambio, ofertas, mostrar, regalar, abrir, verAlbum, verCarta, embedProbabilidades, manejar, activas, textoApagadas };
+module.exports = { elegirCarta, tieneCarta, cartaDiaria, guia, faltaGratis, botonesCartas, textoPiedad, textoDestacada, desencantar, crear, proponerIntercambio, resolverIntercambio, ofertas, mostrar, regalar, abrir, verAlbum, verCarta, embedProbabilidades, manejar, activas, textoApagadas };

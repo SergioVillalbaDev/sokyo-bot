@@ -173,7 +173,10 @@ async function vista(guild, cfg, member, idioma) {
         const rol = guild.roles.cache.get(p.rolId);
         const agotado = p.quedan === 0;
         const tiene = member.roles.cache.has(p.rolId);
-        const extra = [duracion(p.horas, idioma), p.quedan != null ? t(idioma, `quedan ${p.quedan}`, `${p.quedan} left`) : null, tiene ? t(idioma, '✅ lo tienes', '✅ you have it') : null].filter(Boolean).join(' · ');
+        // 2.8.3: cuánto te falta para cada uno.
+        const falta = !tiene && !agotado && (yo.balance || 0) < p.precio ? p.precio - (yo.balance || 0) : 0;
+        const extra = [duracion(p.horas, idioma), p.quedan != null ? t(idioma, `quedan ${p.quedan}`, `${p.quedan} left`) : null, tiene ? t(idioma, '✅ lo tienes', '✅ you have it') : null,
+            falta ? t(idioma, `te faltan 🪙 ${fmt(falta, idioma)}`, `you need 🪙 ${fmt(falta, idioma)} more`) : (!tiene && !agotado ? t(idioma, '🟢 te llega', '🟢 you can afford it') : null)].filter(Boolean).join(' · ');
         return `${p.emoji} **${p.nombre}** — 🪙 ${fmt(p.precio, idioma)}${agotado ? t(idioma, ' · **agotado**', ' · **sold out**') : ''}\n${rol ? `<@&${rol.id}>` : ''}${p.descripcion ? ` ${p.descripcion}` : ''}\n-# ${extra}`;
     }).join('\n\n').slice(0, 4000));
     const opciones = lista.filter((p) => p.quedan !== 0).slice(0, 25).map((p) => ({
@@ -182,6 +185,11 @@ async function vista(guild, cfg, member, idioma) {
         value: p.id, emoji: p.emoji,
     }));
     const filas = opciones.length ? [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('tnd_c').setPlaceholder(t(idioma, '¿Qué quieres comprar?', 'What do you want to buy?')).addOptions(opciones))] : [];
+    // 2.8.3: si no te llega para lo más barato, el botón de la recompensa diaria a mano.
+    const masBarato = Math.min(...lista.filter((p) => p.quedan !== 0).map((p) => p.precio));
+    if (Number.isFinite(masBarato) && (yo.balance || 0) < masBarato) {
+        filas.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('eco_diario').setEmoji('🪙').setStyle(ButtonStyle.Success).setLabel(t(idioma, 'Recompensa diaria', 'Daily reward'))));
+    }
     return { embeds: [e], components: filas };
 }
 

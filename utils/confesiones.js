@@ -9,7 +9,7 @@
 // (mismas normas y revisión). La respuesta le llega por privado. Lo llama
 // events/messageCreate.js lo primero, antes del automod, la actividad y la XP, y el
 // borrado no va al registro de mensajes borrados (diría quién la escribió).
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionsBitField, MessageType } = require('discord.js');
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionsBitField, MessageType, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
 const Confesion = require('../models/Confesion.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 const { getConfigCached } = require('./config.js');
@@ -20,6 +20,63 @@ const MIN = 10;
 const MAX = 1500;
 const ENTRE_CONFESIONES = 2 * 60 * 1000;
 const ultima = new Map(); // `${guildId}:${userId}` -> momento de la última
+// 2.8.3: lo último que escribió cada uno y no salió (espera, palabra prohibida…), para «Cambiarla y reenviar»
+// sin perderlo. Solo en memoria y 15 minutos: nunca se guarda en la base.
+const borradores = new Map(); // `${guildId}:${userId}` -> { texto, hasta }
+const DURA_BORRADOR = 15 * 60 * 1000;
+const guardarBorrador = (k, texto) => {
+    if (borradores.size > 2000) borradores.clear();
+    borradores.set(k, { texto: String(texto || '').slice(0, MAX), hasta: Date.now() + DURA_BORRADOR });
+};
+const leerBorrador = (k) => {
+    const b = borradores.get(k);
+    if (!b || b.hasta < Date.now()) { borradores.delete(k); return ''; }
+    return b.texto;
+};
+
+// Ventana para escribir la confesión (con lo que ya llevaba escrito, si hay). Discord no deja enviarla con
+// menos de MIN letras y avisa sin borrar lo escrito.
+function ventanaConfesion(idioma, texto = '') {
+    const caja = new TextInputBuilder().setCustomId('texto').setStyle(TextInputStyle.Paragraph)
+        .setLabel(t(idioma, 'Tu confesión (nadie verá que es tuya)', 'Your confession (nobody will see it’s yours)'))
+        .setPlaceholder(t(idioma, 'Cuenta lo que quieras…', 'Say whatever you want…'))
+        .setRequired(true).setMinLength(MIN).setMaxLength(MAX);
+    if (texto) caja.setValue(String(texto).slice(0, MAX));
+    return new ModalBuilder().setCustomId('conf_modal').setTitle(t(idioma, '🤫 Confesión anónima', '🤫 Anonymous confession'))
+        .addComponents(new ActionRowBuilder().addComponents(caja));
+}
+const filaReenviar = (idioma) => new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId('conf_editar').setStyle(ButtonStyle.Primary).setEmoji('✍️')
+        .setLabel(t(idioma, 'Cambiarla y reenviar', 'Edit and resend')));
+
+// /confesar (con o sin texto) y la ventana: lo que contesta enviar() y, si no ha salido, el botón para
+// volver a la ventana con el texto puesto.
+async function enviarConReintento(interaction, cfg, texto, idioma) {
+    const k = `${interaction.guildId}:${interaction.user.id}`;
+    let respuesta;
+    try { respuesta = await enviar(interaction, cfg, texto, idioma); } catch (e) {
+        // No ha salido (canal borrado, sin permiso…): no cuenta para la espera y se guarda lo escrito.
+        console.error('Confesión:', e.message);
+        ultima.delete(k);
+        respuesta = t(idioma, '❌ No he podido publicar tu confesión. Prueba otra vez en un momento (si sigue fallando, avisa al equipo del servidor).', '❌ I couldn’t post your confession. Try again in a moment (if it keeps failing, tell the staff).');
+    }
+    if (/^(✅|📨)/.test(respuesta)) { borradores.delete(k); return { content: respuesta, components: [] }; }
+    if (!cfg?.confesiones?.activo || !cfg.confesiones.canalId) return { content: respuesta, components: [] };
+    guardarBorrador(k, texto);
+    return { content: respuesta, components: [filaReenviar(idioma)] };
+}
+
+// Botón «Cambiarla y reenviar» y la ventana (conf_editar, conf_modal).
+async function manejarVentana(interaction) {
+    const { idiomaInteraccion } = require('./preferencias.js');
+    const cfg = await getConfigCached(interaction.guildId).catch(() => null);
+    const idioma = await idiomaInteraccion(interaction, cfg);
+    const k = `${interaction.guildId}:${interaction.user.id}`;
+    if (interaction.isButton()) return interaction.showModal(ventanaConfesion(idioma, leerBorrador(k)));
+    const texto = interaction.fields.getTextInputValue('texto');
+    await interaction.deferReply({ flags: 64 });
+    return interaction.editReply(await enviarConReintento(interaction, cfg, texto, idioma));
+}
 
 // Canal donde escribir cuenta como confesión (o null si esa opción está apagada).
 const canalEscrituraDe = (cfg) => {
@@ -285,6 +342,6 @@ async function manejarBoton(interaction, client) {
 }
 
 module.exports = {
-    enviar, publicar, revisar, manejarBoton, avisarEquipo, palabraProhibida, embedConfesion, pieConfesion,
+    enviar, enviarConReintento, ventanaConfesion, manejarVentana, publicar, revisar, manejarBoton, avisarEquipo, palabraProhibida, embedConfesion, pieConfesion,
     canalEscrituraDe, esMensajeDeConfesion, desdeMensaje, esBorradoPorConfesion, borrarSinAutor,
 };

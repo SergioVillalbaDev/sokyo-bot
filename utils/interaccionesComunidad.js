@@ -17,6 +17,10 @@ async function manejar(interaction, client) {
             await require('./confesiones.js').avisarEquipo(interaction, client);
             return true;
         }
+        if ((interaction.isButton() && id === 'conf_editar') || (interaction.isModalSubmit() && id === 'conf_modal')) {
+            await require('./confesiones.js').manejarVentana(interaction);
+            return true;
+        }
         if (interaction.isButton() && /^conf_(ok|no):/.test(id)) {
             await require('./confesiones.js').manejarBoton(interaction, client);
             return true;
@@ -47,6 +51,12 @@ async function manejar(interaction, client) {
         if (id.startsWith('grd_')) return await require('./guarderia.js').manejar(interaction, client);
         if (id.startsWith('pkr_')) return await require('./poker.js').manejar(interaction, client);
         if (id.startsWith('mkt_')) return await require('./mercado.js').manejar(interaction, client);
+        if (interaction.isButton() && id === 'eco_diario') { // 2.8.3: la recompensa diaria desde un botón (sin oro en el casino)
+            const cfg = await require('./config.js').getConfigCached(interaction.guildId).catch(() => null);
+            await require('../slash/daily.js').execute(interaction, client, cfg);
+            return true;
+        }
+        if (id.startsWith('cln_')) return await require('./clanesBotones.js').manejar(interaction, client); // 2.8.3
         // 1.28.0: granja y álbum de mascotas.
         if (id.startsWith('grj:')) return await require('./granja.js').manejar(interaction, client);
         // 1.29.0: pase de temporada, logros y la guía para empezar.

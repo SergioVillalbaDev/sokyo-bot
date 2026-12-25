@@ -222,7 +222,15 @@ async function responderJuego(interaction, { privado = false } = {}) {
 // El error solo para quien juega; si se jugaba en el mismo mensaje, ese se queda como estaba.
 async function falloJuego(interaction, modo, texto) {
     if (!modo?.enSitio) await interaction.deleteReply().catch(() => {});
-    await interaction.followUp({ content: texto, flags: 64 }).catch(() => {});
+    // 2.8.3: si es por falta de oro, con los botones para conseguirlo (utils/casino.js).
+    const C = require('./casino.js');
+    let carta = { content: texto, flags: 64 };
+    if (C.esFaltaOro(texto)) {
+        const cfg = await require('./config.js').getConfigCached(interaction.guildId).catch(() => null);
+        const idioma = await require('./preferencias.js').idiomaInteraccion(interaction, cfg).catch(() => (interaction.locale?.startsWith('es') ? 'es' : 'en'));
+        carta = C.respuestaError(texto, idioma);
+    }
+    await interaction.followUp(carta).catch(() => {});
 }
 
 // Lo usa quien tiene partidas en una ventana (casino…): mientras devuelva true, esa ventana no se borra.

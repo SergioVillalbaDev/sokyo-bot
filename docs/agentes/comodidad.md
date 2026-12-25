@@ -58,17 +58,17 @@ Captura del fallo 1: `capturas/revision-movil-borrado-sin-confirmar.png`.
 
 Qué falta para el 9 (de peor a mejor):
 
-- **/ayuda (`utils/ayuda.js`)** (7/6): ✅ (2.8.2: subcomandos con una línea, en páginas; según permisos; «Votos» con su uso) — pendiente: buscador «¿qué quieres hacer?». Listar cada subcomando (casino, clan, cofre, carta, combate, guardiana, broma…) con una línea; no enseñar `/sistema`, `/propietario` ni comandos de equipo a miembros (`comandosDe` sin filtro de permisos); «Votos» sale sin ningún comando; buscador «¿qué quieres hacer?».
+- **/ayuda (`utils/ayuda.js`)** (7/6): ✅ (2.8.2: subcomandos con una línea, en páginas; según permisos; «Votos» con su uso); ✅ (2.8.4) buscador «¿qué quieres hacer?» (botón y `/ayuda buscar`). Listar cada subcomando (casino, clan, cofre, carta, combate, guardiana, broma…) con una línea; no enseñar `/sistema`, `/propietario` ni comandos de equipo a miembros (`comandosDe` sin filtro de permisos); «Votos» sale sin ningún comando; buscador «¿qué quieres hacer?».
 - **Mercado de cartas** (7/7): Vender desde el álbum con botón; precio sugerido; aviso al vender visible; buscar por nombre o serie.
-- **Guardiana del servidor** (7/7): Con huevo, 7 subcomandos contestan «todavía no hay guardiana» sin botón: poner «Ir a votar» en todos; ocultar lo que aún no sirve.
-- **Confesiones** (7/7): «Escribe al menos 10 letras» pierde lo escrito: reabrir el formulario con el texto; `/confesar` en ventana (modal).
+- **Guardiana del servidor** (7/7): ✅ (2.8.4: todos los subcomandos con huevo llevan a «Ir a votar») Con huevo, 7 subcomandos contestan «todavía no hay guardiana» sin botón: poner «Ir a votar» en todos; ocultar lo que aún no sirve.
+- **Confesiones** (7/7): ✅ (2.8.4: `/confesar` sin texto abre la ventana; si falla, «Cambiarla y reenviar» con el texto) «Escribe al menos 10 letras» pierde lo escrito: reabrir el formulario con el texto; `/confesar` en ventana (modal).
 - **Configurar desde Discord (/configurar, setup, rol, emoji)** (7/7): Demasiadas puertas (setup, setup-rapido, configurar, panel): dejar una; describir cada una; botón al panel en cada respuesta.
-- **Cartas de anime** (7/8): «No tienes esa carta» (ver, usar, regalar, desencantar, vender): responder con un desplegable de tus cartas en vez de mandar a repetir el comando; botón «Abrir sobre» tras la carta diaria; crear sin recargar el nombre.
-- **Clanes** (8/7): Sin clan: botones «Unirme» (desplegable de clanes) y «Fundar» en el propio mensaje; invitar; confirmar al salir si el clan desaparece.
+- **Cartas de anime** (7/8): ✅ (2.8.4: desplegable de tus cartas en ver/usar/regalar/desencantar; «Abrir sobre» tras la diaria ya estaba) «No tienes esa carta» (ver, usar, regalar, desencantar, vender): responder con un desplegable de tus cartas en vez de mandar a repetir el comando; botón «Abrir sobre» tras la carta diaria; crear sin recargar el nombre.
+- **Clanes** (8/7): ✅ (2.8.4: «Unirme» con lista y «Fundar» con ventana; confirmar al salir siendo el último) — pendiente: invitar. Sin clan: botones «Unirme» (desplegable de clanes) y «Fundar» en el propio mensaje; invitar; confirmar al salir si el clan desaparece.
 - **Música** (8/7): Sin estar en voz o sin nada sonando: botón/desplegable con canciones sugeridas y «unirme»; cola con quitar y reordenar. (Sonido no probado en la nube.)
-- **Presentación fija (`utils/presentacionSokyo.js`)** (8/8): Decir en 3 líneas qué puede hacer un miembro (no solo nombres de zonas); botón «Todos los comandos».
+- **Presentación fija (`utils/presentacionSokyo.js`)** (8/8): ✅ (2.8.4: «Qué puedes hacer» en 3 líneas, «Todos los comandos» y buscador) Decir en 3 líneas qué puede hacer un miembro (no solo nombres de zonas); botón «Todos los comandos».
 - **Oro: /diario, /votar, /ricos** (8/8): ✅ separador de miles (`utils/numeros.js`) — pendiente: botón «Recordármelo». `slash/ricos.js`: separador de miles según idioma (ahora «200,000» en español); botón «Recordármelo» al reclamar el diario.
-- **/tienda** (8/8): Decir cuánto oro tienes y cuánto te falta en cada artículo; botón para conseguir oro.
+- **/tienda** (8/8): ✅ (2.8.4: cuánto te falta en cada artículo y «Recompensa diaria» si no llega) Decir cuánto oro tienes y cuánto te falta en cada artículo; botón para conseguir oro.
 - **Casino en canal (bingo, cohete, mesa, carreras, lotería)** (8/8): Carrera: botones solo con multiplicadores, decir a qué corredor apuestas; «ya hay un bingo» con enlace a la partida.
 - **Combates (torre, jefe, práctica, retos, mazo)** (8/8): «Ya estás en un combate» bien, pero el reto a alguien sin mascota debería ofrecer retar a otro o invitarle a abrir su cofre; botón «Otra práctica».
 - **Granja, casa, guardería, expediciones** (8/8): Bloqueados: barra de progreso y botón que lleve a lo que falta; «recoger todo» (granja + expedición) en un botón; aviso privado opcional al volver.
@@ -77,7 +77,7 @@ Qué falta para el 9 (de peor a mejor):
 - **Buscar grupo, cumpleaños, ausente, recordatorios** (8/8): Recordatorio: botones «Cancelar» y «Repetir» en la respuesta; cumpleaños: botón «Cambiar».
 - **Traducir (clic derecho)** (8/8): Al fallar por límite, decir a qué hora vuelve.
 - **Reportes y moderación en Discord (/banear…, clic derecho)** (8/8): `/sancionar` sin tipos manda al panel: ofrecer 3 tipos de fábrica con un botón; «deshacer» también en expulsión con invitación de vuelta.
-- **Casino (juegos en mesa)** (9/8): Sin oro: botones «Coger diario» / «Tirada gratis» bajo el error (ahora solo texto); resultado tapado en spoiler: opción «no ocultar».
+- **Casino (juegos en mesa)** (9/8): ✅ (2.8.4) botones «Recompensa diaria» / «Tirada gratis» bajo el error — pendiente: «no ocultar» el spoiler. Sin oro: botones «Coger diario» / «Tirada gratis» bajo el error (ahora solo texto); resultado tapado en spoiler: opción «no ocultar».
 - **Temporadas y niveles** (9/8): /ranking vacío: decir cómo entrar; enlace a «cómo se gana XP».
 - **Tickets en Discord** (9/8): Tras abrir: botón «Añadir foto/detalle» y aviso de cuánto suelen tardar.
 
@@ -192,12 +192,12 @@ Marcado con ✅ lo hecho; lo demás queda para la parte B.
 4. (parcial ✅ Juegos y retos; pendiente quitar «Guardar» sueltos) Autoguardado también en Juegos y retos, y quitar los «Guardar» sueltos donde todo se guarda solo.
 5. (parcial ✅ tipos de sanción y dinámicas; pendiente paneles de roles, contadores, motivos) «Crear los habituales» de un clic: tipos de sanción, paneles de roles, contadores, motivos de ticket, dinámicas.
 6. ✅ (2.8.2 tickets, usuarios, sugerencias; 2.8.3 registro, historial, canales, roles, emojis, confesiones, grupos, playlists) Buscador en registro de actividad, historial de cambios, tickets, canales, roles, emojis y usuarios de tickets.
-7. Discord: cuando falta algo (oro, clan, carta, guardiana), botón que lo resuelva en el mismo mensaje.
+7. ✅ (2.8.4) Discord: cuando falta algo (oro, clan, carta, guardiana), botón que lo resuelva en el mismo mensaje.
 8. ✅ /ayuda completo, con todos los comandos y según tus permisos.
-9. Elegir carta, canción o clan desde un desplegable en vez de repetir el comando.
+9. (✅ 2.8.4 carta y clan; pendiente canción) Elegir carta, canción o clan desde un desplegable en vez de repetir el comando.
 10. (✅ 2.8.3 tickets, sugerencias y emojis; pendiente presentaciones) Selección múltiple en tickets, sugerencias, presentaciones y emojis.
 11. Aviso único y claro al guardar («Guardado: canal de bienvenida») y en rojo con qué hacer al fallar; fuera «Fallo interno».
 12. (parcial ✅ última sección; pendiente recordar filtros) Abrir `/panel` en la última sección visitada y recordar filtros.
 13. ✅ Usuarios y valoraciones en tarjetas en el móvil.
 14. «Probar» (enviármelo) en bienvenida, bump, votos, directos y salón de la fama.
-15. Confesiones y formularios: no perder lo escrito cuando hay un error.
+15. (✅ 2.8.4 confesiones) Confesiones y formularios: no perder lo escrito cuando hay un error.

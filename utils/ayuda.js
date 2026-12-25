@@ -135,6 +135,60 @@ function paginasZona(zona, idioma, cfg, staff, quien) {
     return paginas.length ? paginas : [''];
 }
 
+// 2.8.3: buscador «¿qué quieres hacer?»: las líneas de comando (de lo que esta persona ve) que más se parecen a lo
+// escrito, buscando en el comando, su descripción y la función a la que pertenece. Sin tildes ni mayúsculas.
+const normal = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const raiz = (w) => (w.length > 4 ? w.replace(/(es|s)$/, '') : w);
+// Palabras que no dicen nada («abrir un ticket» busca «abrir» y «ticket»).
+const VACIAS = new Set('de del la las el los lo un una unos unas en y o a al con para por que como mi mis tu tus su se me te es quiero puedo hacer the to an of in on and or for with my your how can do want'.split(' '));
+function resultadosBusqueda(consulta, idioma, cfg, staff, quien, max = 12) {
+    const palabras = [...new Set(normal(consulta).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3 && !VACIAS.has(w)).map(raiz))];
+    if (!palabras.length) return [];
+    const out = [];
+    const vistos = new Set();
+    for (const zona of zonasVisibles(cfg, staff, quien)) {
+        for (const m of modulosDeZona(zona, cfg, staff, quien)) {
+            const textoModulo = normal([m.es, m.en, m.frase?.es, m.frase?.en, ...(m.pasos?.es || []), ...(m.pasos?.en || [])].join(' '));
+            for (const linea of comandosVisibles(m, cfg?.guildId, quien).flatMap((c) => lineasComando(c, idioma))) {
+                if (vistos.has(linea)) continue;
+                const l = normal(linea);
+                let puntos = 0; let todas = true;
+                for (const w of palabras) {
+                    if (l.includes(w)) puntos += 3; else if (textoModulo.includes(w)) puntos += 1; else todas = false;
+                }
+                if (!puntos) continue;
+                vistos.add(linea);
+                out.push({ linea, puntos: puntos + (todas ? 5 : 0), modulo: m });
+            }
+        }
+    }
+    return out.sort((a, b) => b.puntos - a.puntos).slice(0, max);
+}
+function mensajeBusqueda(consulta, idioma, { cfg = null, staff = false, permisos = null, usuarioId = null } = {}) {
+    const quien = quienLee({ permisos, usuarioId, staff });
+    const res = resultadosBusqueda(consulta, idioma, cfg, staff, quien);
+    const q = String(consulta || '').slice(0, 80);
+    const embed = new EmbedBuilder().setColor('#a855f7').setTitle(t(idioma, `🔎 «${q}»`, `🔎 “${q}”`));
+    if (!res.length) {
+        embed.setDescription(t(idioma, 'No he encontrado ningún comando para eso. Prueba con otra palabra (por ejemplo «oro», «mascota», «música» o «sorteo»), o elige una zona en el menú.', 'I couldn’t find a command for that. Try another word (e.g. “gold”, “pet”, “music” or “giveaway”), or pick a zone in the menu.'));
+    } else {
+        embed.setDescription(res.map((r) => `• ${r.linea} · ${r.modulo.emoji}`).join('\n').slice(0, 4000))
+            .setFooter({ text: t(idioma, 'Escribe el comando en el chat para usarlo. «Buscar otra cosa» para probar otra palabra.', 'Type the command in the chat to use it. “Search again” to try another word.') });
+    }
+    const zonas = zonasVisibles(cfg, staff, quien);
+    const menu = new StringSelectMenuBuilder().setCustomId('ayuda:cat').setPlaceholder(t(idioma, 'O mira una zona entera…', 'Or browse a whole zone…'))
+        .addOptions([{ label: t(idioma, 'Portada', 'Overview'), value: 'inicio', emoji: '📖' }, ...opcionesZonas(idioma, zonas, null)]);
+    return { embeds: [embed], components: [new ActionRowBuilder().addComponents(menu), new ActionRowBuilder().addComponents(botonBuscar(idioma, true))] };
+}
+const botonBuscar = (idioma, otra = false) => new ButtonBuilder().setCustomId('ayuda:buscar').setEmoji('🔎')
+    .setLabel(otra ? t(idioma, 'Buscar otra cosa', 'Search again') : t(idioma, '¿Qué quieres hacer?', 'What do you want to do?')).setStyle(ButtonStyle.Primary);
+function ventanaBuscar(idioma) {
+    const { ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
+    return new ModalBuilder().setCustomId('ayuda:modal').setTitle(t(idioma, '🔎 ¿Qué quieres hacer?', '🔎 What do you want to do?'))
+        .addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('q').setStyle(TextInputStyle.Short).setRequired(true).setMinLength(2).setMaxLength(80)
+            .setLabel(t(idioma, 'Escríbelo con tus palabras', 'Say it in your own words')).setPlaceholder(t(idioma, 'ganar oro, poner música, abrir un ticket…', 'earn gold, play music, open a ticket…'))));
+}
+
 // Portada o una zona. `cfg` dice qué está encendido aquí (sin cfg, todo como encendido). `staff` solo en respuestas
 // privadas: enseña también lo apagado. `permisos` (los del miembro) y `usuarioId` deciden qué comandos se ven (2.8.2):
 // sin ellos, los de un miembro sin permisos (salvo con `staff`, que lo ve todo menos lo de los propietarios).
@@ -168,12 +222,14 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null, sta
         ]);
     const filas = [new ActionRowBuilder().addComponents(menu)];
     // Varias páginas: ◀ y ▶ (customId ayuda:pag:<zona>:<página>, utils/interaccionesExtra.js).
+    // 2.8.3: el buscador va en esa misma fila (o en una suya).
     if (paginas && paginas.length > 1) {
         filas.push(new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId(`ayuda:pag:${zona}:${pagina - 1}`).setEmoji('◀️').setLabel(t(idioma, 'Anterior', 'Previous')).setStyle(ButtonStyle.Secondary).setDisabled(pagina === 0),
             new ButtonBuilder().setCustomId(`ayuda:pag:${zona}:${pagina + 1}`).setEmoji('▶️').setLabel(t(idioma, 'Siguiente', 'Next')).setStyle(ButtonStyle.Primary).setDisabled(pagina >= paginas.length - 1),
+            botonBuscar(idioma).setStyle(ButtonStyle.Secondary),
         ));
-    }
+    } else filas.push(new ActionRowBuilder().addComponents(botonBuscar(idioma)));
     const tab = zona ? C.MODULOS.find((m) => m.zona === zona && m.tab)?.tab : null;
     // «Mi menú» solo en un servidor (cfg): por privado no hay menú.
     const botones = [...(cfg ? [new ButtonBuilder().setCustomId('menu:abrir:').setEmoji('🏠').setLabel(t(idioma, 'Abrir mi menú', 'Open my menu')).setStyle(ButtonStyle.Success)] : []), botonAbrirCuenta(idioma),
@@ -191,4 +247,4 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null, sta
     return { embeds: [embed], components: filas };
 }
 
-module.exports = { mensajeAyuda, paginasZona, quienLee, puedeVer, textoPortada, camposZonas, zonasVisibles, opcionesZonas, esStaff, comandosDe, nombreComando, ZONAS_AYUDA };
+module.exports = { mensajeAyuda, mensajeBusqueda, resultadosBusqueda, ventanaBuscar, paginasZona, quienLee, puedeVer, textoPortada, camposZonas, zonasVisibles, opcionesZonas, esStaff, comandosDe, nombreComando, ZONAS_AYUDA };

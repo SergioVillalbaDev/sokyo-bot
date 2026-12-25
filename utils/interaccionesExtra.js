@@ -63,12 +63,30 @@ async function manejar(interaction, client) {
         return true;
     }
 
+    // --- 2.8.3: buscador de la ayuda («¿Qué quieres hacer?»): ventana y resultados, siempre en privado ---
+    if (interaction.isButton() && id === 'ayuda:buscar') {
+        const cfg = await getConfigCached(interaction.guildId).catch(() => null);
+        await interaction.showModal(require('./ayuda.js').ventanaBuscar(await idiomaInteraccion(interaction, cfg)));
+        return true;
+    }
+    if (interaction.isModalSubmit() && id === 'ayuda:modal') {
+        const cfg = await getConfigCached(interaction.guildId).catch(() => null);
+        const idioma = await idiomaInteraccion(interaction, cfg);
+        const { mensajeBusqueda, esStaff } = require('./ayuda.js');
+        const msg = mensajeBusqueda(interaction.fields.getTextInputValue('q'), idioma, { cfg: interaction.guildId ? cfg || { guildId: interaction.guildId } : null,
+            staff: !!interaction.guildId && esStaff(interaction.memberPermissions), permisos: interaction.memberPermissions || null, usuarioId: interaction.user.id });
+        // Desde una ayuda privada se cambia ese mismo mensaje; si no (la presentación fija, !help), una respuesta aparte.
+        if (interaction.message?.flags?.has?.(64) && interaction.isFromMessage?.()) await interaction.update(msg);
+        else await interaction.reply({ ...msg, flags: 64 });
+        return true;
+    }
+
     // --- Presentación fija de Sokyo: la zona elegida, solo para quien la pide y en su idioma ---
-    if (interaction.isStringSelectMenu() && id === 'sokyopres:zona') {
+    if ((interaction.isStringSelectMenu() && id === 'sokyopres:zona') || (interaction.isButton() && id === 'sokyopres:todo')) {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);
         const idioma = await idiomaInteraccion(interaction, cfg);
         const { mensajeAyuda, esStaff } = require('./ayuda.js');
-        await interaction.reply({ ...mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { categoria: interaction.values[0], cfg: cfg || { guildId: interaction.guildId }, staff: esStaff(interaction.memberPermissions), permisos: interaction.memberPermissions, usuarioId: interaction.user.id }), flags: 64 });
+        await interaction.reply({ ...mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { categoria: interaction.isButton() ? null : interaction.values[0], cfg: cfg || { guildId: interaction.guildId }, staff: esStaff(interaction.memberPermissions), permisos: interaction.memberPermissions, usuarioId: interaction.user.id }), flags: 64 });
         return true;
     }
 

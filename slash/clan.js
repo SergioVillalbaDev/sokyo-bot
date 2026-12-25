@@ -1,9 +1,9 @@
 const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
 const clanes = require('../utils/clanes.js');
+const CB = require('../utils/clanesBotones.js');
 const Clan = require('../models/Clan.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
-const { cifra } = require('../utils/numeros.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 
@@ -70,7 +70,9 @@ module.exports = {
         if (sub === 'info') {
             const nombre = interaction.options.getString('name');
             const clan = nombre ? await clanes.buscar(gid, nombre) : await clanes.clanDe(gid, uid);
-            if (!clan) return privado(nombre ? t(idioma, 'No hay ningún clan con ese nombre.', 'There’s no clan with that name.') : t(idioma, 'No estás en ningún clan. Únete con `/clan unirme` o funda uno con `/clan crear`.', 'You’re not in a clan. Join one with `/clan join` or found one with `/clan create`.'));
+            if (!clan && nombre) return privado(t(idioma, 'No hay ningún clan con ese nombre.', 'There’s no clan with that name.'));
+            // 2.8.3: sin clan, unirse o fundar desde el propio mensaje.
+            if (!clan) return interaction.reply(cfg?.clanes?.activo ? await CB.sinClan(gid, cfg, idioma) : { content: t(idioma, 'No estás en ningún clan.', 'You’re not in a clan.'), flags: 64 });
             return interaction.reply({ embeds: [clanes.embedClan(clan, idioma)], allowedMentions: { parse: [] } });
         }
         if (!cfg?.clanes?.activo) return privado(t(idioma, '🛡️ Los clanes no están activados en este servidor.', '🛡️ Clans aren’t turned on on this server.'));
@@ -78,20 +80,29 @@ module.exports = {
         if (sub === 'create') {
             const r = await clanes.crear(gid, uid, cfg, interaction.options.getString('name'), interaction.options.getString('emoji'), idioma);
             if (r.error) return privado(`❌ ${r.error}`);
-            return interaction.reply({ content: t(idioma, `🛡️ ¡Has fundado **${r.clan.emoji} ${r.clan.nombre}**!${r.coste ? ` (🪙 ${cifra(r.coste, idioma)})` : ''} Los demás se unen con \`/clan unirme\`. Cada XP que ganéis suma puntos para el clan.`, `🛡️ You founded **${r.clan.emoji} ${r.clan.nombre}**!${r.coste ? ` (🪙 ${cifra(r.coste, idioma)})` : ''} Others join with \`/clan join\`. Every XP you earn adds points for the clan.`), allowedMentions: { parse: [] } });
+            return interaction.reply({ content: CB.textoFundado(r, idioma), allowedMentions: { parse: [] } });
         }
         if (sub === 'join') {
             const r = await clanes.unirse(gid, uid, cfg, interaction.options.getString('name'), idioma);
-            if (r.error) return privado(`❌ ${r.error}`);
-            return interaction.reply({ content: t(idioma, `🤝 <@${uid}> se ha unido a **${r.clan.emoji} ${r.clan.nombre}** (${r.clan.miembros.length} miembros).`, `🤝 <@${uid}> joined **${r.clan.emoji} ${r.clan.nombre}** (${r.clan.miembros.length} members).`), allowedMentions: { parse: [] } });
+            if (r.error) {
+                // No existe ese nombre: la lista de clanes con sitio, para elegir sin volver a escribir.
+                if (!(await clanes.clanDe(gid, uid)) && !(await clanes.buscar(gid, interaction.options.getString('name')))) {
+                    const v = await CB.sinClan(gid, cfg, idioma);
+                    return interaction.reply({ ...v, content: `❌ ${r.error}\n${v.content}` });
+                }
+                return privado(`❌ ${r.error}`);
+            }
+            return interaction.reply({ content: CB.textoUnido(uid, r, idioma), allowedMentions: { parse: [] } });
         }
         if (sub === 'leave') {
+            // 2.8.3: si eres el último, el clan desaparece: se pide confirmar.
+            const mio = await clanes.clanDe(gid, uid);
+            if (mio && (mio.miembros || []).length <= 1) {
+                return interaction.reply({ content: t(idioma, `⚠️ Eres el último de **${mio.nombre}**: si sales, el clan desaparece con sus puntos. ¿Seguro?`, `⚠️ You’re the last one in **${mio.nombre}**: if you leave, the clan is deleted with its points. Are you sure?`), components: [CB.filaConfirmarSalir(idioma)], flags: 64 });
+            }
             const r = await clanes.salir(gid, uid, idioma);
-            if (r.error) return privado(`❌ ${r.error}`);
-            if (r.disuelto) return privado(t(idioma, `👋 Has salido de **${r.clan.nombre}**. Como no quedaba nadie, el clan ha desaparecido.`, `👋 You left **${r.clan.nombre}**. As nobody was left, the clan is gone.`));
-            return privado(r.nuevoLider
-                ? t(idioma, `👋 Has salido de **${r.clan.nombre}**. Ahora el líder es <@${r.nuevoLider}>.`, `👋 You left **${r.clan.nombre}**. The new leader is <@${r.nuevoLider}>.`)
-                : t(idioma, `👋 Has salido de **${r.clan.nombre}**.`, `👋 You left **${r.clan.nombre}**.`));
+            if (r.error) return mio ? privado(`❌ ${r.error}`) : interaction.reply(await CB.sinClan(gid, cfg, idioma));
+            return privado(CB.textoSalida(r, idioma));
         }
         if (sub === 'kick') {
             const objetivo = interaction.options.getUser('member');

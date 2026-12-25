@@ -63,6 +63,17 @@ function textoFallo(f, idioma, cfgC = {}) {
     }
 }
 
+// 2.8.3: cuando falta oro, botones para conseguirlo ahí mismo (recompensa diaria y tirada gratis).
+const esFaltaOro = (texto) => /^(❌ )?(No tienes 🪙|You don’t have 🪙)[^\n]*(\/diario|\/daily)/.test(String(texto || ''));
+function filaSinOro(idioma) {
+    const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+    return new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId('eco_diario').setEmoji('🪙').setStyle(ButtonStyle.Success).setLabel(t(idioma, 'Recompensa diaria', 'Daily reward')),
+        new ButtonBuilder().setCustomId('cas_lb:diaria').setEmoji('🎁').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Tirada gratis', 'Free spin')));
+}
+// Lo que se contesta con un error del casino: con los botones si es por falta de oro.
+const respuestaError = (texto, idioma) => ({ content: texto, components: esFaltaOro(texto) ? [filaSinOro(idioma)] : [], flags: 64 });
+
 // 2.5.0: una partida «solo para ti» que se juega en privado (en tu ventana, o con /casino fuera de su canal) vale en
 // cualquier canal: no ensucia nada. Las públicas siguen pidiendo el canal del casino si el servidor tiene uno.
 const esPrivado = (interaction) => !!(interaction?.__casinoPrivado || interaction?.message?.flags?.has?.(64));
@@ -1157,7 +1168,7 @@ async function resumenServidor(client, guildId) {
 
 module.exports = {
     filaOtraVez, pieSaldo, saldoDe, esPrivado, canalJuego, fueraDelCasino, JUEGOS_GRUPO, oculto, masMenos, anunciarDespues, editarEnFila, fmt,
-    JUEGOS, BOTE_INICIAL, apostar, cobrarJugada, devolverJugada, sumarApuesta, devolverPendientes, textoFallo, barrerPartidas,
+    JUEGOS, BOTE_INICIAL, apostar, cobrarJugada, devolverJugada, sumarApuesta, devolverPendientes, textoFallo, barrerPartidas, esFaltaOro, filaSinOro, respuestaError,
     tragaperras, ruleta, moneda, blackjack, crash, minas, hilo, rasca, duelo, carrera, diaria, embedBote, pausa, manejar, resumenServidor, jugarRepetir,
     _partidas: partidas, _carreras: carreras, _duelos: duelos, _correr: correr, retirarCrash, _editarEnFila: editarEnFila,
 };

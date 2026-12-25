@@ -118,7 +118,12 @@ async function dibujo(a, b, idioma, fin) {
 
 async function vista(guildId, userId, idioma) {
     const clan = await Clan.findOne({ guildId, miembros: userId }).lean();
-    if (!clan) return { content: t(idioma, 'No estás en ningún clan. Únete con `/clan unirme` o funda uno con `/clan crear`.', 'You’re not in a clan. Join one with `/clan join` or found one with `/clan create`.'), flags: 64 };
+    // 2.8.3: sin clan, unirse o fundar desde el mismo mensaje (utils/clanesBotones.js).
+    if (!clan) {
+        const cfg = await require('./config.js').getConfigCached(guildId).catch(() => null);
+        if (cfg?.clanes?.activo) return require('./clanesBotones.js').sinClan(guildId, cfg, idioma);
+        return { content: t(idioma, 'No estás en ningún clan.', 'You’re not in a clan.'), flags: 64 };
+    }
     const rival = await rivalDe(clan);
     const e = new EmbedBuilder().setColor('#b91c1c').setTitle(t(idioma, '⚔️ Guerra de clanes de esta semana', '⚔️ This week’s clan war'));
     const lunes = (() => { const d = new Date(); const dia = d.getUTCDay() || 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 8 - dia); })();

@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, ChannelType } = require('discord.js');
-const { mensajeAyuda, esStaff } = require('../utils/ayuda.js');
+const { mensajeAyuda, mensajeBusqueda, esStaff } = require('../utils/ayuda.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
 
@@ -33,6 +33,10 @@ module.exports = {
         .setNameLocalizations(es('ayuda'))
         .setDescription('What Sokyo can do, explained by category')
         .setDescriptionLocalizations(es('Qué puede hacer Sokyo, explicado por categorías'))
+        .addStringOption((o) => o.setName('search').setNameLocalizations(es('buscar'))
+            .setDescription('What do you want to do? (e.g. earn gold, play music)')
+            .setDescriptionLocalizations(es('¿Qué quieres hacer? (por ejemplo: ganar oro, poner música)'))
+            .setMaxLength(80))
         .addBooleanOption((o) => o.setName('publish').setNameLocalizations(es('publicar'))
             .setDescription('Staff: post Sokyo’s introduction in a channel for everyone')
             .setDescriptionLocalizations(es('Staff: deja la presentación de Sokyo en un canal, para todos')))
@@ -45,6 +49,9 @@ module.exports = {
         const idioma = await idiomaInteraccion(interaction, cfg);
         const publicar = interaction.options?.getBoolean('publish');
         if (publicar === true || (publicar !== false && interaction.options?.getChannel('channel'))) return publicarPresentacion(interaction, idioma);
+        const busca = interaction.options?.getString?.('search');
+        const quien = { cfg: interaction.guildId ? cfg || { guildId: interaction.guildId } : null, staff: !!interaction.guildId && esStaff(interaction.memberPermissions), permisos: interaction.memberPermissions || null, usuarioId: interaction.user.id };
+        if (busca && busca.trim()) return interaction.reply({ ...mensajeBusqueda(busca, idioma, quien), flags: 64 });
         await interaction.reply({ ...mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { cfg: interaction.guildId ? cfg || { guildId: interaction.guildId } : null, staff: !!interaction.guildId && esStaff(interaction.memberPermissions), permisos: interaction.memberPermissions || null, usuarioId: interaction.user.id }), flags: 64 });
     },
 };

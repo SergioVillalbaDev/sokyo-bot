@@ -18,12 +18,24 @@ function puedePublicar(canal) {
 }
 
 // El mensaje, en el idioma del bot en el servidor. Como lo ve un miembro: sin lo apagado.
+// 2.8.3: lo que puede hacer un miembro, en 3 líneas (según las zonas que hay encendidas).
+const LINEAS_QUE_HACER = [
+    ['jugar', '🎮 Juega y gana oro: `/diario` cada día, casino, cartas y combates.', '🎮 Play and earn gold: `/daily` every day, casino, cards and battles.'],
+    ['mascotas', '🐾 Ten tus propias mascotas y cuídalas: `/mascotas ver`.', '🐾 Get your own pets and look after them: `/pets view`.'],
+    ['comunidad', '🏘️ Participa en sorteos, eventos y sugerencias, y sube de nivel hablando.', '🏘️ Join giveaways, events and suggestions, and level up by chatting.'],
+    ['musica', '🎵 Pon música en un canal de voz: `/play`.', '🎵 Play music in a voice channel: `/play`.'],
+];
+function queHacer(idioma, zonas) {
+    const lineas = LINEAS_QUE_HACER.filter(([z]) => zonas.includes(z)).slice(0, 3).map(([, es, en]) => t(idioma, es, en));
+    return lineas.length ? `**${t(idioma, 'Qué puedes hacer', 'What you can do')}**\n${lineas.join('\n')}\n\n` : '';
+}
+
 function contenido(cfg) {
     const A = require('./ayuda.js');
     const idioma = t(cfg, 'es', 'en');
     const embed = new EmbedBuilder().setColor('#a855f7')
         .setTitle(t(idioma, '👋 Te presento a Sokyo', '👋 Meet Sokyo'))
-        .setDescription(`${t(idioma, 'El bot de este servidor: juegos, mascotas, comunidad y ayuda, casi todo con botones.', 'This server’s bot: games, pets, community and help, almost all with buttons.')}\n\n${A.textoPortada(idioma)}`)
+        .setDescription(`${t(idioma, 'El bot de este servidor: juegos, mascotas, comunidad y ayuda, casi todo con botones.', 'This server’s bot: games, pets, community and help, almost all with buttons.')}\n\n${queHacer(idioma, A.zonasVisibles(cfg))}${A.textoPortada(idioma)}`)
         .addFields(A.camposZonas(idioma, cfg))
         .setFooter({ text: t(idioma, '👀 Lo que abras desde aquí solo lo ves tú.', '👀 Whatever you open from here only you can see.') });
     const zonas = A.zonasVisibles(cfg);
@@ -36,6 +48,9 @@ function contenido(cfg) {
     }
     filas.push(new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId('menu:abrir:').setEmoji('🏠').setLabel(t(idioma, 'Abrir mi menú', 'Open my menu')).setStyle(ButtonStyle.Success),
+        // 2.8.3: todos los comandos (la /ayuda de quien pulsa) y el buscador.
+        new ButtonBuilder().setCustomId('sokyopres:todo').setEmoji('📖').setLabel(t(idioma, 'Todos los comandos', 'All commands')).setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId('ayuda:buscar').setEmoji('🔎').setLabel(t(idioma, '¿Qué quieres hacer?', 'What do you want to do?')).setStyle(ButtonStyle.Secondary),
     ));
     return { embeds: [embed], components: filas, allowedMentions: { parse: [] } };
 }

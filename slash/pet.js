@@ -69,15 +69,21 @@ module.exports = {
         const privado = (content) => interaction.reply({ content, flags: 64 });
         if (!cfg?.mascota?.activo) return privado(t(idioma, '🛡️ Este servidor aún no tiene guardiana (una mascota que cuida todo el servidor). Un admin puede activarla en el panel (Diversión → Guardiana del servidor).', '🛡️ This server has no guardian yet (a pet the whole server looks after). An admin can turn it on in the panel (Fun → Server guardian).'));
 
+        // 2.8.3: con huevo (o sin nada aún) todos los subcomandos contestan lo mismo, con el botón directo a la votación.
+        const respuestaHuevo = (m) => {
+            if (!m) return privado(t(idioma, '🥚 El huevo aparecerá en unos minutos en su canal.', '🥚 The egg will appear in its channel in a few minutes.'));
+            const canal = m.votacion?.canalId || cfg.mascota.canalId;
+            const ir = m.votacion?.mensajeId && canal ? [{ type: 1, components: [{ type: 2, style: 5, emoji: { name: '🗳️' }, label: t(idioma, 'Ir a votar', 'Go vote'), url: `https://discord.com/channels/${gid}/${canal}/${m.votacion.mensajeId}` }] }] : [];
+            return interaction.reply({ content: t(idioma, `🥚 Todavía es un huevo. Entre todos elegís **qué animal será y su nombre**: ${ir.length ? 'pulsa **🗳️ Ir a votar**' : `vota en <#${canal}>`}. Cuando nazca podrás cuidarla.`, `🥚 It’s still an egg. Everyone picks **what animal it will be and its name**: ${ir.length ? 'press **🗳️ Go vote**' : `vote in <#${canal}>`}. Once it hatches you can look after it.`), components: ir, flags: 64 });
+        };
+        if (sub !== 'carers') {
+            const previa = await Mascota.findOne({ guildId: gid }).select('estado votacion').lean();
+            if (!previa || previa.estado === 'huevo') return respuestaHuevo(previa);
+        }
+
         if (sub === 'view') {
             const m = await Mascota.findOne({ guildId: gid });
-            if (!m) return privado(t(idioma, '🥚 El huevo aparecerá en unos minutos en su canal.', '🥚 The egg will appear in its channel in a few minutes.'));
-            if (m.estado === 'huevo') {
-                // 2.7.5: un solo camino: botón que lleva directo al mensaje de la votación.
-                const canal = m.votacion?.canalId || cfg.mascota.canalId;
-                const ir = m.votacion?.mensajeId && canal ? [{ type: 1, components: [{ type: 2, style: 5, emoji: { name: '🗳️' }, label: t(idioma, 'Ir a votar', 'Go vote'), url: `https://discord.com/channels/${gid}/${canal}/${m.votacion.mensajeId}` }] }] : [];
-                return interaction.reply({ content: t(idioma, `🥚 Todavía es un huevo. Entre todos elegís **qué animal será y su nombre**: ${ir.length ? 'pulsa **🗳️ Ir a votar**' : `vota en <#${canal}>`}.`, `🥚 It’s still an egg. Everyone picks **what animal it will be and its name**: ${ir.length ? 'press **🗳️ Go vote**' : `vote in <#${canal}>`}.`), components: ir, flags: 64 });
-            }
+            if (!m || m.estado === 'huevo') return respuestaHuevo(m);
             await interaction.deferReply();
             const adj = await mascota.tarjeta(m, idioma);
             return interaction.editReply({ embeds: [mascota.embedMascota(m, idioma, { imagen: !!adj })], files: adj ? [adj] : [], allowedMentions: { parse: [] } });
