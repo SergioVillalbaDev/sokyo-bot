@@ -27,10 +27,10 @@ function textoPortada(idioma) {
         `🏠 **Everything starts at /menu** (green «🏠 Open my menu» button below): your stuff, what’s ready and buttons for everything. First time? It shows you just 4 buttons, one after another.\n🎮 **/games** · 🐾 **/pets** · 🏘️ **/community** — type one and Discord shows everything inside.\n\nPick a zone in the menu below.`);
 }
 // Un campo por zona con lo que hay dentro.
-function camposZonas(idioma, cfg, staff = false) {
+function camposZonas(idioma, cfg, staff = false, quien = quienLee({ staff })) {
     const on = (m) => !cfg || m.activoBase(cfg);
-    return zonasVisibles(cfg, staff).map((z) => {
-        const ms = modulosDeZona(z, cfg, staff);
+    return zonasVisibles(cfg, staff, quien).map((z) => {
+        const ms = modulosDeZona(z, cfg, staff, quien);
         const nombreZona = t(idioma, C.ZONAS[z].es, C.ZONAS[z].en);
         // 2.6.9: una zona con una sola función del mismo nombre («Lo básico: Lo básico») enseña su frase.
         const solo = ms.length === 1 && t(idioma, ms[0].es, ms[0].en) === nombreZona;
@@ -46,11 +46,53 @@ function camposZonas(idioma, cfg, staff = false) {
 // Las opciones del menú de zonas.
 const opcionesZonas = (idioma, zonas, elegida = null) => zonas.map((z) => ({ label: t(idioma, C.ZONAS[z].es, C.ZONAS[z].en), value: z, emoji: C.ZONAS[z].emoji, default: elegida === z }));
 
-// Los comandos de una función; los de algo en pausa por los propietarios no salen.
-function comandosDe(m, idioma, guildId = null) {
+// 2.8.2: quién lo lee. Los comandos de los propietarios (/sistema, /propietario) solo los ven ellos; los que piden un
+// permiso (los de Discord, `default_member_permissions`, o los de PERMISO_AYUDA) solo quien lo tiene.
+const SOLO_PROPIETARIOS = new Set(['system', 'owner']);
+const F_ = PermissionsBitField.Flags;
+const PERMISO_AYUDA = { ban: F_.BanMembers, unban: F_.BanMembers, kick: F_.KickMembers, timeout: F_.ModerateMembers, warn: F_.ModerateMembers, sanction: F_.ModerateMembers, history: F_.ModerateMembers, user: F_.ModerateMembers };
+// quien = { permisos, propietario }. Sin `permisos` = un miembro sin permisos especiales.
+function quienLee({ permisos = null, usuarioId = null, staff = false } = {}) {
+    const { OWNER_IDS } = require('./propietarios.js');
+    return { permisos, todos: !permisos && staff, propietario: !!usuarioId && OWNER_IDS.has(usuarioId) };
+}
+function puedeVer(cmd, quien) {
+    if (!quien) return !SOLO_PROPIETARIOS.has(cmd);
+    if (SOLO_PROPIETARIOS.has(cmd)) return quien.propietario;
+    if (quien.todos) return true;
+    const m = require('./puertas.js').comandos().get(cmd);
+    const dmp = m?.data?.toJSON?.().default_member_permissions;
+    const hace = [dmp ? BigInt(dmp) : null, PERMISO_AYUDA[cmd] ?? null].filter((x) => x !== null && x !== 0n);
+    if (!hace.length) return true;
+    return !!quien.permisos?.has && hace.every((p) => quien.permisos.has(p));
+}
+// Los comandos de una función que ve esta persona (nombres de catálogo); los de algo en pausa no salen.
+function comandosVisibles(m, guildId = null, quien = null) {
     const lista = [...(m.comandos || []), ...(m.partes || []).map(([, c]) => c).filter((c) => !(m.comandos || []).includes(c))];
     const F = require('./funciones.js');
-    return [...new Set(lista.filter((c) => F.activa(F.deComando(c), guildId)).map((c) => nombreComando(c, idioma)).filter(Boolean))];
+    return [...new Set(lista.filter((c) => F.activa(F.deComando(c), guildId) && puedeVer(c, quien)))];
+}
+// Los comandos de una función, ya escritos en el idioma de quien lee.
+function comandosDe(m, idioma, guildId = null, quien = null) {
+    return [...new Set(comandosVisibles(m, guildId, quien).map((c) => nombreComando(c, idioma)).filter(Boolean))];
+}
+// 2.8.2: cada comando con sus subcomandos, una línea cada uno con lo que hace.
+function lineasComando(cmd, idioma) {
+    const nombre = nombreComando(cmd, idioma);
+    if (!nombre) return [];
+    const j = require('./puertas.js').comandos().get(cmd)?.data?.toJSON?.();
+    const desc = (o) => t(idioma, o?.description_localizations?.['es-ES'] || o?.description || '', o?.description || '');
+    const nom = (o) => t(idioma, o.name_localizations?.['es-ES'] || o.name, o.name);
+    const corto = (x) => (x.length > 90 ? `${x.slice(0, 89)}…` : x);
+    if (!j || j.type === 2 || j.type === 3) return [nombre];
+    const base = nombre.replace(/`/g, '');
+    const subs = [];
+    for (const o of j.options || []) {
+        if (o.type === 1) subs.push([`${base} ${nom(o)}`, desc(o)]);
+        else if (o.type === 2) for (const s2 of o.options || []) if (s2.type === 1) subs.push([`${base} ${nom(o)} ${nom(s2)}`, desc(s2)]);
+    }
+    if (!subs.length) return [`${nombre}${desc(j) ? ` — ${corto(desc(j))}` : ''}`];
+    return subs.map(([r, d]) => `\`${r}\`${d ? ` — ${corto(d)}` : ''}`);
 }
 
 // ¿Quién puede ver lo que está apagado en el servidor? Quien tiene «Gestionar servidor».
@@ -58,34 +100,63 @@ const esStaff = (permisos) => !!permisos?.has?.(PermissionsBitField.Flags.Manage
 
 // Las funciones de una zona que ve esta persona: las pausadas por los propietarios no salen para nadie; las apagadas
 // en el servidor, solo para el staff (`activoBase` = lo que ha elegido el servidor).
-function modulosDeZona(zona, cfg, staff = false) {
+// 2.8.2: con `quien`, tampoco las que solo tienen comandos que esta persona no puede usar (Moderación para un miembro).
+function modulosDeZona(zona, cfg, staff = false, quien = null) {
     const F = require('./funciones.js');
-    return C.MODULOS.filter((m) => m.zona === zona && F.activa(F.deModulo(m.id), cfg?.guildId) && (staff || !cfg || m.activoBase(cfg)));
+    return C.MODULOS.filter((m) => m.zona === zona && F.activa(F.deModulo(m.id), cfg?.guildId) && (staff || !cfg || m.activoBase(cfg))
+        && (!quien || !(m.comandos || []).length || comandosVisibles(m, cfg?.guildId, quien).length));
 }
-const zonasVisibles = (cfg, staff = false) => ZONAS_AYUDA.filter((z) => modulosDeZona(z, cfg, staff).length);
+const zonasVisibles = (cfg, staff = false, quien = null) => ZONAS_AYUDA.filter((z) => modulosDeZona(z, cfg, staff, quien).length);
+
+// Las páginas de una zona (2.8.2): cada función con todos sus comandos y subcomandos, una línea cada uno. Se parte en
+// páginas de hasta TAM_PAGINA letras (Discord deja 4096 en la descripción).
+const TAM_PAGINA = 3600;
+function paginasZona(zona, idioma, cfg, staff, quien) {
+    const on = (m) => !cfg || m.activoBase(cfg);
+    const lineas = [];
+    for (const m of modulosDeZona(zona, cfg, staff, quien)) {
+        if (lineas.length) lineas.push('');
+        lineas.push(`**${m.emoji} ${t(idioma, m.es, m.en)}**${on(m) ? '' : t(idioma, ' · ⚪ apagado aquí', ' · ⚪ off here')} — ${t(idioma, m.frase.es, m.frase.en)}`);
+        const cmds = comandosVisibles(m, cfg?.guildId, quien).flatMap((c) => lineasComando(c, idioma));
+        const vistos = new Set();
+        for (const l of cmds) if (!vistos.has(l)) { vistos.add(l); lineas.push(`• ${l}`); }
+        // Sin comandos propios (p. ej. Votos): cómo se usa, en una línea.
+        if (!cmds.length && m.pasos) lineas.push(`💡 ${t(idioma, m.pasos.es[0], m.pasos.en[0])}`);
+    }
+    const paginas = [];
+    let actual = '';
+    for (const l of lineas) {
+        const linea = l.slice(0, TAM_PAGINA);
+        if (actual && actual.length + linea.length + 1 > TAM_PAGINA) { paginas.push(actual.trimEnd()); actual = ''; }
+        if (!actual && linea === '') continue;
+        actual += `${linea}\n`;
+    }
+    if (actual.trim()) paginas.push(actual.trimEnd());
+    return paginas.length ? paginas : [''];
+}
 
 // Portada o una zona. `cfg` dice qué está encendido aquí (sin cfg, todo como encendido). `staff` solo en respuestas
-// privadas: enseña también lo apagado.
-function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null, staff = false } = {}) {
-    const zonas = zonasVisibles(cfg, staff);
+// privadas: enseña también lo apagado. `permisos` (los del miembro) y `usuarioId` deciden qué comandos se ven (2.8.2):
+// sin ellos, los de un miembro sin permisos (salvo con `staff`, que lo ve todo menos lo de los propietarios).
+function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null, staff = false, permisos = null, usuarioId = null, pagina = 0 } = {}) {
+    const quien = quienLee({ permisos, usuarioId, staff });
+    const zonas = zonasVisibles(cfg, staff, quien);
     const zona = zonas.includes(categoria) ? categoria : null; // una zona que se ha quedado vacía lleva a la portada
     const on = (m) => !cfg || m.activoBase(cfg);
     let hayApagadas = false;
+    let paginas = null;
     const embed = new EmbedBuilder().setColor(zona ? C.ZONAS[zona].color : '#a855f7');
     if (!zona) {
         embed.setTitle(t(idioma, '📖 ¿Qué puedo hacer?', '📖 What can I do?'))
             .setDescription(textoPortada(idioma))
-            .addFields(camposZonas(idioma, cfg, staff));
-        hayApagadas = zonas.some((z) => modulosDeZona(z, cfg, staff).some((m) => !on(m)));
+            .addFields(camposZonas(idioma, cfg, staff, quien));
+        hayApagadas = zonas.some((z) => modulosDeZona(z, cfg, staff, quien).some((m) => !on(m)));
     } else {
-        const ms = modulosDeZona(zona, cfg, staff);
-        hayApagadas = ms.some((m) => !on(m));
-        const bloques = ms.map((m) => [
-            `**${m.emoji} ${t(idioma, m.es, m.en)}**${on(m) ? '' : t(idioma, ' · ⚪ apagado aquí', ' · ⚪ off here')} — ${t(idioma, m.frase.es, m.frase.en)}`,
-            comandosDe(m, idioma, cfg?.guildId).join(' · '),
-        ].filter(Boolean).join('\n'));
-        embed.setTitle(`${C.ZONAS[zona].emoji} ${t(idioma, C.ZONAS[zona].es, C.ZONAS[zona].en)}`)
-            .setDescription(bloques.join('\n\n').slice(0, 4096));
+        hayApagadas = modulosDeZona(zona, cfg, staff, quien).some((m) => !on(m));
+        paginas = paginasZona(zona, idioma, cfg, staff, quien);
+        pagina = Math.min(Math.max(0, Number(pagina) || 0), paginas.length - 1);
+        embed.setTitle(`${C.ZONAS[zona].emoji} ${t(idioma, C.ZONAS[zona].es, C.ZONAS[zona].en)}${paginas.length > 1 ? ` · ${pagina + 1}/${paginas.length}` : ''}`)
+            .setDescription(paginas[pagina] || t(idioma, 'Nada por aquí.', 'Nothing here.'));
     }
     if (staff && hayApagadas) embed.setFooter({ text: t(idioma, '⚪ = apagado en este servidor (los miembros no lo ven). Actívalo en el panel o con /configurar.', '⚪ = off on this server (members don’t see it). Turn it on in the panel or with /configure.') });
     const menu = new StringSelectMenuBuilder()
@@ -96,6 +167,13 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null, sta
             ...opcionesZonas(idioma, zonas, zona),
         ]);
     const filas = [new ActionRowBuilder().addComponents(menu)];
+    // Varias páginas: ◀ y ▶ (customId ayuda:pag:<zona>:<página>, utils/interaccionesExtra.js).
+    if (paginas && paginas.length > 1) {
+        filas.push(new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId(`ayuda:pag:${zona}:${pagina - 1}`).setEmoji('◀️').setLabel(t(idioma, 'Anterior', 'Previous')).setStyle(ButtonStyle.Secondary).setDisabled(pagina === 0),
+            new ButtonBuilder().setCustomId(`ayuda:pag:${zona}:${pagina + 1}`).setEmoji('▶️').setLabel(t(idioma, 'Siguiente', 'Next')).setStyle(ButtonStyle.Primary).setDisabled(pagina >= paginas.length - 1),
+        ));
+    }
     const tab = zona ? C.MODULOS.find((m) => m.zona === zona && m.tab)?.tab : null;
     // «Mi menú» solo en un servidor (cfg): por privado no hay menú.
     const botones = [...(cfg ? [new ButtonBuilder().setCustomId('menu:abrir:').setEmoji('🏠').setLabel(t(idioma, 'Abrir mi menú', 'Open my menu')).setStyle(ButtonStyle.Success)] : []), botonAbrirCuenta(idioma),
@@ -113,4 +191,4 @@ function mensajeAyuda(idioma, prefijo = '!', { categoria = null, cfg = null, sta
     return { embeds: [embed], components: filas };
 }
 
-module.exports = { mensajeAyuda, textoPortada, camposZonas, zonasVisibles, opcionesZonas, esStaff, comandosDe, nombreComando, ZONAS_AYUDA };
+module.exports = { mensajeAyuda, paginasZona, quienLee, puedeVer, textoPortada, camposZonas, zonasVisibles, opcionesZonas, esStaff, comandosDe, nombreComando, ZONAS_AYUDA };

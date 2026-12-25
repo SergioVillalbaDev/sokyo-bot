@@ -1,7 +1,7 @@
 // Comunidad · Eventos — crea y gestiona eventos del servidor de Discord.
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Trash2, Info, Clock, Users, MapPin, Radio, Mic, Pencil, X, Gift, CalendarCheck } from 'lucide-react';
+import { CalendarDays, Trash2, Info, Clock, Users, MapPin, Radio, Mic, Pencil, X, Gift, CalendarCheck, Copy } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
 import { FechaPicker, SubirImagen } from './comunidadShared.jsx';
 import { OpcionCrear } from '../CrearAlVuelo';
@@ -11,6 +11,8 @@ import { useRelativo } from '../../../hooks/useModulo';
 import { useBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import EnVistazo from '../EnVistazo';
+import QueFalta from '../QueFalta';
+import { siguienteIgual, dentroDeDiasALas } from '../../../lib/fechas';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
@@ -18,6 +20,13 @@ const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text
 const TIPO_ICONO = { voz: Mic, escenario: Radio, externo: MapPin };
 // El emoji del título del evento en Discord (utils/comunidad.js: construirEmbedEvento).
 const EMOJI_TIPO = { voz: '🔊', escenario: '🎤', externo: '📍' };
+// Plantillas (2.8.2): textos en dashboard.eventos_v.pl.<id>; empiezan dentro de `dias` a las `hora`.
+const PLANTILLAS_EVENTO = [
+  { id: 'juegos', emoji: '🎮', tipo: 'voz', duracionMin: 120, dias: 3, hora: 21 },
+  { id: 'karaoke', emoji: '🎤', tipo: 'escenario', duracionMin: 90, dias: 4, hora: 22 },
+  { id: 'torneo', emoji: '🏆', tipo: 'voz', duracionMin: 180, dias: 7, hora: 18 },
+  { id: 'charla', emoji: '💬', tipo: 'escenario', duracionMin: 60, dias: 2, hora: 20 },
+];
 
 export default function EventosView({ dash }) {
   const { t, i18n } = useTranslation();
@@ -41,6 +50,7 @@ export default function EventosView({ dash }) {
   const [premioXp, setPremioXp] = useState('0');
   const [estado, setEstado] = useState('');
   const [avisoDiscord, setAvisoDiscord] = useState('');
+  const [plUsada, setPlUsada] = useState(null); // plantilla elegida (2.8.2)
 
   // Hora actual, refrescada cada minuto: un evento pasa solo a "pasados" al empezar.
   const [ahora, setAhora] = useState(() => Date.now());
@@ -60,6 +70,7 @@ export default function EventosView({ dash }) {
     (v) => { setTitulo(v?.titulo || ''); setDescripcion(v?.descripcion || ''); setCanalId(v?.canalId || ''); setFechaInicio(v?.fechaInicio || ''); setTipo(v?.tipo || 'voz'); setRecordatorio(v?.recordatorio || '15'); setPortada(v?.portada || ''); setEnDiscord(v?.enDiscord !== false); setCanalVozId(v?.canalVozId || ''); setLugar(v?.lugar || ''); setDuracionMin(v?.duracionMin || '60'); setPremioOro(v?.premioOro || '0'); setPremioXp(v?.premioXp || '0'); });
 
   const vaciar = () => {
+    setPlUsada(null);
     setTitulo(''); setDescripcion(''); setCanalId(''); setFechaInicio('');
     setTipo('voz'); setRecordatorio('15'); setPortada(''); setEditando(null);
     setEnDiscord(true); setCanalVozId(''); setLugar(''); setDuracionMin('60'); setPremioOro('0'); setPremioXp('0');
@@ -85,6 +96,18 @@ export default function EventosView({ dash }) {
     setEnDiscord(!!e.enDiscord); setCanalVozId(e.canalVozId || ''); setLugar(e.lugar || ''); setDuracionMin(String(e.duracionMin ?? 60));
     setPremioOro(String(e.premioOro ?? 0)); setPremioXp(String(e.premioXp ?? 0)); setAvisoDiscord('');
     document.querySelector('[data-help="eventos-crear"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // 2.8.2: «Duplicar» = repetirlo a la misma hora la semana que viene (o la siguiente que quede en el futuro).
+  const duplicar = (e) => {
+    editar(e); setEditando(null);
+    setFechaInicio(siguienteIgual(e.fechaInicio, 7));
+    setEstado('copiado');
+  };
+  const usarPlantilla = (p) => {
+    setEstado(''); setPlUsada(p.id);
+    setTitulo(t(`dashboard.eventos_v.pl.${p.id}.titulo`)); setDescripcion(t(`dashboard.eventos_v.pl.${p.id}.desc`));
+    setTipo(p.tipo); setDuracionMin(String(p.duracionMin)); setFechaInicio(dentroDeDiasALas(p.dias, p.hora));
   };
 
   const nombreCanal = (id) => (canales.find((c) => c.id === id) || {}).nombre || id;
@@ -145,9 +168,11 @@ export default function EventosView({ dash }) {
                       </div>
                     </div>
                     <div className="flex shrink-0 gap-2">
+                      <button type="button" onClick={() => duplicar(e)} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand" aria-label={`${t('dashboard.duplicar.boton')} · ${e.titulo}`} title={t('dashboard.duplicar.boton')}><Copy size={14} /></button>
                       <button type="button" onClick={() => editar(e)} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand" aria-label={t('dashboard.editar.edit')} title={t('dashboard.editar.edit')}><Pencil size={14} /></button>
                       <button
                         type="button"
+                        aria-label={`${t('dashboard.eventos_v.borrar')} · ${e.titulo}`} title={t('dashboard.eventos_v.borrar')}
                         onClick={() => { if (editando === e._id) vaciar(); eliminarEvento(e._id); }}
                         className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-danger"
                       >
@@ -174,13 +199,17 @@ export default function EventosView({ dash }) {
                   <p className="truncate text-sm text-muted">{e.titulo}</p>
                   <p className="text-xs text-muted/60">{fecha(e.fechaInicio)}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => eliminarEvento(e._id)}
-                  className="shrink-0 text-muted transition-colors hover:text-danger"
-                >
-                  <Trash2 size={13} />
-                </button>
+                <div className="flex shrink-0 gap-1">
+                  <button type="button" onClick={() => duplicar(e)} className="rounded-lg p-1.5 text-muted transition-colors hover:text-brand" aria-label={`${t('dashboard.eventos_v.repetir')} · ${e.titulo}`} title={t('dashboard.eventos_v.repetir')}><Copy size={13} /></button>
+                  <button
+                    type="button"
+                    aria-label={`${t('dashboard.eventos_v.borrar')} · ${e.titulo}`} title={t('dashboard.eventos_v.borrar')}
+                    onClick={() => eliminarEvento(e._id)}
+                    className="rounded-lg p-1.5 text-muted transition-colors hover:text-danger"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -192,6 +221,20 @@ export default function EventosView({ dash }) {
         <EnVistazo titulo={t('dashboard.eventos_v.createTitle')} icono={Clock} resumen={t('dashboard.vistazo.nuevo')} />
         <h3 className="mb-4 font-bold text-fg">{editando ? t('dashboard.editar.edit') : t('dashboard.eventos_v.createTitle')}</h3>
         {editando && <p className="mb-4 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.editar.editing', { n: titulo })} {t('dashboard.editar.channelLocked')}</p>}
+        {!editando && (
+          <div className="mb-4">
+            <p className="mb-1.5 text-sm font-semibold text-fg">✨ {t('dashboard.eventos_v.plantillas')}</p>
+            <div className="flex flex-wrap gap-2">
+              {PLANTILLAS_EVENTO.map((p) => (
+                <button key={p.id} type="button" aria-pressed={plUsada === p.id} onClick={() => usarPlantilla(p)}
+                  className={`sk-foco rounded-xl border px-3 py-1.5 text-left text-xs font-bold text-fg transition-colors hover:border-brand/60 ${plUsada === p.id ? 'border-brand bg-brand/10' : 'border-line'}`}>
+                  {p.emoji} {t(`dashboard.eventos_v.pl.${p.id}.boton`)}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-xs text-muted">{t('dashboard.eventos_v.plantillasAyuda')}</p>
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block sm:col-span-2">
             <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.eventos_v.title')}</span>
@@ -322,10 +365,12 @@ export default function EventosView({ dash }) {
           )}
           {estado === 'editado' && <span className="text-sm font-semibold text-success">{t('dashboard.editar.savedDiscord')}</span>}
           {estado === 'editado-sin-discord' && <span className="text-sm font-semibold text-warning">{t('dashboard.editar.notInDiscord')}</span>}
-          {!estado && <EstadoAutoguardado estado={borrador} />}
+          {(!estado || estado === 'copiado') && <EstadoAutoguardado estado={borrador} />}
           {estado === 'ok' && <span className="text-sm font-semibold text-success">{t('dashboard.eventos_v.createOk')}</span>}
+          {estado === 'copiado' && <span role="status" className="text-sm font-semibold text-fg">{t('dashboard.duplicar.copiadoEvento')}</span>}
           {estado.startsWith('error:') && <span className="text-sm font-semibold text-danger">{estado.slice(6)}</span>}
           {avisoDiscord && <span className="text-sm font-semibold text-warning">{t('dashboard.eventos_v.discordFailed', { motivo: avisoDiscord })}</span>}
+          <QueFalta campos={[[!titulo, t('dashboard.queFaltaCampos.titulo')], [!canalId, t('dashboard.queFaltaCampos.canal')], [!fechaInicio, t('dashboard.queFaltaCampos.inicio')]]} />
         </div>
       </div>
     </div>

@@ -43,15 +43,19 @@ async function manejar(interaction, client) {
     if (id.startsWith('prop:')) return require('../slash/propietario.js').manejar(interaction);
 
     // --- Ayuda: cambiar de categoría ---
-    if (interaction.isStringSelectMenu() && id === 'ayuda:cat') {
+    // 2.8.2: también ◀ ▶ entre páginas de una zona (ayuda:pag:<zona>:<página>).
+    if ((interaction.isStringSelectMenu() && id === 'ayuda:cat') || (interaction.isButton() && id.startsWith('ayuda:pag:'))) {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);
         const idioma = await idiomaInteraccion(interaction, cfg);
         const { mensajeAyuda, esStaff } = require('./ayuda.js');
-        const cat = interaction.values[0] === 'inicio' ? null : interaction.values[0];
+        const [, , zonaPag, numPag] = id.split(':');
+        const cat = interaction.isButton() ? zonaPag : (interaction.values[0] === 'inicio' ? null : interaction.values[0]);
+        const pagina = interaction.isButton() ? Number(numPag) || 0 : 0;
         // Lo apagado solo lo ve el staff, y solo en mensajes privados (el de !help es público).
         const privado = !!interaction.message?.flags?.has?.(64);
         const publico = !privado && (interaction.message?.interaction || interaction.message?.mentions?.repliedUser?.id === interaction.user.id);
-        const msg = mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { categoria: cat, cfg: interaction.guildId ? cfg || { guildId: interaction.guildId } : null, staff: !publico && esStaff(interaction.memberPermissions) });
+        const msg = mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { categoria: cat, pagina, cfg: interaction.guildId ? cfg || { guildId: interaction.guildId } : null, staff: !publico && esStaff(interaction.memberPermissions),
+            permisos: publico ? null : interaction.memberPermissions, usuarioId: publico ? null : interaction.user.id });
         // La ayuda de !help es pública: quien no la pidió recibe la suya, aparte.
         if (interaction.message?.interaction || interaction.message?.flags?.has?.(64)) await interaction.update(msg);
         else if (interaction.message?.mentions?.repliedUser?.id === interaction.user.id) await interaction.update(msg);
@@ -64,7 +68,7 @@ async function manejar(interaction, client) {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);
         const idioma = await idiomaInteraccion(interaction, cfg);
         const { mensajeAyuda, esStaff } = require('./ayuda.js');
-        await interaction.reply({ ...mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { categoria: interaction.values[0], cfg: cfg || { guildId: interaction.guildId }, staff: esStaff(interaction.memberPermissions) }), flags: 64 });
+        await interaction.reply({ ...mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { categoria: interaction.values[0], cfg: cfg || { guildId: interaction.guildId }, staff: esStaff(interaction.memberPermissions), permisos: interaction.memberPermissions, usuarioId: interaction.user.id }), flags: 64 });
         return true;
     }
 

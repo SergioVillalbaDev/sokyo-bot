@@ -1,7 +1,7 @@
 // Comunidad · Sorteos — crea y gestiona sorteos en tu servidor de Discord.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Gift, Trash2, Info, Trophy, Clock, RefreshCw, Play, Users, ShieldCheck, Sparkles, Plus, X, Send, ArrowRight, Pencil } from 'lucide-react';
+import { Gift, Trash2, Info, Trophy, Clock, RefreshCw, Play, Users, ShieldCheck, Sparkles, Plus, X, Send, ArrowRight, Pencil, Copy } from 'lucide-react';
 import { CierrePicker, SubirImagen } from './comunidadShared.jsx';
 import { OpcionCrear } from '../CrearAlVuelo';
 import VistaDiscord from '../VistaDiscord';
@@ -10,6 +10,8 @@ import { useRelativo } from '../../../hooks/useModulo';
 import { useBorrador } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import EnVistazo from '../EnVistazo';
+import QueFalta from '../QueFalta';
+import { yaPaso } from '../../../lib/fechas';
 import { preguntar } from '../../../lib/preguntar';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
@@ -96,6 +98,12 @@ export default function SorteosView({ dash }) {
     setMultiplicadores(Array.isArray(s.multiplicadores) ? s.multiplicadores.map((m) => ({ rolId: m.rolId, multiplicador: m.multiplicador })) : []);
     setInvitacionesMin(s.invitacionesMin ?? 0); setEntradasPorInvitacion(s.entradasPorInvitacion ?? 0); setMaxEntradasExtra(s.maxEntradasExtra ?? 10);
     document.querySelector('[data-help="sorteos-crear"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  // 2.8.2: «Duplicar» (también uno terminado): al formulario, como uno nuevo.
+  const duplicar = (s) => {
+    editar(s); setEditando(null);
+    if (yaPaso(s.fechaFin)) setFechaFin(dentroDeDias(7));
+    setEstado('copiado');
   };
   const usarPlantilla = (p) => {
     setEstado(''); setPlUsada(p);
@@ -235,9 +243,11 @@ export default function SorteosView({ dash }) {
                       >
                         <Play size={14} />
                       </button>
+                      <button type="button" onClick={() => duplicar(s)} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand" aria-label={`${t('dashboard.duplicar.boton')} · ${s.nombre}`} title={t('dashboard.duplicar.boton')}><Copy size={14} /></button>
                       <button type="button" onClick={() => editar(s)} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand" aria-label={t('dashboard.editar.edit')} title={t('dashboard.editar.edit')}><Pencil size={14} /></button>
                       <button
                         type="button"
+                        aria-label={`${t('dashboard.sorteos_v.borrar')} · ${s.nombre}`} title={t('dashboard.sorteos_v.borrar')}
                         onClick={() => { if (editando === s._id) vaciar(); eliminarSorteo(s._id); }}
                         className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-danger"
                       >
@@ -284,8 +294,10 @@ export default function SorteosView({ dash }) {
                   >
                     <RefreshCw size={14} />
                   </button>
+                  <button type="button" onClick={() => duplicar(s)} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand" aria-label={`${t('dashboard.duplicar.boton')} · ${s.nombre}`} title={t('dashboard.duplicar.boton')}><Copy size={14} /></button>
                   <button
                     type="button"
+                    aria-label={`${t('dashboard.sorteos_v.borrar')} · ${s.nombre}`} title={t('dashboard.sorteos_v.borrar')}
                     onClick={() => eliminarSorteo(s._id)}
                     className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-danger"
                   >
@@ -495,8 +507,10 @@ export default function SorteosView({ dash }) {
           )}
           {estado === 'editado' && <span className="text-sm font-semibold text-success">{t('dashboard.editar.savedDiscord')}</span>}
           {estado === 'editado-sin-discord' && <span className="text-sm font-semibold text-warning">{t('dashboard.editar.notInDiscord')}</span>}
-          {!estado && <EstadoAutoguardado estado={borrador} />}
+          {(!estado || estado === 'copiado') && <EstadoAutoguardado estado={borrador} />}
           {estado === 'ok' && <span className="text-sm font-semibold text-success">{t('dashboard.sorteos_v.createOk')}</span>}
+          {estado === 'copiado' && <span role="status" className="text-sm font-semibold text-fg">{t('dashboard.duplicar.copiado')}</span>}
+          <QueFalta campos={[[!nombre, t('dashboard.queFaltaCampos.nombre')], [!premio, t('dashboard.queFaltaCampos.premio')], [!canalId, t('dashboard.queFaltaCampos.canal')], [!fechaFin, t('dashboard.queFaltaCampos.fin')]]} />
           {estado.startsWith('error:') && <span className="text-sm font-semibold text-danger">{estado.slice(6)}</span>}
         </div>
       </div>

@@ -619,6 +619,7 @@ export default function PresentacionesView({ dash }) {
                   <button
                     type="button"
                     onClick={() => eliminarPresentacion(p._id)}
+                    aria-label={t('dashboard.borrado.boton')} title={t('dashboard.borrado.boton')}
                     className="shrink-0 rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-danger"
                   >
                     <Trash2 size={14} />

@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder, InteractionContextType } = require('discord.js');
 const economia = require('../utils/economia.js');
 const { t } = require('../utils/i18n.js');
+const { cifra } = require('../utils/numeros.js');
 const ES = (v) => ({ 'es-ES': v, 'es-419': v }); // nombres y textos en español
 
 module.exports = {
@@ -20,7 +21,7 @@ module.exports = {
             const user = await client.users.fetch(u.discordId).catch(() => null);
             const nombre = user ? user.username : t(cfg, 'Usuario desconocido', 'Unknown user');
             const pos = medallas[i] || `\`${i + 1}.\``;
-            return `${pos} **${nombre}** — 🪙 ${u.balance.toLocaleString('en-US')}`;
+            return `${pos} **${nombre}** — 🪙 ${cifra(u.balance, cfg)}`;
         }));
 
         const embed = new EmbedBuilder()

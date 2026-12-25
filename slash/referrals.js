@@ -2,6 +2,7 @@ const { SlashCommandBuilder, EmbedBuilder, PermissionsBitField } = require('disc
 const referidos = require('../utils/referidos.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
+const { cifra } = require('../utils/numeros.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 
@@ -60,11 +61,11 @@ module.exports = {
                 t(idioma, `📊 **Lo tuyo:** has traído ${r.pendientes + r.premiados + r.anulados} · ✅ premiados ${r.premiados} (**${r.premiados * referidos.DIAS_PREMIUM} días de Pro ganados**) · ⏳ esperando ${r.pendientes}${r.anulados ? ` · ❌ sin premio ${r.anulados}` : ''}`, `📊 **Yours:** you brought ${r.pendientes + r.premiados + r.anulados} · ✅ rewarded ${r.premiados} (**${r.premiados * referidos.DIAS_PREMIUM} Pro days earned**) · ⏳ waiting ${r.pendientes}${r.anulados ? ` · ❌ no reward ${r.anulados}` : ''}`),
                 destino
                     ? t(idioma, `🎯 Los días van a **${destino.name}**.`, `🎯 The days go to **${destino.name}**.`)
-                    : t(idioma, `⚠️ Aún no has elegido a qué servidor van los días: escribe \`/referidos destino\` en el tuyo (si no, te damos ${referidos.ORO_EN_VEZ} de oro).`, `⚠️ You haven’t picked which server gets the days: type \`/referrals destination\` in yours (otherwise you get ${referidos.ORO_EN_VEZ} gold).`),
+                    : t(idioma, `⚠️ Aún no has elegido a qué servidor van los días: escribe \`/referidos destino\` en el tuyo (si no, te damos ${cifra(referidos.ORO_EN_VEZ, idioma)} de oro).`, `⚠️ You haven’t picked which server gets the days: type \`/referrals destination\` in yours (otherwise you get ${cifra(referidos.ORO_EN_VEZ, idioma)} gold).`),
                 '',
                 t(idioma,
-                    `-# Reglas: el dueño de ese servidor necesita una cuenta de ${referidos.DIAS_CUENTA}+ días (y las personas también, los bots no cuentan). Como mucho ${referidos.MAX_PREMIUM_30D} premios de Pro al mes; los demás dan ${referidos.ORO_EN_VEZ} de oro.`,
-                    `-# Rules: that server’s owner needs an account ${referidos.DIAS_CUENTA}+ days old (members too; bots don’t count). At most ${referidos.MAX_PREMIUM_30D} Pro rewards a month; the rest give ${referidos.ORO_EN_VEZ} gold.`),
+                    `-# Reglas: el dueño de ese servidor necesita una cuenta de ${referidos.DIAS_CUENTA}+ días (y las personas también, los bots no cuentan). Como mucho ${referidos.MAX_PREMIUM_30D} premios de Pro al mes; los demás dan ${cifra(referidos.ORO_EN_VEZ, idioma)} de oro.`,
+                    `-# Rules: that server’s owner needs an account ${referidos.DIAS_CUENTA}+ days old (members too; bots don’t count). At most ${referidos.MAX_PREMIUM_30D} Pro rewards a month; the rest give ${cifra(referidos.ORO_EN_VEZ, idioma)} gold.`),
             ].join('\n'));
         const inv = require('../utils/invitar.js').urlInvitar();
         const filas = inv ? [{ type: 1, components: [{ type: 2, style: 5, emoji: { name: '➕' }, label: t(idioma, 'Enlace para añadir Sokyo', 'Link to add Sokyo'), url: inv }] }] : [];

@@ -12,6 +12,7 @@ const CasinoBote = require('../models/CasinoBote.js');
 const C = require('./casinoNucleo.js');
 const A = require('./casinoArte.js');
 const { t } = require('./i18n.js');
+const { cifra } = require('./numeros.js');
 
 const BOTE_PARTE = 0.02;   // de cada tirada de la tragaperras, al bote
 const BOTE_INICIAL = 1000;
@@ -53,11 +54,11 @@ function textoFallo(f, idioma, cfgC = {}) {
         case 'pausa': return f.hasta
             ? t(idioma, `🧘 Estás en un descanso del casino que pediste tú. Acaba solo <t:${Math.floor(new Date(f.hasta).getTime() / 1000)}:R>; no se puede quitar antes (es para cuidarte). Mientras, puedes cuidar a tu mascota o abrir cartas.`, `🧘 You’re on a casino break you asked for. It ends on its own <t:${Math.floor(new Date(f.hasta).getTime() / 1000)}:R>; it can’t be lifted early (it’s there to look after you). Meanwhile, you can care for your pet or open cards.`)
             : t(idioma, '🧘 Estás en un descanso del casino que pediste tú. Acaba solo; no se puede quitar antes (es para cuidarte).', '🧘 You’re on a casino break you asked for. It ends on its own; it can’t be lifted early (it’s there to look after you).');
-        case 'min': return t(idioma, `La apuesta mínima es 🪙 ${f.min}.`, `The minimum bet is 🪙 ${f.min}.`);
-        case 'max': return t(idioma, `La apuesta máxima es 🪙 ${f.max}.`, `The maximum bet is 🪙 ${f.max}.`);
-        case 'limite': return t(idioma, `🛑 Has llegado a tu tope de pérdidas de hoy. Te quedan 🪙 ${f.queda}. Mañana más.`, `🛑 You’ve hit today’s loss limit. You have 🪙 ${f.queda} left. More tomorrow.`);
+        case 'min': return t(idioma, `La apuesta mínima es 🪙 ${cifra(f.min, idioma)}.`, `The minimum bet is 🪙 ${cifra(f.min, idioma)}.`);
+        case 'max': return t(idioma, `La apuesta máxima es 🪙 ${cifra(f.max, idioma)}.`, `The maximum bet is 🪙 ${cifra(f.max, idioma)}.`);
+        case 'limite': return t(idioma, `🛑 Has llegado a tu tope de pérdidas de hoy. Te quedan 🪙 ${cifra(f.queda, idioma)}. Mañana más.`, `🛑 You’ve hit today’s loss limit. You have 🪙 ${cifra(f.queda, idioma)} left. More tomorrow.`);
         case 'aviso': return t(idioma, `🫶 Llevas **${f.racha} partidas seguidas sin ganar**. A la larga el casino siempre se queda un poco: ¿te tomas un respiro? Si quieres parar unos días, \`/casino descanso\`. Si quieres seguir, vuelve a jugar (este aviso no vuelve a salir hasta dentro de un rato).`, `🫶 You’ve played **${f.racha} games in a row without winning**. In the long run the casino always keeps a little: take a breather? To stop for a few days, \`/casino pause\`. To keep going, just play again (this won’t show again for a while).`);
-        case 'oro': return t(idioma, `No tienes 🪙 ${f.cantidad}. Consigue oro con \`/diario\`, votando (\`/votar\`) o con tu tirada gratis (\`/casino diaria\`).`, `You don’t have 🪙 ${f.cantidad}. Get gold with \`/daily\`, by voting (\`/vote\`) or with your free spin (\`/casino daily\`).`);
+        case 'oro': return t(idioma, `No tienes 🪙 ${cifra(f.cantidad, idioma)}. Consigue oro con \`/diario\`, votando (\`/votar\`) o con tu tirada gratis (\`/casino diaria\`).`, `You don’t have 🪙 ${cifra(f.cantidad, idioma)}. Get gold with \`/daily\`, by voting (\`/vote\`) or with your free spin (\`/casino daily\`).`);
         default: return '❌';
     }
 }
@@ -151,7 +152,7 @@ async function devolverPendientes() {
 // 2.5.0: «Otra vez» juega en el mismo mensaje y «Cambiar apuesta» vuelve a la mesa de ese juego (sin mensajes nuevos).
 const filaOtraVez = (juego, cantidad, idioma, extra = '') => new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId(`cas_rep:${juego}:${cantidad}${extra ? `:${extra}` : ''}`).setEmoji('🔁').setStyle(ButtonStyle.Success)
-        .setLabel(t(idioma, `Otra vez (🪙 ${cantidad})`, `Again (🪙 ${cantidad})`)),
+        .setLabel(t(idioma, `Otra vez (🪙 ${cifra(cantidad, idioma)})`, `Again (🪙 ${cifra(cantidad, idioma)})`)),
     new ButtonBuilder().setCustomId(`cas_mesa:${juego}${extra ? `:${extra}` : ''}`).setEmoji('🎲').setStyle(ButtonStyle.Secondary)
         .setLabel(t(idioma, 'Cambiar apuesta o juego', 'Change bet or game')));
 
@@ -348,8 +349,8 @@ function vistaBlackjack(p, idioma, { fin = null, ocultar = true } = {}) {
     )] : [new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`cas_bj:${p.id}:pedir`).setLabel(t(idioma, 'Pedir', 'Hit')).setEmoji('➕').setStyle(ButtonStyle.Primary),
         new ButtonBuilder().setCustomId(`cas_bj:${p.id}:plantarse`).setLabel(t(idioma, 'Plantarse', 'Stand')).setEmoji('✋').setStyle(ButtonStyle.Secondary),
-        ...(puedeDoblar ? [new ButtonBuilder().setCustomId(`cas_bj:${p.id}:doblar`).setLabel(t(idioma, `Doblar (🪙 ${p.apuesta})`, `Double (🪙 ${p.apuesta})`)).setEmoji('💰').setStyle(ButtonStyle.Success)] : []),
-        ...(puedeDividir ? [new ButtonBuilder().setCustomId(`cas_bj:${p.id}:dividir`).setLabel(t(idioma, `Dividir (🪙 ${p.apuesta})`, `Split (🪙 ${p.apuesta})`)).setEmoji('✂️').setStyle(ButtonStyle.Success)] : []),
+        ...(puedeDoblar ? [new ButtonBuilder().setCustomId(`cas_bj:${p.id}:doblar`).setLabel(t(idioma, `Doblar (🪙 ${cifra(p.apuesta, idioma)})`, `Double (🪙 ${cifra(p.apuesta, idioma)})`)).setEmoji('💰').setStyle(ButtonStyle.Success)] : []),
+        ...(puedeDividir ? [new ButtonBuilder().setCustomId(`cas_bj:${p.id}:dividir`).setLabel(t(idioma, `Dividir (🪙 ${cifra(p.apuesta, idioma)})`, `Split (🪙 ${cifra(p.apuesta, idioma)})`)).setEmoji('✂️').setStyle(ButtonStyle.Success)] : []),
     )];
     return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'mesa.png' })] : [], components: botones, attachments: [] };
 }
@@ -456,7 +457,7 @@ async function botonBlackjack(interaction, client) {
             if (accion !== 'seguro' && accion !== 'sinseguro') return;
             if (accion === 'seguro') {
                 const coste = Math.floor(p.apuesta / 2);
-                if (coste > 0 && (await eco.cobrar(p.userId, coste)) === null) await interaction.followUp({ content: t(idioma, `No tienes 🪙 ${coste} para el seguro: sigues sin él.`, `You don’t have 🪙 ${coste} for insurance: playing without it.`), flags: 64 });
+                if (coste > 0 && (await eco.cobrar(p.userId, coste)) === null) await interaction.followUp({ content: t(idioma, `No tienes 🪙 ${cifra(coste, idioma)} para el seguro: sigues sin él.`, `You don’t have 🪙 ${cifra(coste, idioma)} for insurance: playing without it.`), flags: 64 });
                 else { p.seguro = coste; if (coste > 0) await sumarApuesta(p.jugada, coste); }
             }
             p.fase = 'juega';
@@ -467,7 +468,7 @@ async function botonBlackjack(interaction, client) {
         const mano = manosDe(p)[p.mano || 0];
         if (accion === 'dividir') {
             if (p.manos || !C.puedeDividir(p.jugador)) return;
-            if ((await eco.cobrar(p.userId, p.apuesta)) === null) { await interaction.followUp({ content: t(idioma, `No tienes 🪙 ${p.apuesta} para dividir.`, `You don’t have 🪙 ${p.apuesta} to split.`), flags: 64 }); return; }
+            if ((await eco.cobrar(p.userId, p.apuesta)) === null) { await interaction.followUp({ content: t(idioma, `No tienes 🪙 ${cifra(p.apuesta, idioma)} para dividir.`, `You don’t have 🪙 ${cifra(p.apuesta, idioma)} to split.`), flags: 64 }); return; }
             await sumarApuesta(p.jugada, p.apuesta);
             const ases = p.jugador[0].startsWith('A');
             p.manos = [[p.jugador[0], p.mazo.pop()], [p.jugador[1], p.mazo.pop()]];
@@ -481,7 +482,7 @@ async function botonBlackjack(interaction, client) {
         if (accion === 'doblar') {
             const yaDoblada = p.manos ? p.dobladas[p.mano] : p.doblada;
             if (mano.length !== 2 || yaDoblada) return;
-            if ((await eco.cobrar(p.userId, p.apuesta)) === null) { await interaction.followUp({ content: t(idioma, `No tienes 🪙 ${p.apuesta} para doblar.`, `You don’t have 🪙 ${p.apuesta} to double.`), flags: 64 }); return; }
+            if ((await eco.cobrar(p.userId, p.apuesta)) === null) { await interaction.followUp({ content: t(idioma, `No tienes 🪙 ${cifra(p.apuesta, idioma)} para doblar.`, `You don’t have 🪙 ${cifra(p.apuesta, idioma)} to double.`), flags: 64 }); return; }
             await sumarApuesta(p.jugada, p.apuesta);
             if (p.manos) { p.dobladas[p.mano] = true; p.apuestas[p.mano] = p.apuesta * 2; } else p.doblada = true;
             mano.push(p.mazo.pop());

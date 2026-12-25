@@ -2,6 +2,7 @@ const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, Butt
 const economia = require('../utils/economia.js');
 const { t } = require('../utils/i18n.js');
 const { botonWeb } = require('../utils/cuenta.js');
+const { cifra } = require('../utils/numeros.js');
 const ES = (v) => ({ 'es-ES': v, 'es-419': v }); // nombres y textos en español
 
 module.exports = {
@@ -28,11 +29,11 @@ module.exports = {
             .setColor('#f5b942')
             .setTitle(t(cfg, '🪙 ¡Recompensa diaria reclamada!', '🪙 Daily reward claimed!'))
             .setDescription(t(cfg,
-                `Has recibido **${r.total}** de oro.${r.jackpot ? `\n🎉 ¡Bonus de racha! **+${r.jackpot}** extra por llegar a ${r.racha} días.` : ''}${r.extraCompa ? `\n🐾 Tu compañero te trae **+${r.extraCompa}** más.` : ''}`,
-                `You received **${r.total}** gold.${r.jackpot ? `\n🎉 Streak bonus! **+${r.jackpot}** extra for reaching ${r.racha} days.` : ''}${r.extraCompa ? `\n🐾 Your pet brings you **+${r.extraCompa}** more.` : ''}`))
+                `Has recibido **${cifra(r.total, cfg)}** de oro.${r.jackpot ? `\n🎉 ¡Bonus de racha! **+${r.jackpot}** extra por llegar a ${r.racha} días.` : ''}${r.extraCompa ? `\n🐾 Tu compañero te trae **+${r.extraCompa}** más.` : ''}`,
+                `You received **${cifra(r.total, cfg)}** gold.${r.jackpot ? `\n🎉 Streak bonus! **+${r.jackpot}** extra for reaching ${r.racha} days.` : ''}${r.extraCompa ? `\n🐾 Your pet brings you **+${r.extraCompa}** more.` : ''}`))
             .addFields(
                 { name: t(cfg, 'Racha', 'Streak'), value: t(cfg, `🔥 **${r.racha}** día(s) seguidos`, `🔥 **${r.racha}** day(s) in a row`), inline: true },
-                { name: t(cfg, 'Saldo', 'Balance'), value: `🪙 **${r.balance.toLocaleString('en-US')}**`, inline: true },
+                { name: t(cfg, 'Saldo', 'Balance'), value: `🪙 **${cifra(r.balance, cfg)}**`, inline: true },
             )
             .setFooter({ text: t(cfg, 'Vuelve mañana para mantener tu racha · bonus cada 7 días', 'Come back tomorrow to keep your streak · jackpot every 7 days') });
 
@@ -44,8 +45,8 @@ module.exports = {
         // 1.32.0: evento de temporada, regalo por racha y lo que suba del pase.
         const P = require('../utils/pase.js');
         const extra = [
-            r.extraClan ? t(cfg, `🛡️ **Tu clan ganó la semana:** +🪙 ${r.extraClan}`, `🛡️ **Your clan won the week:** +🪙 ${r.extraClan}`) : '',
-            r.extraEvento ? t(cfg, `${r.evento.emoji} **${r.evento.es}:** +🪙 ${r.extraEvento}`, `${r.evento.emoji} **${r.evento.en}:** +🪙 ${r.extraEvento}`) : '',
+            r.extraClan ? t(cfg, `🛡️ **Tu clan ganó la semana:** +🪙 ${cifra(r.extraClan, cfg)}`, `🛡️ **Your clan won the week:** +🪙 ${cifra(r.extraClan, cfg)}`) : '',
+            r.extraEvento ? t(cfg, `${r.evento.emoji} **${r.evento.es}:** +🪙 ${cifra(r.extraEvento, cfg)}`, `${r.evento.emoji} **${r.evento.en}:** +🪙 ${cifra(r.extraEvento, cfg)}`) : '',
             r.bienvenida ? t(cfg, '🎁 **¡Bienvenido! Te regalo un cofre** para tu primera mascota. Ábrelo con el botón de abajo o en `/jugar pase`.', '🎁 **Welcome! Here’s a free chest** for your first pet. Open it with the button below or in `/games pass`.') : '',
             r.regalo && !r.bienvenida ? t(cfg, `🎁 **¡Regalo por ${r.racha} días seguidos!** ${P.NOMBRE_TICKET?.[r.regalo]?.[0] || '🎫'} Un ${P.NOMBRE_TICKET?.[r.regalo]?.[1] || 'ticket'} gratis (en \`/jugar pase\`).`, `🎁 **${r.racha}-day streak gift!** ${P.NOMBRE_TICKET?.[r.regalo]?.[0] || '🎫'} A free ${P.NOMBRE_TICKET?.[r.regalo]?.[2] || 'ticket'} (in \`/games pass\`).`) : '',
             !r.regalo ? (() => { const sig = [3, 7, 14, 21, 30].find((d) => d > r.racha); return sig ? t(cfg, `🎁 Próximo regalo a los **${sig} días** de racha.`, `🎁 Next gift at a **${sig}-day** streak.`) : ''; })() : '',

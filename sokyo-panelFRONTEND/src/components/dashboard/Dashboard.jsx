@@ -20,6 +20,7 @@ import '../../dashboard.css';
 import ServerPicker from './ServerPicker';
 import UpgradeModal from './UpgradeModal';
 import AvisoDeshacer from './AvisoDeshacer';
+import AvisoBorrado from './AvisoBorrado';
 import AvisoBorrador from './AvisoBorrador';
 import CrearAlVuelo from './CrearAlVuelo';
 import BuscadorSelects from './BuscadorSelects';
@@ -555,6 +556,7 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
       {/* Confirmación doble de acciones peligrosas (la abre lib/api.js cuando la API la pide). */}
       <ConfirmacionAccion />
       <Pregunta />
+      <AvisoBorrado />
 
       {/* «Ver el panel como…» (1.13.0): aviso fijo mientras se ve con los permisos de otra persona. */}
       {dash.verComo && (

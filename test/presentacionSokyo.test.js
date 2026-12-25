@@ -23,14 +23,16 @@ describe('/ayuda lo lista todo', () => {
         for (const idioma of ['es', 'en']) {
             const portada = textoDe(A.mensajeAyuda(idioma, '!', { cfg: { guildId: G }, staff: true }));
             for (const zona of A.ZONAS_AYUDA) {
-                const desc = A.mensajeAyuda(idioma, '!', { categoria: zona, cfg: { guildId: G }, staff: true }).embeds[0].data.description;
+                // 2.8.2: la zona puede ir en varias páginas; un propietario con «staff» lo ve todo.
+                const quien = { ...A.quienLee({ staff: true }), propietario: true };
+                const desc = A.paginasZona(zona, idioma, { guildId: G }, true, quien).join('\n');
                 for (const m of C.MODULOS.filter((x) => x.zona === zona)) {
                     assert.ok(desc.includes(`${m.emoji} ${nom(m, idioma)}**`), `${m.id} no sale en ${zona}`);
                     const cmds = [...(m.comandos || []), ...(m.partes || []).map(([, c]) => c)];
                     for (const c of cmds) {
                         const escrito = A.nombreComando(c, idioma);
                         assert.ok(escrito, `${c}: no se sabe escribir`);
-                        assert.ok(desc.includes(escrito), `${escrito} no sale en ${zona} (${idioma})`);
+                        assert.ok(desc.includes(escrito.replace(/`$/, '')), `${escrito} no sale en ${zona} (${idioma})`);
                     }
                 }
                 assert.ok(portada.includes(C.ZONAS[zona][idioma]), `la zona ${zona} no está en la portada`);
@@ -98,5 +100,39 @@ describe('presentación fija', () => {
         assert.strictEqual((await P.estado(guild(async () => { throw Object.assign(new Error('x'), { code: 10008 }); }), cfg)).existe, false);
         assert.strictEqual((await P.estado(guild(async () => { throw new Error('red'); }), cfg)).existe, null);
         assert.strictEqual((await P.estado(guild(async () => ({})), {})).publicado, false);
+    });
+});
+
+describe('/ayuda según quién la lee (2.8.2)', () => {
+    const { PermissionsBitField } = require('discord.js');
+    const todo = (opc) => [null, ...A.ZONAS_AYUDA].map((categoria) => {
+        const m = A.mensajeAyuda('es', '!', { categoria, cfg: { guildId: G }, ...opc });
+        return textoDe(m);
+    }).join('\n');
+    it('un miembro no ve /sistema, /propietario ni los comandos de equipo', () => {
+        const s = todo({ permisos: new PermissionsBitField(0n), usuarioId: '1' });
+        assert.doesNotMatch(s, /`\/sistema|`\/propietario|`\/configurar|`\/setup|`\/banear|`\/limpiar/);
+        assert.match(s, /`\/ping/);
+    });
+    it('quien modera ve los de moderar, pero no lo de los propietarios', () => {
+        const s = todo({ permisos: new PermissionsBitField([PermissionsBitField.Flags.ModerateMembers, PermissionsBitField.Flags.BanMembers]), usuarioId: '1' });
+        assert.match(s, /`\/banear/);
+        assert.doesNotMatch(s, /`\/sistema|`\/propietario/);
+    });
+    it('cada comando enseña sus subcomandos y las páginas caben en Discord', () => {
+        const quien = A.quienLee({ staff: true });
+        for (const idioma of ['es', 'en']) for (const zona of A.ZONAS_AYUDA) {
+            for (const p of A.paginasZona(zona, idioma, null, true, quien)) assert.ok(p.length <= 4096, `${zona}: ${p.length}`);
+        }
+        const jugar = A.paginasZona('jugar', 'es', null, true, quien).join('\n');
+        assert.match(jugar, /`\/casino ruleta` — /);
+        assert.match(jugar, /`\/jugar cofre abrir` — /);
+    });
+    it('las páginas se pasan con ◀ ▶', () => {
+        const m = A.mensajeAyuda('es', '!', { categoria: 'jugar', staff: true });
+        const ids = m.components.flatMap((f) => f.components.map((c) => c.data.custom_id)).filter(Boolean);
+        assert.ok(ids.includes('ayuda:pag:jugar:1'));
+        const m2 = A.mensajeAyuda('es', '!', { categoria: 'jugar', staff: true, pagina: 1 });
+        assert.match(m2.embeds[0].data.title, /2\//);
     });
 });

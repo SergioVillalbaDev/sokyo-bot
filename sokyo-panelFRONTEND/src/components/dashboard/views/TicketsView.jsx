@@ -7,6 +7,8 @@ import { Avatar, Badge, Stars, Card } from '../../ui/primitives';
 import { cn } from '../../../lib/cn';
 import { nombrePrioridad } from '../../../lib/prioridad';
 import FichaRapida from '../FichaRapida';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
 
 // ¿Esperando respuesta del staff? Lo último lo escribió quien abrió el ticket.
 const sinResponder = (tk) => tk.estado !== 'Cerrado' && tk.esperaRespuesta && tk.ultimoMensajeUsuario;
@@ -31,19 +33,14 @@ export default function TicketsView({ dash }) {
   const { t, i18n } = useTranslation();
   const {
     getTicketsOrdenados, getColorUrgencia, verMensajes,
-    handleCerrarTicket, handleReabrirTicket, handleOcultarTicket, query,
+    handleCerrarTicket, handleReabrirTicket, handleOcultarTicket, query, setQuery,
   } = dash;
 
   const [tagFiltro, setTagFiltro] = useState(null);
   const [soloSinResponder, setSoloSinResponder] = useState(false);
 
-  const q = (query || '').trim().toLowerCase();
-  const ordenados = getTicketsOrdenados().filter((t) =>
-    !q ||
-    (t.titulo || '').toLowerCase().includes(q) ||
-    (t.motivo || '').toLowerCase().includes(q) ||
-    (t.creadorNombre || '').toLowerCase().includes(q)
-  );
+  // 2.8.2: buscador a la vista (antes `query` no tenía caja); «Ver sus tickets» de Usuarios lo rellena.
+  const ordenados = getTicketsOrdenados().filter((tk) => coincide(query, tk.titulo, tk.motivo, tk.creadorNombre, tk.creadorId));
 
   // Todas las etiquetas existentes (para la barra de filtro)
   const allTags = [...new Set(ordenados.flatMap((tk) => tk.etiquetas || []))];
@@ -53,6 +50,7 @@ export default function TicketsView({ dash }) {
 
   return (
     <div className="flex flex-col gap-5">
+      <CajaBusqueda valor={query || ''} onCambio={setQuery} texto={t('dashboard.buscar.tickets')} className="sm:max-w-md" />
       {/* Los que esperan respuesta del staff: a la vista y con un clic para verlos solos */}
       {(pendientes.length > 0 || soloSinResponder) && (
         <button onClick={() => setSoloSinResponder((v) => !v)} aria-pressed={soloSinResponder}

@@ -6,6 +6,7 @@ const X = require('../utils/mascotaExtras.js');
 const Mascota = require('../models/Mascota.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
+const { cifra } = require('../utils/numeros.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 const MEDALLAS = ['🥇', '🥈', '🥉'];
@@ -85,7 +86,7 @@ module.exports = {
             const r = await mascota.alimentar(gid, uid, interaction.options.getInteger('gold'), idioma, interaction.member?.displayName || interaction.user.username);
             if (r.error) return privado(`❌ ${r.error}`);
             const extra = r.desperto ? t(idioma, ` ¡Y se ha despertado! ☀️`, ` And it woke up! ☀️`) : '';
-            return interaction.reply({ content: t(idioma, `🍖 <@${uid}> le ha dado de comer a **${r.m.nombre}** (🪙 ${r.usado}). Comida: **${r.m.hambre}%**.${extra}`, `🍖 <@${uid}> fed **${r.m.nombre}** (🪙 ${r.usado}). Food: **${r.m.hambre}%**.${extra}`), allowedMentions: { parse: [] } });
+            return interaction.reply({ content: t(idioma, `🍖 <@${uid}> le ha dado de comer a **${r.m.nombre}** (🪙 ${cifra(r.usado, idioma)}). Comida: **${r.m.hambre}%**.${extra}`, `🍖 <@${uid}> fed **${r.m.nombre}** (🪙 ${cifra(r.usado, idioma)}). Food: **${r.m.hambre}%**.${extra}`), allowedMentions: { parse: [] } });
         }
         if (sub === 'pet') {
             const r = await mascota.acariciar(gid, uid, idioma);
@@ -94,7 +95,7 @@ module.exports = {
                 [`ronronea feliz`, `cierra los ojos de gusto`, `da una voltereta de alegría`, `te lame la mano`],
                 [`purrs happily`, `closes its eyes in delight`, `does a happy flip`, `licks your hand`]);
             const f = frases[Math.floor(Math.random() * frases.length)];
-            return interaction.reply({ content: `${mascota.emojiDe(r.m)} **${r.m.nombre}** ${f} 💕${r.oro ? t(idioma, ` (+🪙 ${r.oro})`, ` (+🪙 ${r.oro})`) : ''}`, allowedMentions: { parse: [] } });
+            return interaction.reply({ content: `${mascota.emojiDe(r.m)} **${r.m.nombre}** ${f} 💕${r.oro ? t(idioma, ` (+🪙 ${cifra(r.oro, idioma)})`, ` (+🪙 ${cifra(r.oro, idioma)})`) : ''}`, allowedMentions: { parse: [] } });
         }
         if (sub === 'play') {
             const r = await mascota.empezarJuego(gid, uid, idioma);

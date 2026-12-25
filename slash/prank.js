@@ -2,6 +2,7 @@ const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
 const bromas = require('../utils/bromas.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
+const { cifra } = require('../utils/numeros.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 const conObjetivo = (s) => s.addUserOption((o) => o.setName('member').setNameLocalizations(ES('miembro')).setDescription('Who gets pranked').setDescriptionLocalizations(ES('A quién se la gastas')).setRequired(true));
@@ -56,7 +57,7 @@ module.exports = {
         if (sub === 'shield') {
             const r = await bromas.comprarEscudo(interaction.guildId, interaction.user.id, cfg, idioma);
             if (r.error) return privado(`❌ ${r.error}`);
-            return privado(t(idioma, `🛡️ Tienes escudo hasta <t:${Math.floor(r.hasta / 1000)}:t> (🪙 ${r.precio}). Te quedan 🪙 ${r.saldo}.`, `🛡️ You’re shielded until <t:${Math.floor(r.hasta / 1000)}:t> (🪙 ${r.precio}). You have 🪙 ${r.saldo} left.`));
+            return privado(t(idioma, `🛡️ Tienes escudo hasta <t:${Math.floor(r.hasta / 1000)}:t> (🪙 ${cifra(r.precio, idioma)}). Te quedan 🪙 ${cifra(r.saldo, idioma)}.`, `🛡️ You’re shielded until <t:${Math.floor(r.hasta / 1000)}:t> (🪙 ${cifra(r.precio, idioma)}). You have 🪙 ${cifra(r.saldo, idioma)} left.`));
         }
         if (sub === 'optout' || sub === 'rejoin') {
             const activa = await bromas.salir(interaction.guildId, interaction.user.id, sub === 'optout');
@@ -77,6 +78,6 @@ module.exports = {
         });
         if (r.error) return interaction.editReply(`❌ ${r.error}`);
         const rebaja = r.descuentoCompa ? t(idioma, ` · −${Math.round(r.descuentoCompa * 100)} % por tu compañero`, ` · −${Math.round(r.descuentoCompa * 100)}% from your pet`) : '';
-        return interaction.editReply(t(idioma, `🃏 ¡Hecho! (🪙 ${r.coste}${rebaja}). Te quedan 🪙 ${r.saldo}.`, `🃏 Done! (🪙 ${r.coste}${rebaja}). You have 🪙 ${r.saldo} left.`));
+        return interaction.editReply(t(idioma, `🃏 ¡Hecho! (🪙 ${cifra(r.coste, idioma)}${rebaja}). Te quedan 🪙 ${cifra(r.saldo, idioma)}.`, `🃏 Done! (🪙 ${cifra(r.coste, idioma)}${rebaja}). You have 🪙 ${cifra(r.saldo, idioma)} left.`));
     },
 };

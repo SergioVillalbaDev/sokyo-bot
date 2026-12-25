@@ -2,17 +2,18 @@
 // Una tarjeta plegable por dinámica; cada una guarda su trozo de config por su
 // cuenta (dash.guardarDinamicas({ [clave]: {...} })). De momento se muestra solo
 // la recompensa en XP (el oro está cableado en el backend pero oculto aquí).
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Info, Save, Plus, Trash2, Check,
+  Info, Plus, Trash2, Sparkles, ListPlus,
 } from 'lucide-react';
 import { SubirImagen } from './comunidadShared.jsx';
 import { OpcionCrear } from '../CrearAlVuelo';
 import Plegable from '../Plegable';
 import VistaDiscord from '../VistaDiscord';
 import { API_URL } from '../../../lib/api';
-import { useAutoguardado, avisarGuardado } from '../../../hooks/useAutoguardado';
+import { useAutoguardado } from '../../../hooks/useAutoguardado';
+import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 
 const card = 'rounded-3xl border border-line bg-card shadow-soft';
@@ -56,6 +57,10 @@ const VARS = {
 };
 
 const ORDEN = ['qotd', 'gota', 'contador', 'trivia', 'reto', 'tesoro', 'miembroSemana', 'logros'];
+// Las que funcionan solas en casi cualquier servidor (sin preparar preguntas ni palabras). El contador NO:
+// convierte su canal en «solo números» (borra lo demás), así que necesita un canal propio.
+const RECOMENDADAS = ['gota', 'reto', 'logros'];
+const CANAL_PROPIO = new Set(['contador']);
 const EMOJI = { qotd: '❓', gota: '🪙', contador: '🔢', trivia: '🧠', reto: '⚡', tesoro: '🗝️', miembroSemana: '🌟', logros: '🏅' };
 
 // --- Campos reutilizables ---
@@ -81,44 +86,60 @@ function CanalSelect({ value, onChange, canales, placeholder, allowAny }) {
 export default function DinamicasView({ dash }) {
   const { t } = useTranslation();
   const { configServidor, canales = [], roles = [], guardarDinamicas, subirImagen } = dash;
-  const din = configServidor?.dinamicas || {};
 
   const [form, setForm] = useState({});
-  const [estado, setEstado] = useState({}); // por dinámica: 'saving' | 'saved' | 'error'
+  // 2.8.2: se guarda solo, como el resto del panel. `guardado` = cómo está cada dinámica en el servidor
+  // (JSON), para mandar solo las que han cambiado.
+  const guardado = useRef({});
 
-  // Inicializa/recarga el formulario cuando llega la config del servidor.
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => {
+  // Copia lo del servidor al formulario (sin pisar lo escrito: hooks/useDesdeServidor.js).
+  useDesdeServidor(configServidor, () => {
+    const d = configServidor?.dinamicas || {};
     const next = {};
-    for (const k of ORDEN) next[k] = { ...DEFAULTS[k], ...(din[k] || {}) };
+    for (const k of ORDEN) next[k] = { ...DEFAULTS[k], ...(d[k] || {}) };
+    guardado.current = Object.fromEntries(ORDEN.map((k) => [k, JSON.stringify(next[k])]));
     setForm(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [configServidor]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+  });
 
-  const set = (dyn, campo, valor) => {
-    setForm((f) => ({ ...f, [dyn]: { ...f[dyn], [campo]: valor } }));
-    setEstado((s) => ({ ...s, [dyn]: undefined }));
-  };
+  const set = (dyn, campo, valor) => setForm((f) => ({ ...f, [dyn]: { ...f[dyn], [campo]: valor } }));
   // Setter para un campo (texto/imagen) de un mensaje concreto de la dinámica.
   const setMsg = (dyn, slot, campo, valor) => {
     setForm((f) => ({
       ...f,
       [dyn]: { ...f[dyn], mensajes: { ...f[dyn].mensajes, [slot]: { ...(f[dyn].mensajes?.[slot] || {}), [campo]: valor } } },
     }));
-    setEstado((s) => ({ ...s, [dyn]: undefined }));
   };
+  const [errorGuardar, setErrorGuardar] = useState('');
 
-  // Borrador en este dispositivo: lo que se cambia en cualquier dinámica vuelve tras
-  // recargar, y «Cambios sin guardar» hasta pulsar su «Guardar» (useAutoguardado manual;
-  // sin Ctrl + S: cada dinámica se guarda aparte).
-  const borrador = useAutoguardado(form, null, { listo: !!form.qotd, borrador: 'dinamicas', restaurar: setForm, manual: true });
+  const guardar = async () => {
+    const cambiadas = ORDEN.filter((k) => form[k] && JSON.stringify(form[k]) !== guardado.current[k]);
+    if (!cambiadas.length) return true;
+    const enviado = Object.fromEntries(cambiadas.map((k) => [k, form[k]]));
+    const r = await guardarDinamicas(enviado);
+    if (r === true) {
+      for (const k of cambiadas) guardado.current[k] = JSON.stringify(enviado[k]);
+      setErrorGuardar('');
+      return true;
+    }
+    setErrorGuardar(r?.error || t('dashboard.dinamicas_v.error'));
+    return false;
+  };
+  // Borrador en este dispositivo y autoguardado (hooks/useAutoguardado.js).
+  const autoguardado = useAutoguardado(form, guardar, { listo: !!form.qotd, borrador: 'dinamicas', restaurar: setForm });
 
-  const guardar = async (dyn) => {
-    setEstado((s) => ({ ...s, [dyn]: 'saving' }));
-    const ok = await guardarDinamicas({ [dyn]: form[dyn] });
-    setEstado((s) => ({ ...s, [dyn]: ok ? 'saved' : 'error' }));
-    if (ok) avisarGuardado();
+  // «Encender las recomendadas»: las 3 que funcionan solas en casi cualquier servidor, en un mismo canal.
+  const [canalComun, setCanalComun] = useState('');
+  const encenderRecomendadas = () => {
+    if (!canalComun) return;
+    setForm((f) => {
+      const n = { ...f };
+      for (const k of RECOMENDADAS) n[k] = { ...n[k], activo: true, canalId: n[k].canalId || canalComun };
+      return n;
+    });
+  };
+  const ponerCanalATodas = () => {
+    if (!canalComun) return;
+    setForm((f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, CANAL_PROPIO.has(k) ? v : { ...v, canalId: canalComun }])));
   };
 
   const dias = t('dashboard.dinamicas_v.days', { returnObjects: true });
@@ -261,13 +282,33 @@ export default function DinamicasView({ dash }) {
         <Info size={16} className="mt-0.5 shrink-0 text-brand" />
         <p className="text-xs text-muted">{t('dashboard.dinamicas_v.note')}</p>
       </div>
-      {borrador === 'sin-guardar' && <EstadoAutoguardado estado={borrador} />}
+      <div className="flex flex-wrap items-center gap-3">
+        <EstadoAutoguardado estado={autoguardado} />
+        {errorGuardar && <span role="alert" className="text-sm font-semibold text-danger">{errorGuardar}</span>}
+      </div>
+
+      {/* 2.8.2: un canal para todas y «Encender las recomendadas» */}
+      <div data-help="dinamicas-rapido" className={`${card} space-y-3 p-4 sm:p-5`}>
+        <div>
+          <p className="font-bold text-fg">{t('dashboard.dinamicas_v.rapido.titulo')}</p>
+          <p className="text-xs text-muted">{t('dashboard.dinamicas_v.rapido.sub', { lista: RECOMENDADAS.map((k) => t(`dashboard.dinamicas_v.items.${k}.name`)).join(', ') })}</p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="sm:w-64"><CanalSelect value={canalComun} onChange={setCanalComun} canales={canales} placeholder={t('dashboard.dinamicas_v.channelPh')} /></div>
+          <button type="button" onClick={encenderRecomendadas} disabled={!canalComun} className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft disabled:opacity-50">
+            <Sparkles size={15} /> {t('dashboard.dinamicas_v.rapido.encender')}
+          </button>
+          <button type="button" onClick={ponerCanalATodas} disabled={!canalComun} className="rounded-2xl border border-line bg-bg px-4 py-2.5 text-sm font-semibold text-fg hover:border-brand disabled:opacity-50">
+            {t('dashboard.dinamicas_v.rapido.canalTodas')}
+          </button>
+        </div>
+        {!canalComun && <p className="text-xs text-muted">{t('dashboard.dinamicas_v.rapido.falta')}</p>}
+      </div>
 
       {/* CAL-0056: cada dinámica en su bloque (<Plegable>), con su estado en la cabecera y en «En esta sección». */}
       <div data-help="dinamicas-lista" className="space-y-3">
         {ORDEN.map((dyn) => {
           const f = form[dyn];
-          const st = estado[dyn];
           return (
             <Plegable key={dyn} id={`dinamica-${dyn}`} emoji={EMOJI[dyn]} abierto={dyn === 'qotd'}
               titulo={t(`dashboard.dinamicas_v.items.${dyn}.name`)} sub={t(`dashboard.dinamicas_v.items.${dyn}.desc`)}
@@ -283,18 +324,6 @@ export default function DinamicasView({ dash }) {
 
                 <MensajesSection dyn={dyn} f={f} setMsg={setMsg} subirImagen={subirImagen} t={t} />
 
-                <div className="mt-5 flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => guardar(dyn)}
-                    disabled={st === 'saving'}
-                    className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
-                  >
-                    <Save size={15} /> {st === 'saving' ? t('dashboard.dinamicas_v.saving') : t('dashboard.dinamicas_v.save')}
-                  </button>
-                  {st === 'saved' && <span className="flex items-center gap-1 text-sm font-semibold text-success"><Check size={14} /> {t('dashboard.dinamicas_v.saved')}</span>}
-                  {st === 'error' && <span className="text-sm font-semibold text-danger">{t('dashboard.dinamicas_v.error')}</span>}
-                </div>
               </div>
             </Plegable>
           );
@@ -398,6 +427,26 @@ function TriviaBanco({ dash }) {
   const addOp = () => setOpciones((o) => (o.length < 4 ? [...o, ''] : o));
   const delOp = (i) => setOpciones((o) => o.filter((_, idx) => idx !== i));
 
+  // 2.8.2: muchas de golpe, una por línea: «pregunta | correcta | falsa | falsa».
+  const [lote, setLote] = useState(null); // null = cerrado; texto si está abierto
+  const [resLote, setResLote] = useState('');
+  const lineasLote = (lote || '').split('\n').map((l) => l.split('|').map((x) => x.trim()).filter(Boolean)).filter((p) => p.length);
+  const anadirLote = async () => {
+    setEstado('saving');
+    let hechas = 0; const malas = [];
+    for (const partes of lineasLote) {
+      const [preg, ...resp] = partes;
+      // La correcta es la primera que se escribe: se barajan para que no salga siempre en el primer botón.
+      const ops = resp.slice(0, 4).map((x) => x.slice(0, 100));
+      const barajadas = [...ops].sort(() => Math.random() - 0.5);
+      const r = ops.length >= 2 ? await crearTrivia({ pregunta: preg.slice(0, 300), opciones: barajadas, correcta: barajadas.indexOf(ops[0]) }) : { error: true };
+      if (r?.error) malas.push(partes.join(' | ')); else hechas++;
+    }
+    setEstado('');
+    setLote(malas.length ? malas.join('\n') : null);
+    setResLote([hechas ? t('dashboard.dinamicas_v.lote.hechas', { n: hechas }) : '', malas.length ? t('dashboard.dinamicas_v.lote.fallos', { n: malas.length }) : ''].filter(Boolean).join(' '));
+  };
+
   const crear = async () => {
     setEstado('saving');
     const ops = opciones.map((o) => o.trim()).filter(Boolean);
@@ -420,7 +469,7 @@ function TriviaBanco({ dash }) {
                 <p className="truncate text-sm text-fg">{q.pregunta}</p>
                 <p className="truncate text-xs text-muted">{q.opciones?.[q.correcta]} ✓</p>
               </div>
-              <button type="button" onClick={() => eliminarTrivia(q._id)} className="shrink-0 text-muted transition-colors hover:text-danger"><Trash2 size={14} /></button>
+              <button type="button" onClick={() => eliminarTrivia(q._id)} aria-label={t('dashboard.dinamicas_v.triviaDelete')} title={t('dashboard.dinamicas_v.triviaDelete')} className="shrink-0 rounded-lg p-1.5 text-muted transition-colors hover:text-danger"><Trash2 size={14} /></button>
             </div>
           ))}
         </div>
@@ -450,7 +499,26 @@ function TriviaBanco({ dash }) {
             <Plus size={13} /> {t('dashboard.dinamicas_v.triviaAdd')}
           </button>
           {estado.startsWith('error:') && <span className="text-xs font-semibold text-danger">{estado.slice(6)}</span>}
+          {lote === null && (
+            <button type="button" onClick={() => { setLote(''); setResLote(''); }} className="ml-auto flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-muted hover:border-brand hover:text-brand">
+              <ListPlus size={13} /> {t('dashboard.dinamicas_v.lote.abrir')}
+            </button>
+          )}
         </div>
+        {resLote && <p role="status" className="text-xs font-semibold text-fg">{resLote}</p>}
+        {lote !== null && (
+          <div className="mt-2 space-y-2 rounded-xl border border-line bg-card p-3">
+            <p className="text-sm font-bold text-fg">{t('dashboard.dinamicas_v.lote.titulo')}</p>
+            <p className="text-xs text-muted">{t('dashboard.dinamicas_v.lote.ayuda')}</p>
+            <textarea rows={5} value={lote} onChange={(e) => setLote(e.target.value)} className={input} aria-label={t('dashboard.dinamicas_v.lote.titulo')} />
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={anadirLote} disabled={estado === 'saving' || !lineasLote.length} className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-on-brand disabled:opacity-50">
+                <Plus size={13} /> {t('dashboard.dinamicas_v.lote.boton', { n: lineasLote.length })}
+              </button>
+              <button type="button" onClick={() => setLote(null)} className="rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-muted hover:text-fg">{t('dashboard.dinamicas_v.lote.cerrar')}</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

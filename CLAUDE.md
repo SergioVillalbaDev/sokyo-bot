@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.8.1.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.8.2.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -111,4 +111,8 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - **IA apagada de momento**: interruptor `IA_ACTIVA` en `utils/ia.js` (se enciende con `IA_ACTIVA=1` en el `.env`). Todo el bot y el panel cuelgan de `ia.iaDisponible()` / `iaActiva`; no prometer IA en ningún texto mientras esté apagada.
 - Pro nunca da oro, cofres, cartas ni ventajas de juego; el oro es virtual (no se compra). Premios de oro con `limites.TOPES_ORO`/`topeOro()`.
 - Propietarios (`utils/propietarios.js`): oro infinito y sin límites en sus pruebas; rutas de propietario exigen `req.staff.owner`.
+- Borrar en listas del panel (sorteos, eventos, encuestas, anuncios, sugerencias, presentaciones, trivia): `borrarDiferido` en `useDashboard` → `lib/borrarConDeshacer.js` + `AvisoBorrado.jsx` (sin «¿Seguro?»: se oculta, «Deshacer» 6 s y luego DELETE; las recargas filtran con `sinPendientes`). Lista nueva con borrar → igual.
+- Números que ve la gente (oro, cantidades): `cifra(n, idioma)` de `utils/numeros.js`, nunca `toLocaleString('en-US')` fijo.
+- `/ayuda`: `utils/ayuda.js` lista cada comando y subcomando por zona en páginas (`ayuda:pag:<zona>:<n>`) y filtra por quién lee (`permisos`, `usuarioId`; `/sistema` y `/propietario` solo propietarios; permisos extra en `PERMISO_AYUDA`).
+- Panel: buscador común `components/ui/CajaBusqueda.jsx` + `coincide()` de `lib/busqueda.js`; «qué falta» bajo un botón gris con `QueFalta.jsx`; fechas de duplicar en `lib/fechas.js`.
 - Código, comentarios y nombres en español, con el estilo del código de alrededor.

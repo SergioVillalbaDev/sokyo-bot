@@ -6,6 +6,7 @@ const K = require('./cofresNucleo.js');
 const P = require('./compisNucleo.js');
 const G = require('./granjaNucleo.js');
 const { t } = require('./i18n.js');
+const { cifra } = require('./numeros.js');
 
 const fmt = (n, idioma) => Math.floor(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
 const dec = (n, idioma) => (Math.round(n * 10) / 10).toLocaleString(t(idioma, 'es-ES', 'en-US'));
@@ -35,9 +36,9 @@ function semanal(col, accion, n = 1, idioma = 'es', ahora = Date.now()) {
     if (r.cumplida) {
         const d = G.MISIONES_SEMANA[r.cumplida];
         oro += G.PREMIO_SEMANA;
-        mensajes.push(t(idioma, `📅 **Misión semanal cumplida:** ${d.emoji} ${d.es} → 🪙 ${G.PREMIO_SEMANA}`, `📅 **Weekly mission done:** ${d.emoji} ${d.en} → 🪙 ${G.PREMIO_SEMANA}`));
+        mensajes.push(t(idioma, `📅 **Misión semanal cumplida:** ${d.emoji} ${d.es} → 🪙 ${cifra(G.PREMIO_SEMANA, idioma)}`, `📅 **Weekly mission done:** ${d.emoji} ${d.en} → 🪙 ${cifra(G.PREMIO_SEMANA, idioma)}`));
     }
-    if (r.todas) { oro += G.PREMIO_SEMANA_TODAS; mensajes.push(t(idioma, `🏆 **¡Todas las misiones de la semana!** +🪙 ${G.PREMIO_SEMANA_TODAS}`, `🏆 **All weekly missions!** +🪙 ${G.PREMIO_SEMANA_TODAS}`)); }
+    if (r.todas) { oro += G.PREMIO_SEMANA_TODAS; mensajes.push(t(idioma, `🏆 **¡Todas las misiones de la semana!** +🪙 ${cifra(G.PREMIO_SEMANA_TODAS, idioma)}`, `🏆 **All weekly missions!** +🪙 ${cifra(G.PREMIO_SEMANA_TODAS, idioma)}`)); }
     return { sem: r.sem, oro, mensajes };
 }
 function textoSemana(col, idioma, ahora = Date.now()) {

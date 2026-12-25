@@ -2,6 +2,7 @@ const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, Butt
 const votos = require('../utils/votos.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
+const { cifra } = require('../utils/numeros.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 
@@ -49,7 +50,7 @@ module.exports = {
             .setTitle(t(idioma, '🗳️ Vota por Sokyo', '🗳️ Vote for Sokyo'))
             .setDescription([
                 t(idioma, 'Tarda 10 segundos y lo ganas **en cada servidor donde juegas con Sokyo**:', 'It takes 10 seconds and you get it **on every server where you play with Sokyo**:'),
-                t(idioma, `🪙 **${oro} de oro** por voto (el doble el fin de semana) · se vota cada 12 h`, `🪙 **${oro} gold** per vote (double on weekends) · vote every 12 h`),
+                t(idioma, `🪙 **${cifra(oro, idioma)} de oro** por voto (el doble el fin de semana) · se vota cada 12 h`, `🪙 **${cifra(oro, idioma)} gold** per vote (double on weekends) · vote every 12 h`),
                 t(idioma, '📦 **Un cofre básico gratis** con tu primer voto de cada día', '📦 **A free basic chest** with your first vote each day'),
                 t(idioma, '💜 **Un cofre épico** cada 7 días seguidos votando', '💜 **An epic chest** every 7 days in a row'),
                 t(idioma, '🎟️ XP para tu pase de temporada', '🎟️ XP for your season pass'),

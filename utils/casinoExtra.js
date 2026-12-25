@@ -10,6 +10,7 @@ const A = require('./casinoArte.js');
 const { t } = require('./i18n.js');
 
 const casino = () => require('./casino.js');
+const { cifra } = require('./numeros.js');
 const fmt = (n, idioma) => Math.round(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
 const x = (v) => String(v).replace('.', ',');
 
@@ -480,7 +481,7 @@ function vistaLoteria(l, userId, idioma) {
             t(idioma, `💰 **Bote: 🪙 ${fmt(bote, idioma)}** · ${fmt(l.total || 0, idioma)} boletos vendidos`, `💰 **Pot: 🪙 ${fmt(bote, idioma)}** · ${fmt(l.total || 0, idioma)} tickets sold`),
             t(idioma, `🗓️ Sorteo <t:${sorteo}:F> (<t:${sorteo}:R>)`, `🗓️ Draw <t:${sorteo}:F> (<t:${sorteo}:R>)`),
             t(idioma, `🥇 70 % · 🥈 20 % · 🥉 10 % (cada persona gana uno como mucho)`, '🥇 70% · 🥈 20% · 🥉 10% (one prize per person at most)'),
-            t(idioma, `🎫 Tus boletos: **${mios}** de ${C.MAX_BOLETOS} · ${mios && l.total ? `${Math.round((mios / l.total) * 1000) / 10} % de que te toque algo grande` : 'cada uno cuesta 🪙 ' + C.PRECIO_BOLETO}`, `🎫 Your tickets: **${mios}** of ${C.MAX_BOLETOS} · ${mios && l.total ? `${Math.round((mios / l.total) * 1000) / 10}% chance at a big one` : `each costs 🪙 ${C.PRECIO_BOLETO}`}`),
+            t(idioma, `🎫 Tus boletos: **${mios}** de ${C.MAX_BOLETOS} · ${mios && l.total ? `${Math.round((mios / l.total) * 1000) / 10} % de que te toque algo grande` : 'cada uno cuesta 🪙 ' + C.PRECIO_BOLETO}`, `🎫 Your tickets: **${mios}** of ${C.MAX_BOLETOS} · ${mios && l.total ? `${Math.round((mios / l.total) * 1000) / 10}% chance at a big one` : `each costs 🪙 ${cifra(C.PRECIO_BOLETO, idioma)}`}`),
         ].join('\n'))
         .setFooter({ text: t(idioma, 'El oro es virtual. Juega con cabeza 💛', 'Gold is virtual. Play smart 💛') });
     const quedan = C.MAX_BOLETOS - mios;

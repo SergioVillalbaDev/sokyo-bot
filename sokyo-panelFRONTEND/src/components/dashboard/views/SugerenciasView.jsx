@@ -1,5 +1,7 @@
 // Comunidad · Sugerencias — buzón de ideas de los miembros con votos y gestión de estado.
 import {useState } from 'react';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
 import { useTranslation } from 'react-i18next';
 import { ThumbsUp, ThumbsDown, Trash2, Info, Check, X, Clock, Eye } from 'lucide-react';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
@@ -29,6 +31,7 @@ export default function SugerenciasView({ dash }) {
   const { canales, configServidor, sugerencias = [], actualizarSugerencia, eliminarSugerencia, guardarConfigSugerencias } = dash;
 
   const [filtroEstado, setFiltroEstado] = useState('todos');
+  const [busqueda, setBusqueda] = useState(''); // 2.8.2
   const [canalSugs, setCanalSugs] = useState('');
   const [modo, setModo] = useState('mensaje');
   const [plantilla, setPlantilla] = useState('');
@@ -49,9 +52,9 @@ export default function SugerenciasView({ dash }) {
   const sugsOrdenadas = [...sugerencias].sort(
     (a, b) => (b.votos_pos - b.votos_neg) - (a.votos_pos - a.votos_neg),
   );
-  const filtradas = filtroEstado === 'todos'
+  const filtradas = (filtroEstado === 'todos'
     ? sugsOrdenadas
-    : sugsOrdenadas.filter((s) => s.estado === filtroEstado);
+    : sugsOrdenadas.filter((s) => s.estado === filtroEstado)).filter((s) => coincide(busqueda, s.texto, s.autor, s.respuesta));
 
   const guardar = async () => {
     setGuardando(true);
@@ -179,7 +182,8 @@ export default function SugerenciasView({ dash }) {
         </div>
       </div>
 
-      {/* Filtros de estado */}
+      {/* Filtros de estado y buscador (2.8.2) */}
+      {(sugerencias.length > 3 || busqueda) && <CajaBusqueda valor={busqueda} onCambio={setBusqueda} texto={t('dashboard.sugerencias_v.buscar')} className="sm:max-w-md" />}
       <div className="flex flex-wrap gap-2">
         {['todos', ...ESTADOS].map((est) => (
           <button
@@ -257,6 +261,7 @@ export default function SugerenciasView({ dash }) {
                         <button
                           type="button"
                           onClick={() => eliminarSugerencia(s._id)}
+                          aria-label={t('dashboard.sugerencias_v.borrar')} title={t('dashboard.sugerencias_v.borrar')}
                           className="ml-auto rounded-lg border border-line px-2 py-1 text-xs text-muted transition-colors hover:text-danger"
                         >
                           <Trash2 size={11} />

@@ -13,6 +13,7 @@ const CuidadoMascota = require('../models/CuidadoMascota.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 const N = require('./mascotaNucleo.js');
 const { t } = require('./i18n.js');
+const { cifra } = require('./numeros.js');
 
 const HORAS_VOTACION = 24;
 const HORAS_CARICIA = 20;
@@ -435,7 +436,7 @@ async function alimentar(guildId, userId, oro, idioma, quien = null) {
     if (c.usado <= 0) return { error: t(idioma, `**${m.nombre}** está llena: no le cabe nada más ahora.`, `**${m.nombre}** is full: it can’t eat anything else right now.`) };
     const economia = require('./economia.js').en(guildId);
     const saldo = await economia.cobrar(userId, c.usado);
-    if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${c.usado}.`, `You don’t have 🪙 ${c.usado}.`) };
+    if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${cifra(c.usado, idioma)}.`, `You don’t have 🪙 ${cifra(c.usado, idioma)}.`) };
     const r = N.sumarXp(m.nivel, m.xp, c.xp);
     const desperto = N.despierta(m, c.hambre);
     // $inc del hambre real (otro puede haber comido a la vez): se calcula en la BD con un tope de 100.
@@ -516,7 +517,7 @@ async function resolverJuego(interaction, clave, eleccion, idioma) {
     const vasos = [0, 1, 2].map((i) => (i === j.premio ? '🍬' : (i === eleccion ? '❌' : '🥤'))).join(' ');
     return interaction.update({
         content: acierto
-            ? t(idioma, `${vasos}\n🎉 ¡La has encontrado! **${m.nombre}** está encantada (+🪙 ${ORO_JUEGO}).`, `${vasos}\n🎉 You found it! **${m.nombre}** loves it (+🪙 ${ORO_JUEGO}).`)
+            ? t(idioma, `${vasos}\n🎉 ¡La has encontrado! **${m.nombre}** está encantada (+🪙 ${cifra(ORO_JUEGO, idioma)}).`, `${vasos}\n🎉 You found it! **${m.nombre}** loves it (+🪙 ${cifra(ORO_JUEGO, idioma)}).`)
             : t(idioma, `${vasos}\n😅 ¡Casi! **${m.nombre}** se ha reído igual. Vuelve a jugar en ${HORAS_JUEGO} h.`, `${vasos}\n😅 So close! **${m.nombre}** had fun anyway. Play again in ${HORAS_JUEGO} h.`),
         components: [],
     });
@@ -589,8 +590,8 @@ async function manejar(interaction, client) {
         const a = r.articulo;
         await interaction.reply({
             content: a.tipo === 'comida'
-                ? t(idioma, `${a.emoji} <@${interaction.user.id}> le ha dado **${a.es}** a **${r.m.nombre}** (🪙 ${a.precio}).${r.desperto ? ' ¡Y se ha despertado! ☀️' : ''}`, `${a.emoji} <@${interaction.user.id}> gave **${r.m.nombre}** some **${a.en}** (🪙 ${a.precio}).${r.desperto ? ' And it woke up! ☀️' : ''}`)
-                : t(idioma, `🎁 <@${interaction.user.id}> le ha regalado ${a.emoji || '🏞️'} **${a.es}** a **${r.m.nombre}** (🪙 ${a.precio}). ¡Ya lo lleva puesto!`, `🎁 <@${interaction.user.id}> gave **${r.m.nombre}** ${a.emoji || '🏞️'} **${a.en}** (🪙 ${a.precio}). It’s wearing it now!`),
+                ? t(idioma, `${a.emoji} <@${interaction.user.id}> le ha dado **${a.es}** a **${r.m.nombre}** (🪙 ${cifra(a.precio, idioma)}).${r.desperto ? ' ¡Y se ha despertado! ☀️' : ''}`, `${a.emoji} <@${interaction.user.id}> gave **${r.m.nombre}** some **${a.en}** (🪙 ${cifra(a.precio, idioma)}).${r.desperto ? ' And it woke up! ☀️' : ''}`)
+                : t(idioma, `🎁 <@${interaction.user.id}> le ha regalado ${a.emoji || '🏞️'} **${a.es}** a **${r.m.nombre}** (🪙 ${cifra(a.precio, idioma)}). ¡Ya lo lleva puesto!`, `🎁 <@${interaction.user.id}> gave **${r.m.nombre}** ${a.emoji || '🏞️'} **${a.en}** (🪙 ${cifra(a.precio, idioma)}). It’s wearing it now!`),
             allowedMentions: { parse: [] },
         });
         return true;

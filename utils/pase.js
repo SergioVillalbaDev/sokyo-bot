@@ -14,6 +14,7 @@ const NOMBRE_TICKET = {
 const textoTickets = (tk, idioma) => Object.entries(tk || {}).filter(([, v]) => v > 0).map(([k, v]) => `${NOMBRE_TICKET[k][0]} ${v}× ${t(idioma, NOMBRE_TICKET[k][1], NOMBRE_TICKET[k][2])}`).join(' · ');
 
 const cfgTickets = (guildId) => require('../models/ServidorConfig.js').findOne({ guildId }).select('compis.anime casino.activo casino.cofres').lean().catch(() => null);
+const { cifra } = require('./numeros.js');
 
 // Los sobres guardados que en este servidor no se pueden abrir (no hay cartas de anime) pasan a su cofre, de una vez
 // por tipo (si otro clic los gasta a la vez, no se cambia nada).
@@ -138,7 +139,7 @@ async function vistaPase(guildId, userId, idioma, mensajes = [], ahora = Date.no
             col.tituloPase ? t(idioma, `🏆 Leyenda del pase ${col.tituloPase}`, `🏆 Pass Legend ${col.tituloPase}`) : '',
         ].filter(Boolean).join('\n'))
         .addFields(
-            { name: t(idioma, '🎁 Próximos premios', '🎁 Next rewards'), value: proximos.join('\n') || t(idioma, `Cada nivel extra: 🪙 ${X.ORO_EXTRA}`, `Each extra level: 🪙 ${X.ORO_EXTRA}`), inline: false },
+            { name: t(idioma, '🎁 Próximos premios', '🎁 Next rewards'), value: proximos.join('\n') || t(idioma, `Cada nivel extra: 🪙 ${cifra(X.ORO_EXTRA, idioma)}`, `Each extra level: 🪙 ${cifra(X.ORO_EXTRA, idioma)}`), inline: false },
             { name: t(idioma, '⚡ Cómo se ganan puntos (XP)', '⚡ How to earn points (XP)'), value: t(idioma,
                 `🤗 Cuidar ${X.XP.cuidar} · 🧭 Expedición ${X.XP.expedicion} · 🧺 Granja ${X.XP.granja} · 🃏 Usar carta ${X.XP.carta}\n📦 Cofre ${X.XP.cofre} · 🎴 Sobre ${X.XP.sobre} · 📋 Misión ${X.XP.mision} · 📅 Semanal ${X.XP.misionSemanal}\n📖 Hito ${X.XP.hito} · 📺 Serie ${X.XP.serie} · 🏅 Logro ${X.XP.logro} · 🎰 Partida ${X.XP.casino} (${hoyCasino}/${X.TOPE_CASINO_DIA} hoy)`,
                 `🤗 Care ${X.XP.cuidar} · 🧭 Expedition ${X.XP.expedicion} · 🧺 Farm ${X.XP.granja} · 🃏 Use card ${X.XP.carta}\n📦 Chest ${X.XP.cofre} · 🎴 Pack ${X.XP.sobre} · 📋 Mission ${X.XP.mision} · 📅 Weekly ${X.XP.misionSemanal}\n📖 Milestone ${X.XP.hito} · 📺 Series ${X.XP.serie} · 🏅 Achievement ${X.XP.logro} · 🎰 Game ${X.XP.casino} (${hoyCasino}/${X.TOPE_CASINO_DIA} today)`), inline: false },

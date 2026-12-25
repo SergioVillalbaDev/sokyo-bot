@@ -45,6 +45,6 @@ module.exports = {
         const idioma = await idiomaInteraccion(interaction, cfg);
         const publicar = interaction.options?.getBoolean('publish');
         if (publicar === true || (publicar !== false && interaction.options?.getChannel('channel'))) return publicarPresentacion(interaction, idioma);
-        await interaction.reply({ ...mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { cfg: interaction.guildId ? cfg || { guildId: interaction.guildId } : null, staff: !!interaction.guildId && esStaff(interaction.memberPermissions) }), flags: 64 });
+        await interaction.reply({ ...mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { cfg: interaction.guildId ? cfg || { guildId: interaction.guildId } : null, staff: !!interaction.guildId && esStaff(interaction.memberPermissions), permisos: interaction.memberPermissions || null, usuarioId: interaction.user.id }), flags: 64 });
     },
 };

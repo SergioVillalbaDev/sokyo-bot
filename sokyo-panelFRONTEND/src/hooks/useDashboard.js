@@ -23,9 +23,23 @@ import { temaEfectivo, suscribirAspecto } from '../lib/aspecto';
 import { marcarEco } from './useDesdeServidor';
 import { tabConocida } from '../components/dashboard/navConfig';
 import { preguntar } from '../lib/preguntar';
+import { borrarConDeshacer, sinPendientes } from '../lib/borrarConDeshacer';
 
 // Siempre la misma lista vacía: una nueva en cada render haría que la campana se recalculara sin parar.
 const SIN_PENDIENTES = [];
+
+
+// Última sección abierta en este dispositivo (2.8.2): /panel sin #dashboard/<sección> vuelve a ella si fue hace menos de 24 h.
+const CLAVE_ULTIMA = 'sokyoUltimaSeccion';
+function ultimaSeccion() {
+  try {
+    const u = JSON.parse(localStorage.getItem(CLAVE_ULTIMA) || 'null');
+    return u && typeof u.tab === 'string' && Date.now() - (Number(u.t) || 0) < 24 * 60 * 60 * 1000 ? u.tab : null;
+  } catch { return null; }
+}
+function guardarUltimaSeccion(tab) {
+  try { localStorage.setItem(CLAVE_ULTIMA, JSON.stringify({ tab, t: Date.now() })); } catch { /* sin almacenamiento */ }
+}
 
 export function useDashboard() {
   // Tema persistido. Si el guardado es premium pero el plan no lo es, cae a 'lima'.
@@ -39,10 +53,12 @@ export function useDashboard() {
   const idiomaPanel = i18nPanel.language;
   const [activeTab, setActiveTab] = useState(() => {
     const enUrl = window.location.hash.match(/^#dashboard\/([\w-]+)/);
-    const pedida = (enUrl && enUrl[1]) || sessionStorage.getItem('sokyoPestanaTrasLogin') || 'inicio';
+    const pedida = (enUrl && enUrl[1]) || sessionStorage.getItem('sokyoPestanaTrasLogin') || ultimaSeccion() || 'inicio';
     return tabConocida(pedida) ? pedida : 'inicio';
   });
   useEffect(() => { sessionStorage.removeItem('sokyoPestanaTrasLogin'); }, []);
+  // 2.8.2: al volver a abrir /panel (sin sección en la URL), la última que se usó en este dispositivo (24 h).
+  useEffect(() => { guardarUltimaSeccion(activeTab); }, [activeTab]);
 
   // Servidor (guild) seleccionado en el panel + lista de servidores del bot.
   // 2.0.0: /panel?servidor=<id> (enlace del mensaje de entrada del bot) abre directamente ese servidor.
@@ -1201,7 +1217,19 @@ export function useDashboard() {
   };
 
   // --- PRODUCTIVIDAD: anuncios programados ---
-  const cargarAnuncios = () => apiFetch(`/api/anuncios${gp()}`).then(procesarRespuesta).then((d) => setAnuncios(Array.isArray(d) ? d : [])).catch(reportarError('cargando anuncios'));
+  // Borrar con «Deshacer» (lib/borrarConDeshacer.js): sale de la lista al momento y se borra de
+  // verdad a los pocos segundos; si falla, vuelve a la lista y se avisa en rojo.
+  const borrarDiferido = (ruta, id, setLista, cargar, que) => borrarConDeshacer({
+    clave: id,
+    texto: i18nPanel.t(`dashboard.borrado.que.${que}`),
+    ocultar: () => setLista((l) => (Array.isArray(l) ? l.filter((x) => x._id !== id) : l)),
+    restaurar: () => cargar(),
+    borrar: async ({ keepalive } = {}) => {
+      const res = await apiFetch(`/api/${ruta}/${id}`, { method: 'DELETE', keepalive });
+      return res.ok || res.status === 404; // ya no estaba: no hay nada que avisar
+    },
+  });
+  const cargarAnuncios = () => apiFetch(`/api/anuncios${gp()}`).then(procesarRespuesta).then((d) => setAnuncios(Array.isArray(d) ? sinPendientes(d) : [])).catch(reportarError('cargando anuncios'));
   const crearAnuncio = async (payload) => {
     try {
       const res = await apiFetch('/api/anuncios', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guildId, ...payload }) });
@@ -1210,14 +1238,10 @@ export function useDashboard() {
       return { error: data.error || 'No se pudo crear' };
     } catch (error) { console.error('Error creando anuncio:', error); return { error: 'Network error' }; }
   };
-  const eliminarAnuncio = async (id) => {
-    try { const res = await apiFetch(`/api/anuncios/${id}`, { method: 'DELETE' }); if (res.ok) { await cargarAnuncios(); return true; } }
-    catch (error) { console.error('Error borrando anuncio:', error); }
-    return false;
-  };
+  const eliminarAnuncio = (id) => borrarDiferido('anuncios', id, setAnuncios, cargarAnuncios, 'anuncio');
 
   // --- COMUNIDAD: sorteos ---
-  const cargarSorteos = () => apiFetch(`/api/sorteos${gp()}`).then(procesarRespuesta).then((d) => setSorteos(Array.isArray(d) ? d : [])).catch(reportarError('cargando sorteos'));
+  const cargarSorteos = () => apiFetch(`/api/sorteos${gp()}`).then(procesarRespuesta).then((d) => setSorteos(Array.isArray(d) ? sinPendientes(d) : [])).catch(reportarError('cargando sorteos'));
   // Editar algo ya creado (1.9.12): anuncios programados, sorteos, eventos y encuestas.
   // `tipo` = la ruta de la API. Devuelve { ok, enDiscord } o { error }.
   const editarCreado = async (tipo, id, payload) => {
@@ -1250,17 +1274,14 @@ export function useDashboard() {
       return { error: data.error || 'No se pudo repetir' };
     } catch (error) { console.error('Error haciendo reroll:', error); return { error: 'Network error' }; }
   };
-  const eliminarSorteo = async (id) => {
-    try { const res = await apiFetch(`/api/sorteos/${id}`, { method: 'DELETE' }); if (res.ok) await cargarSorteos(); }
-    catch (error) { console.error('Error eliminando sorteo:', error); }
-  };
+  const eliminarSorteo = (id) => borrarDiferido('sorteos', id, setSorteos, cargarSorteos, 'sorteo');
   const cargarParticipantesSorteo = async (id) => {
     try { const res = await apiFetch(`/api/sorteos/${id}/participantes`); return res.ok ? await res.json() : []; }
     catch (error) { console.error('Error cargando participantes:', error); return []; }
   };
 
   // --- COMUNIDAD: eventos ---
-  const cargarEventos = () => apiFetch(`/api/eventos${gp()}`).then(procesarRespuesta).then((d) => setEventos(Array.isArray(d) ? d : [])).catch(reportarError('cargando eventos'));
+  const cargarEventos = () => apiFetch(`/api/eventos${gp()}`).then(procesarRespuesta).then((d) => setEventos(Array.isArray(d) ? sinPendientes(d) : [])).catch(reportarError('cargando eventos'));
   const crearEvento = async (payload) => {
     try {
       const res = await apiFetch('/api/eventos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guildId, ...payload }) });
@@ -1269,13 +1290,10 @@ export function useDashboard() {
       return { error: data.error || 'No se pudo crear' };
     } catch (error) { console.error('Error creando evento:', error); return { error: 'Network error' }; }
   };
-  const eliminarEvento = async (id) => {
-    try { const res = await apiFetch(`/api/eventos/${id}`, { method: 'DELETE' }); if (res.ok) await cargarEventos(); }
-    catch (error) { console.error('Error eliminando evento:', error); }
-  };
+  const eliminarEvento = (id) => borrarDiferido('eventos', id, setEventos, cargarEventos, 'evento');
 
   // --- COMUNIDAD: encuestas ---
-  const cargarEncuestas = () => apiFetch(`/api/encuestas${gp()}`).then(procesarRespuesta).then((d) => setEncuestas(Array.isArray(d) ? d : [])).catch(reportarError('cargando encuestas'));
+  const cargarEncuestas = () => apiFetch(`/api/encuestas${gp()}`).then(procesarRespuesta).then((d) => setEncuestas(Array.isArray(d) ? sinPendientes(d) : [])).catch(reportarError('cargando encuestas'));
   const crearEncuesta = async (payload) => {
     try {
       const res = await apiFetch('/api/encuestas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guildId, ...payload }) });
@@ -1284,10 +1302,7 @@ export function useDashboard() {
       return { error: data.error || 'No se pudo crear' };
     } catch (error) { console.error('Error creando encuesta:', error); return { error: 'Network error' }; }
   };
-  const eliminarEncuesta = async (id) => {
-    try { const res = await apiFetch(`/api/encuestas/${id}`, { method: 'DELETE' }); if (res.ok) await cargarEncuestas(); }
-    catch (error) { console.error('Error eliminando encuesta:', error); }
-  };
+  const eliminarEncuesta = (id) => borrarDiferido('encuestas', id, setEncuestas, cargarEncuestas, 'encuesta');
 
   // --- COMUNIDAD: dinámicas (config) + banco de trivia ---
   const guardarDinamicas = async (cambios) => {
@@ -1296,12 +1311,13 @@ export function useDashboard() {
       const res = await apiFetch(`/api/config/${gidActivo()}/dinamicas`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cambios),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.success && data.config) { setConfigServidor(marcarEco(data.config)); return true; }
+      return { ok: false, error: data.error || null }; // el motivo (p. ej. el emoji de la gota) sale en la sección
     } catch (error) { console.error('Error guardando dinámicas:', error); }
     return false;
   };
-  const cargarTrivia = () => apiFetch(`/api/trivia${gp()}`).then(procesarRespuesta).then((d) => setTrivia(Array.isArray(d) ? d : [])).catch(reportarError('cargando trivia'));
+  const cargarTrivia = () => apiFetch(`/api/trivia${gp()}`).then(procesarRespuesta).then((d) => setTrivia(Array.isArray(d) ? sinPendientes(d) : [])).catch(reportarError('cargando trivia'));
   const crearTrivia = async (payload) => {
     try {
       const res = await apiFetch('/api/trivia', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guildId, ...payload }) });
@@ -1310,23 +1326,17 @@ export function useDashboard() {
       return { error: data.error || 'No se pudo crear' };
     } catch (error) { console.error('Error creando pregunta de trivia:', error); return { error: 'Network error' }; }
   };
-  const eliminarTrivia = async (id) => {
-    try { const res = await apiFetch(`/api/trivia/${id}`, { method: 'DELETE' }); if (res.ok) await cargarTrivia(); }
-    catch (error) { console.error('Error eliminando pregunta de trivia:', error); }
-  };
+  const eliminarTrivia = (id) => borrarDiferido('trivia', id, setTrivia, cargarTrivia, 'trivia');
 
   // --- COMUNIDAD: sugerencias ---
-  const cargarSugerencias = () => apiFetch(`/api/sugerencias${gp()}`).then(procesarRespuesta).then((d) => setSugerencias(Array.isArray(d) ? d : [])).catch(reportarError('cargando sugerencias'));
+  const cargarSugerencias = () => apiFetch(`/api/sugerencias${gp()}`).then(procesarRespuesta).then((d) => setSugerencias(Array.isArray(d) ? sinPendientes(d) : [])).catch(reportarError('cargando sugerencias'));
   const actualizarSugerencia = async (id, datos) => {
     try {
       const res = await apiFetch(`/api/sugerencias/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
       if (res.ok) await cargarSugerencias();
     } catch (error) { console.error('Error actualizando sugerencia:', error); }
   };
-  const eliminarSugerencia = async (id) => {
-    try { const res = await apiFetch(`/api/sugerencias/${id}`, { method: 'DELETE' }); if (res.ok) await cargarSugerencias(); }
-    catch (error) { console.error('Error eliminando sugerencia:', error); }
-  };
+  const eliminarSugerencia = (id) => borrarDiferido('sugerencias', id, setSugerencias, cargarSugerencias, 'sugerencia');
   const guardarConfigSugerencias = async (datos) => {
     if (!gidActivo()) return false;
     try {
@@ -1338,11 +1348,8 @@ export function useDashboard() {
   };
 
   // --- COMUNIDAD: presentaciones ---
-  const cargarPresentaciones = () => apiFetch(`/api/presentaciones${gp()}`).then(procesarRespuesta).then((d) => setPresentaciones(Array.isArray(d) ? d : [])).catch(reportarError('cargando presentaciones'));
-  const eliminarPresentacion = async (id) => {
-    try { const res = await apiFetch(`/api/presentaciones/${id}`, { method: 'DELETE' }); if (res.ok) await cargarPresentaciones(); }
-    catch (error) { console.error('Error eliminando presentacion:', error); }
-  };
+  const cargarPresentaciones = () => apiFetch(`/api/presentaciones${gp()}`).then(procesarRespuesta).then((d) => setPresentaciones(Array.isArray(d) ? sinPendientes(d) : [])).catch(reportarError('cargando presentaciones'));
+  const eliminarPresentacion = (id) => borrarDiferido('presentaciones', id, setPresentaciones, cargarPresentaciones, 'presentacion');
   // Aceptar / rechazar una presentación (como los botones de Discord). Devuelve { ok, aviso } o { error, codigo }.
   const revisarPresentacion = async (id, aceptar, motivo = '') => {
     try {

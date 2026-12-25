@@ -9,6 +9,7 @@ const ServidorConfig = require('../models/ServidorConfig.js');
 const economia = require('./economia.js');
 const { semanaISO } = require('./dinamicas.js');
 const { t } = require('./i18n.js');
+const { cifra } = require('./numeros.js');
 
 const clave = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const MEDALLAS = ['🥇', '🥈', '🥉'];
@@ -50,8 +51,8 @@ async function crear(guildId, userId, cfg, nombre, emoji, idioma) {
     if (coste > 0) {
         const eco = economia.en(guildId);
         const u = await eco.obtenerUsuario(userId);
-        if ((u.balance || 0) < coste) return { error: t(idioma, `Fundar un clan cuesta 🪙 ${coste} y tienes 🪙 ${u.balance || 0}.`, `Founding a clan costs 🪙 ${coste} and you have 🪙 ${u.balance || 0}.`) };
-        if (await eco.cobrar(userId, coste) === null) return { error: t(idioma, `Fundar un clan cuesta 🪙 ${coste} y tienes 🪙 ${u.balance || 0}.`, `Founding a clan costs 🪙 ${coste} and you have 🪙 ${u.balance || 0}.`) };
+        if ((u.balance || 0) < coste) return { error: t(idioma, `Fundar un clan cuesta 🪙 ${cifra(coste, idioma)} y tienes 🪙 ${u.balance || 0}.`, `Founding a clan costs 🪙 ${cifra(coste, idioma)} and you have 🪙 ${u.balance || 0}.`) };
+        if (await eco.cobrar(userId, coste) === null) return { error: t(idioma, `Fundar un clan cuesta 🪙 ${cifra(coste, idioma)} y tienes 🪙 ${u.balance || 0}.`, `Founding a clan costs 🪙 ${cifra(coste, idioma)} and you have 🪙 ${u.balance || 0}.`) };
     }
     try {
         const clan = await Clan.create({ guildId, nombre: nombre.trim(), nombreClave: clave(nombre), emoji: emoji || '🛡️', liderId: userId, miembros: [userId], entradas: { [userId]: new Date() } });

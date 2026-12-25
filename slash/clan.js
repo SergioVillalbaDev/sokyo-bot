@@ -3,6 +3,7 @@ const clanes = require('../utils/clanes.js');
 const Clan = require('../models/Clan.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
+const { cifra } = require('../utils/numeros.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 
@@ -77,7 +78,7 @@ module.exports = {
         if (sub === 'create') {
             const r = await clanes.crear(gid, uid, cfg, interaction.options.getString('name'), interaction.options.getString('emoji'), idioma);
             if (r.error) return privado(`❌ ${r.error}`);
-            return interaction.reply({ content: t(idioma, `🛡️ ¡Has fundado **${r.clan.emoji} ${r.clan.nombre}**!${r.coste ? ` (🪙 ${r.coste})` : ''} Los demás se unen con \`/clan unirme\`. Cada XP que ganéis suma puntos para el clan.`, `🛡️ You founded **${r.clan.emoji} ${r.clan.nombre}**!${r.coste ? ` (🪙 ${r.coste})` : ''} Others join with \`/clan join\`. Every XP you earn adds points for the clan.`), allowedMentions: { parse: [] } });
+            return interaction.reply({ content: t(idioma, `🛡️ ¡Has fundado **${r.clan.emoji} ${r.clan.nombre}**!${r.coste ? ` (🪙 ${cifra(r.coste, idioma)})` : ''} Los demás se unen con \`/clan unirme\`. Cada XP que ganéis suma puntos para el clan.`, `🛡️ You founded **${r.clan.emoji} ${r.clan.nombre}**!${r.coste ? ` (🪙 ${cifra(r.coste, idioma)})` : ''} Others join with \`/clan join\`. Every XP you earn adds points for the clan.`), allowedMentions: { parse: [] } });
         }
         if (sub === 'join') {
             const r = await clanes.unirse(gid, uid, cfg, interaction.options.getString('name'), idioma);

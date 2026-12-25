@@ -9,6 +9,7 @@ const CompaneroServidor = require('../models/CompaneroServidor.js');
 const K = require('./cofresNucleo.js');
 const P = require('./compisNucleo.js');
 const { t } = require('./i18n.js');
+const { cifra } = require('./numeros.js');
 
 const fmt = (n, idioma) => Math.round(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
 const nombreDe = (m, idioma) => m.apodo || t(idioma, K.def(m.id).es, K.def(m.id).en);
@@ -64,9 +65,9 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                 misCumplidas++;
                 const def = P.MISIONES[r.cumplida];
                 oro += P.PREMIO_MISION.oro; m.afinidad = (m.afinidad || 0) + P.PREMIO_MISION.afinidad;
-                mensajes.push(t(idioma, `✅ Misión cumplida: ${def.emoji} ${def.es} → 🪙 ${P.PREMIO_MISION.oro}`, `✅ Mission done: ${def.emoji} ${def.en} → 🪙 ${P.PREMIO_MISION.oro}`));
+                mensajes.push(t(idioma, `✅ Misión cumplida: ${def.emoji} ${def.es} → 🪙 ${cifra(P.PREMIO_MISION.oro, idioma)}`, `✅ Mission done: ${def.emoji} ${def.en} → 🪙 ${cifra(P.PREMIO_MISION.oro, idioma)}`));
             }
-            if (r.todas) { oro += P.PREMIO_TODAS; mensajes.push(t(idioma, `🏆 ¡Todas las misiones de hoy! +🪙 ${P.PREMIO_TODAS}`, `🏆 All of today’s missions! +🪙 ${P.PREMIO_TODAS}`)); }
+            if (r.todas) { oro += P.PREMIO_TODAS; mensajes.push(t(idioma, `🏆 ¡Todas las misiones de hoy! +🪙 ${cifra(P.PREMIO_TODAS, idioma)}`, `🏆 All of today’s missions! +🪙 ${cifra(P.PREMIO_TODAS, idioma)}`)); }
         };
         // Si volvió de una expedición, recoge lo que trae.
         const recoger = () => {
@@ -90,7 +91,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
             if (b.recuerdo !== null && !(m.recuerdos || []).includes(b.recuerdo)) m.recuerdos = [...(m.recuerdos || []), b.recuerdo];
             const rec = b.recuerdo !== null ? P.RECUERDOS[b.recuerdo] : null;
             const conGrupo = bonusGrupo > 1 ? t(idioma, ` (con el grupo: ×${String(bonusGrupo).replace('.', ',')})`, ` (with the group: ×${bonusGrupo})`) : '';
-            mensajes.push(t(idioma, `${x.emoji} **¡Ha vuelto de «${x.es}»!** Trae 🪙 ${b.oro}${conGrupo}${rec ? ` y un recuerdo: ${rec[0]} ${rec[1]}` : ''}.`, `${x.emoji} **Back from “${x.en}”!** Brought 🪙 ${b.oro}${conGrupo}${rec ? ` and a souvenir: ${rec[0]} ${rec[2]}` : ''}.`));
+            mensajes.push(t(idioma, `${x.emoji} **¡Ha vuelto de «${x.es}»!** Trae 🪙 ${cifra(b.oro, idioma)}${conGrupo}${rec ? ` y un recuerdo: ${rec[0]} ${rec[1]}` : ''}.`, `${x.emoji} **Back from “${x.en}”!** Brought 🪙 ${cifra(b.oro, idioma)}${conGrupo}${rec ? ` and a souvenir: ${rec[0]} ${rec[2]}` : ''}.`));
             if (ev) mensajes.push(`${ev.emoji} *${t(idioma, ev.es, ev.en)}*${ev.afinidad ? ` · 💞 +${ev.afinidad}` : ''}`);
             efecto = 'vuelta';
         };
@@ -190,7 +191,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                 frase = P.frase(m, id, { idioma, dueno, ahora });
                 efecto = id === 'regalo' || id === 'milagro' ? 'vuelta' : 'mimar';
                 const x = P.INTERACCIONES[id];
-                if (r.oro) { oro += r.oro; mensajes.push(t(idioma, `${x.emoji} Te regala 🪙 ${r.oro}.`, `${x.emoji} It gives you 🪙 ${r.oro}.`)); }
+                if (r.oro) { oro += r.oro; mensajes.push(t(idioma, `${x.emoji} Te regala 🪙 ${cifra(r.oro, idioma)}.`, `${x.emoji} It gives you 🪙 ${cifra(r.oro, idioma)}.`)); }
                 if (r.recuerdo !== null && r.recuerdo !== undefined && !(m.recuerdos || []).includes(r.recuerdo)) {
                     m.recuerdos = [...(m.recuerdos || []), r.recuerdo];
                     const rec = P.RECUERDOS[r.recuerdo];
@@ -243,7 +244,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                     frase = P.frase(m, 'poder', { idioma, dueno, ahora });
                     if (r.nombre) mensajes.push(`${r.emoji} **${t(idioma, r.nombre.es, r.nombre.en)}**`);
                 }
-                if (r.oro) { oro += r.oro; mensajes.push(r.nombre ? t(idioma, `🪙 Consigue ${r.oro} de oro.`, `🪙 Gets ${r.oro} gold.`) : t(idioma, `${r.emoji} **Olfato:** ha encontrado 🪙 ${r.oro}.`, `${r.emoji} **Sniff:** found 🪙 ${r.oro}.`)); }
+                if (r.oro) { oro += r.oro; mensajes.push(r.nombre ? t(idioma, `🪙 Consigue ${cifra(r.oro, idioma)} de oro.`, `🪙 Gets ${cifra(r.oro, idioma)} gold.`) : t(idioma, `${r.emoji} **Olfato:** ha encontrado 🪙 ${cifra(r.oro, idioma)}.`, `${r.emoji} **Sniff:** found 🪙 ${cifra(r.oro, idioma)}.`)); }
                 if (r.buff) {
                     // No se acumulan: se queda el más fuerte.
                     const actual = P.buffXp(col, ahora);
@@ -258,7 +259,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
                     else colSet.potencia = r.potencia;
                     if (r.potencia.valor >= act) mensajes.push(t(idioma, `💥 **${corto(m, idioma)} +${Math.round(r.potencia.valor * 100)} %**: sus ventajas suben hasta <t:${Math.floor(r.potencia.hasta.getTime() / 1000)}:t>${col.equipada === m.id ? '' : ' (si la llevas contigo)'}.`, `💥 **${corto(m, idioma)} +${Math.round(r.potencia.valor * 100)}%**: its perks go up until <t:${Math.floor(r.potencia.hasta.getTime() / 1000)}:t>${col.equipada === m.id ? '' : ' (while it’s with you)'}.`));
                 }
-                if (r.botinX) { m.botinX = Math.max(m.botinX || 1, r.botinX); mensajes.push(t(idioma, `🍀 Su próxima expedición traerá **×${String(m.botinX).replace('.', ',')}** de oro.`, `🍀 Its next expedition will bring **×${m.botinX}** gold.`)); }
+                if (r.botinX) { m.botinX = Math.max(m.botinX || 1, r.botinX); mensajes.push(t(idioma, `🍀 Su próxima expedición traerá **×${String(m.botinX).replace('.', ',')}** de oro.`, `🍀 Its next expedition will bring **×${cifra(m.botinX, idioma)}** gold.`)); }
                 if (r.escudoHasta) {
                     const PerfilBroma = require('../models/PerfilBroma.js');
                     const p0 = await PerfilBroma.findOne({ guildId, userId }).lean();
@@ -306,7 +307,7 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
             const r = P.avanzarRacha(col, dia);
             if (r.nueva) {
                 colSet.racha = r.racha; colSet.ultimoDiaCuidado = dia; colSet.mejorRacha = Math.max(col.mejorRacha || 0, r.racha);
-                if (r.premio) { oro += r.premio; mensajes.push(t(idioma, `🔥 ¡${r.racha} días seguidos cuidándolo! +🪙 ${r.premio}`, `🔥 ${r.racha} days in a row! +🪙 ${r.premio}`)); }
+                if (r.premio) { oro += r.premio; mensajes.push(t(idioma, `🔥 ¡${r.racha} días seguidos cuidándolo! +🪙 ${cifra(r.premio, idioma)}`, `🔥 ${r.racha} days in a row! +🪙 ${cifra(r.premio, idioma)}`)); }
             }
         }
         if (semAcc) {
@@ -460,7 +461,7 @@ async function vista({ ownerId, duenoNombre, idioma, res, ajeno = false, cfg = n
             t(idioma, '-# ⚡ Energía: la gastan las expediciones y los minijuegos, y se recarga sola con el tiempo.', '-# ⚡ Energy: expeditions and minigames use it, and it refills on its own over time.'),
             K.habilidad(m.id) ? t(idioma, `🌟 **Habilidad exclusiva:** ${K.habilidad(m.id).es}`, `🌟 **Exclusive ability:** ${K.habilidad(m.id).en}`) : '',
             col.potencia && col.potencia.mascota === m.id && new Date(col.potencia.hasta) > new Date(ahora) ? t(idioma, `💥 **Potenciada +${Math.round(col.potencia.valor * 100)} %** por una carta hasta <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`, `💥 **Boosted +${Math.round(col.potencia.valor * 100)}%** by a card until <t:${Math.floor(new Date(col.potencia.hasta).getTime() / 1000)}:t>`) : '',
-            m.botinX ? t(idioma, `🍀 Su próxima expedición trae ×${String(m.botinX).replace('.', ',')} de oro`, `🍀 Its next expedition brings ×${m.botinX} gold`) : '',
+            m.botinX ? t(idioma, `🍀 Su próxima expedición trae ×${String(m.botinX).replace('.', ',')} de oro`, `🍀 Its next expedition brings ×${cifra(m.botinX, idioma)} gold`) : '',
             pistaFicha || '',
             poder.nombre && !(res.mensajes || []).some((x) => x.includes(t(idioma, poder.nombre.es, poder.nombre.en))) ? t(idioma, `${poder.emoji} **${poder.nombre.es}** — ${P.textoEfecto(poder.efecto, 'es')}`, `${poder.emoji} **${poder.nombre.en}** — ${P.textoEfecto(poder.efecto, 'en')}`) : '',
         ]).filter(Boolean).join('\n') || null)

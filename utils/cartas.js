@@ -8,6 +8,7 @@ const K = require('./cofresNucleo.js');
 const P = require('./compisNucleo.js');
 const S = require('./cartasNucleo.js');
 const { t, tapado } = require('./i18n.js');
+const { cifra } = require('./numeros.js');
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // 2.2.0: «solo si el álbum sigue igual» (también para documentos viejos sin el campo `cartas`).
@@ -64,9 +65,9 @@ async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
     }
     const gif = await require('./cartasArte.js').gifSobre(sobre, r.cartas, { idioma, color: def.color, emoji: def.emoji }).catch((e) => { console.error('GIF sobre:', e.message); return null; });
     const lineas = r.cartas.map((c) => {
-        if (c.quitada) return t(idioma, `🪙 Carta de una serie desactivada aquí → **+${c.devuelto}** de oro`, `🪙 Card from a series turned off here → **+${c.devuelto}** gold`);
+        if (c.quitada) return t(idioma, `🪙 Carta de una serie desactivada aquí → **+${cifra(c.devuelto, idioma)}** de oro`, `🪙 Card from a series turned off here → **+${cifra(c.devuelto, idioma)}** gold`);
         const d = K.def(c.id);
-        const estado = c.nuevo ? t(idioma, '🆕', '🆕') : c.devuelto ? t(idioma, `(★★★★★: +🪙 ${c.devuelto})`, `(★★★★★: +🪙 ${c.devuelto})`) : '★'.repeat(c.estrellas || 1);
+        const estado = c.nuevo ? t(idioma, '🆕', '🆕') : c.devuelto ? t(idioma, `(★★★★★: +🪙 ${cifra(c.devuelto, idioma)})`, `(★★★★★: +🪙 ${cifra(c.devuelto, idioma)})`) : '★'.repeat(c.estrellas || 1);
         return `${rz(c.rareza, idioma)} · **${d.es}** — ${d.serie} ${estado}`;
     });
     const divina = r.cartas.find((c) => c.rareza === 'divina');
@@ -166,7 +167,7 @@ async function cartaDiaria({ interaction, cfg, idioma, sinGif = false }) {
     if (oro) await economia.darOro(userId, oro);
     const gif = sinGif ? null : await require('./cartasArte.js').gifSobre('normal', [r.carta], { idioma, color: '#16a34a', emoji: '🎁', nombre: t(idioma, 'CARTA GRATIS', 'FREE CARD'), sub: t(idioma, 'DE HOY · 1 CARTA', 'TODAY · 1 CARD') }).catch((e) => { console.error('GIF carta gratis:', e.message); return null; });
     const c = r.carta; const d = c.id ? K.def(c.id) : null;
-    const linea = c.quitada ? t(idioma, `🪙 Era de una serie desactivada aquí → **+${c.devuelto}** de oro`, `🪙 It was from a series turned off here → **+${c.devuelto}** gold`)
+    const linea = c.quitada ? t(idioma, `🪙 Era de una serie desactivada aquí → **+${cifra(c.devuelto, idioma)}** de oro`, `🪙 It was from a series turned off here → **+${cifra(c.devuelto, idioma)}** gold`)
         : `${rz(c.rareza, idioma)} · **${t(idioma, d.es, d.en || d.es)}** — ${d.serie} ${c.nuevo ? '🆕' : c.polvo ? t(idioma, `(★★★★★: +✨ ${c.polvo} de polvo)`, `(★★★★★: +✨ ${c.polvo} dust)`) : '★'.repeat(c.estrellas || 1)}${c.holo ? ' 🌈' : ''}`;
     const e = new EmbedBuilder().setColor('#16a34a').setTitle(t(idioma, '🎁 Tu carta gratis de hoy', '🎁 Your free card for today'))
         .setDescription([
@@ -316,8 +317,8 @@ async function regalar(interaction, idioma, destino, id) {
     const d = K.def(id);
     return { ok: true, texto: [
         t(idioma, `🎁 <@${interaction.user.id}> le regala a <@${destino.id}> la carta **${d.es}** (${K.RAREZAS[d.rareza].es}).`, `🎁 <@${interaction.user.id}> gifts <@${destino.id}> the card **${d.en}** (${K.RAREZAS[d.rareza].en}).`),
-        r.nueva ? t(idioma, '🆕 ¡Es nueva en su álbum!', '🆕 It’s new in their album!') : r.devuelto ? t(idioma, `Ya la tenía al máximo: le llegan 🪙 ${r.devuelto}.`, `They already had it maxed: they get 🪙 ${r.devuelto}.`) : t(idioma, 'Ya la tenía: sube una estrella.', 'They already had it: it gains a star.'),
-        ...nuevas.map((n) => t(idioma, `📚 ¡Y completa la colección de **${n.serie}**! +🪙 ${n.oro}`, `📚 And completes the **${n.serie}** collection! +🪙 ${n.oro}`)),
+        r.nueva ? t(idioma, '🆕 ¡Es nueva en su álbum!', '🆕 It’s new in their album!') : r.devuelto ? t(idioma, `Ya la tenía al máximo: le llegan 🪙 ${cifra(r.devuelto, idioma)}.`, `They already had it maxed: they get 🪙 ${cifra(r.devuelto, idioma)}.`) : t(idioma, 'Ya la tenía: sube una estrella.', 'They already had it: it gains a star.'),
+        ...nuevas.map((n) => t(idioma, `📚 ¡Y completa la colección de **${n.serie}**! +🪙 ${cifra(n.oro, idioma)}`, `📚 And completes the **${n.serie}** collection! +🪙 ${cifra(n.oro, idioma)}`)),
     ].join('\n'), destino: destino.id };
 }
 
@@ -355,7 +356,7 @@ async function crear(guildId, userId, id, idioma) {
     if (oro) await require('./economia.js').en(guildId).darOro(userId, oro);
     return { ok: true, id, texto: [
         t(idioma, `🪄 Has creado **${d.es}** (${K.RAREZAS[d.rareza].es}) con ✨ ${r.coste} de polvo.${r.nueva ? ' 🆕' : ' Sube una estrella.'}`, `🪄 You crafted **${d.en}** (${K.RAREZAS[d.rareza].en}) with ✨ ${r.coste} dust.${r.nueva ? ' 🆕' : ' It gains a star.'}`),
-        ...nuevas.map((n) => t(idioma, `📚 ¡Colección de **${n.serie}** completa! +🪙 ${n.oro}`, `📚 **${n.serie}** collection complete! +🪙 ${n.oro}`)),
+        ...nuevas.map((n) => t(idioma, `📚 ¡Colección de **${n.serie}** completa! +🪙 ${cifra(n.oro, idioma)}`, `📚 **${n.serie}** collection complete! +🪙 ${cifra(n.oro, idioma)}`)),
     ].join('\n') };
 }
 // Intercambios (1.32.0): la oferta vive 5 minutos en memoria (si el bot se reinicia, no se ha movido nada).

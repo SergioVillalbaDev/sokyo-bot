@@ -16,6 +16,7 @@ const Mascota = require('../models/Mascota.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 const N = require('./mascotaNucleo.js');
 const { t } = require('./i18n.js');
+const { cifra } = require('./numeros.js');
 
 const PUNTOS_VOTO = 10;
 const ORO_POR_PUNTO = 20;
@@ -68,7 +69,7 @@ async function alVotar(client, userId) {
 async function impulsar(guildId, userId, cfg, oro, idioma) {
     if (!cfg?.liga?.activo || require('./servidorPruebas.js').esPruebas(guildId)) return { error: t(idioma, '🏆 Este servidor no está en la Liga Sokyo.', '🏆 This server isn’t in the Sokyo League.') };
     const cantidad = Math.floor((parseInt(oro, 10) || 0) / ORO_POR_PUNTO) * ORO_POR_PUNTO;
-    if (cantidad < ORO_POR_PUNTO) return { error: t(idioma, `Lo mínimo son 🪙 ${ORO_POR_PUNTO} (1 punto).`, `The minimum is 🪙 ${ORO_POR_PUNTO} (1 point).`) };
+    if (cantidad < ORO_POR_PUNTO) return { error: t(idioma, `Lo mínimo son 🪙 ${cifra(ORO_POR_PUNTO, idioma)} (1 punto).`, `The minimum is 🪙 ${cifra(ORO_POR_PUNTO, idioma)} (1 point).`) };
     const dia = N.diaClave();
     // Reserva del tope diario.
     await ImpulsoLiga.updateOne({ userId, dia }, { $setOnInsert: { oro: 0 } }, { upsert: true }).catch(() => {});
@@ -76,12 +77,12 @@ async function impulsar(guildId, userId, cfg, oro, idioma) {
     if (!reserva) {
         const hoy = await ImpulsoLiga.findOne({ userId, dia }).lean();
         const queda = Math.max(0, TOPE_ORO_DIA - (hoy?.oro || 0));
-        return { error: t(idioma, `Hoy solo puedes impulsar 🪙 ${queda} más (tope de 🪙 ${TOPE_ORO_DIA} al día).`, `You can only boost 🪙 ${queda} more today (🪙 ${TOPE_ORO_DIA} daily cap).`) };
+        return { error: t(idioma, `Hoy solo puedes impulsar 🪙 ${cifra(queda, idioma)} más (tope de 🪙 ${cifra(TOPE_ORO_DIA, idioma)} al día).`, `You can only boost 🪙 ${cifra(queda, idioma)} more today (🪙 ${cifra(TOPE_ORO_DIA, idioma)} daily cap).`) };
     }
     const saldo = await require('./economia.js').en(guildId).cobrar(userId, cantidad);
     if (saldo === null) {
         await ImpulsoLiga.updateOne({ userId, dia }, { $inc: { oro: -cantidad } });
-        return { error: t(idioma, `No tienes 🪙 ${cantidad}.`, `You don’t have 🪙 ${cantidad}.`) };
+        return { error: t(idioma, `No tienes 🪙 ${cifra(cantidad, idioma)}.`, `You don’t have 🪙 ${cifra(cantidad, idioma)}.`) };
     }
     // Compañero equipado (1.21.0): sus puntos extra (redondeando hacia abajo).
     const v = await require('./cofres.js').ventajasUsuario(guildId, userId).catch(() => null);
@@ -142,8 +143,8 @@ function embedClasificacion(top, idioma, { mio = null, titulo = null } = {}) {
     }
     // 2.7.0: cómo se puntúa, en tres líneas (antes solo en el pie, en letra pequeña).
     e.addFields({ name: t(idioma, '❓ Cómo gana puntos vuestro servidor', '❓ How your server earns points'), value: t(idioma,
-        `🗳️ Cada voto por Sokyo con /votar: **+${PUNTOS_VOTO}**\n🚀 Impulsar con oro (/comunidad liga impulsar): **+1 por cada ${ORO_POR_PUNTO} de oro**\n⚔️ Combate diario de la guardiana del servidor: **+${PUNTOS_VICTORIA}** si gana, **+${PUNTOS_DERROTA}** si pierde\n📝 *Ejemplo de un mes:* 10 votos (${fmt(10 * PUNTOS_VOTO)}) + ${fmt(20 * ORO_POR_PUNTO)} de oro impulsado (${fmt(20)}) + 20 combates ganados (${fmt(20 * PUNTOS_VICTORIA)}) = **${fmt(10 * PUNTOS_VOTO + 20 + 20 * PUNTOS_VICTORIA)} puntos**`,
-        `🗳️ Each vote for Sokyo with /vote: **+${PUNTOS_VOTO}**\n🚀 Boost with gold (/community league boost): **+1 per ${ORO_POR_PUNTO} gold**\n⚔️ Daily server guardian battle: **+${PUNTOS_VICTORIA}** for a win, **+${PUNTOS_DERROTA}** for a loss\n📝 *A month, for example:* 10 votes (${fmt(10 * PUNTOS_VOTO)}) + ${fmt(20 * ORO_POR_PUNTO)} gold boosted (${fmt(20)}) + 20 battles won (${fmt(20 * PUNTOS_VICTORIA)}) = **${fmt(10 * PUNTOS_VOTO + 20 + 20 * PUNTOS_VICTORIA)} points**`) });
+        `🗳️ Cada voto por Sokyo con /votar: **+${PUNTOS_VOTO}**\n🚀 Impulsar con oro (/comunidad liga impulsar): **+1 por cada ${cifra(ORO_POR_PUNTO, idioma)} de oro**\n⚔️ Combate diario de la guardiana del servidor: **+${PUNTOS_VICTORIA}** si gana, **+${PUNTOS_DERROTA}** si pierde\n📝 *Ejemplo de un mes:* 10 votos (${fmt(10 * PUNTOS_VOTO)}) + ${fmt(20 * ORO_POR_PUNTO)} de oro impulsado (${fmt(20)}) + 20 combates ganados (${fmt(20 * PUNTOS_VICTORIA)}) = **${fmt(10 * PUNTOS_VOTO + 20 + 20 * PUNTOS_VICTORIA)} puntos**`,
+        `🗳️ Each vote for Sokyo with /vote: **+${PUNTOS_VOTO}**\n🚀 Boost with gold (/community league boost): **+1 per ${cifra(ORO_POR_PUNTO, idioma)} gold**\n⚔️ Daily server guardian battle: **+${PUNTOS_VICTORIA}** for a win, **+${PUNTOS_DERROTA}** for a loss\n📝 *A month, for example:* 10 votes (${fmt(10 * PUNTOS_VOTO)}) + ${fmt(20 * ORO_POR_PUNTO)} gold boosted (${fmt(20)}) + 20 battles won (${fmt(20 * PUNTOS_VICTORIA)}) = **${fmt(10 * PUNTOS_VOTO + 20 + 20 * PUNTOS_VICTORIA)} points**`) });
     e.setFooter({ text: t(idioma, `Puntos: votar por Sokyo, /comunidad liga impulsar y los combates de la guardiana · el podio sale destacado el mes siguiente · acaba ${finDeMes().toISOString().slice(0, 10)}`, `Points: vote for Sokyo, /community league boost and guardian battles · the podium gets featured next month · ends ${finDeMes().toISOString().slice(0, 10)}`) });
     return e;
 }

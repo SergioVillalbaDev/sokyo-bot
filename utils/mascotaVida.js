@@ -8,6 +8,7 @@ const CuidadoMascota = require('../models/CuidadoMascota.js');
 const N = require('./mascotaNucleo.js');
 const X = require('./mascotaExtras.js');
 const { t } = require('./i18n.js');
+const { cifra } = require('./numeros.js');
 
 const nombreArt = (a, idioma) => (a ? `${a.emoji || ''} ${t(idioma, a.es, a.en)}`.trim() : '?');
 const sinMascota = (idioma) => ({ error: t(idioma, 'Todavía no hay guardiana del servidor (o sigue en el huevo).', 'There’s no server guardian yet (or it’s still an egg).') });
@@ -76,7 +77,7 @@ async function entrenar(client, cfg, guildId, userId, stat, idioma) {
 function embedTienda(m, idioma) {
     const linea = (id, a) => {
         const tiene = (m.accesorios || []).includes(id) || (m.habitats || []).includes(id);
-        const precio = a.soloLogro ? t(idioma, '🏆 logro «Leyenda»', '🏆 “Legend” achievement') : a.precio ? `🪙 ${a.precio}` : t(idioma, 'gratis', 'free');
+        const precio = a.soloLogro ? t(idioma, '🏆 logro «Leyenda»', '🏆 “Legend” achievement') : a.precio ? `🪙 ${cifra(a.precio, idioma)}` : t(idioma, 'gratis', 'free');
         return `${a.emoji || '🏞️'} **${t(idioma, a.es, a.en)}** · ${tiene ? t(idioma, '✅ ya lo tiene', '✅ owned') : precio}`;
     };
     const efecto = (c) => Object.entries(c.efecto).map(([k, v]) => `+${v} ${{ hambre: '🍖', alegria: '😊', salud: '❤️', energia: '⚡' }[k]}`).join(' ');
@@ -85,7 +86,7 @@ function embedTienda(m, idioma) {
         .setTitle(t(idioma, `🛍️ Tienda de ${m.nombre}`, `🛍️ ${m.nombre}’s shop`))
         .setDescription(t(idioma, 'Lo compras con tu oro y es para la mascota de todo el servidor. Elige abajo.', 'You buy it with your gold and it’s for the whole server’s pet. Pick below.'))
         .addFields(
-            { name: t(idioma, '🍽️ Comida (se come al momento)', '🍽️ Food (eaten right away)'), value: Object.entries(X.COMIDAS).map(([, c]) => `${c.emoji} **${t(idioma, c.es, c.en)}** · 🪙 ${c.precio} · ${efecto(c)}`).join('\n') },
+            { name: t(idioma, '🍽️ Comida (se come al momento)', '🍽️ Food (eaten right away)'), value: Object.entries(X.COMIDAS).map(([, c]) => `${c.emoji} **${t(idioma, c.es, c.en)}** · 🪙 ${cifra(c.precio, idioma)} · ${efecto(c)}`).join('\n') },
             { name: t(idioma, '🎩 Accesorios (para siempre)', '🎩 Accessories (forever)'), value: Object.entries(X.ACCESORIOS).map(([id, a]) => linea(id, a)).join('\n') },
             { name: t(idioma, '🏞️ Hábitats (su fondo)', '🏞️ Habitats (its background)'), value: Object.entries(X.HABITATS).map(([id, a]) => linea(id, a)).join('\n') },
         );
@@ -109,7 +110,7 @@ async function comprar(client, cfg, guildId, userId, id, idioma, quien = null) {
         const r = X.aplicarComida(m, id);
         if (r.fallo === 'llena') return { error: t(idioma, `A **${m.nombre}** no le hace falta ahora: lo tiene todo al máximo.`, `**${m.nombre}** doesn’t need it right now: everything is maxed.`) };
         const saldo = await economia.cobrar(userId, a.precio);
-        if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${a.precio}.`, `You don’t have 🪙 ${a.precio}.`) };
+        if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${cifra(a.precio, idioma)}.`, `You don’t have 🪙 ${cifra(a.precio, idioma)}.`) };
         const xp = N.sumarXp(m.nivel, m.xp, r.xp);
         const set = { ...r.cambio, nivel: xp.nivel, xp: xp.xp };
         const desperto = m.hibernando && (set.hambre ?? m.hambre) >= 30;
@@ -126,7 +127,7 @@ async function comprar(client, cfg, guildId, userId, id, idioma, quien = null) {
     if ((m[campo] || []).includes(id)) return { error: t(idioma, 'Ya lo tiene. Cualquiera puede comprarle cosas; quién decide qué lleva puesto es el staff, con `/comunidad guardiana vestir`.', 'It already has it. Anyone can buy it things; the staff decides what it wears, with `/community guardian dress`.') };
     if (a.soloLogro) return { error: t(idioma, 'Esto no se compra: se gana con un logro.', 'This can’t be bought: it’s earned with an achievement.') };
     const saldo = await economia.cobrar(userId, a.precio);
-    if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${a.precio}.`, `You don’t have 🪙 ${a.precio}.`) };
+    if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${cifra(a.precio, idioma)}.`, `You don’t have 🪙 ${cifra(a.precio, idioma)}.`) };
     const nuevo = await Mascota.findOneAndUpdate({ _id: m._id, [campo]: { $ne: id } }, { $push: { [campo]: id }, $set: { [puesto]: id } }, { returnDocument: 'after' });
     if (!nuevo) { await economia.darOro(userId, a.precio); return { error: t(idioma, 'Alguien lo acaba de comprar.', 'Someone just bought it.') }; }
     await CuidadoMascota.updateOne({ guildId, userId, mes: N.mesClave() }, { $inc: { puntos: Math.ceil(a.precio / 25), oro: a.precio } }, { upsert: true });
@@ -176,9 +177,9 @@ function mensajeEvento(m, ev, idioma) {
     const n = m.nombre;
     const fin = Math.floor(new Date(ev.expira).getTime() / 1000);
     const textos = {
-        tesoro: [t(idioma, `⛏️ **${n}** ha desenterrado algo brillante… ¡El primero que lo coja se lo queda! (🪙 ${ev.premio})`, `⛏️ **${n}** dug up something shiny… First to grab it keeps it! (🪙 ${ev.premio})`), [{ id: 'coger', e: '💰', l: t(idioma, '¡Cógelo!', 'Grab it!') }]],
+        tesoro: [t(idioma, `⛏️ **${n}** ha desenterrado algo brillante… ¡El primero que lo coja se lo queda! (🪙 ${cifra(ev.premio, idioma)})`, `⛏️ **${n}** dug up something shiny… First to grab it keeps it! (🪙 ${cifra(ev.premio, idioma)})`), [{ id: 'coger', e: '💰', l: t(idioma, '¡Cógelo!', 'Grab it!') }]],
         perdida: [t(idioma, `😟 **${n}** se ha perdido persiguiendo una mariposa… ¿Quién la encuentra? Si nadie la busca, se pondrá triste.`, `😟 **${n}** got lost chasing a butterfly… Who can find it? If nobody looks, it’ll get sad.`), [{ id: 'buscar', e: '🔦', l: t(idioma, 'Buscarla', 'Find it') }]],
-        adivina: [t(idioma, `🤔 **${n}** está pensando un número del 1 al 5. Quien lo acierte primero gana 🪙 ${ev.premio}. ¡Solo un intento por persona!`, `🤔 **${n}** is thinking of a number from 1 to 5. First to guess it wins 🪙 ${ev.premio}. One try each!`), [1, 2, 3, 4, 5].map((x) => ({ id: String(x), e: null, l: String(x) }))],
+        adivina: [t(idioma, `🤔 **${n}** está pensando un número del 1 al 5. Quien lo acierte primero gana 🪙 ${cifra(ev.premio, idioma)}. ¡Solo un intento por persona!`, `🤔 **${n}** is thinking of a number from 1 to 5. First to guess it wins 🪙 ${cifra(ev.premio, idioma)}. One try each!`), [1, 2, 3, 4, 5].map((x) => ({ id: String(x), e: null, l: String(x) }))],
     }[ev.tipo];
     const fila = new ActionRowBuilder().addComponents(textos[1].map((b) => {
         const btn = new ButtonBuilder().setCustomId(`mas_ev:${ev.id}:${b.id}`).setLabel(b.l).setStyle(ev.tipo === 'adivina' ? ButtonStyle.Secondary : ButtonStyle.Success);

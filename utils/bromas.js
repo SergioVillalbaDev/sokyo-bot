@@ -12,6 +12,7 @@ const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder
 const Broma = require('../models/Broma.js');
 const PerfilBroma = require('../models/PerfilBroma.js');
 const { t } = require('./i18n.js');
+const { cifra } = require('./numeros.js');
 
 const TIPOS = ['apodo', 'payaso', 'reaccion', 'loro'];
 const MENSAJES_LORO = 3;
@@ -314,7 +315,7 @@ async function manejar(interaction, client) {
 
     if (interaction.isButton() && id === 'brm_escudo') {
         const r = await comprarEscudo(interaction.guildId, interaction.user.id, cfg, idioma);
-        await privado(r.error ? `❌ ${r.error}` : t(idioma, `🛡️ Tienes escudo hasta <t:${Math.floor(r.hasta / 1000)}:t> (🪙 ${r.precio}). Te quedan 🪙 ${r.saldo}.`, `🛡️ You’re shielded until <t:${Math.floor(r.hasta / 1000)}:t> (🪙 ${r.precio}). You have 🪙 ${r.saldo} left.`));
+        await privado(r.error ? `❌ ${r.error}` : t(idioma, `🛡️ Tienes escudo hasta <t:${Math.floor(r.hasta / 1000)}:t> (🪙 ${cifra(r.precio, idioma)}). Te quedan 🪙 ${cifra(r.saldo, idioma)}.`, `🛡️ You’re shielded until <t:${Math.floor(r.hasta / 1000)}:t> (🪙 ${cifra(r.precio, idioma)}). You have 🪙 ${cifra(r.saldo, idioma)} left.`));
         return true;
     }
     const [accion, bromaId] = id.split(':');
@@ -344,7 +345,7 @@ async function manejar(interaction, client) {
             await Broma.updateOne({ _id: original._id }, { $set: { devuelta: false } });
             await privado(`❌ ${r.error}`);
         } else {
-            await privado(t(idioma, `↩️ ¡Venganza servida! (🪙 ${r.coste}). Te quedan 🪙 ${r.saldo}.`, `↩️ Revenge served! (🪙 ${r.coste}). You have 🪙 ${r.saldo} left.`));
+            await privado(t(idioma, `↩️ ¡Venganza servida! (🪙 ${cifra(r.coste, idioma)}). Te quedan 🪙 ${cifra(r.saldo, idioma)}.`, `↩️ Revenge served! (🪙 ${cifra(r.coste, idioma)}). You have 🪙 ${cifra(r.saldo, idioma)} left.`));
         }
         return true;
     }
