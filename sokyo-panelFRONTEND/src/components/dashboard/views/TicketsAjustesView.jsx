@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Save, Pencil, Eye, ShieldCheck, FolderTree, Hash, Clock, UserCheck, Info,
   Star, FileText, MessageSquareWarning, BellRing, Gauge, Tags, Zap, X, Plus,
-  Hourglass, Lightbulb, Sparkles, Mail, Archive, Loader2, Send, CheckCircle2,
+  Hourglass, Lightbulb, Sparkles, Mail, Archive, Loader2, Send, CheckCircle2, Copy,
 } from 'lucide-react';
 import BotonGuardar from '../BotonGuardar';
 import { Card, Toggle } from '../../ui/primitives';
@@ -53,7 +53,7 @@ export default function TicketsAjustesView({ dash }) {
     urgencias, nuevaUrgNombre, setNuevaUrgNombre, nuevaUrgColor, setNuevaUrgColor,
     nuevaUrgNivel, setNuevaUrgNivel, agregarUrgencia, eliminarUrgencia,
     motivos, nuevoMotivo, setNuevoMotivo, nuevaUrgencia, setNuevaUrgencia,
-    agregarMotivo, eliminarMotivo, editarMotivo, getColorUrgencia, guardarCambiosConfig,
+    agregarMotivo, eliminarMotivo, editarMotivo, anadirMotivos, getColorUrgencia, guardarCambiosConfig,
     // Respuestas rápidas
     guardarMacros,
   } = dash;
@@ -66,6 +66,7 @@ export default function TicketsAjustesView({ dash }) {
   const [macroTitulo, setMacroTitulo] = useState('');
   const [macroContenido, setMacroContenido] = useState('');
   const [errorStaff, setErrorStaff] = useState(null); // motivo si no se pudo cambiar el rol de soporte (solo admins)
+  const [avisoPlantilla, setAvisoPlantilla] = useState(null); // { zona, texto, error }
 
   if (!configServidor) {
     return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
@@ -86,6 +87,28 @@ export default function TicketsAjustesView({ dash }) {
   };
   const editarMacro = (i) => { setMacroEd(i); setMacroTitulo(macros[i].titulo); setMacroContenido(macros[i].contenido); };
   const eliminarMacro = (i) => { if (macroEd === i) { setMacroEd(null); setMacroTitulo(''); setMacroContenido(''); } guardarMacros(macros.filter((_, idx) => idx !== i)); };
+
+  // 2.8.5: plantillas de motivos y de respuestas rápidas, de un clic (solo se añaden las que faltan).
+  const PLANTILLA_MOTIVOS = [['soporte', 'Normal'], ['reportar', 'High'], ['dudas', 'Low'], ['apelar', 'Normal'], ['compra', 'High']];
+  const urgenciaQueHay = (u) => (urgencias.some((x) => x.nombre === u) ? u : (urgencias.find((x) => x.nombre === 'Normal') || urgencias[0] || { nombre: 'Normal' }).nombre);
+  const ponerMotivosEjemplo = async () => {
+    const r = await anadirMotivos(PLANTILLA_MOTIVOS.map(([k, u]) => ({ nombre: t(`dashboard.tickets_set.plant.motivo_${k}`), urgencia: urgenciaQueHay(u) })));
+    setAvisoPlantilla({ zona: 'motivos', error: r === false, texto: r === false ? t('dashboard.tickets_set.plant.error') : r ? t('dashboard.tickets_set.plant.anadidos', { count: r }) : t('dashboard.tickets_set.plant.yaEstan') });
+  };
+  const PLANTILLA_MACROS = ['hola', 'datos', 'resuelto', 'inactivo'];
+  const ponerMacrosEjemplo = async () => {
+    const titulos = new Set(macros.map((m) => m.titulo.toLowerCase()));
+    const extra = PLANTILLA_MACROS.map((k) => ({ titulo: t(`dashboard.tickets_set.plant.macro_${k}_t`), contenido: t(`dashboard.tickets_set.plant.macro_${k}_c`) }))
+      .filter((m) => !titulos.has(m.titulo.toLowerCase()));
+    if (!extra.length) { setAvisoPlantilla({ zona: 'macros', texto: t('dashboard.tickets_set.plant.yaEstan') }); return; }
+    const ok = await guardarMacros([...macros, ...extra]);
+    setAvisoPlantilla({ zona: 'macros', error: ok === false, texto: ok === false ? t('dashboard.tickets_set.plant.error') : t('dashboard.tickets_set.plant.anadidos', { count: extra.length }) });
+  };
+  const duplicarMacro = (i) => { setMacroEd(null); setMacroTitulo(t('dashboard.tickets_set.plant.copia', { n: macros[i].titulo }).slice(0, 100)); setMacroContenido(macros[i].contenido); document.getElementById('macro-titulo')?.focus(); };
+  const avisoDe = (zona) => avisoPlantilla?.zona === zona && (
+    <p role="status" className={`text-xs font-semibold ${avisoPlantilla.error ? 'text-danger' : 'text-success'}`}>{avisoPlantilla.texto}</p>
+  );
+
 
   return (
     <div className="flex flex-col gap-6">
@@ -370,6 +393,10 @@ export default function TicketsAjustesView({ dash }) {
               </select>
               <button onClick={agregarMotivo} className="flex items-center gap-1.5 rounded-lg bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand transition-transform hover:scale-[1.03]"><Plus size={15} /> {t('dashboard.incidents_v.add')}</button>
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={ponerMotivosEjemplo} className="flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-2 text-xs font-semibold text-fg hover:border-brand"><Sparkles size={14} className="text-brand" /> {t('dashboard.tickets_set.plant.motivosBtn')}</button>
+              {avisoDe('motivos')}
+            </div>
           </Card>
         </div>
       </Plegable>
@@ -401,11 +428,15 @@ export default function TicketsAjustesView({ dash }) {
           <h3 className="flex items-center gap-2 font-bold text-fg"><Zap size={18} className="text-brand" /> {t('dashboard.macros_v.title')}</h3>
           <p className="-mt-1 text-sm text-muted">{t('dashboard.macros_v.subtitle')}</p>
           <p className="flex items-center gap-2 rounded-xl border border-line bg-bg px-3 py-2 text-xs text-muted"><Info size={14} className="text-brand" /> {t('dashboard.macros_v.hint')}</p>
-          <input type="text" value={macroTitulo} onChange={(e) => setMacroTitulo(e.target.value)} placeholder={t('dashboard.macros_v.newTitle')} maxLength={100} className={field} />
+          <input id="macro-titulo" type="text" value={macroTitulo} onChange={(e) => setMacroTitulo(e.target.value)} placeholder={t('dashboard.macros_v.newTitle')} maxLength={100} className={field} />
           <textarea value={macroContenido} onChange={(e) => setMacroContenido(e.target.value)} placeholder={t('dashboard.macros_v.newContent')} maxLength={2000} className={`${field} min-h-[90px] resize-y`} />
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={añadirMacro} className="flex w-fit items-center gap-1.5 rounded-xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand transition-transform hover:scale-[1.03]">{macroEd !== null ? <><Save size={15} /> {t('dashboard.editar.save')}</> : <><Plus size={15} /> {t('dashboard.macros_v.add')}</>}</button>
             {macroEd !== null && <button type="button" onClick={() => { setMacroEd(null); setMacroTitulo(''); setMacroContenido(''); }} className="rounded-xl px-3 py-2 text-sm text-muted hover:text-fg">{t('dashboard.editar.cancel')}</button>}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={ponerMacrosEjemplo} className="flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-2 text-xs font-semibold text-fg hover:border-brand"><Sparkles size={14} className="text-brand" /> {t('dashboard.tickets_set.plant.macrosBtn')}</button>
+            {avisoDe('macros')}
           </div>
           {macros.length === 0 ? (
             <p className="py-2 text-center text-sm italic text-muted">{t('dashboard.macros_v.empty')}</p>
@@ -419,6 +450,7 @@ export default function TicketsAjustesView({ dash }) {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button onClick={() => editarMacro(i)} className="text-muted transition-colors hover:text-brand" aria-label={t('dashboard.editar.edit')} title={t('dashboard.editar.edit')}><Pencil size={16} /></button>
+                    <button onClick={() => duplicarMacro(i)} className="text-muted transition-colors hover:text-brand" aria-label={t('dashboard.tickets_set.plant.duplicar')} title={t('dashboard.tickets_set.plant.duplicar')}><Copy size={16} /></button>
                     <button onClick={() => eliminarMacro(i)} className="text-muted transition-colors hover:text-danger" aria-label={t('dashboard.comun.eliminar')}><X size={18} /></button>
                   </div>
                 </div>

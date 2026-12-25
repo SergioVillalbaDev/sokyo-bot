@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { TrendingUp, Trophy, Save, Check, Plus, X, Mic, Gauge, Megaphone, Ban, Image, Zap, Palette, Eye, EyeOff, Info, Sparkles } from 'lucide-react';
+import { costeNivel } from '../../../lib/nivelesXp';
+import { TrendingUp, Trophy, Save, Check, Plus, X, Mic, Gauge, Megaphone, Ban, Image, Zap, Palette, Eye, EyeOff, Info, Sparkles, Layers } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
 import EnVistazo from '../EnVistazo';
 import { PRESETS_TARJETA } from '../../../presetsTarjeta';
@@ -38,12 +39,16 @@ function Chips({ items, seleccion, onToggle, prefijo = '' }) {
 }
 
 export default function NivelesView({ dash }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const cifraPanel = (n, idioma) => Number(n || 0).toLocaleString(idioma?.startsWith('es') ? 'es-ES' : 'en-US');
+  const tiempoLegible = (min) => (min < 60 ? t('dashboard.niveles_v.coste.min', { count: Math.max(1, min) })
+    : min < 60 * 24 ? t('dashboard.niveles_v.coste.horas', { count: Math.round(min / 60) }) : t('dashboard.niveles_v.coste.dias', { count: Math.round(min / 1440) }));
   const { configServidor, canales, roles, ranking, guardarNiveles, catalogoPresets, guardarCatalogoPresets, subirImagen } = dash;
   // El catálogo de diseños es global (todos los servidores): solo lo tocan los propietarios del bot.
   const esPropietario = !!getStaffSession()?.owner;
 
   const [f, setF] = useState(null); // formulario
+  const [lote, setLote] = useState(null); // null | { cada, desde, roles: [] }
   const [recompensas, setRecompensas] = useState([]);
   const [multiplicadores, setMultiplicadores] = useState([]);
   const [guardando, setGuardando] = useState(false);
@@ -104,6 +109,18 @@ export default function NivelesView({ dash }) {
 
   const setRecompensa = (i, c, v) => { setGuardado(false); setRecompensas(recompensas.map((r, j) => (j === i ? { ...r, [c]: v } : r))); };
   const addRecompensa = () => { setGuardado(false); setRecompensas([...recompensas, { nivel: 5, rolId: '' }]); };
+  // 2.8.5: varias recompensas de una vez: «cada N niveles, empezando en M, estos roles por orden».
+  const aplicarLote = () => {
+    if (!lote?.roles.length) return;
+    const cada = Math.max(1, Number(lote.cada) || 1);
+    const desde = Math.max(1, Number(lote.desde) || 1);
+    const nuevas = lote.roles.map((rolId, k) => ({ nivel: desde + k * cada, rolId }));
+    // Un rol que ya estaba se mueve a su nivel nuevo (sin repetirlo).
+    const resto = recompensas.filter((r) => !lote.roles.includes(r.rolId));
+    setGuardado(false);
+    setRecompensas([...resto, ...nuevas].sort((a, b) => Number(a.nivel) - Number(b.nivel)));
+    setLote(null);
+  };
   const removeRecompensa = (i) => { setGuardado(false); setRecompensas(recompensas.filter((_, j) => j !== i)); };
 
   const setMulti = (i, c, v) => { setGuardado(false); setMultiplicadores(multiplicadores.map((m, j) => (j === i ? { ...m, [c]: v } : m))); };
@@ -151,6 +168,19 @@ export default function NivelesView({ dash }) {
             <label className="text-xs font-semibold text-muted">{t('dashboard.niveles_v.difficulty')}<input type="number" min={0.1} max={5} step={0.1} value={f.dificultad} onChange={(e) => set('dificultad', parseFloat(e.target.value) || 1)} className={`${numCls} mt-1 block`} /></label>
           </div>
           <p className="mt-2 text-xs text-muted">{t('dashboard.niveles_v.difficultyHint')}</p>
+          {/* 2.8.5: cuánto se tarda en subir con estos ajustes */}
+          <div className="mt-3 rounded-2xl border border-line bg-bg p-3">
+            <p className="text-xs font-bold text-fg">{t('dashboard.niveles_v.coste.titulo')}</p>
+            {costeNivel(5, f) ? (
+              <ul className="mt-1.5 grid gap-1 text-xs text-muted sm:grid-cols-2">
+                {[5, 10, 20, 50].map((nv) => {
+                  const c = costeNivel(nv, f);
+                  return <li key={nv}>{t('dashboard.niveles_v.coste.linea', { nivel: nv, mensajes: cifraPanel(c.mensajes, i18n.language), tiempo: tiempoLegible(c.minutos) })}</li>;
+                })}
+              </ul>
+            ) : <p className="mt-1 text-xs text-warning">{t('dashboard.niveles_v.coste.sinXp')}</p>}
+            <p className="mt-1.5 text-[11px] text-muted">{t('dashboard.niveles_v.coste.nota')}</p>
+          </div>
         </div>
 
         {/* XP por voz */}
@@ -210,11 +240,40 @@ export default function NivelesView({ dash }) {
 
         {/* Recompensas */}
         <div data-help="niveles-recompensas" className={card}>
-          <div className="mb-1 flex items-center justify-between">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
             <EnVistazo titulo={t('dashboard.niveles_v.rewards')} icono={Trophy} resumen={recompensas.length ? String(recompensas.length) : t('dashboard.vistazo.ninguno')} estado={recompensas.length ? 'on' : 'off'} nivel={2} />
 <h3 className="flex items-center gap-2 font-bold text-fg"><Trophy size={18} className="text-brand" /> {t('dashboard.niveles_v.rewards')}</h3>
-            <button onClick={addRecompensa} className="flex items-center gap-1 text-xs font-semibold text-brand hover:opacity-80"><Plus size={13} /> {t('dashboard.niveles_v.addReward')}</button>
+            <div className="flex flex-wrap items-center gap-3 whitespace-nowrap">
+              <button type="button" onClick={() => setLote(lote ? null : { cada: 5, desde: 5, roles: [] })} aria-expanded={!!lote} className="flex items-center gap-1 text-xs font-semibold text-muted hover:text-fg"><Layers size={13} /> {t('dashboard.niveles_v.lote.boton')}</button>
+              <button onClick={addRecompensa} className="flex items-center gap-1 text-xs font-semibold text-brand hover:opacity-80"><Plus size={13} /> {t('dashboard.niveles_v.addReward')}</button>
+            </div>
           </div>
+          {lote && (
+            <div className="mb-3 space-y-3 rounded-2xl border border-brand/40 bg-bg p-3">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-fg">
+                {t('dashboard.niveles_v.lote.cada')}
+                <input type="number" min={1} max={100} value={lote.cada} onChange={(e) => setLote({ ...lote, cada: e.target.value })} aria-label={t('dashboard.niveles_v.lote.cadaAria')} className="w-16 rounded-xl border border-line bg-card px-2 py-1.5 text-sm text-fg outline-none focus:border-brand" />
+                {t('dashboard.niveles_v.lote.desde')}
+                <input type="number" min={1} max={1000} value={lote.desde} onChange={(e) => setLote({ ...lote, desde: e.target.value })} aria-label={t('dashboard.niveles_v.lote.desdeAria')} className="w-16 rounded-xl border border-line bg-card px-2 py-1.5 text-sm text-fg outline-none focus:border-brand" />
+              </div>
+              <p className="text-xs text-muted">{t('dashboard.niveles_v.lote.elige')}</p>
+              <div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto">
+                {roles.map((rol) => {
+                  const k = lote.roles.indexOf(rol.id);
+                  return (
+                    <button key={rol.id} type="button" aria-pressed={k >= 0} onClick={() => setLote({ ...lote, roles: k >= 0 ? lote.roles.filter((x) => x !== rol.id) : [...lote.roles, rol.id] })}
+                      className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${k >= 0 ? 'sk-chip-activo' : 'border-line bg-card text-muted hover:text-fg'}`}>
+                      {k >= 0 && <span className="mr-1 text-xs">{t('dashboard.niveles_v.lote.nivelN', { n: Math.max(1, Number(lote.desde) || 1) + k * Math.max(1, Number(lote.cada) || 1) })}</span>}{rol.nombre}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={aplicarLote} disabled={!lote.roles.length} className="rounded-xl bg-gradient-brand px-4 py-2 text-sm font-bold text-on-brand disabled:opacity-50">{t('dashboard.niveles_v.lote.aplicar', { count: lote.roles.length })}</button>
+                <button type="button" onClick={() => setLote(null)} className="rounded-xl px-3 py-2 text-sm text-muted hover:text-fg">{t('dashboard.editar.cancel')}</button>
+              </div>
+            </div>
+          )}
           <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-line bg-bg p-3">
             <div><p className="text-sm font-semibold text-fg">{t('dashboard.niveles_v.cumulative')}</p><p className="text-xs text-muted">{t('dashboard.niveles_v.cumulativeDesc')}</p></div>
             <Toggle checked={f.recompensaAcumulativa} onChange={(v) => set('recompensaAcumulativa', v)} />

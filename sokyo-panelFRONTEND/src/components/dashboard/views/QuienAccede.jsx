@@ -158,8 +158,13 @@ export default function QuienAccede({ guildId, roles = [], cfgVivo, recarga, onV
         </label>
       </div>
 
-      {/* Filtro por área: «¿quién puede abrir Tickets?» */}
-      <div className="mt-4 flex flex-wrap gap-1.5">
+      {/* Filtro por área: «¿quién puede abrir Tickets?». 2.8.5: en el móvil, un desplegable (12 botones llenaban la pantalla). */}
+      <select aria-label={t('dashboard.acceso_v.quien.filtroArea')} value={filtroArea} onChange={(e) => setFiltroArea(e.target.value)}
+        className="mt-4 w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-sm text-fg outline-none focus:border-brand sm:hidden">
+        <option value="">{t('dashboard.acceso_v.quien.all')}</option>
+        {AREAS.map((a) => <option key={a} value={a}>{t(`dashboard.acceso_v.areaNames.${a}`)} ({porArea[a]})</option>)}
+      </select>
+      <div className="mt-4 hidden flex-wrap gap-1.5 sm:flex">
         <button type="button" onClick={() => setFiltroArea('')} aria-pressed={!filtroArea}
           className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${!filtroArea ? 'sk-chip-activo' : 'border-line text-muted hover:text-fg'}`}>
           {t('dashboard.acceso_v.quien.all')}

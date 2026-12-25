@@ -3,7 +3,7 @@
 // Nunca roles con permisos de staff: el bot lo comprueba al guardar y al comprar.
 // Lógica en utils/tiendaServidor.js; rutas en api/routes/modulos.js (tienda).
 import { useTranslation } from 'react-i18next';
-import { ShoppingBag, Plus, Trash2, ArrowUp, ArrowDown, Receipt } from 'lucide-react';
+import { ShoppingBag, Plus, Trash2, ArrowUp, ArrowDown, Receipt, Copy } from 'lucide-react';
 import { Avatar } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio } from './modulosShared';
@@ -32,6 +32,8 @@ export default function TiendaView({ dash }) {
   const cambiar = (i, k, v) => set('productos')(productos.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
   const mover = (i, d) => { const l = [...productos]; const [x] = l.splice(i, 1); l.splice(i + d, 0, x); set('productos')(l); };
   const anadir = () => set('productos')([...productos, { id: nuevoId(), nombre: '', descripcion: '', emoji: '🎁', rolId: '', horas: 0, precio: 1000, stock: null, activo: true }]);
+  // 2.8.5: duplicar un producto justo debajo, sin poner a la venta hasta revisarlo.
+  const duplicar = (i) => { const l = [...productos]; l.splice(i + 1, 0, { ...productos[i], id: nuevoId(), nombre: t('dashboard.tienda_v.nombreCopia', { n: productos[i].nombre || '' }).slice(0, 60), activo: false }); set('productos')(l); };
   const quitar = (i) => set('productos')(productos.filter((_, j) => j !== i));
   const aviso = (id) => (datos.avisos || []).find((a) => a.id === id)?.error;
   const duracion = (h) => (!h ? t('dashboard.tienda_v.forever') : h % 24 === 0 ? t('dashboard.tienda_v.days', { count: h / 24 }) : t('dashboard.tienda_v.hours', { count: h }));
@@ -99,6 +101,7 @@ export default function TiendaView({ dash }) {
                   <div className="flex flex-col gap-1">
                     <button type="button" aria-label={t('dashboard.tienda_v.up')} disabled={i === 0} onClick={() => mover(i, -1)} className="rounded-lg p-1.5 text-muted hover:bg-card disabled:opacity-30"><ArrowUp size={15} /></button>
                     <button type="button" aria-label={t('dashboard.tienda_v.down')} disabled={i === productos.length - 1} onClick={() => mover(i, 1)} className="rounded-lg p-1.5 text-muted hover:bg-card disabled:opacity-30"><ArrowDown size={15} /></button>
+                    <button type="button" aria-label={t('dashboard.tienda_v.duplicar')} title={t('dashboard.tienda_v.duplicar')} disabled={productos.length >= tope} onClick={() => duplicar(i)} className="rounded-lg p-1.5 text-muted hover:bg-card disabled:opacity-30"><Copy size={15} /></button>
                     <button type="button" aria-label={t('dashboard.tienda_v.remove')} onClick={() => quitar(i)} className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/10"><Trash2 size={15} /></button>
                   </div>
                 </div>

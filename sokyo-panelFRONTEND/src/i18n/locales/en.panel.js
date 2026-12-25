@@ -1853,6 +1853,9 @@ export default {
       groups: { General: 'General', Texto: 'Text', Apps: 'Apps', Voz: 'Voice', Eventos: 'Events' },
     },
     niveles_v: {
+      coste: { titulo: '⏱️ How long it takes to level up (with these settings)', linea: 'Level {{nivel}}: about {{mensajes}} messages · at least {{tiempo}}', sinXp: 'With 0 XP nobody levels up by chatting.', nota: 'Only one message every “cooldown” seconds counts; voice and multipliers make it shorter.',
+        min_one: '1 minute', min_other: '{{count}} minutes', horas_one: '1 hour', horas_other: '{{count}} hours', dias_one: '1 day', dias_other: '{{count}} days' },
+      lote: { boton: 'Several at once', cada: 'Every', cadaAria: 'Every how many levels', desde: 'levels, starting at level', desdeAria: 'First level', elige: 'Tap the roles in the order they’re earned (the first one at the first level):', nivelN: 'Lv {{n}}', aplicar_one: 'Add 1 reward', aplicar_other: 'Add {{count}} rewards' },
       enable: 'Enable levels', enableDesc: 'Users earn XP by chatting and level up.',
       gain: 'XP gain', xpMin: 'Min XP', xpMax: 'Max XP', cooldown: 'Cooldown (s)',
       difficulty: 'Difficulty', difficultyHint: 'Multiplies the XP needed per level. 1 = normal · >1 harder · <1 easier.',
@@ -1938,7 +1941,7 @@ export default {
         ends: 'Expires {{cuando}}', noEnd: 'No end date', by: 'given by {{nombre}}', remove: 'Remove', confirmRemove: 'Remove {{nombre}}’s access to the panel?',
         onlyAdmin: 'Only a server administrator can give or remove access.', error: 'Couldn’t save. Try again.',
       },
-      quien: {
+      quien: { filtroArea: 'See who can open…', 
         viewAs: 'View the panel as {{nombre}}', grantEnds: 'Their access expires on {{fecha}}.',
         title: 'Who can access the panel', desc: 'Everyone on this server who can enter the panel and which parts they reach. Click someone to see their card. It updates instantly with the roles you choose below.',
         search: 'Search by name…', all: 'Everyone', loading: 'Loading who has access…', partial: 'Discord didn’t send the full list in time: someone may be missing. Reload in a moment.',
@@ -2244,7 +2247,7 @@ export default {
       },
       testNeedsChannel: 'Choose a channel first',
       testHint: 'The test saves what you see and sends it to the channel using you as the example, even if the message isn’t turned on yet.',
-      varias: {
+      varias: { pruebaFallo: 'Not sent (see below)',  duplicar: 'Duplicate this one', nombreCopia: '{{n}} (copy)', pruebaHecha: 'Sent ✓', 
         titulo: 'Welcome messages',
         principal: 'Main', encendido: 'On', apagado: 'Off',
         anadir: 'Add message', nuevoNombre: 'Welcome {{n}}',
@@ -2439,6 +2442,8 @@ export default {
       cancel: 'Cancel', save: 'Save', saving: 'Saving…',
     },
     mod_v: {
+      ajuste_guardando: 'Saving…', ajuste_ok: 'Saved', ajuste_error: 'Couldn’t save. Try again.', fPeriodo: 'When', fModerador: 'Moderator', fEstado: 'Status', periodo_todo: 'All time', periodo_hoy: 'Today', periodo_semana: 'Last 7 days', periodo_mes: 'Last 30 days', todosModeradores: 'All moderators', estado_todas: 'Active and revoked', estado_activas: 'Active only', estado_revocadas: 'Revoked only', exportar: 'Export', verMas: 'Show more ({{n}} more)',
+      introCentro: 'Here you sanction one specific person: find them, check their history and apply a sanction with a reason and proof. To see every member and the banned list, go to “Members”.', irMiembros: 'See all members', primeroBusca: 'First search above for who you want to sanction.',
       activitySub: 'Last message, voice and what they wrote recently', historySub: 'All their sanctions, who gave them and the evidence',
       vistazoNadie: 'Nobody selected', vistazoTipos_one: '{{count}} custom type', vistazoTipos_other: '{{count}} custom types',
       vistazoMensajes_one: '{{count}} message', vistazoMensajes_other: '{{count}} messages',
@@ -2558,6 +2563,15 @@ export default {
       reminder: 'Remember to click Save changes (top) and relaunch the panel with {{prefix}}sokyo to see the new color and button.',
     },
     tickets_set: {
+      plant: {
+        motivosBtn: 'Add example reasons', macrosBtn: 'Add example replies', duplicar: 'Duplicate', copia: '{{n}} (copy)',
+        anadidos_one: 'Added 1 ✓', anadidos_other: 'Added {{count}} ✓', yaEstan: 'You already have them all.', error: 'Couldn’t save. Try again.',
+        motivo_soporte: 'General help', motivo_reportar: 'Report someone', motivo_dudas: 'Questions', motivo_apelar: 'Appeal a sanction', motivo_compra: 'Problem with a purchase',
+        macro_hola_t: 'Greeting', macro_hola_c: 'Hi! Thanks for reaching out. Tell us what’s going on and we’ll help you right away.',
+        macro_datos_t: 'Need more details', macro_datos_c: 'To help you better, could you tell us exactly what happened, when and, if you can, a screenshot?',
+        macro_resuelto_t: 'Solved', macro_resuelto_c: 'Done! We think it’s solved now. If you need anything else, write here; otherwise we’ll close the ticket.',
+        macro_inactivo_t: 'No reply', macro_inactivo_c: 'We haven’t heard from you in a while, so we’re closing the ticket. If it’s still happening, open a new one any time.',
+      },
       b: {
         panel: 'Message to open tickets', panelSub: 'What people see in the channel (text, colour and button) and where it is posted.', sinPublicar: 'Not posted',
         reglas: 'Who handles them and how they open', reglasSub: 'Staff role, limits per person, categories and auto-close.',
@@ -3723,6 +3737,7 @@ export default {
       published: '✅ Done! The colours are now in Discord.', saveFirst: 'Couldn’t save before publishing. Try again.',
     },
     tienda_v: {
+      duplicar: 'Duplicate', nombreCopia: '{{n}} (copy)',
       prevSample: '*(Example: this is how two products would look. Add yours above.)*', sample1: 'Pink colour', sample2: 'VIP 7 days',
       proHint: 'The Free plan has 3 products. With Pro, up to 25: colours, titles, VIP for days…',
       intro: 'Put cosmetic roles up for sale (a colour, a title, a VIP channel…). Your members buy them with the gold they earn by playing: /shop on Discord or “My account” on the web. That gives gold a use the whole server can see.',

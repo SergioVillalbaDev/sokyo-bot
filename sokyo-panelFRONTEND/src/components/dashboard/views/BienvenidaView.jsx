@@ -8,7 +8,7 @@ import {useState } from 'react';
 import Plegable from '../Plegable';
 import { useTranslation } from 'react-i18next';
 import { Toggle } from '../../ui/primitives';
-import { LogIn, LogOut, Save, Check, Info, Send, Hash, CheckCircle2, AlertTriangle, XCircle, Plus, Trash2, Star } from 'lucide-react';
+import { LogIn, LogOut, Save, Check, Info, Send, Hash, CheckCircle2, AlertTriangle, XCircle, Plus, Trash2, Star, Copy } from 'lucide-react';
 import EmbedBuilder from './EmbedBuilder';
 import TextareaCanales from '../TextareaCanales';
 import { EMBED_VACIO } from './embedDefaults';
@@ -80,6 +80,16 @@ export default function BienvenidaView({ dash }) {
       while (usados.has(t('dashboard.bienvenida_v.varias.nuevoNombre', { n }))) n++;
       return [...lista, extraDe({ id, nombre: t('dashboard.bienvenida_v.varias.nuevoNombre', { n }), contenido: '¡Bienvenido {mention}! 🎮' })];
     });
+    setSel(id);
+    setPrueba('');
+  };
+  // 2.8.5: duplicar el mensaje que se ve (la principal o una extra) en una bienvenida extra nueva, apagada para revisarla.
+  const duplicarActual = () => {
+    if (extras.length >= MAX_EXTRAS) return;
+    const id = nuevoId();
+    const base = extra || b;
+    const nombre = t('dashboard.bienvenida_v.varias.nombreCopia', { n: extra ? extra.nombre : t('dashboard.bienvenida_v.varias.principal') });
+    setExtras((lista) => [...lista, extraDe({ ...JSON.parse(JSON.stringify(base)), id, nombre, activo: false, cuando: extra ? extra.cuando : 'entrar', rolId: extra ? extra.rolId : null })]);
     setSel(id);
     setPrueba('');
   };
@@ -159,6 +169,10 @@ export default function BienvenidaView({ dash }) {
               className="flex items-center gap-1.5 rounded-xl border border-dashed border-line px-3 py-1.5 text-sm font-semibold text-brand transition-colors hover:border-brand disabled:opacity-50">
               <Plus size={14} /> {t('dashboard.bienvenida_v.varias.anadir')}
             </button>
+            <button type="button" onClick={duplicarActual} disabled={extras.length >= MAX_EXTRAS}
+              className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-sm font-semibold text-muted transition-colors hover:border-brand hover:text-fg disabled:opacity-50">
+              <Copy size={14} /> {t('dashboard.bienvenida_v.varias.duplicar')}
+            </button>
           </div>
           <p className="mt-1.5 text-xs text-muted">{t('dashboard.bienvenida_v.varias.ayuda')}</p>
         </div>
@@ -173,6 +187,14 @@ export default function BienvenidaView({ dash }) {
           <button type="button" onClick={arreglo.hacer}
             className="shrink-0 rounded-xl border border-line bg-bg px-3 py-1.5 text-xs font-bold text-fg transition-colors hover:border-brand">
             {t(`dashboard.bienvenida_v.estado.${arreglo.texto}`)}
+          </button>
+        )}
+        {/* 2.8.5: la prueba también arriba, sin bajar hasta el final */}
+        {actual.canalId && (
+          <button type="button" onClick={probar} disabled={!configServidor || prueba === 'enviando'}
+            className={`flex shrink-0 items-center gap-1.5 rounded-xl border bg-bg px-3 py-1.5 text-xs font-bold transition-colors hover:border-brand disabled:opacity-50 ${prueba.startsWith('error:') ? 'border-danger/50 text-danger' : 'border-line text-fg'}`}
+            title={prueba.startsWith('error:') ? prueba.slice(6) : undefined}>
+            <Send size={13} /> {prueba === 'enviando' ? t('dashboard.bienvenida_v.testing') : prueba === 'ok' || prueba === 'okInactivo' ? t('dashboard.bienvenida_v.varias.pruebaHecha') : prueba.startsWith('error:') ? t('dashboard.bienvenida_v.varias.pruebaFallo') : t('dashboard.bienvenida_v.test')}
           </button>
         )}
       </div>

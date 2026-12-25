@@ -8,41 +8,18 @@ import { Hammer, Plus, Pencil, Trash2, X, Copy, Sparkles, Loader2 } from 'lucide
 import { EmojiPicker } from '../../ui/EmojiPicker';
 import { ACCIONES, accionMeta, aUnidad, aMinutos, textoDuracion } from '../../../lib/sanciones';
 import VistaDiscord from '../VistaDiscord';
-import { preguntar, avisar } from '../../../lib/preguntar';
+import { preguntar } from '../../../lib/preguntar';
 import { useCerrarConEscape } from '../../../hooks/useCerrarConEscape';
+import { useTiposHabituales } from '../../../hooks/useTiposHabituales';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const inputCls = 'w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-brand';
-
-// 2.8.2: los 4 tipos que casi todos los servidores usan, para crearlos de un clic.
-const HABITUALES = [
-  { clave: 'aviso', accion: 'aviso', duracionMin: 0, emoji: '⚠️' },
-  { clave: 'aislar', accion: 'timeout', duracionMin: 60, emoji: '🔇' },
-  { clave: 'expulsar', accion: 'expulsion', duracionMin: 0, emoji: '👢' },
-  { clave: 'banear', accion: 'ban', duracionMin: 0, emoji: '🔨' },
-];
 
 export default function TiposSancionView({ dash }) {
   const { t } = useTranslation();
   const { tiposSancion, crearTipoSancion, editarTipoSancion, eliminarTipoSancion } = dash;
   const [editando, setEditando] = useState(null);
-  const [creandoHabituales, setCreandoHabituales] = useState(false);
-  const nombres = new Set(tiposSancion.map((x) => x.nombre.trim().toLowerCase()));
-  const faltan = HABITUALES.filter((h) => !nombres.has(t(`dashboard.mod_v.habituales.${h.clave}.nombre`).toLowerCase()));
-
-  const crearHabituales = async () => {
-    setCreandoHabituales(true);
-    let fallos = 0;
-    for (const h of faltan) {
-      const ok = await crearTipoSancion({
-        nombre: t(`dashboard.mod_v.habituales.${h.clave}.nombre`), accion: h.accion, duracionMin: h.duracionMin,
-        borrarMensajesHoras: 0, color: accionMeta(h.accion).color, emoji: h.emoji, descripcion: t(`dashboard.mod_v.habituales.${h.clave}.desc`),
-      });
-      if (!ok) fallos++;
-    }
-    setCreandoHabituales(false);
-    if (fallos) avisar(t('dashboard.mod_v.habituales.error', { n: fallos }));
-  };
+  const { faltan, crear: crearHabituales, creando: creandoHabituales } = useTiposHabituales(dash);
   const duplicar = (tipo) => {
     const resto = { ...tipo };
     delete resto._id;

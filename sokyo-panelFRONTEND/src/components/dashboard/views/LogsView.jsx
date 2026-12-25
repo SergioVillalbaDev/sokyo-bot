@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { descargarCsv } from '../../../lib/csv';
 import { Inbox, Crown, ScrollText, Hash, Save, Check, Download } from 'lucide-react';
 import { Card, Toggle } from '../../ui/primitives';
 import { cn } from '../../../lib/cn';
@@ -17,19 +18,9 @@ import { inicioPeriodo } from '../../../lib/fechas';
 const POR_PAGINA = 40;
 const PERIODOS = { todo: 0, hoy: 1, semana: 7, mes: 30 };
 // Lo que empieza por = + - @ (o tabulador) se marca con ' para que Excel no lo ejecute como fórmula.
-const celdaCsv = (v) => {
-  const x = String(v ?? '');
-  return `"${(/^[=+\-@\t\r]/.test(x) ? `'${x}` : x).replace(/"/g, '""')}"`;
-};
 function exportarCsv(logs, idioma) {
-  const filas = [['fecha', 'categoria', 'accion', 'usuario', 'detalles']]
-    .concat(logs.map((l) => [new Date(l.fecha).toLocaleString(idioma), l.categoria, l.accion, l.usuario, l.detalles]));
-  const blob = new Blob(['\ufeff' + filas.map((f) => f.map(celdaCsv).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = `registro-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  descargarCsv('registro', [['fecha', 'categoria', 'accion', 'usuario', 'detalles']]
+    .concat(logs.map((l) => [new Date(l.fecha).toLocaleString(idioma), l.categoria, l.accion, l.usuario, l.detalles])));
 }
 
 const pills = [

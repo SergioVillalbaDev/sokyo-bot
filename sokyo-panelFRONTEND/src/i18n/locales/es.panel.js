@@ -1854,6 +1854,9 @@ export default {
       groups: { General: 'General', Texto: 'Texto', Apps: 'Apps', Voz: 'Voz', Eventos: 'Eventos' },
     },
     niveles_v: {
+      coste: { titulo: '⏱️ Cuánto se tarda en subir (con estos ajustes)', linea: 'Nivel {{nivel}}: unos {{mensajes}} mensajes · al menos {{tiempo}}', sinXp: 'Con XP 0 nadie sube de nivel hablando.', nota: 'Solo cuenta un mensaje cada «espera» segundos; la voz y los multiplicadores lo acortan.',
+        min_one: '1 minuto', min_other: '{{count}} minutos', horas_one: '1 hora', horas_other: '{{count}} horas', dias_one: '1 día', dias_other: '{{count}} días' },
+      lote: { boton: 'Varias de golpe', cada: 'Cada', cadaAria: 'Cada cuántos niveles', desde: 'niveles, empezando en el nivel', desdeAria: 'Primer nivel', elige: 'Toca los roles en el orden en que se ganan (el primero, en el primer nivel):', nivelN: 'Nv {{n}}', aplicar_one: 'Añadir 1 recompensa', aplicar_other: 'Añadir {{count}} recompensas' },
       enable: 'Activar niveles', enableDesc: 'Los usuarios ganan XP al escribir y suben de nivel.',
       gain: 'Ganancia de XP', xpMin: 'XP mín.', xpMax: 'XP máx.', cooldown: 'Cooldown (s)',
       difficulty: 'Dificultad', difficultyHint: 'Multiplica la XP necesaria por nivel. 1 = normal · >1 más difícil · <1 más fácil.',
@@ -1939,7 +1942,7 @@ export default {
         ends: 'Caduca {{cuando}}', noEnd: 'Sin fecha de fin', by: 'lo dio {{nombre}}', remove: 'Quitar', confirmRemove: '¿Quitar el acceso al panel a {{nombre}}?',
         onlyAdmin: 'Solo un administrador del servidor puede dar o quitar accesos.', error: 'No se pudo guardar. Inténtalo otra vez.',
       },
-      quien: {
+      quien: { filtroArea: 'Ver quién puede abrir…', 
         viewAs: 'Ver el panel como {{nombre}}', grantEnds: 'Su acceso caduca el {{fecha}}.',
         title: 'Quién puede entrar al panel', desc: 'Cada persona de este servidor que entra al panel y a qué partes llega. Pulsa una para ver su ficha. Se actualiza al momento con los roles que elijas abajo.',
         search: 'Buscar por nombre…', all: 'Todos', loading: 'Cargando quién tiene acceso…', partial: 'Discord no ha dado la lista completa a tiempo: puede faltar alguien. Recarga en un momento.',
@@ -2245,7 +2248,7 @@ export default {
       },
       testNeedsChannel: 'Elige primero un canal',
       testHint: 'La prueba guarda lo que ves y lo envía al canal usándote a ti como ejemplo, aunque el mensaje aún no esté activado.',
-      varias: {
+      varias: { pruebaFallo: 'No se ha enviado (mira abajo)',  duplicar: 'Duplicar este', nombreCopia: '{{n}} (copia)', pruebaHecha: 'Enviada ✓', 
         titulo: 'Mensajes de bienvenida',
         principal: 'Principal', encendido: 'Encendido', apagado: 'Apagado',
         anadir: 'Añadir mensaje', nuevoNombre: 'Bienvenida {{n}}',
@@ -2440,6 +2443,8 @@ export default {
       cancel: 'Cancelar', save: 'Guardar', saving: 'Guardando…',
     },
     mod_v: {
+      ajuste_guardando: 'Guardando…', ajuste_ok: 'Guardado', ajuste_error: 'No se ha podido guardar. Prueba otra vez.', fPeriodo: 'Cuándo', fModerador: 'Moderador', fEstado: 'Estado', periodo_todo: 'Siempre', periodo_hoy: 'Hoy', periodo_semana: 'Últimos 7 días', periodo_mes: 'Últimos 30 días', todosModeradores: 'Todos los moderadores', estado_todas: 'Activas y revocadas', estado_activas: 'Solo activas', estado_revocadas: 'Solo revocadas', exportar: 'Exportar', verMas: 'Ver más ({{n}} más)',
+      introCentro: 'Aquí sancionas a una persona concreta: búscala, mira su historial y aplica una sanción con motivo y pruebas. Para ver a todos los miembros y los baneados, ve a «Miembros».', irMiembros: 'Ver todos los miembros', primeroBusca: 'Primero busca arriba a quién quieres sancionar.',
       activitySub: 'Último mensaje, voz y lo que ha escrito hace poco', historySub: 'Todas sus sanciones, con quién las puso y las pruebas',
       vistazoNadie: 'Nadie elegido', vistazoTipos_one: '{{count}} tipo propio', vistazoTipos_other: '{{count}} tipos propios',
       vistazoMensajes_one: '{{count}} mensaje', vistazoMensajes_other: '{{count}} mensajes',
@@ -2564,6 +2569,15 @@ export default {
       reminder: 'Recuerda pulsar Guardar cambios (arriba) y volver a lanzar el panel con {{prefix}}sokyo para ver el color y el botón nuevos.',
     },
     tickets_set: {
+      plant: {
+        motivosBtn: 'Añadir motivos de ejemplo', macrosBtn: 'Añadir respuestas de ejemplo', duplicar: 'Duplicar', copia: '{{n}} (copia)',
+        anadidos_one: 'Añadido 1 ✓', anadidos_other: 'Añadidos {{count}} ✓', yaEstan: 'Ya los tienes todos.', error: 'No se ha podido guardar. Prueba otra vez.',
+        motivo_soporte: 'Ayuda general', motivo_reportar: 'Reportar a alguien', motivo_dudas: 'Dudas', motivo_apelar: 'Apelar una sanción', motivo_compra: 'Problema con una compra',
+        macro_hola_t: 'Saludo', macro_hola_c: '¡Hola! Gracias por escribir. Cuéntanos qué pasa y te ayudamos enseguida.',
+        macro_datos_t: 'Necesito más datos', macro_datos_c: 'Para ayudarte mejor, ¿nos dices qué ha pasado exactamente, cuándo y, si puedes, una captura?',
+        macro_resuelto_t: 'Resuelto', macro_resuelto_c: '¡Listo! Creemos que ya está resuelto. Si necesitas algo más, escribe aquí; si no, cerraremos el ticket.',
+        macro_inactivo_t: 'Sin respuesta', macro_inactivo_c: 'Hace tiempo que no sabemos de ti, así que cerramos el ticket. Si sigue pasando, abre uno nuevo cuando quieras.',
+      },
       b: {
         panel: 'Mensaje para abrir tickets', panelSub: 'Lo que ve la gente en el canal (texto, color y botón) y dónde se publica.', sinPublicar: 'Sin publicar',
         reglas: 'Quién atiende y cómo se abren', reglasSub: 'Rol del staff, límites por persona, categorías y cierre automático.',
@@ -3729,6 +3743,7 @@ export default {
       published: '✅ ¡Listo! Los colores ya están en Discord.', saveFirst: 'No se ha podido guardar antes de publicar. Prueba otra vez.',
     },
     tienda_v: {
+      duplicar: 'Duplicar', nombreCopia: '{{n}} (copia)',
       prevSample: '*(Ejemplo: así saldrían dos productos. Añade los tuyos arriba.)*', sample1: 'Color rosa', sample2: 'VIP 7 días',
       proHint: 'El plan Free tiene 3 productos. Con Pro, hasta 25: colores, títulos, VIP por días…',
       intro: 'Pon a la venta roles cosméticos (un color, un título, un canal VIP…). Tus miembros los compran con el oro que ganan jugando: /tienda en Discord o «Mi cuenta» en la web. Así el oro tiene un uso que se ve en todo el servidor.',

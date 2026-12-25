@@ -1,9 +1,13 @@
 // Registro de moderación — auditoría completa de todas las sanciones, con
 // filtros, pruebas y revocación. Arriba, el ajuste del canal de mod-logs.
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { History, Hash, Save, Check, Search, Undo2, Clock, MessageSquare } from 'lucide-react';
+import { History, Hash, Check, Undo2, Clock, MessageSquare, Download, Loader2 } from 'lucide-react';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
+import { inicioPeriodo } from '../../../lib/fechas';
+import { descargarCsv } from '../../../lib/csv';
 import { Avatar, Badge, Toggle } from '../../ui/primitives';
 import { ACCIONES, accionMeta, textoDuracion } from '../../../lib/sanciones';
 import { API_URL } from '../../../lib/api';
@@ -51,33 +55,50 @@ export default function RegistroSancionesView({ dash }) {
   const { t, i18n } = useTranslation();
   const { sanciones, canales, configServidor, guardarModLog, revocarSancion, cargarSanciones } = dash;
 
-  // Ajustes de moderación (canal de registro + aviso por MD).
-  const [canalSel, setCanalSel] = useState('');
+  // Ajustes de moderación (canal de registro + aviso por MD). 2.8.5: se guardan solos al cambiarlos (como el resto del
+  // panel), sin un botón «Guardar» suelto entre secciones.
+  const [canalSel, setCanalSel] = useState(null);
   const [dmOverride, setDmOverride] = useState(null);
-  const [guardado, setGuardado] = useState(false);
-  // Valores actuales (de la config) con posible override local antes de guardar.
+  const [estadoGuardado, setEstadoGuardado] = useState(null); // null | 'guardando' | 'ok' | 'error'
   const canalActual = configServidor?.canalModLogId || '';
-  const canalValor = canalSel || canalActual;
+  const canalValor = canalSel === null ? canalActual : canalSel;
   const dmActual = configServidor?.dmSancion !== false; // por defecto true
   const dmValor = dmOverride === null ? dmActual : dmOverride;
+  // Un cambio rápido tras otro: se espera un momento y solo vale la respuesta del último.
+  const ultimo = useRef(0);
+  const espera = useRef(null);
+  const guardarAjuste = (canal, dm) => {
+    setEstadoGuardado('guardando');
+    clearTimeout(espera.current);
+    espera.current = setTimeout(async () => {
+      const n = ++ultimo.current;
+      const ok = await guardarModLog({ canalModLogId: canal || null, dmSancion: dm });
+      if (n === ultimo.current) setEstadoGuardado(ok ? 'ok' : 'error');
+    }, 500);
+  };
+  useEffect(() => () => clearTimeout(espera.current), []);
 
   // Filtros del registro.
   const [filtroAccion, setFiltroAccion] = useState('todos');
   const [filtroTexto, setFiltroTexto] = useState('');
-
-  const guardarCanal = async () => {
-    const ok = await guardarModLog({ canalModLogId: canalValor || null, dmSancion: dmValor });
-    setGuardado(ok);
-  };
+  const [periodo, setPeriodo] = useState('todo');
+  const [moderador, setModerador] = useState('');
+  const [estado, setEstado] = useState('todas');
+  const [verMas, setVerMas] = useState(40);
+  const moderadores = [...new Set(sanciones.map((s) => s.moderadorTag).filter(Boolean))].sort();
+  const desde = periodo === 'todo' ? 0 : inicioPeriodo({ hoy: 1, semana: 7, mes: 30 }[periodo]);
 
   const lista = sanciones.filter((s) => {
     if (filtroAccion !== 'todos' && s.accion !== filtroAccion) return false;
-    if (filtroTexto.trim()) {
-      const q = filtroTexto.toLowerCase();
-      return (s.usuarioTag || '').toLowerCase().includes(q) || (s.usuarioId || '').includes(q) || (s.motivo || '').toLowerCase().includes(q);
-    }
-    return true;
+    if (desde && new Date(s.fecha).getTime() < desde) return false;
+    if (moderador && s.moderadorTag !== moderador) return false;
+    if (estado === 'activas' && s.revocada) return false;
+    if (estado === 'revocadas' && !s.revocada) return false;
+    return coincide(filtroTexto, s.usuarioTag, s.usuarioId, s.motivo, s.tipoNombre);
   });
+  const exportar = () => descargarCsv('sanciones', [['fecha', 'tipo', 'accion', 'usuario', 'usuarioId', 'motivo', 'moderador', 'revocada']]
+    .concat(lista.map((s) => [new Date(s.fecha).toLocaleString(i18n.language), s.tipoNombre || '', s.accion, s.usuarioTag, s.usuarioId, s.motivo || '', s.moderadorTag || '', s.revocada ? 'sí' : ''])));
+  const selCls = 'rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg outline-none focus:border-brand';
 
   return (
     <div className="space-y-5">
@@ -85,7 +106,7 @@ export default function RegistroSancionesView({ dash }) {
       <div data-help="modreg-canal" className={card}>
         <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Hash size={18} className="text-brand" /> {t('dashboard.mod_v.modLogChannel')}</h3>
         <p className="mb-3 text-xs text-muted">{t('dashboard.mod_v.modLogHint')}</p>
-        <select value={canalValor} onChange={(e) => { setCanalSel(e.target.value); setGuardado(false); }} className={inputCls}>
+        <select value={canalValor} onChange={(e) => { setCanalSel(e.target.value); guardarAjuste(e.target.value, dmValor); }} className={inputCls}>
           <option value="">{t('dashboard.mod_v.modLogNone')}</option>
           {canales.map((c) => <option key={c.id} value={c.id}>#{c.nombre}</option>)}
           <OpcionCrear tipo="canal" />
@@ -100,15 +121,14 @@ export default function RegistroSancionesView({ dash }) {
               <p className="text-xs text-muted">{t('dashboard.mod_v.dmHint')}</p>
             </div>
           </div>
-          <Toggle checked={dmValor} onChange={(v) => { setDmOverride(v); setGuardado(false); }} />
+          <Toggle checked={dmValor} onChange={(v) => { setDmOverride(v); guardarAjuste(canalValor, v); }} />
         </div>
-
-        <div className="mt-3 flex items-center gap-3">
-          <button onClick={guardarCanal} className="flex items-center gap-2 rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand transition-opacity hover:opacity-90">
-            <Save size={15} /> {t('dashboard.mod_v.save')}
-          </button>
-          {guardado && <span className="flex items-center gap-1.5 text-xs font-semibold text-success"><Check size={14} /> {t('dashboard.mod_v.saved')}</span>}
-        </div>
+        {estadoGuardado && (
+          <p role="status" className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${estadoGuardado === 'error' ? 'text-danger' : estadoGuardado === 'ok' ? 'text-success' : 'text-muted'}`}>
+            {estadoGuardado === 'guardando' ? <Loader2 size={13} className="animate-spin" /> : estadoGuardado === 'ok' ? <Check size={13} /> : null}
+            {t(`dashboard.mod_v.ajuste_${estadoGuardado}`)}
+          </p>
+        )}
       </div>
 
       {/* Filtros */}
@@ -119,10 +139,26 @@ export default function RegistroSancionesView({ dash }) {
             <a.icon size={13} style={{ color: a.color }} /> {t(`dashboard.mod_v.actions.${a.id}`)}
           </button>
         ))}
-        <div className="relative ml-auto min-w-[200px] flex-1 sm:flex-none">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input value={filtroTexto} onChange={(e) => setFiltroTexto(e.target.value)} placeholder={t('dashboard.mod_v.filterUserPh')} className="w-full rounded-xl border border-line bg-bg py-2 pl-9 pr-3 text-sm text-fg outline-none focus:border-brand" />
-        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-[200px] flex-1"><CajaBusqueda valor={filtroTexto} onCambio={(v) => { setFiltroTexto(v); setVerMas(40); }} texto={t('dashboard.mod_v.filterUserPh')} /></div>
+        <select aria-label={t('dashboard.mod_v.fPeriodo')} value={periodo} onChange={(e) => { setPeriodo(e.target.value); setVerMas(40); }} className={selCls}>
+          {['todo', 'hoy', 'semana', 'mes'].map((p) => <option key={p} value={p}>{t(`dashboard.mod_v.periodo_${p}`)}</option>)}
+        </select>
+        {moderadores.length > 1 && (
+          <select aria-label={t('dashboard.mod_v.fModerador')} value={moderador} onChange={(e) => { setModerador(e.target.value); setVerMas(40); }} className={selCls}>
+            <option value="">{t('dashboard.mod_v.todosModeradores')}</option>
+            {moderadores.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+        )}
+        <select aria-label={t('dashboard.mod_v.fEstado')} value={estado} onChange={(e) => { setEstado(e.target.value); setVerMas(40); }} className={selCls}>
+          {['todas', 'activas', 'revocadas'].map((p) => <option key={p} value={p}>{t(`dashboard.mod_v.estado_${p}`)}</option>)}
+        </select>
+        {lista.length > 0 && (
+          <button type="button" onClick={exportar} className="sk-foco flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-2 text-sm font-semibold text-fg hover:border-brand">
+            <Download size={14} /> {t('dashboard.mod_v.exportar')}
+          </button>
+        )}
       </div>
 
       {/* Lista */}
@@ -133,7 +169,7 @@ export default function RegistroSancionesView({ dash }) {
         </div>
       ) : (
         <div data-help="modreg-lista" className="space-y-2.5">
-          {lista.map((s, i) => {
+          {lista.slice(0, verMas).map((s, i) => {
             const meta = accionMeta(s.accion);
             return (
               <motion.div key={s._id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className={`${card} flex gap-4`} style={{ borderLeft: `4px solid ${meta.color}` }}>
@@ -148,7 +184,7 @@ export default function RegistroSancionesView({ dash }) {
                     {s.revocada && <Badge>{t('dashboard.mod_v.revoked')}</Badge>}
                     <span className="ml-auto text-xs text-muted">{new Date(s.fecha).toLocaleString(i18n.language)}</span>
                   </div>
-                  <p className="mt-1 text-sm text-fg"><FichaRapida userId={s.usuarioId} guildId={dash.guildId}><span>{s.usuarioTag}</span></FichaRapida> <span className="font-mono text-xs text-muted">({s.usuarioId})</span></p>
+                  <p className="mt-1 text-sm text-fg"><FichaRapida userId={s.usuarioId} guildId={dash.guildId}><span>{s.usuarioTag}</span></FichaRapida> <span className="font-mono text-[11px] text-muted" title={s.usuarioId}>· …{String(s.usuarioId || '').slice(-4)}</span></p>
                   {s.motivo && <p className="mt-1 text-sm text-muted">{s.motivo}</p>}
                   <p className="mt-1 text-[11px] text-muted">{t('dashboard.mod_v.by')} {s.moderadorTag}{s.revocada ? ` · ${t('dashboard.mod_v.revoked')} ${s.revocadaPor || ''}` : ''}</p>
                   {s.pruebas?.length > 0 && (
@@ -165,6 +201,11 @@ export default function RegistroSancionesView({ dash }) {
               </motion.div>
             );
           })}
+          {lista.length > verMas && (
+            <button type="button" onClick={() => setVerMas((n) => n + 40)} className="sk-foco w-full rounded-2xl border border-line bg-card py-3 text-sm font-semibold text-fg hover:border-brand">
+              {t('dashboard.mod_v.verMas', { n: lista.length - verMas })}
+            </button>
+          )}
         </div>
       )}
     </div>

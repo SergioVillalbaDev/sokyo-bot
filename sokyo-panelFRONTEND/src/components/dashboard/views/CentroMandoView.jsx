@@ -6,8 +6,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   Search, ShieldAlert, Hammer, Clock, ListChecks, Crown, CalendarDays, UserCheck, X, Send, Upload, Loader2, Undo2, Gavel, MessageSquare, Mic,
-  Users, CheckCircle2, AlertCircle,
+  Users, CheckCircle2, AlertCircle, Sparkles, ArrowUp,
 } from 'lucide-react';
+import { useTiposHabituales } from '../../../hooks/useTiposHabituales';
 import { Avatar, Badge } from '../../ui/primitives';
 import { ACCIONES, accionMeta, textoDuracion, aUnidad, aMinutos } from '../../../lib/sanciones';
 import { API_URL } from '../../../lib/api';
@@ -33,6 +34,9 @@ export default function CentroMandoView({ dash }) {
   } = dash;
 
   const [busqueda, setBusqueda] = useState('');
+  // 2.8.5: sin tipos, «Crear los 4 habituales» aquí mismo (como en Tipos de sanción).
+  const habituales = useTiposHabituales(dash);
+  const irABuscar = () => { const el = document.getElementById('modcentro-input'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.focus({ preventScroll: true }); };
   const [resultados, setResultados] = useState([]);
   const [buscando, setBuscando] = useState(false);
   const [usuario, setUsuario] = useState(null);
@@ -93,6 +97,13 @@ export default function CentroMandoView({ dash }) {
 
   return (
     <div className="space-y-5">
+      {/* 2.8.5: en qué se diferencia de «Miembros» */}
+      <div className="flex flex-col gap-2 rounded-2xl border border-line bg-elevated px-4 py-3 sm:flex-row sm:items-center">
+        <p className="min-w-0 flex-1 text-xs text-muted">{t('dashboard.mod_v.introCentro')}</p>
+        <button type="button" onClick={() => setActiveTab('mod-miembros')} className="sk-foco flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-2 text-xs font-semibold text-fg hover:border-brand">
+          <Users size={14} /> {t('dashboard.mod_v.irMiembros')}
+        </button>
+      </div>
       {/* Tarjetas de estado */}
       <div data-help="modcentro-stats" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tarjetas.map((s, i) => (
@@ -113,7 +124,7 @@ export default function CentroMandoView({ dash }) {
             <h3 className="mb-3 flex items-center gap-2 font-bold text-fg"><Search size={18} className="text-brand" /> {t('dashboard.mod_v.searchUser')}</h3>
             <div className="relative">
               <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input value={busqueda} onChange={(e) => buscar(e.target.value)} onFocus={() => { if (!resultados.length) buscar(busqueda); }} placeholder={t('dashboard.mod_v.searchPlaceholder')} className="w-full rounded-xl border border-line bg-bg py-2.5 pl-9 pr-3 text-sm text-fg outline-none focus:border-brand" />
+              <input id="modcentro-input" value={busqueda} onChange={(e) => buscar(e.target.value)} onFocus={() => { if (!resultados.length) buscar(busqueda); }} placeholder={t('dashboard.mod_v.searchPlaceholder')} className="w-full rounded-xl border border-line bg-bg py-2.5 pl-9 pr-3 text-sm text-fg outline-none focus:border-brand" />
               {buscando && <Loader2 size={15} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-muted" />}
             </div>
             {resultados.length > 0 && (
@@ -267,6 +278,11 @@ export default function CentroMandoView({ dash }) {
 
           {/* Acciones rápidas (sin tipo pre-creado) */}
           <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted">{t('dashboard.mod_v.quickActions')}</p>
+          {!usuario && (
+            <button type="button" onClick={irABuscar} className="sk-foco mb-2 flex w-full items-center gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-left text-xs font-semibold text-fg hover:border-warning">
+              <ArrowUp size={14} className="shrink-0 text-warning" /> {t('dashboard.mod_v.primeroBusca')}
+            </button>
+          )}
           <div className="mb-4 grid grid-cols-2 gap-2">
             {ACCIONES.map((a) => (
               <button
@@ -282,7 +298,12 @@ export default function CentroMandoView({ dash }) {
 
           <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted">{t('dashboard.mod_v.yourTypes')}</p>
           {tiposSancion.length === 0 ? (
-            <button onClick={() => setActiveTab('mod-tipos')} className="w-full rounded-2xl border border-dashed border-line p-4 text-sm text-muted transition-colors hover:text-fg">{t('dashboard.mod_v.noTypesGo')}</button>
+            <div className="space-y-2">
+              <button type="button" onClick={habituales.crear} disabled={habituales.creando} className="sk-foco flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand disabled:opacity-60">
+                {habituales.creando ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />} {t('dashboard.mod_v.habituales.boton4')}
+              </button>
+              <button onClick={() => setActiveTab('mod-tipos')} className="w-full rounded-2xl border border-dashed border-line p-3 text-xs text-muted transition-colors hover:text-fg">{t('dashboard.mod_v.noTypesGo')}</button>
+            </div>
           ) : (
             <div className="space-y-2">
               {tiposSancion.map((tipo) => {

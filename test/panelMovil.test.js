@@ -56,7 +56,8 @@ describe('Espaciado del panel en el móvil (estilos comunes)', () => {
         assert.match(css.slice(i), /@media \(max-width: 639px\)/);
     });
     it('los paneles pegajosos que hacen falta en el móvil lo dicen', () => {
-        assert.match(leer('components/dashboard/views/AutomodView.jsx'), /data-pegado-movil/);
+        // Automod se guarda solo (2.8.5): su barra ya no se queda pegada en el móvil tapando campos.
+        assert.match(leer('components/dashboard/views/AutomodView.jsx'), /useAutoguardado/);
         assert.match(leer('components/dashboard/views/OrdenarCanales.jsx'), /data-pegado-movil/);
     });
 });

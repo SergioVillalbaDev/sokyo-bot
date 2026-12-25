@@ -531,7 +531,8 @@ export default function AutomodView({ dash }) {
       </Plegable>
 
       {/* Guardar */}
-      <div data-help="automod-guardar" data-pegado-movil className="sticky bottom-0 flex items-center gap-3 rounded-2xl bg-bg/80 py-3 backdrop-blur">
+      {/* 2.8.5: se guarda solo; en el móvil la barra ya no se queda pegada tapando campos. */}
+      <div data-help="automod-guardar" className="sticky bottom-0 flex items-center gap-3 rounded-2xl bg-bg/80 py-3 backdrop-blur">
         <button
           type="button"
           onClick={guardar}

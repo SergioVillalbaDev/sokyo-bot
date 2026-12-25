@@ -1654,6 +1654,24 @@ export function useDashboard() {
     setMotivos(motivos.map((m, i) => (i === indice ? { nombre: limpio, urgencia: urgencia || (typeof m === 'string' ? 'Normal' : m.urgencia) } : m)));
     return true;
   };
+  // 2.8.5: añadir varios motivos de una vez (plantillas) y guardarlos ya. Se parte de lo GUARDADO en el servidor (lo que
+  // aún no se ha guardado aquí no se manda); en el formulario se añaden sin tocar lo demás. Devuelve cuántos, o false.
+  const anadirMotivos = async (nuevos) => {
+    if (!formularioDelServidor()) return false;
+    const plano = (m) => (typeof m === 'string' ? { nombre: m, urgencia: 'Normal' } : m);
+    const guardados = (configServidor?.motivos || []).map(plano);
+    const hay = (lista, n) => lista.some((m) => plano(m).nombre.toLowerCase() === n.toLowerCase());
+    const extra = nuevos.filter((m) => m.nombre && !hay(guardados, m.nombre) && !hay(motivos, m.nombre));
+    if (!extra.length) return 0;
+    const lista = [...guardados, ...extra];
+    try {
+      const r = await apiFetch(`/api/config/${gidActivo()}/motivos`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ motivos: lista }) });
+      if (!r.ok) return false;
+      setMotivos((actuales) => [...actuales, ...extra]);
+      setConfigServidor((c) => (c ? { ...c, motivos: lista } : c));
+      return extra.length;
+    } catch { return false; }
+  };
   const eliminarMotivo = (motivoABorrar) => setMotivos(motivos.filter((m) => (typeof m === 'string' ? m : m.nombre) !== (typeof motivoABorrar === 'string' ? motivoABorrar : motivoABorrar.nombre)));
 
   // Devuelve true/false: el botón (BotonGuardar) dice si ha ido bien (antes, un alert en inglés).
@@ -2021,7 +2039,7 @@ export function useDashboard() {
     // acciones
     verMensajes, cerrarMensajes, enviarMensaje, errorEnvio, agregarNotaInterna,
     handleCerrarTicket, handleReabrirTicket, handleOcultarTicket, ticketsEnLote,
-    agregarUrgencia, eliminarUrgencia, agregarMotivo, eliminarMotivo,
+    agregarUrgencia, eliminarUrgencia, agregarMotivo, eliminarMotivo, anadirMotivos,
     guardarCambiosConfig, guardarTextosConfig, cambiarIdiomaBot, cargarPanelDefecto,
     // helpers
     getTicketsOrdenados, getColorUrgencia, obtenerParticipantes, obtenerLogsFiltrados, cargarEmojisServidor, cargarRolesDetalle,
