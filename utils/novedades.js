@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.8.0': [
+        { tab: 'com-micuenta', es: '👋 **Presentación de Sokyo:** el equipo puede dejar en un canal un mensaje que explica el bot, con un menú por zonas y «Abrir mi menú». Se publica en el panel («Mi cuenta de los miembros») o con /ayuda (opción «publicar») y se actualiza solo.', en: '👋 **Meet Sokyo:** the staff can leave a message in a channel that explains the bot, with a menu by area and “Open my menu”. Post it from the panel (“Members’ account”) or with /help (“publish” option); it updates by itself.' },
+        { tab: 'inicio', es: '📖 **/ayuda más limpia:** los miembros ya no ven las funciones apagadas en el servidor; quien lo gestiona sí, con el aviso para encenderlas.', en: '📖 **A cleaner /help:** members no longer see features that are off on the server; those who manage it do, with a note on how to turn them on.' },
+    ],
     '2.7.29': [
         { tab: 'inicio', es: '👆 **El panel en el móvil, más cómodo:** desliza el dedo desde el borde izquierdo para abrir el menú y hacia la izquierda para cerrarlo. La cabecera ocupa menos, la letra pequeña se lee mejor y los botones son más fáciles de pulsar.', en: '👆 **A more comfortable panel on your phone:** swipe from the left edge to open the menu and swipe left to close it. The header takes up less space, small text is easier to read and buttons are easier to tap.' },
     ],

@@ -10,6 +10,7 @@ import {
 import { tarjeta, Campo, SelectCanal } from './crecimientoShared';
 import EmbedBuilder from './EmbedBuilder';
 import Plegable from '../Plegable';
+import PresentacionSokyo from './PresentacionSokyo';
 import { EMBED_VACIO } from './embedDefaults';
 import EditorBoton from '../EditorBoton';
 import TextareaCanales from '../TextareaCanales';
@@ -99,6 +100,8 @@ export default function MiCuentaView({ dash }) {
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted">{t('dashboard.micuenta_v.intro')}</p>
+
+      <PresentacionSokyo key={guildId} dash={dash} />
 
       {/* CAL-0056: en bloques y en el orden de uso: publicar → lo que dice el mensaje → cómo entran → otras formas. */}
       <Plegable id="micuenta-publicar" emoji="📌" abierto titulo={t('dashboard.micuenta_v.publishTitle')} sub={t('dashboard.micuenta_v.bloquePublicarSub')}

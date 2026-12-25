@@ -76,7 +76,8 @@ function canal(guild, id, name, type = ChannelType.GuildText, parentId = null) {
         permissionsFor: () => new PermissionsBitField(PermissionsBitField.All),
         messages: {
             cache: new Collection(),
-            fetch: async (q) => {
+            fetch: async (arg) => {
+                const q = typeof arg?.message === 'string' ? arg.message : arg; // también la forma { message, force }
                 if (typeof q === 'string') { const m = c.messages.cache.get(q); if (!m) throw Object.assign(new Error('Unknown Message'), { code: 10008 }); return m; }
                 return c.messages.cache.clone();
             },

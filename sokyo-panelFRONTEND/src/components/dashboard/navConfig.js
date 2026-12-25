@@ -90,7 +90,7 @@ export const navGroups = [
     icon: PartyPopper,
     color: '#f472b6',
     items: [
-      { tab: 'com-micuenta', icon: CircleUserRound, area: 'config', kw: 'mi cuenta portal web de usuarios miembros boton abrir mi cuenta acceso /cuenta panel de usuario my account members portal button', sub: 'conocerse' },
+      { tab: 'com-micuenta', icon: CircleUserRound, area: 'config', kw: 'mi cuenta portal web de usuarios miembros boton abrir mi cuenta acceso /cuenta panel de usuario my account members portal button presentacion de sokyo presentar el bot que hace ayuda introduction meet sokyo help', sub: 'conocerse' },
       { tab: 'com-presentaciones', icon: ClipboardList, area: 'comunidad', kw: 'presentaciones formulario conocerse introductions', sub: 'conocerse' },
       { tab: 'com-cumpleanos', icon: Cake, area: 'comunidad', kw: 'cumpleanos cumple felicitar fecha nacimiento birthday birthdays', sub: 'conocerse' },
       { tab: 'com-confesiones', icon: MessageSquareHeart, area: 'comunidad', kw: 'confesiones anonimo anonimas secretos confess confessions anonymous', sub: 'conocerse' },

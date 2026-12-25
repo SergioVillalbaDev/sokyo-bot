@@ -16,7 +16,7 @@ module.exports = function rutasExperiencia({ client, exigeArea, idiomaPanel }) {
         try {
             const guildId = String(req.query.guildId || '');
             if (guildId && req.staff && !req.staff.owner && !(req.staff.guilds || []).includes(guildId)) return res.status(403).json({ error: 'Sin acceso a ese servidor' });
-            const cfg = guildId ? await cfgDe(guildId) || {} : null;
+            const cfg = guildId ? await cfgDe(guildId) || { guildId } : null;
             const idioma = idiomaPanel(req, cfg);
             const A = require('../../utils/ayuda.js');
             const ayudaWeb = require('../../utils/ayudaWeb.js');
@@ -25,7 +25,7 @@ module.exports = function rutasExperiencia({ client, exigeArea, idiomaPanel }) {
                 modulos: C.MODULOS.map((m) => ({
                     id: m.id, emoji: m.emoji, zona: m.zona, tab: m.tab, nombre: idioma === 'es' ? m.es : m.en,
                     frase: idioma === 'es' ? m.frase.es : m.frase.en, pasos: idioma === 'es' ? m.pasos.es : m.pasos.en,
-                    comandos: A.comandosDe(m, idioma).map((x) => x.replace(/`/g, '')),
+                    comandos: A.comandosDe(m, idioma, guildId || null).map((x) => x.replace(/`/g, '')),
                     activo: cfg ? m.activo(cfg) : null, pausada: cfg ? (m.activoBase(cfg) && !m.activo(cfg)) : false, guia: ayudaWeb.enlace(m.id, idioma) || `/ayuda/${m.id}${idioma === 'en' ? '?lang=en' : ''}`,
                 })),
             });

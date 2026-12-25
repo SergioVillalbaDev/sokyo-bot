@@ -46,13 +46,25 @@ async function manejar(interaction, client) {
     if (interaction.isStringSelectMenu() && id === 'ayuda:cat') {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);
         const idioma = await idiomaInteraccion(interaction, cfg);
-        const { mensajeAyuda } = require('./ayuda.js');
+        const { mensajeAyuda, esStaff } = require('./ayuda.js');
         const cat = interaction.values[0] === 'inicio' ? null : interaction.values[0];
-        const msg = mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { categoria: cat, cfg: interaction.guildId ? cfg || {} : null });
+        // Lo apagado solo lo ve el staff, y solo en mensajes privados (el de !help es público).
+        const privado = !!interaction.message?.flags?.has?.(64);
+        const publico = !privado && (interaction.message?.interaction || interaction.message?.mentions?.repliedUser?.id === interaction.user.id);
+        const msg = mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { categoria: cat, cfg: interaction.guildId ? cfg || { guildId: interaction.guildId } : null, staff: !publico && esStaff(interaction.memberPermissions) });
         // La ayuda de !help es pública: quien no la pidió recibe la suya, aparte.
         if (interaction.message?.interaction || interaction.message?.flags?.has?.(64)) await interaction.update(msg);
         else if (interaction.message?.mentions?.repliedUser?.id === interaction.user.id) await interaction.update(msg);
         else await interaction.reply({ ...msg, flags: 64 });
+        return true;
+    }
+
+    // --- Presentación fija de Sokyo: la zona elegida, solo para quien la pide y en su idioma ---
+    if (interaction.isStringSelectMenu() && id === 'sokyopres:zona') {
+        const cfg = await getConfigCached(interaction.guildId).catch(() => null);
+        const idioma = await idiomaInteraccion(interaction, cfg);
+        const { mensajeAyuda, esStaff } = require('./ayuda.js');
+        await interaction.reply({ ...mensajeAyuda(idioma, (cfg && cfg.prefijo) || '!', { categoria: interaction.values[0], cfg: cfg || { guildId: interaction.guildId }, staff: esStaff(interaction.memberPermissions) }), flags: 64 });
         return true;
     }
 

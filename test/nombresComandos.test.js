@@ -28,6 +28,6 @@ test('la ayuda enseña los comandos con su nombre en cada idioma', () => {
     assert.strictEqual(A.nombreComando('chest', 'es'), '`/jugar cofre`');
     assert.strictEqual(A.nombreComando('chest', 'en'), '`/games chest`');
     assert.strictEqual(A.nombreComando('daily', 'es'), '`/diario`');
-    const msg = A.mensajeAyuda('es', '!', { categoria: 'jugar', cfg: {} });
+    const msg = A.mensajeAyuda('es', '!', { categoria: 'jugar', cfg: {}, staff: true });
     assert.match(msg.embeds[0].data.description, /jugar cofre/);
 });

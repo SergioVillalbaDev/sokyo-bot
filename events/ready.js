@@ -74,6 +74,8 @@ module.exports = {
 
         // 2.7.27: interruptores de funciones de los propietarios (utils/funciones.js): se leen y se refrescan cada 10 s.
         require('../utils/funciones.js').iniciar();
+        // La presentación fija de Sokyo se mantiene al día sola (utils/presentacionSokyo.js).
+        require('../utils/presentacionSokyo.js').iniciar(client);
 
         // Mensaje de entrada (panel → Propietario): se tiene a mano para /setup y el botón de idioma.
         esperarMongo().then(() => require('../utils/onboarding.js').cargarMensajeEntrada()).catch(() => {});

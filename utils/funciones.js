@@ -222,6 +222,8 @@ const NUCLEO_COMANDOS = new Set([
     'games', 'pets', 'community', // las puertas: cada parte de dentro va con su función
     'sokyolanguage', 'accountpanel', // los «!» de idioma y del panel de cuenta
 ]);
+// Prefijos de botón y menú de lo básico: la presentación fija de Sokyo (es ayuda, como /ayuda).
+const NUCLEO_BOTONES = new Set(['ayuda:', 'sokyopres:', 'menu:']);
 const NUCLEO_TABS = new Set([
     'com-micuenta', 'prod-crear', 'prod-embeds', 'roles-gestion', 'datos-analitica', 'datos-resumen', 'datos-uso', 'datos-staff',
     'logs-todos', 'config-diagnostico', 'config-canales', 'config-expresiones', 'config-acceso', 'config-perfil-bot', 'config-textos',
@@ -431,7 +433,7 @@ function _probar({ modelo: m, estados: e, ultimaCarga: u } = {}) {
 }
 
 module.exports = {
-    ESTADOS, GRUPOS, FUNCIONES, NUCLEO_COMANDOS, NUCLEO_TABS, REFRESCO_MS, CADUCA_MS,
+    ESTADOS, GRUPOS, FUNCIONES, NUCLEO_COMANDOS, NUCLEO_BOTONES, NUCLEO_TABS, REFRESCO_MS, CADUCA_MS,
     funcion, nombre, cargar, iniciar, estadoDe, activa, pausada, pausadasEn,
     deComando, deCustomId, deModulo, deTab, deRuta, deInteraccion, servidorDe,
     textoPausa, errorApi, bloquearInteraccion, bloquearMensaje, middlewareApi, cambiar, listaCompleta, _probar,

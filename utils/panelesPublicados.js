@@ -32,6 +32,8 @@ function paneles() {
             (cfg) => require('./solicitudes.js').mensajePanel(cfg)],
         ['vozTemporal', (cfg) => ({ canalId: voz(cfg).panelCanalId, mensajeId: voz(cfg).panelMensajeId }),
             (cfg) => require('./vozTemporal.js').construirPanel(voz(cfg), cfg)],
+        ['presentacionSokyo', (cfg) => ({ canalId: cfg.presentacionSokyo && cfg.presentacionSokyo.canalId, mensajeId: cfg.presentacionSokyo && cfg.presentacionSokyo.mensajeId }),
+            (cfg) => require('./presentacionSokyo.js').contenido(cfg)],
         // 2.5.8: colores de nombre (solo los colores ya publicados: los nuevos esperan a «Publicar»).
         ['coloresNombre', (cfg) => ({ canalId: cfg.coloresNombre && cfg.coloresNombre.canalPublicadoId, mensajeId: cfg.coloresNombre && cfg.coloresNombre.mensajeId }),
             (cfg, guild) => require('./coloresNombre.js').contenidoPanel(cfg, guild)],

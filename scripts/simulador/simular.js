@@ -283,6 +283,40 @@ async function main() {
     await require('./recorrido.js')({ sim, personas, casino, interaccionBase, opcionesDe, ejecutar, prepararComponente, fallo });
     if (process.env.SIM_TRANSCRIPCION) fs.appendFileSync(path.join(__dirname, 'transcripcion.txt'), '\n\n## RESTO DE COMANDOS (leo, sin oro; ana, con oro)\n');
 
+    // 1c) La presentación fija de Sokyo: el dueño la publica con /ayuda publicar; un miembro elige cada zona y abre su menú.
+    {
+        const ayuda = async (actor, ops) => {
+            const i = interaccionBase(sim, { usuario: actor, canal: casino, tipo: 2 });
+            i.commandName = 'help'; i.commandType = 1; i.isCommand = () => true; i.isChatInputCommand = () => true;
+            i.options = opcionesDe(ops);
+            await ejecutar(i, `/help publish (${actor.username})`);
+            return i;
+        };
+        const publicado = async () => (await ServidorConfig.findOne({ guildId: GA.id }).lean()).presentacionSokyo?.mensajeId;
+        await ayuda(personas.leo, [{ name: 'publish', type: 5, value: true }]);
+        if (await publicado()) fallo('presentación', 'un miembro sin «Gestionar servidor» ha podido publicarla');
+        await ayuda(personas.dueno, [{ name: 'publish', type: 5, value: true }, { name: 'channel', type: 7, value: casino.id, channel: casino }]);
+        const panel = casino.messages.cache.get(await publicado());
+        if (!panel) fallo('presentación', 'no se ha publicado');
+        else {
+            const [menu] = panel.components[0].components;
+            const pulsar = async (c, valores) => {
+                const i = prepararComponente({ c, mensaje: panel, actor: personas.leo }, casino);
+                if (valores) i.values = valores;
+                await ejecutar(i, `presentación ${c.custom_id} ${valores || ''}`);
+                if (!i._salidas.length || !i._salidas.every((m) => m !== panel && m.flags?.has?.(64))) fallo('presentación', `${c.custom_id}: la respuesta debe ser privada`);
+                encolar(i, 0, personas.leo);
+            };
+            for (const o of menu.options) await pulsar(menu, [o.value]);
+            await pulsar(panel.components[1].components[0]);
+        }
+        // Al apagar algo, el mensaje se pone al día solo.
+        const P = require(path.join(RAIZ, 'utils', 'presentacionSokyo.js'));
+        await ServidorConfig.updateOne({ guildId: GA.id }, { $set: { 'musica.activo': false } });
+        if (await P.ponerAlDia(client) !== 1) fallo('presentación', 'no se ha puesto al día al apagar una función');
+        if (await P.ponerAlDia(client) !== 0) fallo('presentación', 'se reescribe sin haber cambiado nada');
+        await ServidorConfig.updateOne({ guildId: GA.id }, { $set: { 'musica.activo': true } });
+    }
     // 2) Cada comando del servidor.
     for (const json of lista) {
         const admin = json.default_member_permissions != null && json.default_member_permissions !== '0';

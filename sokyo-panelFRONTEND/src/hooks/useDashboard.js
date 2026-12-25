@@ -454,6 +454,27 @@ export function useDashboard() {
     }
   };
 
+  // Presentación de Sokyo (mensaje fijo): dónde está, si sigue ahí, y publicarla.
+  const cargarPresentacionSokyo = async () => {
+    if (!gidActivo()) return null;
+    try { const res = await apiFetch(`/api/cuenta/${gidActivo()}/presentacion`); return res.ok ? await res.json() : null; } catch { return null; }
+  };
+  const publicarPresentacionSokyo = async (canalId) => {
+    if (!gidActivo()) return { ok: false };
+    try {
+      const res = await apiFetch(`/api/cuenta/${gidActivo()}/presentacion`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ canalId }),
+        signal: AbortSignal.timeout?.(30000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.success) return { ok: true, actualizado: !!data.actualizado, canalId: data.canalId, mensajeId: data.mensajeId, url: data.url || null };
+      return { ok: false, codigo: data.codigo || (res.status === 403 ? 'acceso' : 'error') };
+    } catch (error) {
+      console.error('Error publicando la presentación de Sokyo:', error);
+      return { ok: false, codigo: 'red' };
+    }
+  };
+
   const eliminarCanalServidor = async (canalId) => {
     if (!gidActivo()) return false;
     try {
@@ -1887,7 +1908,7 @@ export function useDashboard() {
     // gestión de categorías y canales (texto/voz/anuncios/foro/escenario, con permisos)
     estructuraCanales, permisosCanalCatalogo,
     crearCategoriaCanal, editarCategoriaCanal, eliminarCategoriaCanal,
-    crearCanalServidor, editarCanalServidor, eliminarCanalServidor, reordenarCanales, publicarPanelCuenta,
+    crearCanalServidor, editarCanalServidor, eliminarCanalServidor, reordenarCanales, publicarPanelCuenta, cargarPresentacionSokyo, publicarPresentacionSokyo,
     // sistema de roles: autorol + paneles
     guardarAutoRoles,
     paneles, canales, emojisServidor, crearPanel, editarPanel, publicarPanel, eliminarPanel, subirImagenPanel,

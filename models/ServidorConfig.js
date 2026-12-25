@@ -50,6 +50,12 @@ const ServidorConfigSchema = new mongoose.Schema({
         actualizado: { type: Date, default: null },
         porPropietario: { type: Boolean, default: false }, // 2.5.3: lo puso un propietario del bot (no se quita al dejar de ser Pro)
     },
+    presentacionSokyo: {                                                               // (interno) mensaje fijo «Presentación de Sokyo» (utils/presentacionSokyo.js)
+        canalId: { type: String, default: null },
+        mensajeId: { type: String, default: null },
+        fecha: { type: Date, default: null },
+        firma: { type: String, default: null },
+    },
     panelCuenta: {                                                                     // mensaje fijo «Mi cuenta» (/panel-cuenta o el panel web)
         canalId: { type: String, default: null },
         mensajeId: { type: String, default: null },

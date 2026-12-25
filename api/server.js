@@ -2556,6 +2556,36 @@ app.get('/api/stats/uso', async (req, res) => {
         }
     });
 
+    // --- PRESENTACIÓN DE SOKYO: mensaje fijo que presenta el bot (utils/presentacionSokyo.js) ---
+    app.get('/api/cuenta/:guildId/presentacion', exigeArea('config'), async (req, res) => {
+        try {
+            const guild = client.guilds.cache.get(req.params.guildId);
+            if (!guild) return res.status(404).json({ error: 'Servidor no encontrado' });
+            const cfg = await ServidorConfig.findOne({ guildId: guild.id }).lean();
+            res.json(await require('../utils/presentacionSokyo.js').estado(guild, cfg));
+        } catch (error) {
+            console.error('Error mirando la presentación de Sokyo:', error);
+            res.status(500).json({ error: 'Error del servidor' });
+        }
+    });
+    app.post('/api/cuenta/:guildId/presentacion', exigeArea('config'), async (req, res) => {
+        try {
+            const guild = client.guilds.cache.get(req.params.guildId);
+            if (!guild) return res.status(404).json({ error: 'Servidor no encontrado' });
+            const canal = guild.channels.cache.get(String((req.body && req.body.canalId) || ''));
+            if (!canal || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(canal.type)) {
+                return res.status(400).json({ error: 'Elige un canal de texto', codigo: 'canal' });
+            }
+            if (!require('../utils/presentacionSokyo.js').puedePublicar(canal)) return res.status(403).json({ error: 'El bot no puede escribir en ese canal', codigo: 'sin_permiso' });
+            const cfg = await ServidorConfig.findOne({ guildId: guild.id }).lean();
+            const { mensaje, actualizado } = await require('../utils/presentacionSokyo.js').publicar(canal, cfg || { guildId: guild.id });
+            res.json({ success: true, actualizado, canalId: canal.id, mensajeId: mensaje.id, url: mensaje.url });
+        } catch (error) {
+            console.error('Error publicando la presentación de Sokyo:', error);
+            res.status(500).json({ error: 'No se pudo publicar el mensaje' });
+        }
+    });
+
     // --- EMBUDO DE BIENVENIDA: Test A/B de retención ---
     app.put('/api/config/:guildId/embudo', exigeArea('entrada'), async (req, res) => {
         try {
