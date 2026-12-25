@@ -155,7 +155,16 @@ function servidor(client, id, name) {
         async create(o = {}) { return g._crearCanal(o.name || 'canal', o.type ?? ChannelType.GuildText, o.parent?.id || o.parent || null); },
         async fetch(cid) { return cid ? g.channels.cache.get(cid) : g.channels.cache; },
         // Como discord.js 14: al ordenar solo apunta la posición nueva (la categoría llega luego, cuando Discord avisa).
-        async setPositions(p = []) { for (const x of p) { const c = g.channels.cache.get(x.channel?.id || x.channel); if (c) c.rawPosition = x.position; } return g; },
+        // Como Discord: si el bot no puede tocar UNO de los canales, rechaza la petición entera (50013).
+        // SIM_RECHAZA_CANALES=nombre1,nombre2 simula canales así (para probar «Mover y ordenar»).
+        async setPositions(p = []) {
+            const rechazados = String(process.env.SIM_RECHAZA_CANALES || '').split(',').filter(Boolean);
+            if (p.some((x) => rechazados.includes(g.channels.cache.get(x.channel?.id || x.channel)?.name))) {
+                throw Object.assign(new Error('Missing Permissions'), { code: 50013, status: 403 });
+            }
+            for (const x of p) { const c = g.channels.cache.get(x.channel?.id || x.channel); if (c) c.rawPosition = x.position; }
+            return g;
+        },
         resolve: (c) => g.channels.cache.get(typeof c === 'string' ? c : c?.id),
     };
     g._crearCanal = (nombre, tipo = ChannelType.GuildText, parentId = null) => { const c = canal(g, nuevoId(), nombre, tipo, parentId); g.channels.cache.set(c.id, c); client.channels.cache.set(c.id, c); return c; };

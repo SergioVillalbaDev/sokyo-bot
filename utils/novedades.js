@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.8.1': [
+        { tab: 'config-canales', es: '🗂️ **Mover muchos canales de una vez:** en «Mover y ordenar» ya puedes cambiar de sitio muchos canales y categorías y guardarlo todo junto. Si el bot no puede tocar alguno, se guarda el resto y te dice cuál se ha quedado sin mover y qué permiso le falta.', en: '🗂️ **Move lots of channels at once:** in “Move & reorder” you can now move many channels and categories and save everything together. If the bot can’t touch one of them, the rest is saved and it tells you which one stayed put and which permission is missing.' },
+    ],
     '2.8.0': [
         { tab: 'com-micuenta', es: '👋 **Presentación de Sokyo:** el equipo puede dejar en un canal un mensaje que explica el bot, con un menú por zonas y «Abrir mi menú». Se publica en el panel («Mi cuenta de los miembros») o con /ayuda (opción «publicar») y se actualiza solo.', en: '👋 **Meet Sokyo:** the staff can leave a message in a channel that explains the bot, with a menu by area and “Open my menu”. Post it from the panel (“Members’ account”) or with /help (“publish” option); it updates by itself.' },
         { tab: 'inicio', es: '📖 **/ayuda más limpia:** los miembros ya no ven las funciones apagadas en el servidor; quien lo gestiona sí, con el aviso para encenderlas.', en: '📖 **A cleaner /help:** members no longer see features that are off on the server; those who manage it do, with a note on how to turn them on.' },

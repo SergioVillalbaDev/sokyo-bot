@@ -18,7 +18,10 @@ const client = new Client({
     ],
     // Partials: permite reaccionar/editar/borrar también en mensajes que no están en caché,
     // y registrar la salida de miembros que no estaban en caché (GuildMember)
-    partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.User, Partials.GuildMember]
+    partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.User, Partials.GuildMember],
+    // «Mover y ordenar» canales del panel: si Discord pide esperar más de unos segundos, mejor
+    // decírselo al panel (que espera y reintenta solo, o dice cuánto falta) que dejarlo colgado.
+    rest: { rejectOnRateLimit: (d) => String(d.method).toUpperCase() === 'PATCH' && d.route === '/guilds/:id/channels' && d.timeToReset > 5000 },
 });
 
 // 1. Cargador de Comandos

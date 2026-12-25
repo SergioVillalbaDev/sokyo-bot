@@ -404,13 +404,18 @@ export function useDashboard() {
         // Discord lo está aplicando con retraso: se vuelve a mirar en unos segundos.
         if (data.aviso === 'en_cola') [8000, 25000].forEach((ms) => setTimeout(() => cargarEstructuraCanales(), ms));
         // ignorados: canales que ya no existían en Discord (se saltan al guardar).
-        return { ok: true, aviso: data.aviso || null, ignorados: Number(data.ignorados) || 0 };
+        // noMovidos: lo que el bot no ha podido mover (permisos); el resto sí se ha guardado.
+        return {
+          ok: true, aviso: data.aviso || null, ignorados: Number(data.ignorados) || 0,
+          noMovidos: Array.isArray(data.noMovidos) ? data.noMovidos : [], segundos: Number(data.segundos) || 0,
+        };
       }
       return {
         ok: false,
         codigo: data.codigo || (res.status === 403 ? 'acceso' : null),
         canales: Array.isArray(data.canales) ? data.canales : [],
         detalle: data.detalle || (data.codigo ? '' : data.error || ''),
+        segundos: Number(data.segundos) || 0,
       };
     } catch (error) {
       console.error('Error reordenando canales:', error);

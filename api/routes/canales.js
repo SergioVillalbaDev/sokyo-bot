@@ -293,7 +293,9 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
 
             // Para que el panel avise antes de guardar: si el servidor tiene la
             // Comunidad (anuncios, escenario) y qué permisos puede dar el bot.
-            res.json({ categorias, sinCategoria, comunidad: esComunidad(guild), permisosBot: permisosDelBot(guild) });
+            const sinMover = sinMoverRecientes.get(guild.id);
+            const ordenSinMover = sinMover && sinMover.hasta > Date.now() ? sinMover.nombres : [];
+            res.json({ categorias, sinCategoria, comunidad: esComunidad(guild), permisosBot: permisosDelBot(guild), ordenSinMover });
         } catch (error) {
             console.error('Error al obtener la estructura de canales:', error);
             res.status(500).json({ error: 'Error del servidor' });
@@ -384,7 +386,7 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
     // traduce a un mensaje claro (y el texto de Discord para lo que no se espera).
     function respuestaDeError(error, mensaje = 'No se pudo guardar el orden') {
         if (error && error.code === 50013) return { status: 403, cuerpo: { error: 'Al bot le faltan permisos en Discord', codigo: 'sin_permiso' } };
-        if (error && (error.status === 429 || error.name === 'RateLimitError')) return { status: 429, cuerpo: { error: 'Discord está limitando los cambios', codigo: 'limite' } };
+        if (error && (error.status === 429 || error.name === 'RateLimitError')) return { status: 429, cuerpo: { error: 'Discord está limitando los cambios', codigo: 'limite', segundos: segundosDeEspera(error) } };
         if (error && error.code === 30013) return { status: 400, cuerpo: { error: 'El servidor ya tiene el máximo de canales', codigo: 'max_canales' } };
         if (error && typeof error.code === 'number') {
             return { status: 502, cuerpo: { error: 'Discord ha rechazado el cambio', codigo: 'discord', detalle: String(error.message || '').slice(0, 300) } };
@@ -392,6 +394,70 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
         return { status: 500, cuerpo: { error: mensaje, codigo: 'error' } };
     }
     const responderError = (res, error, mensaje) => { const { status, cuerpo } = respuestaDeError(error, mensaje); res.status(status).json(cuerpo); };
+
+    // Canales que Discord no dejó mover cuando el orden se aplicó en segundo plano
+    // (respuesta «en cola»): servidor -> { nombres, hasta }.
+    const sinMoverRecientes = new Map();
+
+    // Tiempo que pide Discord antes de volver a intentarlo (en segundos).
+    const segundosDeEspera = (error) => {
+        const ms = Number(error?.retryAfter ?? error?.timeToReset ?? (error?.rawError?.retry_after ?? NaN) * 1000);
+        return Number.isFinite(ms) && ms > 0 ? Math.max(1, Math.ceil(ms / 1000)) : 60;
+    };
+
+    // Aplica un orden en Discord: primero TODO en una sola petición (lo normal, y
+    // así no se topa con su límite). Si Discord la rechaza por permisos (50013,
+    // que tumba la petición entera aunque falle un solo canal), se prueba por
+    // partes: las categorías y cada categoría con sus canales; en la parte que
+    // vuelva a fallar, canal a canal. Así se guarda todo lo posible y se sabe
+    // qué canal exacto no se ha podido mover.
+    // Devuelve { hechos, fallidos: [nombres], error } (error: el que cortó, si lo hubo).
+    async function aplicarOrden(guild, lote) {
+        const cache = guild.channels.cache;
+        // discord.js, al terminar, solo apunta en su memoria la POSICIÓN nueva de cada canal, no su categoría (llega
+        // más tarde, cuando Discord avisa). Sin esto el panel, que vuelve a pedir la estructura nada más guardar,
+        // veía el canal en su categoría de antes y, al mover otra cosa enseguida, lo devolvía allí (bug 2.7.25).
+        const mandar = async (partes) => {
+            await guild.channels.setPositions(partes);
+            for (const p of partes) {
+                const canal = cache.get(p.channel);
+                if (canal && p.parent !== undefined) canal.parentId = p.parent || null;
+            }
+            return partes.length;
+        };
+        const esPermiso = (e) => e && e.code === 50013;
+        try {
+            return { hechos: await mandar(lote), fallidos: [] };
+        } catch (error) {
+            if (!esPermiso(error) || lote.length === 1) {
+                return { hechos: 0, fallidos: esPermiso(error) ? [cache.get(lote[0].channel)?.name || lote[0].channel] : [], error: esPermiso(error) ? null : error };
+            }
+        }
+        const grupos = new Map();
+        for (const p of lote) {
+            const canal = cache.get(p.channel);
+            const clave = canal?.type === ChannelType.GuildCategory ? '#categorias' : (p.parent !== undefined ? p.parent || '' : canal?.parentId || '');
+            if (!grupos.has(clave)) grupos.set(clave, []);
+            grupos.get(clave).push(p);
+        }
+        let hechos = 0;
+        const fallidos = [];
+        for (const grupo of grupos.values()) {
+            // Si todo era de un solo grupo, ese ya falló entero: directamente canal a canal.
+            const intentos = grupos.size === 1 ? grupo.map((p) => [p]) : [grupo];
+            while (intentos.length) {
+                const partes = intentos.shift();
+                try {
+                    hechos += await mandar(partes);
+                } catch (error) {
+                    if (!esPermiso(error)) return { hechos, fallidos, error };
+                    if (partes.length > 1) intentos.unshift(...partes.map((p) => [p]));
+                    else fallidos.push(cache.get(partes[0].channel)?.name || partes[0].channel);
+                }
+            }
+        }
+        return { hechos, fallidos };
+    }
 
     // Reordenar de golpe (arrastrar y soltar en el panel): el orden de las
     // categorías y, en el orden final, cada canal con la categoría donde queda.
@@ -459,44 +525,56 @@ module.exports = ({ client, exigeArea = pasar, exigeConfirmacion = pasar }) => {
             }
             if (!posiciones.length) return res.json({ success: true, sinCambios: true, ignorados });
 
-            // Antes de llamar a Discord: ¿puede el bot tocar todo lo que se mueve
-            // (y las categorías que reciben canales)? Si no, se dice cuáles.
+            // Antes de llamar a Discord: ¿puede el bot tocar lo que se mueve (y las
+            // categorías que reciben canales)? Discord rechaza la petición ENTERA si
+            // falla uno solo, y con muchos cambios a la vez casi siempre caía algún
+            // canal privado (staff, tickets…): no se guardaba nada y solo se podía
+            // ir de uno en uno (bug 2.8.1). Ahora lo que no puede tocar se aparta,
+            // se guarda el resto y el panel dice qué se ha quedado sin mover.
             const yo = guild.members.me;
             if (yo && !yo.permissions.has(F.ManageChannels)) {
                 return res.status(403).json({ error: 'El bot no tiene "Gestionar canales" en el servidor', codigo: 'sin_permiso_servidor' });
             }
-            const bloqueados = new Set();
-            for (const p of posiciones) {
+            const sinPermiso = new Set(); // nombres de lo que el bot no puede tocar
+            const lote = posiciones.filter((p) => {
                 const canal = guild.channels.cache.get(p.channel);
-                if (!puedeGestionar(canal, yo)) bloqueados.add(canal.name);
+                if (!puedeGestionar(canal, yo)) { sinPermiso.add(canal.name); return false; }
                 const destino = p.parent && guild.channels.cache.get(p.parent);
-                if (destino && !puedeGestionar(destino, yo)) bloqueados.add(destino.name);
-            }
-            if (bloqueados.size) {
-                return res.status(403).json({ error: 'El bot no tiene permiso en algunos canales', codigo: 'sin_permiso', canales: [...bloqueados].slice(0, 10) });
+                if (destino && !puedeGestionar(destino, yo)) { sinPermiso.add(`${canal.name} → ${destino.name}`); return false; }
+                return true;
+            });
+            if (!lote.length) {
+                return res.status(403).json({ error: 'El bot no tiene permiso en algunos canales', codigo: 'sin_permiso', canales: [...sinPermiso].slice(0, 10) });
             }
 
             // Si Discord la retiene (su límite de cambios), se responde igual a los
             // pocos segundos: el orden se aplica solo en cuanto Discord lo permita.
-            // discord.js, al terminar, solo apunta en su memoria la POSICIÓN nueva de cada canal, no su categoría (llega
-            // más tarde, cuando Discord avisa). Sin esto el panel, que vuelve a pedir la estructura nada más guardar,
-            // veía el canal en su categoría de antes y, al mover otra cosa enseguida, lo devolvía allí (bug 2.7.25).
-            const apuntarCategorias = () => {
-                for (const p of posiciones) {
-                    if (p.parent === undefined) continue;
-                    const canal = guild.channels.cache.get(p.channel);
-                    if (canal) canal.parentId = p.parent || null;
-                }
-            };
-            const peticion = guild.channels.setPositions(posiciones).then((r) => { apuntarCategorias(); return r; });
+            sinMoverRecientes.delete(guild.id);
+            const peticion = aplicarOrden(guild, lote);
             let temporizador;
             const plazo = new Promise((resolve) => { temporizador = setTimeout(() => resolve('en-cola'), ESPERA_MAXIMA); });
-            const resultado = await Promise.race([peticion.then(() => 'hecho'), plazo]).finally(() => clearTimeout(temporizador));
+            const resultado = await Promise.race([peticion, plazo]).finally(() => clearTimeout(temporizador));
+            const noMovidos = (extra = []) => [...new Set([...sinPermiso, ...extra])].slice(0, 15);
             if (resultado === 'en-cola') {
-                peticion.catch((e) => console.error(`Orden pendiente en Discord (servidor ${guild.id}):`, e.message));
-                return res.json({ success: true, aviso: 'en_cola', ignorados });
+                // Lo que Discord rechace ya en segundo plano se guarda un rato: el panel lo enseña al volver a pedir la estructura.
+                peticion.then((r) => {
+                    if (r.error) console.error(`Orden pendiente en Discord (servidor ${guild.id}):`, r.error.message);
+                    if (r.fallidos.length) sinMoverRecientes.set(guild.id, { nombres: noMovidos(r.fallidos), hasta: Date.now() + 3 * 60 * 1000 });
+                });
+                return res.json({ success: true, aviso: 'en_cola', ignorados, noMovidos: noMovidos() });
             }
-            res.json({ success: true, ignorados });
+            // Nada se ha podido aplicar: el error de Discord tal cual (límite, permisos…).
+            if (!resultado.hechos) {
+                if (resultado.error) throw resultado.error;
+                return res.status(403).json({ error: 'El bot no tiene permiso en algunos canales', codigo: 'sin_permiso', canales: noMovidos(resultado.fallidos) });
+            }
+            const respuesta = { success: true, ignorados, noMovidos: noMovidos(resultado.fallidos) };
+            // Se aplicó una parte y luego Discord cortó (p. ej. su límite): se dice para volver a guardar.
+            if (resultado.error) {
+                const { codigo, segundos, detalle } = respuestaDeError(resultado.error).cuerpo;
+                Object.assign(respuesta, { aviso: 'incompleto', codigo, segundos, detalle });
+            }
+            res.json(respuesta);
         } catch (error) {
             console.error('Error al reordenar canales:', error);
             const { status, cuerpo } = respuestaDeError(error);

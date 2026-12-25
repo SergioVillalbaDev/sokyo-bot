@@ -208,23 +208,37 @@ export default function OrdenarCanales({ estructura, foco = null, compactoInicia
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrastre?.tipo, arrastre?.id]);
 
+  // Si Discord pide esperar poco (su límite de velocidad), se espera y se vuelve a
+  // intentar solo una vez; lo movido sigue en pantalla mientras tanto.
+  const vivo = useRef(true);
+  useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
   const guardar = async () => {
     setGuardando(true); setError('');
-    const r = await onGuardar({
+    const pedido = {
       categorias: borrador.cats.map((c) => c.id),
       canales: [
         ...borrador.sueltos.map((id) => ({ id, categoriaId: null })),
         ...borrador.cats.flatMap((c) => c.canales.map((id) => ({ id, categoriaId: c.id }))),
       ],
-    });
+    };
+    let r = await onGuardar(pedido);
+    if (!r?.ok && r?.codigo === 'limite' && r.segundos > 0 && r.segundos <= 20 && vivo.current) {
+      setError(t('dashboard.canales_v.orderRetrying', { segundos: r.segundos }));
+      await new Promise((ok) => setTimeout(ok, r.segundos * 1000 + 500));
+      if (!vivo.current) return;
+      setError('');
+      r = await onGuardar(pedido);
+    }
+    if (!vivo.current) return;
     setGuardando(false);
     if (r?.ok) onCerrar(r);
     else setError(mensajeError(r || {}));
   };
 
   // Qué decir si no se ha podido guardar (lo manda la API en `codigo`).
-  const mensajeError = ({ codigo, canales = [], detalle = '' }) => {
+  const mensajeError = ({ codigo, canales = [], detalle = '', segundos = 0 }) => {
     const clave = (k, extra) => t(`dashboard.canales_v.${k}`, extra);
+    if (codigo === 'limite' && segundos > 0) return clave('orderRateLimitWait', { segundos });
     if (codigo === 'sin_permiso' && canales.length) return clave('orderNoPermChannels', { lista: canales.map((n) => `«${n}»`).join(', ') });
     const porCodigo = {
       sin_permiso: 'orderNoPerm', sin_permiso_servidor: 'orderNoPermServer', acceso: 'orderNoAccess',

@@ -350,7 +350,7 @@ describe('ordenar: permisos del bot y errores de Discord', () => {
         assert.deepStrictEqual(posiciones, [[{ channel: 'a2', position: 0 }, { channel: 'a1', position: 1 }]]);
     });
 
-    it('si se mueve algo que el bot no puede tocar, dice cuáles y no llama a Discord', async () => {
+    it('si se mueve algo que el bot no puede tocar, guarda el resto y dice cuál se queda sin mover', async () => {
         const r = await pedir({
             categorias: ['cat-a', 'cat-b', 'cat-staff'],
             canales: [
@@ -358,10 +358,10 @@ describe('ordenar: permisos del bot y errores de Discord', () => {
                 { id: 'privado', categoriaId: 'cat-b' }, { id: 'b1', categoriaId: 'cat-b' },
             ],
         });
-        assert.strictEqual(r.status, 403);
-        assert.strictEqual(r.codigo, 'sin_permiso');
-        assert.deepStrictEqual(r.canales, ['privado']);
-        assert.deepStrictEqual(posiciones, []);
+        assert.strictEqual(r.status, 200);
+        assert.strictEqual(r.success, true);
+        assert.deepStrictEqual(r.noMovidos, ['privado']);
+        assert.deepStrictEqual(posiciones, [[{ channel: 'b1', position: 1 }]], 'el privado no va en la petición');
     });
 
     it('la categoría de destino también tiene que poder gestionarla', async () => {
@@ -374,7 +374,7 @@ describe('ordenar: permisos del bot y errores de Discord', () => {
             ],
         });
         assert.strictEqual(r.status, 403);
-        assert.deepStrictEqual(r.canales, ['cat-staff']);
+        assert.deepStrictEqual(r.canales, ['a2 → cat-staff'], 'dice qué canal no se mueve y a qué categoría');
         assert.deepStrictEqual(posiciones, []);
     });
 
@@ -680,5 +680,145 @@ describe('ordenar: varios movimientos seguidos (memoria de discord.js)', () => {
         retraso = 0;
         e = await estructura();
         assert.deepStrictEqual(e.categorias.find((x) => x.id === 'cat-b').canales.map((x) => x.id), ['a2', 'b1', 'av']);
+    });
+});
+
+// Bug 2.8.1 («solo deja guardar de uno en uno; si son muchos no deja»): Discord rechaza la petición ENTERA si
+// no puede tocar uno solo de los canales, y con muchos cambios a la vez casi siempre caía alguno. Ahora se guarda
+// todo lo posible y se dice qué canal exacto se ha quedado sin mover.
+describe('ordenar: muchos cambios a la vez y fallos parciales', () => {
+    const { PermissionsBitField } = require('discord.js');
+    const todo = new PermissionsBitField(['ViewChannel', 'ManageChannels']);
+    const yo = { id: 'bot', permissions: { has: () => true } };
+    let llamadasLote = [];
+    let rechaza = new Set(); // canales que Discord rechaza (50013) aunque el bot parezca tener permiso
+    let limite = null; // error de límite de Discord a partir de la llamada n.º limite.desde
+    const lista = [];
+    const mk = (id, type, parentId, rawPosition) => {
+        const c = { id, type, parentId, rawPosition, name: id, permissionOverwrites: { cache: new Collection() }, permissionsFor: () => todo };
+        lista.push(c);
+        return c;
+    };
+    ['k1', 'k2', 'k3'].forEach((k, i) => mk(k, ChannelType.GuildCategory, null, i));
+    ['k1', 'k2', 'k3'].forEach((k) => { for (let i = 0; i < 6; i++) mk(`${k}-${i}`, i === 5 ? ChannelType.GuildVoice : ChannelType.GuildText, k, i); });
+    const g = {
+        id: '900000000000000007',
+        roles: { cache: new Collection() },
+        members: { cache: new Collection(), me: yo },
+        channels: {
+            cache: new Collection(lista.map((c) => [c.id, c])),
+            setPositions: async (p) => {
+                llamadasLote.push(p);
+                if (limite && llamadasLote.length >= limite.desde) throw Object.assign(new Error('Rate limited'), { name: 'RateLimitError', retryAfter: limite.ms });
+                if (p.some((x) => rechaza.has(x.channel))) throw Object.assign(new Error('Missing Permissions'), { code: 50013, status: 403 });
+                for (const x of p) g.channels.cache.get(x.channel).rawPosition = x.position;
+            },
+        },
+    };
+    const cli = { guilds: { cache: new Map([[g.id, g]]) } };
+    let s; let url;
+    const pedir = (cuerpo) => fetch(`${url}/api/config/${g.id}/canales/orden`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo),
+    }).then(async (r) => ({ status: r.status, ...(await r.json()) }));
+    // Estado inicial y un orden nuevo con 15 canales cambiados entre las 3 categorías y las categorías al revés.
+    const inicial = new Map(lista.map((c) => [c.id, { parentId: c.parentId, rawPosition: c.rawPosition }]));
+    const restaurar = () => { for (const c of lista) Object.assign(c, inicial.get(c.id)); };
+    const granMovimiento = () => ({
+        categorias: ['k3', 'k2', 'k1'],
+        canales: [
+            ...['k2-0', 'k3-1', 'k1-0', 'k1-2', 'k3-0', 'k1-5'].map((id) => ({ id, categoriaId: 'k1' })),
+            ...['k1-1', 'k2-3', 'k3-3', 'k2-1', 'k1-3', 'k2-5'].map((id) => ({ id, categoriaId: 'k2' })),
+            ...['k1-4', 'k2-2', 'k2-4', 'k3-2', 'k3-4', 'k3-5'].map((id) => ({ id, categoriaId: 'k3' })),
+        ],
+    });
+
+    before(async () => {
+        process.env.CANALES_ESPERA_MS = '2000';
+        const app = express();
+        app.use(express.json());
+        app.use('/api', rutasCanales({ client: cli }));
+        s = await new Promise((resolve) => { const srv = app.listen(0, '127.0.0.1', () => resolve(srv)); });
+        url = `http://127.0.0.1:${s.address().port}`;
+    });
+    after(() => { s.close(); delete process.env.CANALES_ESPERA_MS; });
+    beforeEach(() => { llamadasLote = []; rechaza = new Set(); limite = null; restaurar(); });
+
+    it('15 canales movidos entre 3 categorías y las categorías reordenadas: todo en UNA petición', async () => {
+        const r = await pedir(granMovimiento());
+        assert.strictEqual(r.status, 200);
+        assert.strictEqual(r.success, true);
+        assert.deepStrictEqual(r.noMovidos, []);
+        assert.strictEqual(llamadasLote.length, 1);
+        assert.strictEqual(llamadasLote[0].length, 3 + 18);
+        assert.strictEqual(g.channels.cache.get('k2-0').parentId, 'k1');
+        assert.strictEqual(g.channels.cache.get('k3-5').parentId, 'k3');
+        assert.strictEqual(g.channels.cache.get('k1-4').parentId, 'k3');
+    });
+
+    it('si Discord rechaza un canal concreto, guarda todo lo demás y dice cuál', async () => {
+        rechaza = new Set(['k3-3']);
+        const r = await pedir(granMovimiento());
+        assert.strictEqual(r.status, 200);
+        assert.strictEqual(r.success, true);
+        assert.deepStrictEqual(r.noMovidos, ['k3-3']);
+        assert.strictEqual(g.channels.cache.get('k3-3').parentId, 'k3', 'el rechazado se queda donde estaba');
+        assert.strictEqual(g.channels.cache.get('k1-3').parentId, 'k2', 'el resto de su categoría sí se mueve');
+        assert.strictEqual(g.channels.cache.get('k2-0').parentId, 'k1');
+        assert.deepStrictEqual(['k1', 'k2', 'k3'].map((k) => g.channels.cache.get(k).rawPosition), [2, 1, 0], 'las categorías también');
+    });
+
+    it('si Discord no deja mover nada, lo dice con los canales', async () => {
+        rechaza = new Set(lista.map((c) => c.id));
+        const r = await pedir(granMovimiento());
+        assert.strictEqual(r.status, 403);
+        assert.strictEqual(r.codigo, 'sin_permiso');
+        assert.ok(r.canales.length > 0 && r.canales.length <= 15);
+    });
+
+    it('si Discord limita la velocidad, dice cuántos segundos esperar', async () => {
+        limite = { desde: 1, ms: 12000 };
+        const r = await pedir(granMovimiento());
+        assert.strictEqual(r.status, 429);
+        assert.strictEqual(r.codigo, 'limite');
+        assert.strictEqual(r.segundos, 12);
+    });
+
+    it('si a mitad Discord da otro error, avisa de que falta algo sin hablar de esperar', async () => {
+        rechaza = new Set(['k3-3']);
+        const real = g.channels.setPositions;
+        g.channels.setPositions = async (p) => {
+            if (llamadasLote.length >= 3) { llamadasLote.push(p); throw Object.assign(new Error('Invalid Form Body'), { code: 50035, status: 400 }); }
+            return real(p);
+        };
+        try {
+            const r = await pedir(granMovimiento());
+            assert.strictEqual(r.status, 200);
+            assert.strictEqual(r.aviso, 'incompleto');
+            assert.strictEqual(r.codigo, 'discord');
+            assert.strictEqual(r.segundos, undefined);
+        } finally { g.channels.setPositions = real; }
+    });
+
+    it('si Discord tarda y rechaza algo en segundo plano, la estructura lo dice después', async () => {
+        rechaza = new Set(['k3-3']);
+        const real = g.channels.setPositions;
+        g.channels.setPositions = async (p) => { await new Promise((ok) => setTimeout(ok, 300)); return real(p); };
+        try {
+            const r = await pedir(granMovimiento());
+            assert.strictEqual(r.aviso, 'en_cola');
+            await new Promise((ok) => setTimeout(ok, 5000));
+            const e = await fetch(`${url}/api/config/${g.id}/canales/estructura`).then((x) => x.json());
+            assert.deepStrictEqual(e.ordenSinMover, ['k3-3']);
+        } finally { g.channels.setPositions = real; }
+    });
+
+    it('si se guarda una parte y luego Discord corta, avisa de que falta algo', async () => {
+        rechaza = new Set(['k3-3']);
+        limite = { desde: 4, ms: 5000 };
+        const r = await pedir(granMovimiento());
+        assert.strictEqual(r.status, 200);
+        assert.strictEqual(r.aviso, 'incompleto');
+        assert.strictEqual(r.codigo, 'limite');
+        assert.strictEqual(r.segundos, 5);
     });
 });

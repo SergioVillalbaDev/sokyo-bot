@@ -1,7 +1,7 @@
 // Vista de Categorías y canales — crea/edita/elimina categorías y canales de
 // texto, voz, anuncios, foro y escenario con todas las opciones de Discord
 // (tema, NSFW, modo lento, bitrate, límite de usuarios, permisos por rol...).
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
@@ -36,7 +36,9 @@ export default function CanalesView({ dash }) {
   // la que llevar la vista; compacto: solo las categorías, sin sus canales).
   const [ordenando, setOrdenando] = useState(false);
   const [aviso, setAviso] = useState(null);
-  const avisar = (tipo, texto) => { setAviso({ tipo, texto }); setTimeout(() => setAviso((a) => (a?.texto === texto ? null : a)), tipo === 'ok' ? 3500 : 9000); };
+  const avisoRef = useRef(null);
+  useEffect(() => { if (aviso && aviso.tipo !== 'ok') avisoRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [aviso]);
+  const avisar = (tipo, texto) => { setAviso({ tipo, texto }); setTimeout(() => setAviso((a) => (a?.texto === texto ? null : a)), tipo === 'ok' ? 3500 : Math.max(9000, texto.length * 70)); };
   // Tras guardar en un modal: se cierra y se cuenta qué ha pasado (o el error se
   // queda en el modal para corregir y reintentar).
   const trasGuardar = (r, cerrar) => {
@@ -68,7 +70,7 @@ export default function CanalesView({ dash }) {
     return c('saveError');
   };
 
-  const { categorias = [], sinCategoria = [], comunidad = true, permisosBot = null } = estructuraCanales || {};
+  const { categorias = [], sinCategoria = [], comunidad = true, permisosBot = null, ordenSinMover = [] } = estructuraCanales || {};
   // Categorías plegadas en la lista (para ver muchas de un vistazo).
   const [plegadas, setPlegadas] = useState(() => new Set());
   const todasPlegadas = categorias.length > 0 && categorias.every((c) => plegadas.has(c.id));
@@ -90,7 +92,16 @@ export default function CanalesView({ dash }) {
           if (!r) return;
           // Canales que ya no existían (una sala de voz temporal, un ticket borrado…): se saltaron.
           const saltados = r.ignorados ? ` ${t('dashboard.canales_v.orderSkipped', { count: r.ignorados })}` : '';
-          if (r.aviso === 'en_cola') avisar('info', t('dashboard.canales_v.orderQueued') + saltados);
+          // Lo que el bot no ha podido mover (permisos): el resto ya está guardado.
+          const lista = (r.noMovidos || []).map((n) => `«${n}»`).join(', ');
+          const sinMover = lista ? ` ${t('dashboard.canales_v.orderPartial', { lista, count: r.noMovidos.length })}` : '';
+          if (r.aviso === 'incompleto') {
+            const corte = r.codigo === 'limite' ? t('dashboard.canales_v.orderIncomplete', { segundos: r.segundos || 60 })
+              : t('dashboard.canales_v.orderIncompleteOther');
+            avisar('info', corte + sinMover + saltados);
+          }
+          else if (sinMover) avisar('info', t('dashboard.canales_v.orderSavedExcept') + sinMover + saltados);
+          else if (r.aviso === 'en_cola') avisar('info', t('dashboard.canales_v.orderQueued') + saltados);
           else avisar(saltados ? 'info' : 'ok', t('dashboard.canales_v.orderSaved') + saltados);
         }}
       />
@@ -134,10 +145,20 @@ export default function CanalesView({ dash }) {
         </div>
       </div>
 
+      {/* Orden aplicado en segundo plano («en cola»): lo que Discord no dejó mover después. */}
+      {ordenSinMover.length > 0 && (
+        <p role="status" className="flex items-start gap-2 rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-sm font-medium text-fg">
+          <Info size={16} className="mt-0.5 shrink-0 text-amber-400" />
+          {t('dashboard.canales_v.orderPartial', { lista: ordenSinMover.map((n) => `«${n}»`).join(', '), count: ordenSinMover.length })}
+        </p>
+      )}
       <AnimatePresence>
         {aviso && (
           <motion.p
-            key={aviso.texto} role="status" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            key={aviso.texto} role="status"
+            // Los avisos que piden hacer algo se traen a la vista (al volver de «Mover y ordenar» la página puede estar abajo).
+            ref={avisoRef}
+            initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
             className={aviso.tipo === 'ok'
               ? 'flex items-center gap-2 rounded-2xl border border-success/40 bg-success/10 px-4 py-2.5 text-sm font-semibold text-success'
               : 'flex items-start gap-2 rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-sm font-medium text-fg'}
