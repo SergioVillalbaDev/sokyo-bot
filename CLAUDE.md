@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.8.8.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.8.9.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -122,3 +122,4 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Textos para la gente (bot y panel): sin raya larga, sin emojis de adorno (máx. uno por mensaje) y sin «¡Listo!»/eslóganes; guía en `docs/agentes/textos.md` (`test/estiloTextos.test.js`). Si cambias un texto de fábrica, apunta el viejo en `ANTERIORES` (`utils/textosPorDefecto.js`).
 - Código, comentarios y nombres en español, con el estilo del código de alrededor.
 - «No tienes 🪙…» sin botones lleva solo «Recompensa diaria»/tirada gratis (`conBotonesOro` en `utils/menciones.js`; reply/followUp o el primer editReply tras defer). `ensureVoice` devuelve `components` (enlaces a canales de voz): pásalos. `/cola` quita/sube con `cola:quitar|subir:<pág>`.
+- Automod: las reglas de texto están en `primeraRegla()` (`utils/automod.js`), que usan el bot y «Probar un mensaje» (`POST /config/:g/automod/probar`); regla nueva de texto → ahí. `/api/servidor/canales` quita los canales de tickets (`?todos=1` los da).

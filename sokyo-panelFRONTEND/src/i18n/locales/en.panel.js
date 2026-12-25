@@ -1962,6 +1962,7 @@ export default {
       save: 'Save', saving: 'Saving…', saved: 'Saved',
     },
     automod_v: {
+      probar: { titulo: 'Test a message', sub: 'Would it block it? Type something and see what would happen, without punishing anyone.', ph: 'Type a test message here…', boton: 'Test', probando: 'Testing…', si: 'It would block it: {{motivo}}.', no: 'It would let it through.', apagado: 'The automoderator is off: it wouldn’t block anything right now.', sinGuardar: 'Your changes couldn’t be saved, so I won’t test it against old rules. Try again in a moment.' },
       intro: 'Automatically watches messages and acts on your rules.',
       ejTitulo: 'Example: this would be blocked', ejAviso: 'And this is what they’ll see in the channel (deleted after 6 seconds):',
       ejSinAviso: 'No warning in the channel: turn it on above, in «Automod enabled», if you want them to see it.',

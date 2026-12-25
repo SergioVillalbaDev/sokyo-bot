@@ -74,7 +74,10 @@ async function respuestaTraduccion(mensaje, { locale, preferido, idioma, cfg }) 
     const destino = idiomaDestino(locale, preferido);
     let r;
     try { r = await traducir(texto.slice(0, 4000), destino, cfg); } catch {
-        return t(idioma, '😕 Ahora mismo no puedo traducir (el traductor gratuito ha llegado a su límite de hoy). Prueba más tarde.', '😕 I can’t translate right now (the free translator has hit today’s limit). Try again later.');
+        // 2.8.9: cuándo vuelve (el cupo del traductor gratuito se renueva a medianoche UTC).
+        const manana = new Date(); manana.setUTCHours(24, 0, 0, 0);
+        const vuelve = `<t:${Math.floor(manana.getTime() / 1000)}:R>`;
+        return t(idioma, `😕 Ahora mismo no puedo traducir: el traductor gratuito ha llegado a su límite de hoy. Vuelve ${vuelve}.`, `😕 I can’t translate right now: the free translator has hit today’s limit. It’s back ${vuelve}.`);
     }
     if (r.mismo) return t(idioma, `✅ Ese mensaje ya está en ${nombreIdioma(destino, idioma)}.`, `✅ That message is already in ${nombreIdioma(destino, idioma)}.`);
     const de = r.origen ? t(idioma, ` del ${nombreIdioma(r.origen, 'es')}`, ` from ${nombreIdioma(r.origen, 'en')}`) : '';

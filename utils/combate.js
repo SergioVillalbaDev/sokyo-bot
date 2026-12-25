@@ -383,7 +383,13 @@ async function retar(interaction, cfg, idioma, rival, apuesta = 0) {
     const memberRival = interaction.options?.getMember?.('member') || await interaction.guild.members.fetch(rival.id).catch(() => null);
     const [la, lb] = await Promise.all([luchadorDe(guildId, yo.id, nombreDe(interaction.member, yo), cfg), luchadorDe(guildId, rival.id, nombreDe(memberRival, rival), cfg)]);
     if (!la) return { error: t(idioma, '🥚 Aún no tienes mascotas para combatir. Consigue una con `/jugar cofre abrir`.', '🥚 You have no pets to fight with yet. Get one with `/games chest open`.') };
-    if (!lb) return { error: t(idioma, `🥚 ${nombreDe(memberRival, rival)} aún no tiene mascotas.`, `🥚 ${nombreDe(memberRival, rival)} has no pets yet.`) };
+    // 2.8.9: con algo que hacer en su lugar (practicar contra el bot o la torre).
+    if (!lb) {
+        return { error: t(idioma, `🥚 ${nombreDe(memberRival, rival)} aún no tiene mascotas. Mientras, puedes practicar o subir la torre.`, `🥚 ${nombreDe(memberRival, rival)} has no pets yet. Meanwhile, you can practice or climb the tower.`),
+            components: [new ActionRowBuilder().addComponents(
+                new ButtonBuilder().setCustomId(`cbt_otra:${yo.id}`).setEmoji('🎯').setStyle(ButtonStyle.Success).setLabel(t(idioma, 'Practicar', 'Practice')),
+                new ButtonBuilder().setCustomId(`cbt_torre:${yo.id}`).setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Torre', 'Tower')))] };
+    }
     if (apuesta) {
         const eco = require('./economia.js').en(guildId);
         const [sa, sb] = await Promise.all([eco.obtenerUsuario(yo.id), eco.obtenerUsuario(rival.id)]);

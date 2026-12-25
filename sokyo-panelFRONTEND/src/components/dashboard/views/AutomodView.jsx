@@ -1,6 +1,7 @@
 // Vista del Automoderador — filtros automáticos de mensajes + defensa de
 // entradas (anti-raid, cuentas nuevas) + anti-estafas, todo con presets.
-import {useState } from 'react';
+import { useState } from 'react';
+import { apiFetch, procesarRespuesta } from '../../../lib/api';
 import Plegable from '../Plegable';
 import EnVistazo from '../EnVistazo';
 import { useTranslation } from 'react-i18next';
@@ -254,7 +255,7 @@ function SelectUno({ label, items, value, onChange, placeholder }) {
 
 export default function AutomodView({ dash }) {
   const { t } = useTranslation();
-  const { roles, canales, configServidor, guardarAutomod, esPremium } = dash;
+  const { roles, canales, configServidor, guardarAutomod, esPremium, guildId } = dash;
 
   const [am, setAm] = useState(POR_DEFECTO);
   const [guardando, setGuardando] = useState(false);
@@ -530,6 +531,10 @@ export default function AutomodView({ dash }) {
 
       </Plegable>
 
+      <Plegable id="automod-probar" emoji="🧪" titulo={t('dashboard.automod_v.probar.titulo')} sub={t('dashboard.automod_v.probar.sub')}>
+        <ProbarMensaje guildId={guildId} antes={() => guardarAutomod(am)} />
+      </Plegable>
+
       {/* Guardar */}
       {/* 2.8.5: se guarda solo; en el móvil la barra ya no se queda pegada tapando campos. */}
       <div data-help="automod-guardar" className="sticky bottom-0 flex items-center gap-3 rounded-2xl bg-bg/80 py-3 backdrop-blur">
@@ -543,6 +548,43 @@ export default function AutomodView({ dash }) {
         </button>
         <EstadoAutoguardado estado={autoguardado} />
         {guardado && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.automod_v.saved')}</span>}
+      </div>
+    </div>
+  );
+}
+
+// 2.8.9: «¿Lo bloquearía?»: escribe un mensaje y mira qué regla salta (sin castigar a nadie). Guarda antes lo que
+// haya en el formulario para probar justo lo que se ve.
+function ProbarMensaje({ guildId, antes }) {
+  const { t, i18n } = useTranslation();
+  const [texto, setTexto] = useState('');
+  const [res, setRes] = useState(null);
+  const [cargando, setCargando] = useState(false);
+  const probar = async () => {
+    if (!texto.trim() || cargando) return;
+    setCargando(true);
+    try {
+      if ((await antes()) === false) { setRes({ error: t('dashboard.automod_v.probar.sinGuardar') }); return; }
+      const r = await apiFetch(`/api/config/${guildId}/automod/probar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto, idioma: i18n.language?.startsWith('en') ? 'en' : 'es' }) }).then(procesarRespuesta);
+      setRes(r);
+    } catch (e) {
+      setRes({ error: e.message });
+    } finally { setCargando(false); }
+  };
+  return (
+    <div className="space-y-3 rounded-2xl border border-line bg-card p-4">
+      <textarea value={texto} onChange={(e) => { setTexto(e.target.value); setRes(null); }} rows={3} maxLength={2000}
+        placeholder={t('dashboard.automod_v.probar.ph')} aria-label={t('dashboard.automod_v.probar.titulo')}
+        className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none" />
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={probar} disabled={!texto.trim() || cargando} className="sk-foco rounded-xl bg-brand px-4 py-2 text-sm font-bold text-on-brand disabled:opacity-50">
+          {cargando ? t('dashboard.automod_v.probar.probando') : t('dashboard.automod_v.probar.boton')}
+        </button>
+        {res && (
+          <p role="status" className={`text-sm font-semibold ${res.error ? 'text-danger' : res.bloquea ? 'text-warning' : 'text-success'}`}>
+            {res.error ? res.error : res.apagado ? t('dashboard.automod_v.probar.apagado') : res.bloquea ? t('dashboard.automod_v.probar.si', { motivo: res.motivo }) : t('dashboard.automod_v.probar.no')}
+          </p>
+        )}
       </div>
     </div>
   );

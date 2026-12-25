@@ -2136,6 +2136,25 @@ app.get('/api/stats/uso', async (req, res) => {
     });
 
     // --- AUTOMODERADOR: filtros automáticos de mensajes ---
+    // 2.8.9: «¿Lo bloquearía?»: prueba un texto con las reglas guardadas, sin castigar a nadie.
+    app.post('/api/config/:guildId/automod/probar', exigeArea('moderacion'), async (req, res) => {
+        try {
+            const texto = String(req.body?.texto || '').slice(0, 2000);
+            if (!texto.trim()) return res.status(400).json({ error: 'Escribe un mensaje para probarlo.' });
+            const cfg = await ServidorConfig.findOne({ guildId: req.params.guildId }).lean();
+            const am = cfg?.automod;
+            if (!am?.activo) return res.json({ bloquea: false, apagado: true });
+            const everyone = /@(everyone|here)\b/.test(texto);
+            // Como Discord: cada persona o rol cuenta una vez aunque se repita.
+            const totalMenciones = new Set((texto.match(/<@[!&]?\d+>/g) || []).map((m) => m.replace(/[<@!>]/g, ''))).size;
+            const r = require('../utils/automod.js').primeraRegla(texto, am, ['es', 'en'].includes(req.body?.idioma) ? req.body.idioma : cfg, { everyone, totalMenciones });
+            res.json(r ? { bloquea: true, regla: r.id, motivo: r.motivo, accion: r.regla?.accion || 'borrar' } : { bloquea: false });
+        } catch (error) {
+            console.error('Probar automod:', error.message);
+            res.status(500).json({ error: 'No se ha podido probar ahora. Prueba otra vez en un momento.' });
+        }
+    });
+
     app.put('/api/config/:guildId/automod', exigeArea('moderacion'), async (req, res) => {
         try {
             const ACC = ['borrar', 'aviso', 'timeout', 'expulsion', 'ban'];
@@ -4274,8 +4293,20 @@ app.get('/api/stats/uso', async (req, res) => {
         try {
             const guild = await resolverGuild(req.query.guildId, req.staff);
             if (!guild) return res.json([]);
+            // 2.8.9: sin los canales de los tickets (abiertos o archivados): nadie publica un panel o un aviso ahí y
+            // llenaban los desplegables de «dónde publicar». ?todos=1 los devuelve igualmente.
+            let deTickets = new Set();
+            if (req.query.todos !== '1') {
+                // Solo los que son de verdad de un ticket (no toda su categoría: podría ser una general), y nunca uno
+                // que ya esté puesto en algún ajuste (si no, ese ajuste saldría vacío y se perdería al guardar).
+                deTickets = new Set(await Ticket.distinct('canalId', { guildId: guild.id }).catch(() => []));
+                if (deTickets.size) {
+                    const usados = JSON.stringify(await ServidorConfig.findOne({ guildId: guild.id }).lean().catch(() => null) || {});
+                    for (const id of deTickets) if (usados.includes(id)) deTickets.delete(id);
+                }
+            }
             const canales = guild.channels.cache
-                .filter((c) => c.type === ChannelType.GuildText)
+                .filter((c) => c.type === ChannelType.GuildText && !deTickets.has(c.id))
                 .sort((a, b) => a.position - b.position)
                 .map((c) => ({ id: c.id, nombre: c.name }));
             res.json(canales);

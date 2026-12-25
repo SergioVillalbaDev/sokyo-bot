@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.8.9': [
+        { es: '**Probar el automoderador:** en el panel escribes un mensaje y te dice si lo bloquearía y por qué, sin castigar a nadie.', en: '**Test the automoderator:** in the panel, type a message and it tells you whether it would block it and why, without punishing anyone.', tab: 'mod-automod' },
+        { es: '**Sancionar desde Discord:** si aún no hay tipos de sanción, `/sancionar` trae un botón para crear los 4 habituales.', en: '**Sanctions from Discord:** if there are no sanction types yet, `/sanction` brings a button to create the usual 4.', tab: 'mod-tipos' },
+        { es: '**Menos ruido:** los canales de los tickets ya no salen en las listas de «dónde publicar», y la clasificación de la liga es más corta.', en: '**Less clutter:** ticket channels no longer show up in the “where to post” lists, and the league table is shorter.', tab: null },
+        { es: '**Siempre con salida:** retar a alguien sin mascota te ofrece practicar o la torre, y si el traductor está al límite te dice cuándo vuelve.', en: '**Always a next step:** challenging someone with no pet offers practice or the tower, and if the translator hits its limit it says when it’s back.', tab: 'com-compis' },
+    ],
     '2.8.8': [
         { es: '**Cuando te falta oro, un botón:** si no te llega para un cofre, una carta o una broma, el mensaje trae «Recompensa diaria» y la tirada gratis, y dice cuánto te falta.', en: '**Short on gold? A button:** if you can’t afford a chest, a card or a prank, the message brings “Daily reward” and the free spin, and says how much you’re missing.', tab: 'com-casino' },
         { es: '**Música:** si no estás en un canal de voz, el bot te da el enlace a uno. En `/cola` puedes quitar una canción o ponerla la siguiente.', en: '**Music:** if you’re not in a voice channel, the bot gives you a link to one. In `/queue` you can remove a song or play it next.', tab: 'musica' },

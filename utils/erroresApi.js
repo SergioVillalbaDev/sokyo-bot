@@ -4,6 +4,9 @@
 // test/erroresApi.test.js comprueba que TODOS los errores fijos del código tienen aquí su
 // traducción: si añades un `error: '…'` nuevo, añádelo también aquí.
 const EN = {
+    // 2.8.9: probar el automoderador
+    'Escribe un mensaje para probarlo.': 'Type a message to test it.',
+    'No se ha podido probar ahora. Prueba otra vez en un momento.': 'Couldn’t test it right now. Try again in a moment.',
     // 2.7.27: interruptores de funciones de los propietarios (utils/funciones.js, api/server.js)
     'Esta función está en pausa por mantenimiento: ahora no se puede guardar. Vuelve a intentarlo más tarde; no se ha perdido nada.': 'This feature is paused for maintenance: it can’t be saved right now. Try again later; nothing has been lost.',
     'Esa función no existe.': 'That feature doesn’t exist.',

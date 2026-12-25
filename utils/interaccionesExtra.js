@@ -90,6 +90,11 @@ async function manejar(interaction, client) {
         return true;
     }
 
+    // --- /sancionar sin tipos: «Crear los 4 habituales» (2.8.9) ---
+    if (interaction.isButton() && id === 'csan_hab') {
+        const cfg = await getConfigCached(interaction.guildId).catch(() => null);
+        return require('./sancionesHabituales.js').manejar(interaction, cfg);
+    }
     // --- Clic derecho «Sancionar»: botón → ventana con el motivo ---
     if (interaction.isButton() && id.startsWith('csan:')) {
         const [, accion, min, userId] = id.split(':');

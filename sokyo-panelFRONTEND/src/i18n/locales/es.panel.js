@@ -1963,6 +1963,7 @@ export default {
       save: 'Guardar', saving: 'Guardando…', saved: 'Guardado',
     },
     automod_v: {
+      probar: { titulo: 'Probar un mensaje', sub: '¿Lo bloquearía? Escribe algo y mira qué pasaría, sin castigar a nadie.', ph: 'Escribe aquí un mensaje de prueba…', boton: 'Probar', probando: 'Probando…', si: 'Lo bloquearía: {{motivo}}.', no: 'Lo dejaría pasar.', apagado: 'El automoderador está apagado: ahora no bloquearía nada.', sinGuardar: 'No se han podido guardar los cambios, así que no lo pruebo con reglas viejas. Prueba otra vez en un momento.' },
       intro: 'Vigila los mensajes automáticamente y actúa según tus reglas.',
       ejTitulo: 'Ejemplo: esto se bloquearía', ejAviso: 'Y esto es lo que verá en el canal (se borra a los 6 segundos):',
       ejSinAviso: 'No se avisa en el canal: actívalo arriba, en «Automoderador activo», si quieres que lo vea.',

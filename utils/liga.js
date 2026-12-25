@@ -130,7 +130,7 @@ function embedClasificacion(top, idioma, { mio = null, titulo = null } = {}) {
         const d = divisionDe(mio.puntos);
         const sig = siguienteDivision(mio.puntos);
         e.addFields({
-            name: t(idioma, '📍 Vuestro servidor', '📍 Your server'),
+            name: t(idioma, 'Vuestro servidor', 'Your server'),
             value: [
                 // 2.6.5 (CAL-0070): sin puntos no hay puesto (antes salía «1.º con 0 puntos» si nadie tenía).
                 mio.puntos > 0
@@ -142,10 +142,11 @@ function embedClasificacion(top, idioma, { mio = null, titulo = null } = {}) {
         });
     }
     // 2.7.0: cómo se puntúa, en tres líneas (antes solo en el pie, en letra pequeña).
-    e.addFields({ name: t(idioma, '❓ Cómo gana puntos vuestro servidor', '❓ How your server earns points'), value: t(idioma,
+    e.addFields({ name: t(idioma, 'Cómo se ganan puntos', 'How to earn points'), value: t(idioma,
         `🗳️ Cada voto por Sokyo con /votar: **+${PUNTOS_VOTO}**\n🚀 Impulsar con oro (/comunidad liga impulsar): **+1 por cada ${cifra(ORO_POR_PUNTO, idioma)} de oro**\n⚔️ Combate diario de la guardiana del servidor: **+${PUNTOS_VICTORIA}** si gana, **+${PUNTOS_DERROTA}** si pierde\n📝 *Ejemplo de un mes:* 10 votos (${fmt(10 * PUNTOS_VOTO)}) + ${fmt(20 * ORO_POR_PUNTO)} de oro impulsado (${fmt(20)}) + 20 combates ganados (${fmt(20 * PUNTOS_VICTORIA)}) = **${fmt(10 * PUNTOS_VOTO + 20 + 20 * PUNTOS_VICTORIA)} puntos**`,
         `🗳️ Each vote for Sokyo with /vote: **+${PUNTOS_VOTO}**\n🚀 Boost with gold (/community league boost): **+1 per ${cifra(ORO_POR_PUNTO, idioma)} gold**\n⚔️ Daily server guardian battle: **+${PUNTOS_VICTORIA}** for a win, **+${PUNTOS_DERROTA}** for a loss\n📝 *A month, for example:* 10 votes (${fmt(10 * PUNTOS_VOTO)}) + ${fmt(20 * ORO_POR_PUNTO)} gold boosted (${fmt(20)}) + 20 battles won (${fmt(20 * PUNTOS_VICTORIA)}) = **${fmt(10 * PUNTOS_VOTO + 20 + 20 * PUNTOS_VICTORIA)} points**`) });
-    e.setFooter({ text: t(idioma, `Puntos: votar por Sokyo, /comunidad liga impulsar y los combates de la guardiana · el podio sale destacado el mes siguiente · acaba ${finDeMes().toISOString().slice(0, 10)}`, `Points: vote for Sokyo, /community league boost and guardian battles · the podium gets featured next month · ends ${finDeMes().toISOString().slice(0, 10)}`) });
+    // 2.8.9: el pie ya no repite cómo se puntúa (está justo encima).
+    e.setFooter({ text: t(idioma, `Acaba el ${finDeMes().toISOString().slice(0, 10)} · el podio sale destacado el mes siguiente`, `Ends ${finDeMes().toISOString().slice(0, 10)} · the podium is featured next month`) });
     return e;
 }
 

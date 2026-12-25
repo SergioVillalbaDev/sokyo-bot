@@ -356,14 +356,14 @@ Lo que aún suena a IA o a folleto:
    «Repetir» y «Cambiar».
 10. ✅ (2.8.8) **Casino en canal** (8/8): la carrera sigue con botones de solo «×3.13» (poner nombre del corredor); «Ya hay un bingo»
     sin enlace a la partida.
-11. (2.8.8: ✅ `mostrar` con desplegable y ✅ la expedición dice cuándo vuelve; falta el resto) **Cartas** (8/8): `/jugar carta mostrar` e `intercambiar` sin desplegable. **Combates** (8/8): reto a quien no tiene
+11. (✅ 2.8.8: `mostrar` con desplegable, la expedición dice cuándo vuelve; ✅ 2.8.9: reto sin mascota ofrece práctica o torre, liga más corta, el traductor dice cuándo vuelve, `/sancionar` crea los habituales; la guardiana con huevo ya estaba desde 2.8.3. Falta: `intercambiar` con desplegable y «recoger todo») **Cartas** (8/8): `/jugar carta mostrar` e `intercambiar` sin desplegable. **Combates** (8/8): reto a quien no tiene
     mascota, ofrecer otra cosa. **Granja y expediciones** (8/8): «Está de expedición. Vuelve cuando termine» sin decir
     cuándo; «recoger todo». **Guardiana** (8/8): con huevo, ocultar lo que no sirve. **Liga** (8/8): resumen más corto.
     **Traducir** (8/8): decir cuándo vuelve el traductor. **Moderación** (8/8): `/sancionar` sin tipos, crear los
     habituales ahí mismo.
-12. **Centro de mando** (8/8): acciones apagadas hasta elegir a alguien; ocupa mucho para lo que añade a Miembros.
+12. (✅ 2.8.9: «Probar un mensaje» en el automoderador. Falta: Centro de mando y probar la verificación) **Centro de mando** (8/8): acciones apagadas hasta elegir a alguien; ocupa mucho para lo que añade a Miembros.
     **Automoderador** (8/8): probar un mensaje («¿lo bloquearía?»). **Verificación** (8/8): probar como miembro nuevo.
-13. **Mi cuenta y presentación** (8/8): un botón para publicar las dos cosas; los desplegables de canal listan los
+13. (✅ 2.8.9: los canales de tickets ya no salen en los desplegables. Falta: publicar las dos cosas con un botón) **Mi cuenta y presentación** (8/8): un botón para publicar las dos cosas; los desplegables de canal listan los
     canales `ticket-…` (quitarlos en todos los selectores de «dónde publicar»).
 14. **Casino, tienda y economía** (8/8): buscar persona y dar o quitar oro. **Invitaciones, bump, votos, red** (8/8):
     «Probar aviso». **Directos y voz** (8/8): probar aviso, pegar varios enlaces. **Analítica** (8/8): índice más corto y

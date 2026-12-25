@@ -109,24 +109,16 @@ async function castigar(message, client, regla, am, motivo) {
 }
 
 // Revisa un mensaje. Devuelve true si el automod actuó (borró el mensaje).
-async function revisarMensaje(message, cfg, client, { edicion = false } = {}) {
-    const am = cfg && cfg.automod;
-    if (!message.guild || !am || !am.activo) return false;
-    if ((am.canalesExentos || []).includes(message.channelId)) return false;
-    if (exento(message.member, am, cfg)) return false;
-
-    const contenido = message.content || '';
-
+// Primera regla de texto que salta (palabras, estafas, invitaciones, enlaces, menciones, mayúsculas) o null.
+// Sin efectos: no castiga ni apunta nada. { regla, motivo, id }
+function primeraRegla(contenido, am, cfg, { tieneImagen = false, everyone = false, totalMenciones = 0, edicion = false } = {}) {
+    contenido = String(contenido || '');
     // 1. Palabras prohibidas (coincidencia por subcadena, sin distinguir mayúsculas).
     if (am.palabras?.activo && am.palabras.lista?.length) {
         const texto = contenido.toLowerCase();
         const hit = am.palabras.lista.find((p) => p && texto.includes(p.toLowerCase()));
-        if (hit) {
-            await castigar(message, client, am.palabras, am, t(cfg, `Palabra prohibida: "${hit}"`, `Banned word: "${hit}"`));
-            return true;
-        }
+        if (hit) return { id: 'palabras', regla: am.palabras, motivo: t(cfg, `Palabra prohibida: "${hit}"`, `Banned word: "${hit}"`) };
     }
-
     // 1.5. Estafas / cripto / nitro falso / cuentas hackeadas.
     if (am.estafas?.activo) {
         const e = am.estafas;
@@ -134,59 +126,53 @@ async function revisarMensaje(message, cfg, client, { edicion = false } = {}) {
         const lista = (e.palabrasClave && e.palabrasClave.length) ? e.palabrasClave : ESTAFA_DEFECTO;
         const hit = lista.find((p) => p && texto.includes(p.toLowerCase()));
         const tieneEnlace = URL_RE.test(contenido) || INVITE_RE.test(contenido);
-        const tieneImagen = message.attachments?.some((a) => (a.contentType || '').startsWith('image'));
         const enlaceFalso = e.nitroFalso && ENLACE_ESTAFA_RE.test(contenido);
-
         let motivo = null;
         if (enlaceFalso) motivo = t(cfg, 'Enlace de estafa (falso Nitro/Steam)', 'Scam link (fake Nitro/Steam)');
         else if (hit && (!e.conEnlace || tieneEnlace || (e.conImagen && tieneImagen))) motivo = t(cfg, `Posible estafa: "${hit}"`, `Possible scam: "${hit}"`);
-
-        if (motivo) {
-            await castigar(message, client, { accion: e.accion, timeoutMin: e.timeoutMin, borrarMensajesHoras: e.borrarHoras }, am, motivo);
-            return true;
-        }
+        if (motivo) return { id: 'estafas', regla: { accion: e.accion, timeoutMin: e.timeoutMin, borrarMensajesHoras: e.borrarHoras }, motivo };
     }
-
     // 2. Invitaciones a otros servidores.
-    if (am.invitaciones?.activo && INVITE_RE.test(contenido)) {
-        await castigar(message, client, am.invitaciones, am, t(cfg, 'No se permiten invitaciones de Discord', 'Discord invites are not allowed'));
-        return true;
+    if (am.invitaciones?.activo && INVITE_RE.test(contenido)) return { id: 'invitaciones', regla: am.invitaciones, motivo: t(cfg, 'No se permiten invitaciones de Discord', 'Discord invites are not allowed') };
+    // 3. Enlaces externos (con lista blanca de dominios). 2.5.2: cada enlace tiene que ser de un dominio permitido
+    // (o un subdominio suyo). Antes bastaba con que el dominio apareciera en cualquier parte: «youtube.com https://estafa.ru» pasaba.
+    if (am.enlaces?.activo && URL_RE.test(contenido) && !enlacesPermitidos(contenido, am.enlaces.listaBlanca)) {
+        return { id: 'enlaces', regla: am.enlaces, motivo: t(cfg, 'No se permiten enlaces', 'Links are not allowed') };
     }
-
-    // 3. Enlaces externos (con lista blanca de dominios).
-    if (am.enlaces?.activo && URL_RE.test(contenido)) {
-        // 2.5.2: cada enlace tiene que ser de un dominio permitido (o un subdominio suyo). Antes bastaba con que el
-        // dominio apareciera en cualquier parte del mensaje: «youtube.com https://estafa.ru» pasaba.
-        if (!enlacesPermitidos(contenido, am.enlaces.listaBlanca)) {
-            await castigar(message, client, am.enlaces, am, t(cfg, 'No se permiten enlaces', 'Links are not allowed'));
-            return true;
-        }
-    }
-
     // 4. Menciones masivas (al editar ya no avisan a nadie: no cuentan).
     if (am.menciones?.activo && !edicion) {
-        const everyone = message.mentions.everyone && am.menciones.bloquearEveryone;
-        const total = message.mentions.users.size + message.mentions.roles.size;
-        if (everyone || total > (am.menciones.max || 5)) {
-            await castigar(message, client, am.menciones, am, everyone
+        const todos = everyone && am.menciones.bloquearEveryone;
+        if (todos || totalMenciones > (am.menciones.max || 5)) {
+            return { id: 'menciones', regla: am.menciones, motivo: todos
                 ? t(cfg, 'No se permite @everyone/@here', '@everyone/@here is not allowed')
-                : t(cfg, `Demasiadas menciones (${total})`, `Too many mentions (${total})`));
-            return true;
+                : t(cfg, `Demasiadas menciones (${totalMenciones})`, `Too many mentions (${totalMenciones})`) };
         }
     }
-
     // 5. Exceso de mayúsculas (solo en mensajes con suficientes letras).
     if (am.mayusculas?.activo && contenido.length >= (am.mayusculas.minLongitud || 10)) {
         const letras = contenido.replace(/[^a-zA-ZáéíóúñüÁÉÍÓÚÑÜ]/g, '');
         if (letras.length >= 8) {
             const mays = (letras.match(/[A-ZÁÉÍÓÚÑÜ]/g) || []).length;
             const pct = (mays / letras.length) * 100;
-            if (pct >= (am.mayusculas.porcentaje || 70)) {
-                await castigar(message, client, am.mayusculas, am, t(cfg, `Demasiadas mayúsculas (${Math.round(pct)}%)`, `Too many capital letters (${Math.round(pct)}%)`));
-                return true;
-            }
+            if (pct >= (am.mayusculas.porcentaje || 70)) return { id: 'mayusculas', regla: am.mayusculas, motivo: t(cfg, `Demasiadas mayúsculas (${Math.round(pct)}%)`, `Too many capital letters (${Math.round(pct)}%)`) };
         }
     }
+    return null;
+}
+
+async function revisarMensaje(message, cfg, client, { edicion = false } = {}) {
+    const am = cfg && cfg.automod;
+    if (!message.guild || !am || !am.activo) return false;
+    if ((am.canalesExentos || []).includes(message.channelId)) return false;
+    if (exento(message.member, am, cfg)) return false;
+
+    const contenido = message.content || '';
+    // 2.8.9: las reglas que miran solo el texto están en primeraRegla (las usa también «Probar un mensaje» del panel).
+    const r = primeraRegla(contenido, am, cfg, {
+        tieneImagen: !!message.attachments?.some((a) => (a.contentType || '').startsWith('image')),
+        everyone: !!message.mentions?.everyone, totalMenciones: (message.mentions?.users?.size || 0) + (message.mentions?.roles?.size || 0), edicion,
+    });
+    if (r) { await castigar(message, client, r.regla, am, r.motivo); return true; }
 
     // 6. Anti-spam / flood (ventana deslizante en memoria). Una edición no es un mensaje más.
     if (am.spam?.activo && !edicion) {
@@ -260,4 +246,4 @@ async function enviarAlerta(client, guild, am, payload) {
     await canal.send(payload).catch(() => {});
 }
 
-module.exports = { enlacesPermitidos, revisarMensaje, revisarConIA, enviarAlerta, ESTAFA_DEFECTO };
+module.exports = { enlacesPermitidos, primeraRegla, revisarMensaje, revisarConIA, enviarAlerta, ESTAFA_DEFECTO };

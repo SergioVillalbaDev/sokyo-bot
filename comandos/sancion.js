@@ -17,7 +17,12 @@ module.exports = {
 
         // Sin usuario o sin tipo: mostramos la lista de tipos disponibles.
         if (!target || !rest) {
-            if (tipos.length === 0) return message.reply(t(cfg, 'Todavía no hay tipos de sanción. Créalos en el panel (Moderación → Tipos de sanción).', 'No sanction types yet. Create them in the panel (Moderation → Sanction types).'));
+            // 2.8.9: sin tipos, un botón crea los 4 habituales ahí mismo (como en el panel).
+            if (tipos.length === 0 && message.member?.permissions?.has?.('ManageGuild')) {
+                return message.reply({ content: t(cfg, 'Todavía no hay tipos de sanción. Crea los 4 habituales (aviso, aislar 1 hora, expulsar y banear) con el botón y cámbialos luego en el panel si quieres.', 'No sanction types yet. Create the usual 4 (warn, 1-hour timeout, kick and ban) with the button, and change them later in the panel if you like.'),
+                    components: [require('../utils/sancionesHabituales.js').filaHabituales(cfg)] });
+            }
+            if (tipos.length === 0) return message.reply(t(cfg, 'Todavía no hay tipos de sanción. Pídele a un admin que los cree en el panel (Moderación → Tipos de sanción).', 'No sanction types yet. Ask an admin to create them in the panel (Moderation → Sanction types).'));
             return message.reply(t(cfg,
                 `📋 Tipos disponibles: ${tipos.map((x) => `\`${x.nombre}\``).join(', ')}\nUso: \`/sancionar usuario: @alguien tipo: <tipo> motivo: …\``,
                 `📋 Available types: ${tipos.map((x) => `\`${x.nombre}\``).join(', ')}\nUsage: \`/sanction user: @someone type: <type> reason: …\``));
