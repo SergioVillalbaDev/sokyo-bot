@@ -19,7 +19,7 @@ module.exports = {
         const max = (cfg && cfg.maxTicketsAbiertos) || 0;
         if (max > 0) {
             const abiertos = await Ticket.countDocuments({ guildId: interaction.guildId, creadorId: interaction.user.id, estado: { $ne: 'Cerrado' } });
-            if (abiertos >= max) return interaction.editReply(t(idioma, `🎫 Ya tienes ${abiertos} ticket(s) abierto(s), el máximo de este servidor. Sigue en ese o ciérralo primero.`, `🎫 You already have ${abiertos} open ticket(s), this server’s maximum. Continue there or close it first.`));
+            if (abiertos >= max) return interaction.editReply(t(idioma, abiertos === 1 ? '🎫 Ya tienes un ticket abierto, el máximo de este servidor. Sigue en ese o ciérralo primero.' : `🎫 Ya tienes ${abiertos} tickets abiertos, el máximo de este servidor. Sigue en uno o cierra alguno primero.`, abiertos === 1 ? '🎫 You already have an open ticket, this server’s maximum. Continue there or close it first.' : `🎫 You already have ${abiertos} open tickets, this server’s maximum. Continue in one or close one first.`));
         }
         const msg = interaction.targetMessage;
         const texto = (msg.content || t(idioma, '(sin texto: imagen o archivo)', '(no text: image or file)')).slice(0, 900);

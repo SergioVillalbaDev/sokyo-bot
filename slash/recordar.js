@@ -39,6 +39,6 @@ module.exports = {
             userTag: interaction.user.tag,
             cuando: interaction.options.getString('when'), texto, porMD,
         }, idioma);
-        await interaction.reply({ content: r.ok ? textoCreado(r, texto, porMD, idioma) : r.error, flags: 64 });
+        await interaction.reply({ content: r.ok ? textoCreado(r, texto, porMD, idioma) : r.error, components: r.ok ? [require('../utils/recordatorios.js').filaCreado(r.id, idioma)] : [], flags: 64 });
     },
 };

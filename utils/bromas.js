@@ -76,6 +76,12 @@ function comprobar({ cfg, tipo, autorId, objetivoId, objetivoBot, perfilAutor, p
     return null;
 }
 
+// 2.8.8: cuánto le falta (para decirlo en el aviso). null si no se sabe.
+async function faltaOro(guildId, userId, precio) {
+    const u = await require('./economia.js').en(guildId).obtenerUsuario(userId).catch(() => null);
+    const f = precio - (u?.balance || 0);
+    return f > 0 ? f : null;
+}
 function textoError(codigo, idioma, extra = {}) {
     const T = {
         apagadas: ['🃏 Las bromas no están activadas en este servidor.', '🃏 Pranks aren’t turned on on this server.'],
@@ -89,7 +95,7 @@ function textoError(codigo, idioma, extra = {}) {
         escudo: [`🛡️ Esa persona tiene un escudo hasta ${extra.hasta || 'dentro de un rato'}.`, `🛡️ That person has a shield until ${extra.hasta || 'a while from now'}.`],
         yaTiene: ['Ya le están gastando una broma. Espera a que acabe.', 'They’re already being pranked. Wait until it ends.'],
         espera: [`Espera ${extra.min || 'un poco'} antes de gastar otra broma.`, `Wait ${extra.min || 'a bit'} before your next prank.`],
-        oro: [`No tienes suficiente oro: cuesta 🪙 ${extra.precio}.`, `You don’t have enough gold: it costs 🪙 ${extra.precio}.`],
+        oro: [`No tienes 🪙 ${extra.precio}: cuesta eso${extra.falta ? ` y te faltan 🪙 ${extra.falta}` : ''}. Consigue oro con /diario.`, `You don’t have 🪙 ${extra.precio}: that’s the price${extra.falta ? ` and you need 🪙 ${extra.falta} more` : ''}. Get gold with /daily.`],
         apodo: ['Ese apodo no vale: hasta 32 letras, sin menciones, enlaces ni palabras prohibidas.', 'That nickname isn’t allowed: up to 32 characters, no mentions, links or banned words.'],
         noApodo: ['No puedo cambiarle el apodo: está por encima del bot o es el dueño del servidor.', 'I can’t change their nickname: they’re above the bot or own the server.'],
         permApodo: ['El bot necesita el permiso «Gestionar apodos».', 'The bot needs the “Manage Nicknames” permission.'],
@@ -197,7 +203,7 @@ async function gastar({ client, guild, cfg, autor, objetivo, tipo, texto = '', c
     }
     const economia = require('./economia.js').en(guild.id);
     const saldo = await economia.cobrar(autor.id, coste);
-    if (saldo === null) return { error: textoError('oro', idioma, { precio: coste }) };
+    if (saldo === null) return { error: textoError('oro', idioma, { precio: coste, falta: await faltaOro(guild.id, autor.id, coste) }) };
 
     // Se reserva antes de tocar Discord: si otra broma a la misma persona llega a la vez, solo vale una.
     let broma;
@@ -285,7 +291,7 @@ async function comprarEscudo(guildId, userId, cfg, idioma) {
     const precio = Math.max(0, parseInt(cfg.bromas.escudoPrecio, 10) || 0);
     const horas = Math.max(1, Math.min(168, parseInt(cfg.bromas.escudoHoras, 10) || 12));
     const saldo = await require('./economia.js').en(guildId).cobrar(userId, precio);
-    if (saldo === null) return { error: textoError('oro', idioma, { precio }) };
+    if (saldo === null) return { error: textoError('oro', idioma, { precio, falta: await faltaOro(guildId, userId, precio) }) };
     const p = await perfil(guildId, userId);
     const desde = p?.escudoHasta && new Date(p.escudoHasta) > new Date() ? new Date(p.escudoHasta) : new Date();
     const hasta = new Date(desde.getTime() + horas * 3600000);

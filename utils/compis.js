@@ -342,13 +342,15 @@ async function accion(guildId, userId, compId, que, { idioma = 'es', dueno = '',
         if (oro) await require('./economia.js').en(guildId).darOro(userId, oro);
         if (cuida) require('./cofres.js').olvidar(guildId, userId);
         if (semAcc || misCumplidas || misJuego) mensajes.push(...await require('./pase.js').registrar(guildId, userId, [[semAcc, semAcc ? 1 : 0], ['mision', misCumplidas], ['misionSemanal', semCumplidas], ['minijuego', misJuego]], { idioma, ahora }).catch(() => []));
+        // 2.8.8: «de expedición» dice cuándo vuelve.
+        if (fallo === 'fuera' && m.exp?.hasta) falloMin = Math.max(1, Math.ceil((new Date(m.exp.hasta).getTime() - Date.now()) / 60000));
         return { col: { ...col, ...colSet }, m, mensajes, efecto, frase, fallo, falloMin, falloRareza, oro };
     });
 }
 
 const FALLOS = {
     sin: ['Aún no tienes mascotas. Consigue la primera abriendo un cofre con `/jugar cofre abrir`. ¿Perdido? `/menu` te guía paso a paso.', 'You don’t have pets yet. Get your first one by opening a chest with `/games chest open`. Lost? `/menu` guides you step by step.'],
-    fuera: ['Está de expedición. Vuelve cuando termine.', 'It’s on an expedition. Come back when it’s done.'],
+    fuera: ['Está de expedición: vuelve en {min}.', 'It’s on an expedition: back in {min}.'],
     presumir: ['Dale un respiro: puedes volver a presumir de truco en {min}.', 'Give it a breather: you can show off a trick again in {min}.'],
     nivelTruco: ['Aún no sabe ese truco: lo aprende al nivel {n} de cariño.', 'It doesn’t know that trick yet: it learns it at affinity level {n}.'],
     energia: ['Está muy cansado para eso. Deja que descanse un rato (la energía se recupera sola).', 'Too tired for that. Let it rest a while (energy comes back on its own).'],
@@ -367,7 +369,7 @@ const FALLOS = {
     enfermo: ['Está malito 🤒: así no puede salir. Dale de comer y mímalo un poco para que se cure.', 'It’s feeling sick 🤒: it can’t go out like this. Feed it and cuddle it a bit so it gets better.'],
     sinAccesorio: ['Aún no tienes ese accesorio: cómpralo en 🎀 Armario.', 'You don’t own that accessory yet: buy it in 🎀 Wardrobe.'],
 };
-const textoFallo = (f, idioma, min = 0, n = 0) => { const x = FALLOS[f] || FALLOS.accion; return t(idioma, x[0], x[1]).replace('{min}', tiempo(min * 60000, idioma)).replace('{n}', n); };
+const textoFallo = (f, idioma, min = 0, n = 0) => { const x = f === 'fuera' && !min ? ['Está de expedición. Vuelve cuando termine.', 'It’s on an expedition. Come back when it’s done.'] : FALLOS[f] || FALLOS.accion; return t(idioma, x[0], x[1]).replace('{min}', tiempo(min * 60000, idioma)).replace('{n}', n); };
 
 function tiempo(ms, idioma) {
     const min = Math.max(1, Math.ceil(ms / 60000));
@@ -753,7 +755,7 @@ async function empezarMinijuego(interaction, owner, comp, juego, idioma) {
     if (!m) return interaction.reply({ content: textoFallo('sin', idioma), flags: 64 });
     const j = P.MINIJUEGOS[juego];
     if (!j) return interaction.reply({ content: textoFallo('accion', idioma), flags: 64 });
-    if (P.expedicionActiva(m)) return interaction.reply({ content: textoFallo('fuera', idioma), flags: 64 });
+    if (P.expedicionActiva(m)) return interaction.reply({ content: textoFallo('fuera', idioma, Math.ceil((new Date(m.exp.hasta).getTime() - Date.now()) / 60000)), flags: 64 });
     if (P.estado(m).energia < j.energia) return interaction.reply({ content: textoFallo('energia', idioma), flags: 64 });
     await interaction.deferReply({ flags: 64 });
     const pa = P.prepararMinijuego(juego);
@@ -779,7 +781,7 @@ async function terminarMinijuego(interaction, token, eleccion, idioma, cfg) {
     await interaction.deferUpdate();
     const nombre = interaction.member?.displayName || interaction.user.username;
     const res = await accion(pa.guildId, pa.owner, pa.comp, `mj:${pa.id}:${eleccion}:${pa.correcta}`, { idioma, dueno: nombre, bromas: !!cfg?.bromas?.activo });
-    if (res.fallo) return interaction.editReply({ content: `⚠️ ${textoFallo(res.fallo, idioma)}`, embeds: [], components: [], attachments: [] });
+    if (res.fallo) return interaction.editReply({ content: `⚠️ ${textoFallo(res.fallo, idioma, res.falloMin, res.falloRareza)}`, embeds: [], components: [], attachments: [] });
     const d = { id: res.m.id, nivel: P.nivel(res.m.afinidad || 0), variante: res.m.variante, acc: res.m.acc };
     const A = require('./compisArte.js');
     const img = pa.id === 'vasos' ? A.resultadoVasos(d, eleccion, pa.correcta) : await A.gifPelota(d, eleccion, pa.correcta).catch(() => null);
@@ -846,7 +848,7 @@ async function elegirArmario(interaction, owner, msgId, comp, valor, idioma, cfg
     }
     const nombre = interaction.member?.displayName || interaction.user.username;
     const res = await accion(guildId, owner, comp, `acc:${acc}`, { idioma, dueno: nombre, bromas: !!cfg?.bromas?.activo });
-    if (res.fallo) return interaction.followUp({ content: `⚠️ ${textoFallo(res.fallo, idioma)}`, flags: 64 });
+    if (res.fallo) return interaction.followUp({ content: `⚠️ ${textoFallo(res.fallo, idioma, res.falloMin, res.falloRareza)}`, flags: 64 });
     if (aviso) res.mensajes.unshift(aviso);
     let editado = false;
     if (msgId && msgId !== '0') {

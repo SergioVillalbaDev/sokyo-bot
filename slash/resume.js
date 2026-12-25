@@ -12,7 +12,7 @@ module.exports = {
 
     async execute(interaction, client, cfg) {
         const voz = await gateMusica(interaction);
-        if (!voz.ok) return interaction.reply({ content: voz.error, flags: 64 });
+        if (!voz.ok) return interaction.reply({ content: voz.error, components: voz.components || [], flags: 64 });
 
         const player = client.lavalink.getPlayer(interaction.guildId);
         if (!player || !player.queue.current) {

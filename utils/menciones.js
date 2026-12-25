@@ -112,6 +112,20 @@ function transformar(payload, mapas) {
     return p;
 }
 
+// 2.8.8: un aviso suelto de «no tienes oro» (cofres, cartas, bromas, liga…) lleva los botones para conseguirlo
+// ahí mismo, como el casino y la tienda. Solo en respuestas nuevas sin botones propios, y dentro de un servidor.
+const FALTA_ORO = /^(❌ )?(No tienes 🪙|You don’t have 🪙|You don't have 🪙)/;
+function conBotonesOro(p, metodo, interaction) {
+    // editReply solo justo después de un deferReply (la primera respuesta de verdad): luego podría pisar un menú.
+    // (y solo en comandos: tras un deferUpdate de un botón, editReply edita el mensaje del juego o del menú).
+    const primeraTrasEspera = metodo === 'editReply' && interaction.deferred && !interaction.replied && interaction.isChatInputCommand?.() === true;
+    if (!interaction.guildId || !(['reply', 'followUp'].includes(metodo) || primeraTrasEspera) || !p || typeof p !== 'object') return p;
+    if (typeof p.content !== 'string' || p.content.length > 600 || !FALTA_ORO.test(p.content)) return p;
+    if (Array.isArray(p.components) && p.components.length) return p;
+    if (Array.isArray(p.embeds) && p.embeds.length) return p;
+    const idioma = /^(❌ )?No tienes/.test(p.content) ? 'es' : 'en';
+    return { ...p, components: [require('./casino.js').filaSinOro(idioma)] };
+}
 function preparar(interaction) {
     if (!interaction || interaction.__menciones) return;
     interaction.__menciones = true;
@@ -121,7 +135,7 @@ function preparar(interaction) {
         if (typeof original !== 'function') continue;
         interaction[metodo] = function (payload, ...resto) {
             let p = payload;
-            try { p = transformar(payload, mapasDe(interaction)); } catch (_) { p = payload; }
+            try { p = conBotonesOro(transformar(payload, mapasDe(interaction)), metodo, interaction); } catch (_) { p = payload; }
             return original.call(this, p, ...resto);
         };
     }
@@ -134,4 +148,4 @@ function cargar(guild) {
     guild.commands.fetch().catch(() => { guild.__cmdsLeidos = false; });
 }
 
-module.exports = { rutasDe, indice, enlazar, pistas, transformar, preparar, cargar };
+module.exports = { rutasDe, indice, enlazar, pistas, transformar, preparar, cargar, conBotonesOro };

@@ -255,7 +255,18 @@ async function ensureVoice(interaction) {
     const cfg = await getConfigCached(interaction.guildId).catch(() => null);
     const channel = interaction.member?.voice?.channel;
     if (!channel) {
-        return { ok: false, error: t(cfg, '🔇 Tienes que estar en un canal de voz para usar la música.', '🔇 You need to be in a voice channel to use music.') };
+        // 2.8.8: botones a los canales de voz en los que puede entrar (primero donde ya suena el bot, luego los que tienen gente).
+        const { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits } = require('discord.js');
+        const botEn = interaction.guild?.members?.me?.voice?.channelId;
+        const voces = [...(interaction.guild?.channels?.cache?.values?.() || [])]
+            .filter((c) => (c.type === ChannelType.GuildVoice || c.type === ChannelType.GuildStageVoice) && !c.full && c.permissionsFor?.(interaction.member)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect]))
+            .sort((a, b) => (b.id === botEn) - (a.id === botEn) || (b.members?.size || 0) - (a.members?.size || 0) || (a.rawPosition || 0) - (b.rawPosition || 0))
+            .slice(0, 3);
+        const components = voces.length ? [new ActionRowBuilder().addComponents(voces.map((c) => new ButtonBuilder().setStyle(ButtonStyle.Link).setEmoji('🔊')
+            .setURL(`https://discord.com/channels/${interaction.guildId}/${c.id}`).setLabel(`${c.name}${c.members?.size ? ` (${c.members.size})` : ''}`.slice(0, 80))))] : [];
+        return { ok: false, components, error: voces.length
+            ? t(cfg, '🔇 Entra en un canal de voz y vuelve a usar el comando. Tienes estos a mano:', '🔇 Join a voice channel and use the command again. These are close at hand:')
+            : t(cfg, '🔇 Entra en un canal de voz y vuelve a usar el comando.', '🔇 Join a voice channel and use the command again.') };
     }
     const me = interaction.guild.members.me;
     const permisos = channel.permissionsFor(me);

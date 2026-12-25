@@ -45,8 +45,8 @@ function opcionesCuando(escrito, idioma) {
 }
 
 // Crea un recordatorio. Devuelve { ok, error?, fechaAviso?, ms? }.
-async function crearRecordatorio({ guildId, canalId, userId, userTag, cuando, texto, porMD = false }, idioma) {
-    const ms = parseDuracion(String(cuando || ''));
+async function crearRecordatorio({ guildId, canalId, userId, userTag, cuando, texto, porMD = false, ms: msFijo = null, fechaAviso: fechaFija = null }, idioma) {
+    const ms = msFijo || parseDuracion(String(cuando || ''));
     if (!ms || ms < MIN_MS) {
         return { ok: false, error: t(idioma, '❌ No entiendo ese tiempo. Escribe, por ejemplo, `30s`, `10m`, `2h` o `1d` (s = segundos, m = minutos, h = horas, d = días).', '❌ I don’t understand that time. Type, for example, `30s`, `10m`, `2h` or `1d` (s = seconds, m = minutes, h = hours, d = days).') };
     }
@@ -55,9 +55,9 @@ async function crearRecordatorio({ guildId, canalId, userId, userTag, cuando, te
     if (pendientes >= MAX_PENDIENTES) {
         return { ok: false, error: t(idioma, `❌ Ya tienes ${MAX_PENDIENTES} recordatorios pendientes. Borra alguno con \`/recordatorios\`.`, `❌ You already have ${MAX_PENDIENTES} pending reminders. Delete some with \`/reminders\`.`) };
     }
-    const fechaAviso = new Date(Date.now() + ms);
-    await Recordatorio.create({ guildId, canalId, userId, userTag, mensaje: String(texto || '').slice(0, 1500), fechaAviso, porMD: !!porMD });
-    return { ok: true, fechaAviso, ms };
+    const fechaAviso = fechaFija && fechaFija.getTime() > Date.now() ? fechaFija : new Date(Date.now() + ms);
+    const doc = await Recordatorio.create({ guildId, canalId, userId, userTag, mensaje: String(texto || '').slice(0, 1500), fechaAviso, porMD: !!porMD, msOriginal: ms });
+    return { ok: true, fechaAviso, ms, id: String(doc._id), porMD: !!porMD };
 }
 
 const marca = (fecha, estilo = 'R') => `<t:${Math.floor(new Date(fecha).getTime() / 1000)}:${estilo}>`;
@@ -91,11 +91,25 @@ async function mensajeRecordatorios(userId, idioma) {
     return { embeds: [embed], components: filas };
 }
 
-// Botones del aviso: posponer 10 min o 1 h (solo la persona del recordatorio).
+// Botones del aviso: posponer 10 min o 1 h y (2.8.8) repetirlo con el mismo tiempo (solo la persona del recordatorio).
 const filaPosponer = (id, idioma) => new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId(`rec_pos:${id}:10`).setStyle(ButtonStyle.Secondary).setEmoji('💤').setLabel(t(idioma, '10 min más', '10 more min')),
     new ButtonBuilder().setCustomId(`rec_pos:${id}:60`).setStyle(ButtonStyle.Secondary).setEmoji('💤').setLabel(t(idioma, '1 hora más', '1 more hour')),
+    new ButtonBuilder().setCustomId(`rec_rep:${id}`).setStyle(ButtonStyle.Secondary).setEmoji('🔁').setLabel(t(idioma, 'Repetir', 'Repeat')),
 );
+// 2.8.8: debajo de «te lo recordaré…»: cancelarlo o ver todos.
+const filaCreado = (id, idioma) => new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(`rec_cancelar:${id}`).setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Cancelar', 'Cancel')),
+    new ButtonBuilder().setCustomId('rec_lista').setStyle(ButtonStyle.Secondary).setEmoji('⏰').setLabel(t(idioma, 'Ver mis recordatorios', 'My reminders')),
+);
+// Repetir: otro igual, con el mismo tiempo que tenía (de la creación al aviso).
+async function repetir(id, userId, idioma) {
+    const r = await Recordatorio.findOne({ _id: id, userId }).lean().catch(() => null);
+    if (!r) return null;
+    const ms = Math.max(MIN_MS, r.msOriginal || 0);
+    if (!r.msOriginal) return { ok: false, error: t(idioma, 'Este recordatorio es de antes y no sé cuánto tiempo era: créalo otra vez con `/recordar`.', 'This reminder is older and I don’t know its time: create it again with `/remind`.') };
+    return crearRecordatorio({ guildId: r.guildId, canalId: r.canalId, userId, userTag: r.userTag, ms, texto: r.mensaje, porMD: r.porMD }, idioma);
+}
 
 async function posponer(id, userId, minutos) {
     const r = await Recordatorio.findOne({ _id: id, userId }).catch(() => null);
@@ -106,4 +120,4 @@ async function posponer(id, userId, minutos) {
     return r;
 }
 
-module.exports = { opcionesCuando, crearRecordatorio, textoCreado, mensajeRecordatorios, filaPosponer, posponer, MAX_PENDIENTES };
+module.exports = { opcionesCuando, crearRecordatorio, textoCreado, mensajeRecordatorios, filaPosponer, filaCreado, repetir, posponer, MAX_PENDIENTES };

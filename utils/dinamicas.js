@@ -275,7 +275,7 @@ async function dinReto(message, r, cfg, client) {
         }
         const p = payloadMensaje(r.mensajes?.acierto, {
             color: cfg.colorEmbed || COLOR, vars: { user: `<@${userId}>`, xp: r.xp, racha, streak: racha },
-            fallback: t(cfg, '🎯 ¡{user} ha completado el reto diario! +{xp} XP · Racha 🔥 **{streak}** día(s).', '🎯 {user} completed the daily challenge! +{xp} XP · Streak 🔥 **{streak}** day(s).'), mention: userId,
+            fallback: t(cfg, '🎯 ¡{user} ha completado el reto diario! +{xp} XP · Racha: **{streak}**.', '🎯 {user} completed the daily challenge! +{xp} XP · Streak: **{streak}**.'), mention: userId,
         });
         if (p) await canal.send(p).catch(() => {});
     }

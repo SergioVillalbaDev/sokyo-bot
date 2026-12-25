@@ -3981,7 +3981,7 @@ app.get('/api/stats/uso', async (req, res) => {
             const cfgPanel = await ServidorConfig.findOne({ guildId });
             const topePanel = limite(cfgPanel, 'panelesRoles');
             if (await RolePanel.countDocuments({ guildId }) >= topePanel) {
-                return res.status(402).json({ error: `El plan Free permite ${topePanel} panel(es) de roles. Sube a Pro para tener paneles ilimitados.` });
+                return res.status(402).json({ error: `El plan Free permite ${topePanel === 1 ? '1 panel' : `${topePanel} paneles`} de roles. Sube a Pro para tener paneles ilimitados.` });
             }
             const datosPanel = limpiarPanel(req.body);
             const errRolP = await errorRolesNuevos(client, req.staff, guildId, (datosPanel.items || []).map((it) => it.roleId), []);

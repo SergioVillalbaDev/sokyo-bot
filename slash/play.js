@@ -28,7 +28,7 @@ module.exports = {
     async execute(interaction, client, cfg) {
         // 1. Validar voz + música activa + rol DJ.
         const voz = await gateMusica(interaction);
-        if (!voz.ok) return interaction.reply({ content: voz.error, flags: 64 });
+        if (!voz.ok) return interaction.reply({ content: voz.error, components: voz.components || [], flags: 64 });
 
         const query = interaction.options.getString('search');
         if (!query || !query.trim()) {

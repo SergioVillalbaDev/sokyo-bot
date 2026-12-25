@@ -149,7 +149,8 @@ describe('música', () => {
         const pista = (i) => ({ info: { title: `Canción ${i}`, duration: 60000 } });
         const player = { queue: { current: pista(0), tracks: Array.from({ length: 23 }, (_, i) => pista(i + 1)) } };
         const p0 = mensajeCola(player, 0, 'es');
-        assert.strictEqual(p0.components.length, 1);
+        assert.strictEqual(p0.components.length, 3); // páginas + quitar + poner la siguiente (2.8.8)
+        assert.ok(p0.components.some((f) => f.components[0].data.custom_id === 'cola:quitar:0'));
         assert.match(p0.embeds[0].data.footer.text, /Página 1 de 3/);
         const p2 = mensajeCola(player, 9, 'es'); // fuera de rango: la última
         assert.match(p2.embeds[0].data.footer.text, /Página 3 de 3/);

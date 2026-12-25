@@ -198,6 +198,35 @@ async function manejar(interaction, client) {
         return true;
     }
 
+    // --- Música: quitar o adelantar una canción desde /cola (2.8.8) ---
+    if (interaction.isStringSelectMenu() && /^cola:(quitar|subir):/.test(id)) {
+        const cfg = await getConfigCached(interaction.guildId).catch(() => null);
+        const player = client.lavalink?.getPlayer(interaction.guildId);
+        const [, accion, pag] = id.split(':');
+        if (!player || !player.queue.current) { await interaction.update({ content: t(cfg, '📭 La música ya ha terminado.', '📭 The music has already ended.'), embeds: [], components: [] }); return true; }
+        const M = require('./musica.js');
+        const mcfg = await M.getMusicaConfig(interaction.guildId);
+        const mismoCanal = interaction.member?.voice?.channelId && interaction.member.voice.channelId === player.voiceChannelId;
+        if (!mismoCanal || !M.puedeControlar(interaction.member, mcfg)) {
+            await interaction.reply({ content: t(cfg, '🎧 Para cambiar la cola tienes que estar en el canal de voz del bot (y tener el rol de DJ si lo hay).', '🎧 To change the queue you need to be in the bot’s voice channel (and have the DJ role if there is one).'), flags: 64 });
+            return true;
+        }
+        const { clavePista } = require('./musicaExtra.js');
+        const [pos, clave] = String(interaction.values[0]).split(/\|(.*)/s);
+        let i = parseInt(pos, 10);
+        if (clavePista(player.queue.tracks[i]) !== clave) i = player.queue.tracks.findIndex((tr) => clavePista(tr) === clave);
+        const pista = i >= 0 ? player.queue.tracks[i] : null;
+        let aviso = t(cfg, 'Esa canción ya no está en la cola.', 'That song is no longer in the queue.');
+        if (pista) {
+            await player.queue.splice(i, 1);
+            if (accion === 'subir') { await player.queue.splice(0, 0, pista); aviso = t(cfg, `⏭️ «${pista.info.title.slice(0, 80)}» suena la siguiente.`, `⏭️ “${pista.info.title.slice(0, 80)}” plays next.`); }
+            else aviso = t(cfg, `🗑️ Quitada: «${pista.info.title.slice(0, 80)}».`, `🗑️ Removed: “${pista.info.title.slice(0, 80)}”.`);
+        }
+        const { mensajeCola } = require('./musicaExtra.js');
+        await interaction.update({ content: aviso, ...mensajeCola(player, Number(pag) || 0, cfg) });
+        return true;
+    }
+
     // --- Música: páginas de /cola ---
     if (interaction.isButton() && id.startsWith('cola:')) {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);
@@ -226,6 +255,33 @@ async function manejar(interaction, client) {
         await Recordatorio.deleteOne({ _id: id.split(':')[1], userId: interaction.user.id }).catch(() => {});
         const { mensajeRecordatorios } = require('./recordatorios.js');
         await interaction.update(await mensajeRecordatorios(interaction.user.id, idioma));
+        return true;
+    }
+    // --- Recordatorios (2.8.8): cancelar el recién creado, ver la lista, repetir el aviso y «Recordármelo» tras /diario ---
+    if (interaction.isButton() && (id.startsWith('rec_cancelar:') || id === 'rec_lista' || id.startsWith('rec_rep:') || id.startsWith('rec_diario:'))) {
+        const Recordatorio = require('../models/Recordatorio.js');
+        const R = require('./recordatorios.js');
+        const cfg = interaction.guildId ? await getConfigCached(interaction.guildId).catch(() => null) : null;
+        const idioma = await idiomaInteraccion(interaction, cfg);
+        if (id === 'rec_lista') { await interaction.reply({ ...(await R.mensajeRecordatorios(interaction.user.id, idioma)), flags: 64 }); return true; }
+        if (id.startsWith('rec_cancelar:')) {
+            const r = await Recordatorio.deleteOne({ _id: id.split(':')[1], userId: interaction.user.id, avisado: false }).catch(() => ({ deletedCount: 0 }));
+            await interaction.update({ content: r.deletedCount ? t(idioma, 'Recordatorio cancelado.', 'Reminder cancelled.') : t(idioma, 'Ese recordatorio ya no está (o no es tuyo).', 'That reminder is gone (or isn’t yours).'), components: [] });
+            return true;
+        }
+        if (id.startsWith('rec_diario:')) {
+            // rec_diario:<quién lo reclamó>:<cuándo>: el aviso cuenta desde que lo reclamó, y solo para esa persona.
+            const [, duenoId, cuando] = id.split(':');
+            if (duenoId !== interaction.user.id) { await interaction.reply({ content: t(idioma, 'Este botón es de quien ha usado /diario. Usa el tuyo para que te avise.', 'This button belongs to whoever used /daily. Use yours to get a reminder.'), flags: 64 }); return true; }
+            const Rec = require('../models/Recordatorio.js');
+            if (await Rec.exists({ userId: interaction.user.id, avisado: false, mensaje: { $in: ['Ya puedes recoger tu /diario.', 'Your /daily is ready.'] } })) { await interaction.reply({ ...(await R.mensajeRecordatorios(interaction.user.id, idioma)), content: t(idioma, 'Ya te lo iba a recordar:', 'I was already going to remind you:'), flags: 64 }); return true; }
+            const { HORAS_DAILY } = require('./economia.js');
+            const r = await R.crearRecordatorio({ guildId: interaction.guildId, canalId: interaction.channelId, userId: interaction.user.id, userTag: interaction.user.tag, ms: HORAS_DAILY * 3600000, fechaAviso: new Date((Number(cuando) || 0) * 1000 + HORAS_DAILY * 3600000), texto: t(idioma, 'Ya puedes recoger tu /diario.', 'Your /daily is ready.'), porMD: true }, idioma);
+            await interaction.reply({ content: r.ok ? R.textoCreado(r, '', true, idioma) : r.error, components: r.ok ? [R.filaCreado(r.id, idioma)] : [], flags: 64 });
+            return true;
+        }
+        const r = await R.repetir(id.split(':')[1], interaction.user.id, idioma);
+        await interaction.reply({ content: !r ? t(idioma, '🙅 Este recordatorio no es tuyo (o ya no existe).', '🙅 This reminder isn’t yours (or no longer exists).') : r.ok ? R.textoCreado(r, '', r.porMD, idioma) : r.error, components: r?.ok ? [R.filaCreado(r.id, idioma)] : [], flags: 64 });
         return true;
     }
     // --- Recordatorios: «10 min más» / «1 hora más» en el propio aviso ---

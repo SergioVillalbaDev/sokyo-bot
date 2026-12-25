@@ -11,6 +11,7 @@ const RecordatorioSchema = new mongoose.Schema({
     fechaAviso: { type: Date, required: true, index: true },
     avisado: { type: Boolean, default: false },
     porMD: { type: Boolean, default: false }, // avisar por mensaje privado en vez de en el canal
+    msOriginal: { type: Number, default: null }, // 2.8.8: el tiempo que se pidió, para «Repetir» (posponer no lo cambia)
     creadoFecha: { type: Date, default: Date.now },
 });
 

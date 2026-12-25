@@ -45,7 +45,7 @@ module.exports = {
 
         // Voz + rol DJ (igual que el resto de comandos de música).
         const voz = await gateMusica(interaction);
-        if (!voz.ok) return interaction.reply({ content: voz.error, flags: 64 });
+        if (!voz.ok) return interaction.reply({ content: voz.error, components: voz.components || [], flags: 64 });
 
         // Gate Pro: los filtros son un extra. La música base sigue gratis.
         const cfg = await ServidorConfig.findOne({ guildId: interaction.guildId });

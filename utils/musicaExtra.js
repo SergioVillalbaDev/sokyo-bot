@@ -179,6 +179,9 @@ async function guardarEnFavoritas(userId, track, idioma) {
 // ---------------------------------------------------------------------------
 const POR_PAGINA = 10;
 
+// Clave corta de una canción (para encontrarla aunque cambie de sitio en la cola).
+const clavePista = (tr) => String(tr?.info?.identifier || tr?.info?.uri || tr?.info?.title || '').slice(-80);
+
 function mensajeCola(player, pagina, idioma) {
     const { formatDuration, COLOR_MUSICA } = require('./musica.js');
     const actual = player.queue.current;
@@ -202,10 +205,18 @@ function mensajeCola(player, pagina, idioma) {
         new ButtonBuilder().setCustomId(`cola:${p - 1}`).setEmoji('◀️').setLabel(t(idioma, 'Anterior', 'Previous')).setStyle(ButtonStyle.Secondary).setDisabled(p === 0),
         new ButtonBuilder().setCustomId(`cola:${p + 1}`).setEmoji('▶️').setLabel(t(idioma, 'Siguiente', 'Next')).setStyle(ButtonStyle.Secondary).setDisabled(p >= paginas - 1),
     )] : [];
+    // 2.8.8: quitar una canción o ponerla la siguiente (las de esta página). cola:quitar:<pág> · cola:subir:<pág>; el valor es
+    // «posición|clave»: si la cola se ha movido desde que se pintó, se busca la canción por su clave (no se quita otra).
+    if (trozo.length) {
+        const { StringSelectMenuBuilder } = require('discord.js');
+        const ops = trozo.map((tr, i) => ({ value: `${p * POR_PAGINA + i}|${clavePista(tr)}`, label: `${p * POR_PAGINA + i + 1}. ${recortar(tr.info.title, 90)}`.slice(0, 100) }));
+        components.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cola:quitar:${p}`).setPlaceholder(t(idioma, 'Quitar una canción…', 'Remove a song…')).addOptions(ops)));
+        if (pistas.length > 1) components.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cola:subir:${p}`).setPlaceholder(t(idioma, 'Poner una la siguiente…', 'Play one next…')).addOptions(ops.filter((o) => !o.value.startsWith('0|')))));
+    }
     return { embeds: [embed], components };
 }
 
-module.exports = {
+module.exports = { clavePista,
     sugerenciasCanciones, votarSaltar, textoVoto, buscarLetra, limpiarTitulo, respuestaLetra,
     guardarEnFavoritas, mensajeCola, nodoConectado, _votos: votos,
 };

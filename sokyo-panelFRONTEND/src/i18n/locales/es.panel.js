@@ -1395,6 +1395,7 @@ export default {
       },
     },
     inicio_v: {
+      pendiente: 'Pendiente', pendTickets_one: '{{count}} ticket abierto', pendTickets_other: '{{count}} tickets abiertos', pendReportes_one: '{{count}} reporte sin revisar', pendReportes_other: '{{count}} reportes sin revisar',
       invitaTitulo: 'Invita a otro servidor y gana Pro gratis', invitaSub: 'Pasa tu código a quien tenga otro servidor: si se queda con Sokyo, tu servidor gana días de Pro.', invitaBtn: 'Ver mi código',
       modulesTitle: 'Estado de tu servidor', modulesSub: '{{on}} de {{total}} funciones activadas. Pulsa una apagada para ponerla en marcha.',
       modulesAllOn: '¡Todas las funciones están activadas!',

@@ -910,7 +910,7 @@ function vistaCarrera(car, idioma, { pos = null, ganador = null, fase = 'apuesta
             ? t(idioma, `⏱️ Apuestas hasta <t:${Math.floor(car.cierra / 1000)}:R>`, `⏱️ Bets close <t:${Math.floor(car.cierra / 1000)}:R>`)
             : fase === 'corre' ? t(idioma, '📣 ¡Y salen!', '📣 And they’re off!') : ''}` || null)
         .addFields({ name: t(idioma, `💰 Apuestas (${apuestas.length}) · 🪙 ${fmt(total, idioma)}`, `💰 Bets (${apuestas.length}) · 🪙 ${fmt(total, idioma)}`), value: apuestas.slice(0, 15).map((a) => `<@${a.userId}> → ${C.CORREDORES.find((c) => c.id === a.corredor).emoji} 🪙 ${fmt(a.cantidad, idioma)}`).join('\n') || '—' });
-    const comps = fase === 'apuestas' ? [new ActionRowBuilder().addComponents(C.CORREDORES.map((c) => new ButtonBuilder().setCustomId(`cas_car:${car.id}:${c.id}`).setEmoji(c.emoji).setLabel(`×${C.cuota(c.id)}`).setStyle(ButtonStyle.Secondary)))] : [];
+    const comps = fase === 'apuestas' ? [new ActionRowBuilder().addComponents(C.CORREDORES.map((c) => new ButtonBuilder().setCustomId(`cas_car:${car.id}:${c.id}`).setEmoji(c.emoji).setLabel(`${t(idioma, NOMBRE_CORREDOR[c.id]?.[0] || c.id, NOMBRE_CORREDOR[c.id]?.[1] || c.id)} ×${C.cuota(c.id)}`.slice(0, 80)).setStyle(ButtonStyle.Secondary)))] : [];
     if (!imagen) {
         e.setImage('attachment://carrera.png');
         return { embeds: [e], components: comps, allowedMentions: { parse: [] } };
@@ -1140,6 +1140,9 @@ async function jugarRepetir(interaction, client, cfg, idioma, juego, cantidad, e
     }
     return r;
 }
+
+// 2.8.8: el nombre del corredor en su botón (antes solo «×3.13»).
+const NOMBRE_CORREDOR = { caballo: ['Caballo', 'Horse'], unicornio: ['Unicornio', 'Unicorn'], cebra: ['Cebra', 'Zebra'], camello: ['Camello', 'Camel'], tortuga: ['Tortuga', 'Turtle'] };
 
 // Para el panel.
 async function resumenServidor(client, guildId) {

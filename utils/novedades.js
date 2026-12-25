@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.8.8': [
+        { es: '**Cuando te falta oro, un botón:** si no te llega para un cofre, una carta o una broma, el mensaje trae «Recompensa diaria» y la tirada gratis, y dice cuánto te falta.', en: '**Short on gold? A button:** if you can’t afford a chest, a card or a prank, the message brings “Daily reward” and the free spin, and says how much you’re missing.', tab: 'com-casino' },
+        { es: '**Música:** si no estás en un canal de voz, el bot te da el enlace a uno. En `/cola` puedes quitar una canción o ponerla la siguiente.', en: '**Music:** if you’re not in a voice channel, the bot gives you a link to one. In `/queue` you can remove a song or play it next.', tab: 'musica' },
+        { es: '**Recordatorios:** «Recordármelo» después de `/diario`, y «Cancelar» y «Repetir» en cada recordatorio.', en: '**Reminders:** “Remind me” after `/daily`, plus “Cancel” and “Repeat” on every reminder.', tab: null },
+        { es: '**Más claro:** el Inicio del panel enseña arriba los tickets abiertos y los reportes sin revisar, la carrera del casino pone el nombre de cada corredor y una mascota de expedición dice cuándo vuelve.', en: '**Clearer:** the panel Home shows open tickets and reports to review at the top, the casino race names each runner and a pet on an expedition says when it’s back.', tab: 'inicio' },
+    ],
     '2.8.7': [
         { es: '**Mercado de cartas con botones:** «Vender» desde el álbum, desde cada carta y desde el propio mercado, con el precio sugerido ya puesto. También se busca por nombre o serie con un botón.', en: '**Card market with buttons:** “Sell” from your album, from each card and from the market itself, with a suggested price already filled in. You can also search by name or series with a button.', tab: 'com-compis' },
         { es: '**Configurar desde Discord:** `/setup` y `/setup-rapido` llevan a «Encender o apagar aquí», y `/configurar` dice para qué sirve cada cosa.', en: '**Setting up from Discord:** `/setup` and `/quicksetup` take you to “Turn things on or off here”, and `/configure` says what each one is for.', tab: 'funciones' },

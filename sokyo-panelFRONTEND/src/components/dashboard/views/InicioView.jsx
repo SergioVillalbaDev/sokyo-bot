@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import Plegable from '../Plegable';
 import { useTranslation } from 'react-i18next';
 import {
-  Ticket, Inbox, Activity, Users2, HardDrive, ScrollText, Smile, ChevronRight, Wifi, Power, Search, Map as MapIcon, Crown, Stethoscope,
+  Ticket, Inbox, Activity, Users2, HardDrive, ScrollText, Smile, ChevronRight, Wifi, Power, Search, Map as MapIcon, Crown, Stethoscope, Flag,
 } from 'lucide-react';
 import { Avatar, Badge } from '../../ui/primitives';
 import { CircularGauge } from '../../ui/CircularGauge';
@@ -76,6 +76,16 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
       .catch(() => {});
     return () => { vivo = false; };
   }, [guildId]);
+  // 2.8.8: lo pendiente (tickets abiertos y reportes sin revisar) arriba del todo; en el móvil quedaba a media página.
+  const [reportesPend, setReportesPend] = useState(0);
+  useEffect(() => {
+    if (!guildId) return undefined;
+    let vivo = true;
+    apiFetch(`/api/reportes?guildId=${encodeURIComponent(guildId)}`).then(procesarRespuesta)
+      .then((d) => { if (vivo) setReportesPend(Array.isArray(d) ? d.filter((r) => r.estado === 'pendiente').length : 0); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [guildId]);
 
   // --- Métricas de tickets ---
   const total = ticketsReales.length;
@@ -139,6 +149,21 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
 
       {/* El bot escribe en otro idioma que el panel: sus mensajes de fábrica salían en inglés (1.9.14) */}
       <AvisoIdiomaBot key={guildId} dash={dash} ocultable />
+
+      {(abiertos > 0 || reportesPend > 0) && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('dashboard.inicio_v.pendiente')}>
+          {abiertos > 0 && puedeTickets && (
+            <button type="button" onClick={() => setActiveTab('tickets-gestion')} className="sk-foco flex flex-1 items-center gap-2 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-left text-sm font-bold text-fg hover:border-danger">
+              <Inbox size={16} className="shrink-0 text-danger" /> <span className="flex-1">{t('dashboard.inicio_v.pendTickets', { count: abiertos })}</span> <ChevronRight size={16} className="text-muted" />
+            </button>
+          )}
+          {reportesPend > 0 && (
+            <button type="button" onClick={() => setActiveTab('mod-reportes')} className="sk-foco flex flex-1 items-center gap-2 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-left text-sm font-bold text-fg hover:border-warning">
+              <Flag size={16} className="shrink-0 text-warning" /> <span className="flex-1">{t('dashboard.inicio_v.pendReportes', { count: reportesPend })}</span> <ChevronRight size={16} className="text-muted" />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 2.7.7: lo primero, por objetivos («moderar», «dar la bienvenida»…), no por nombres de sección */}
       <QueQuieresHacer permisos={misPermisos} irA={setActiveTab} onAbrirMenu={onAbrirMenu} />

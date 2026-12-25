@@ -343,20 +343,20 @@ Lo que aún suena a IA o a folleto:
    Presentaciones (6.550 px en móvil).
 4. ✅ (2.8.7: «Lo que ajustas» / «Para consultar»; casino de 8.600 a ~3.400 px; con huevo no salen las ventajas) **Guardiana, mascotas y cartas, panel** (7/8): separar «lo que ajusto» de «catálogo»; `Casino y cofres` mide 8.600 px
    en móvil: plegar más.
-5. **Cuando falta oro, botón** (afecta a cofres, cartas, bromas y liga, 8/8): los botones «Recompensa diaria» /
+5. ✅ (2.8.8: todo «No tienes 🪙…» sin botones trae «Recompensa diaria» y tirada gratis; las bromas dicen cuánto falta) **Cuando falta oro, botón** (afecta a cofres, cartas, bromas y liga, 8/8): los botones «Recompensa diaria» /
    «Tirada gratis» solo salen en casino y tienda; `/jugar cofre abrir`, `/jugar carta abrir`, `/comunidad broma …` y
    `liga impulsar` siguen con «usa /diario». Las bromas no dicen cuánto te falta.
-6. **Música** (8/7, `/play` y compañía): «Tienes que estar en un canal de voz» sin botón ni sugerencias; quitar y
+6. ✅ (2.8.8: enlaces a canales de voz; quitar y «poner la siguiente» en `/cola`) **Música** (8/7, `/play` y compañía): «Tienes que estar en un canal de voz» sin botón ni sugerencias; quitar y
    reordenar en `/cola`.
-7. **Perfil del bot** (8/7): `api/routes/perfilBot.js` sigue devolviendo «Fallo interno» (líneas 20, 37, 44, 57); decir
+7. ✅ (2.8.8: el error dice qué pasa y qué hacer; la vista previa ya estaba) **Perfil del bot** (8/7): `api/routes/perfilBot.js` sigue devolviendo «Fallo interno» (líneas 20, 37, 44, 57); decir
    qué hacer; vista previa.
-8. **Inicio del panel** (8/8): en móvil, subir lo pendiente (tickets y reportes) por encima de «¿Qué quieres hacer?»
+8. ✅ (2.8.8: tickets abiertos y reportes sin revisar, arriba del todo) **Inicio del panel** (8/8): en móvil, subir lo pendiente (tickets y reportes) por encima de «¿Qué quieres hacer?»
    (ahora está a media página de 5.900 px).
-9. **Oro** (8/8): botón «Recordármelo» tras `/diario`. **Recordatorios y cumpleaños** (8/8): botones «Cancelar»,
+9. ✅ (2.8.8: «Recordármelo», «Cancelar», «Repetir»; «Cambiar» se hace cancelando y creando otro) **Oro** (8/8): botón «Recordármelo» tras `/diario`. **Recordatorios y cumpleaños** (8/8): botones «Cancelar»,
    «Repetir» y «Cambiar».
-10. **Casino en canal** (8/8): la carrera sigue con botones de solo «×3.13» (poner nombre del corredor); «Ya hay un bingo»
+10. ✅ (2.8.8) **Casino en canal** (8/8): la carrera sigue con botones de solo «×3.13» (poner nombre del corredor); «Ya hay un bingo»
     sin enlace a la partida.
-11. **Cartas** (8/8): `/jugar carta mostrar` e `intercambiar` sin desplegable. **Combates** (8/8): reto a quien no tiene
+11. (2.8.8: ✅ `mostrar` con desplegable y ✅ la expedición dice cuándo vuelve; falta el resto) **Cartas** (8/8): `/jugar carta mostrar` e `intercambiar` sin desplegable. **Combates** (8/8): reto a quien no tiene
     mascota, ofrecer otra cosa. **Granja y expediciones** (8/8): «Está de expedición. Vuelve cuando termine» sin decir
     cuándo; «recoger todo». **Guardiana** (8/8): con huevo, ocultar lo que no sirve. **Liga** (8/8): resumen más corto.
     **Traducir** (8/8): decir cuándo vuelve el traductor. **Moderación** (8/8): `/sancionar` sin tipos, crear los

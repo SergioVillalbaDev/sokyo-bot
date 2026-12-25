@@ -32,7 +32,7 @@ module.exports = {
 
         // Cambiar el volumen requiere voz + música activa + rol DJ.
         const voz = await gateMusica(interaction);
-        if (!voz.ok) return interaction.reply({ content: voz.error, flags: 64 });
+        if (!voz.ok) return interaction.reply({ content: voz.error, components: voz.components || [], flags: 64 });
 
         // Respetar el tope de volumen configurado.
         if (nivel > voz.cfg.volumenMax) {

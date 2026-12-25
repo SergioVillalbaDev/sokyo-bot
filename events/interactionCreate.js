@@ -89,7 +89,7 @@ async function abrirTicketFormulario(interaction, client, { motivo, asunto, desc
         if (maxAbiertos > 0) {
             const abiertos = await Ticket.countDocuments({ guildId: interaction.guild.id, creadorId: interaction.user.id, estado: 'Abierto' });
             if (abiertos >= maxAbiertos) {
-                return await interaction.editReply({ content: t(config, `❌ Has llegado al límite de **${maxAbiertos}** ticket(s) abierto(s) a la vez. Cierra uno antes de abrir otro.`, `❌ You’ve reached the limit of **${maxAbiertos}** open ticket(s) at once. Close one before opening another.`) });
+                return await interaction.editReply({ content: t(config, maxAbiertos === 1 ? '❌ Solo se puede tener **un ticket** abierto a la vez. Cierra el tuyo antes de abrir otro.' : `❌ Has llegado al límite de **${maxAbiertos} tickets** abiertos a la vez. Cierra uno antes de abrir otro.`, maxAbiertos === 1 ? '❌ You can only have **one ticket** open at a time. Close yours before opening another.' : `❌ You’ve reached the limit of **${maxAbiertos} open tickets** at once. Close one before opening another.`) });
             }
         }
 

@@ -157,7 +157,11 @@ async function bingo({ interaction, client, cfg, idioma, cantidad }) {
     if (!c?.activo) return { error: K.textoFallo({ fallo: 'apagado' }, idioma) };
     if (c.juegos?.bingo === false) return { error: K.textoFallo({ fallo: 'juego' }, idioma) };
     if (c.canalId && c.canalId !== interaction.channelId) return { error: K.textoFallo({ fallo: 'canal' }, idioma, c) };
-    if (bingos.has(interaction.channelId)) return { error: t(idioma, 'Ya hay un bingo en este canal: ¡compra cartones en ese!', 'There’s already a bingo in this channel: buy cards in that one!') };
+    if (bingos.has(interaction.channelId)) {
+        // 2.8.8: con un enlace a la partida que ya está en marcha.
+        const url = bingos.get(interaction.channelId).url;
+        return { error: t(idioma, `Ya hay un bingo en este canal: compra cartones en ese.${url ? ` ${url}` : ''}`, `There’s already a bingo in this channel: buy cards in that one.${url ? ` ${url}` : ''}`) };
+    }
     // El precio del cartón tiene que valer como apuesta en este servidor (mínimo y máximo).
     const ok = C.comprobarApuesta(cantidad || Math.min(c.apuestaMax ?? 5000, Math.max(c.apuestaMin ?? 10, 100)), { ...c, limiteDiario: 0 }, {});
     if (ok.fallo) return { error: K.textoFallo(ok, idioma, c) };
@@ -167,6 +171,7 @@ async function bingo({ interaction, client, cfg, idioma, cantidad }) {
     // 1.34.0: en un hilo propio (si se puede) para no llenar el canal.
     const pub = await require('./hilos.js').publicar(interaction, cfg, t(idioma, '🎱 Bingo', '🎱 Bingo'), vistaBingo(b, idioma), idioma);
     b.interaction = { editReply: pub.editar };
+    b.url = pub.msg?.url || pub.hilo?.url || null;
     setTimeout(() => jugarBingoCanal(client, b).catch((e) => { console.error('Bingo:', e.message); bingos.delete(b.canalId); }), BINGO_VENTA_MS);
     return { ok: true };
 }

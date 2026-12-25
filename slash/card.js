@@ -85,9 +85,9 @@ module.exports = {
             return interaction.editReply(await cartas.verAlbum(interaction, idioma, otro && otro.id !== interaction.user.id ? otro : null));
         }
         // 2.8.3: si no tienes la carta escrita, un desplegable con las tuyas (utils/cartas.js: elegirCarta).
-        const ACCION_SUB = { see: 'ver', gift: 'regalar', disenchant: 'desencantar', use: 'usar' };
+        const ACCION_SUB = { see: 'ver', gift: 'regalar', disenchant: 'desencantar', use: 'usar', show: 'mostrar' };
         if (ACCION_SUB[sub] && !(await cartas.tieneCarta(interaction.guildId, interaction.user.id, interaction.options.getString('card')))) {
-            if (sub !== 'see' && !cartas.activas(cfg)) return interaction.reply({ content: cartas.textoApagadas(idioma), flags: 64 });
+            if (sub !== 'see' && sub !== 'show' && !cartas.activas(cfg)) return interaction.reply({ content: cartas.textoApagadas(idioma), flags: 64 });
             const destino = sub === 'gift' ? interaction.options.getUser('member') : null;
             if (destino && (destino.bot || destino.id === interaction.user.id)) return interaction.reply({ content: t(idioma, '❌ Elige a otra persona (no un bot).', '❌ Pick someone else (not a bot).'), flags: 64 });
             return interaction.reply(await cartas.elegirCarta(interaction.guildId, interaction.user.id, ACCION_SUB[sub], idioma, destino?.id || ''));

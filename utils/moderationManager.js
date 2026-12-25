@@ -297,7 +297,7 @@ async function registrarEnCanal(client, guild, sancion) {
         const enlazables = sancion.pruebas.filter((p) => /^https?:\/\//i.test(p));
         const valor = enlazables.length
             ? enlazables.map((p, i) => `[${t(cfg, 'Prueba', 'Evidence')} ${i + 1}](${p})`).join(' · ')
-            : t(cfg, `${sancion.pruebas.length} archivo(s) adjunto(s), mira el panel`, `${sancion.pruebas.length} attachment(s), see in the panel`);
+            : t(cfg, sancion.pruebas.length === 1 ? '1 archivo adjunto, mira el panel' : `${sancion.pruebas.length} archivos adjuntos, mira el panel`, sancion.pruebas.length === 1 ? '1 attachment, see the panel' : `${sancion.pruebas.length} attachments, see the panel`);
         embed.addFields({ name: t(cfg, 'Pruebas', 'Evidence'), value: valor });
     }
     await canal.send({ embeds: [embed] }).catch(() => {});

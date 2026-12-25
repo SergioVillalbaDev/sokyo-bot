@@ -32,7 +32,7 @@ module.exports = {
                 `Has recibido **${cifra(r.total, cfg)}** de oro.${r.jackpot ? `\n¡Bonus de racha! **+${r.jackpot}** extra por llegar a ${r.racha} días.` : ''}${r.extraCompa ? `\n🐾 Tu compañero te trae **+${r.extraCompa}** más.` : ''}`,
                 `You received **${cifra(r.total, cfg)}** gold.${r.jackpot ? `\nStreak bonus! **+${r.jackpot}** extra for reaching ${r.racha} days.` : ''}${r.extraCompa ? `\n🐾 Your pet brings you **+${r.extraCompa}** more.` : ''}`))
             .addFields(
-                { name: t(cfg, 'Racha', 'Streak'), value: t(cfg, `🔥 **${r.racha}** día(s) seguidos`, `🔥 **${r.racha}** day(s) in a row`), inline: true },
+                { name: t(cfg, 'Racha', 'Streak'), value: t(cfg, `🔥 **${r.racha}** ${r.racha === 1 ? 'día seguido' : 'días seguidos'}`, `🔥 **${r.racha}** ${r.racha === 1 ? 'day' : 'days'} in a row`), inline: true },
                 { name: t(cfg, 'Saldo', 'Balance'), value: `🪙 **${cifra(r.balance, cfg)}**`, inline: true },
             )
             .setFooter({ text: t(cfg, 'Vuelve mañana para mantener tu racha · bonus cada 7 días', 'Come back tomorrow to keep your streak · jackpot every 7 days') });
@@ -62,6 +62,8 @@ module.exports = {
         const votos = require('../utils/votos.js');
         if (votos.webhookConfigurado()) web.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(votos.urlVoto(client.user.id)).setEmoji('🗳️').setLabel(t(cfg, 'Votar: +oro y cofre gratis', 'Vote: +gold and free chest')));
         web.addComponents(botonWeb(cfg, 'inicio', t(cfg, 'Mi cuenta', 'My account')));
+        // 2.8.8: que el bot te avise por privado cuando vuelva a estar (en 20 h).
+        if (web.components.length < 5) web.addComponents(new ButtonBuilder().setCustomId(`rec_diario:${interaction.user.id}:${Math.floor(Date.now() / 1000)}`).setEmoji('⏰').setStyle(ButtonStyle.Secondary).setLabel(t(cfg, 'Recordármelo', 'Remind me')));
         // 2.3.0: primero la respuesta (Discord da 3 s) y luego, en la misma, lo que te queda de hoy (carta gratis,
         // granja, tirada del casino, tu mascota) y tu menú, a un clic.
         await interaction.reply({ embeds: [embed], components: [web], files: png ? [new AttachmentBuilder(png, { name: 'diario.png' })] : [] });

@@ -430,7 +430,7 @@ function embedProbabilidades(idioma) {
 
 // 2.8.3: «No tienes esa carta» ya no manda a repetir el comando: sale un desplegable con tus cartas (las mejores primero)
 // y al elegir una se hace lo que pedías (ver, usar, regalar a <destino> o desencantar). customId crt_elegir:<accion>[:<destino>].
-const ACCIONES_ELEGIR = ['ver', 'usar', 'regalar', 'desencantar'];
+const ACCIONES_ELEGIR = ['ver', 'usar', 'regalar', 'desencantar', 'mostrar'];
 async function elegirCarta(guildId, userId, accion, idioma, destino = '') {
     const col = await ColeccionMascotas.findOne({ guildId, userId }).select('cartas').lean();
     const cartas = col?.cartas || [];
@@ -443,6 +443,7 @@ async function elegirCarta(guildId, userId, accion, idioma, destino = '') {
         usar: t(idioma, '¿Qué carta quieres usar?', 'Which card do you want to use?'),
         regalar: t(idioma, '🎁 ¿Qué carta quieres regalar?', '🎁 Which card do you want to gift?'),
         desencantar: t(idioma, '¿Qué carta quieres desencantar?', 'Which card do you want to disenchant?'),
+        mostrar: t(idioma, '¿Qué carta quieres enseñar?', 'Which card do you want to show?'),
     }[accion];
     return {
         content: t(idioma, `No tienes esa carta. Elige una de las tuyas${cartas.length > 25 ? ' (salen las 25 mejores; para otra, escribe su nombre en el comando)' : ''}:`, `You don’t have that card. Pick one of yours${cartas.length > 25 ? ' (the best 25 are shown; for another one, type its name in the command)' : ''}:`),
@@ -504,6 +505,11 @@ async function manejar(interaction) {
         if (accion === 'ver') {
             await interaction.deferUpdate();
             await interaction.editReply({ content: null, attachments: [], ...(await verCarta(interaction.guildId, interaction.user.id, carta, idioma, { vender: true })) });
+            return true;
+        }
+        if (accion === 'mostrar') { // 2.8.8: se enseña en el canal, como /jugar carta mostrar
+            await interaction.update({ content: t(idioma, 'Enseñada en el canal.', 'Shown in the channel.'), components: [] });
+            await interaction.followUp(await mostrar(interaction, carta, idioma)).catch(() => {});
             return true;
         }
         if (!activas(cfg)) { await interaction.update({ content: textoApagadas(idioma), components: [] }); return true; }

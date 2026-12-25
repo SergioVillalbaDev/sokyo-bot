@@ -1395,6 +1395,7 @@ export default {
       },
     },
     inicio_v: {
+      pendiente: 'Pending', pendTickets_one: '{{count}} open ticket', pendTickets_other: '{{count}} open tickets', pendReportes_one: '{{count}} report to review', pendReportes_other: '{{count}} reports to review',
       invitaTitulo: 'Invite another server and get Pro for free', invitaSub: 'Give your code to someone with another server: if they stay with Sokyo, your server gets Pro days.', invitaBtn: 'See my code',
       modulesTitle: 'Your server at a glance', modulesSub: '{{on}} of {{total}} features turned on. Tap one that’s off to set it up.',
       modulesAllOn: 'Every feature is turned on!',
