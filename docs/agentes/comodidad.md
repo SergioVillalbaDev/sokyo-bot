@@ -201,3 +201,180 @@ Marcado con ✅ lo hecho; lo demás queda para la parte B.
 13. ✅ Usuarios y valoraciones en tarjetas en el móvil.
 14. «Probar» (enviármelo) en bienvenida, bump, votos, directos y salón de la fama.
 15. (✅ 2.8.4 confesiones) Confesiones y formularios: no perder lo escrito cuando hay un error.
+
+## Vuelta 2 (2.8.6, 25 de diciembre de 2026)
+
+Cómo se probó: simulador (1.537 interacciones, 64 comandos, 0 fallos; 181 eventos: 178 bien, 1 «raro» esperado),
+transcripción leída como miembro, y panel con la demo en Chromium a 390 y 1440 px (todas las secciones; sin errores de
+consola, respuestas 4xx/5xx ni desbordes a lo ancho). Comprobado a mano: borrar con «Deshacer», «Crear los 4 habituales»,
+plantilla de panel de roles y «qué falta» en sorteos. No probado: sonido, Discord real, pagos, inglés a fondo.
+Las filas que ya tenían 9/9 se han dejado como estaban.
+
+### Fallos nuevos
+1. **«Los que más han ganado» enseña a quien ha perdido**: `/casino jackpot` y `/casino menu` sacan «🥉 ana 🪙 -690» y
+   premiados con «+🪙 0». `utils/casino.js` (`embedBote`, línea 1036, y el `top` de la línea 1156, que va al panel):
+   filtrar `neto > 0`.
+2. **Ajustes de tickets se contradice**: arriba pone «Los cambios se guardan automáticamente al instante» y debajo hay
+   botones «Guardar cambios» (`views/TicketsAjustesView.jsx`, líneas 116, 128 y 331). Decir cuáles necesitan el botón o
+   quitarlo.
+
+Ninguno rompe nada ni pierde datos.
+
+### Discord
+
+| Función / sección | Comodidad | Calidad |
+|---|---|---|
+| /menu (casa, primeros pasos) | 9 | 9 |
+| Presentación fija | 9 | 9 |
+| /ayuda | 9 | 8 |
+| Cuenta, preferencias, invitar, premium | 9 | 9 |
+| Oro: /diario, /votar, /ricos | 8 | 8 |
+| /tienda | 9 | 9 |
+| Casino (juegos en mesa) | 9 | 8 |
+| Casino en canal | 8 | 8 |
+| Cofres de mascotas | 9 | 9 |
+| Cartas de anime | 8 | 8 |
+| Mercado de cartas | 7 | 7 |
+| Combates | 8 | 8 |
+| Pase y perfil | 9 | 9 |
+| Mascotas: menú, ver, cuidar | 9 | 9 |
+| Granja, casa, guardería, expediciones | 8 | 8 |
+| Empezar de cero | 9 | 9 |
+| Guardiana del servidor | 8 | 8 |
+| Liga Sokyo | 8 | 8 |
+| Clanes | 9 | 8 |
+| Bromas de oro | 8 | 8 |
+| Temporadas y niveles | 9 | 8 |
+| Buscar grupo, cumpleaños, ausente, recordatorios | 8 | 8 |
+| Confesiones | 9 | 9 |
+| Música | 8 | 7 |
+| Traducir (clic derecho) | 8 | 8 |
+| Tickets en Discord | 9 | 8 |
+| Reportes y moderación en Discord | 8 | 8 |
+| Configurar desde Discord | 7 | 7 |
+
+### Panel
+
+| Función / sección | Comodidad | Calidad |
+|---|---|---|
+| Inicio del panel | 8 | 8 |
+| Menú lateral, buscador y gestos | 9 | 9 |
+| Bandeja de tickets y chat | 9 | 8 |
+| Usuarios y valoraciones | 9 | 8 |
+| Ajustes de tickets | 8 | 8 |
+| Miembros y baneados | 9 | 9 |
+| Centro de mando | 8 | 8 |
+| Automoderador | 8 | 8 |
+| Reportes e historial de sanciones | 9 | 8 |
+| Tipos de sanción | 9 | 9 |
+| Verificación | 8 | 8 |
+| Bienvenida y despedida | 9 | 9 |
+| Roles al entrar | 9 | 9 |
+| Roles y permisos | 9 | 8 |
+| Paneles de roles | 9 | 9 |
+| Colores de nombre | 9 | 8 |
+| Sugerencias | 9 | 9 |
+| Encuestas, sorteos y eventos | 9 | 8 |
+| Solicitudes al staff y presentaciones | 7 | 7 |
+| Mi cuenta de los miembros y presentación | 8 | 8 |
+| Cumpleaños, confesiones, grupos, clanes | 9 | 9 |
+| Niveles y XP | 9 | 8 |
+| Temporadas y salón de la fama | 9 | 8 |
+| Juegos y retos (dinámicas) | 9 | 8 |
+| Guardiana, mascotas y cartas | 7 | 8 |
+| Casino, tienda y economía | 8 | 8 |
+| Bromas y apagados de juegos | 9 | 8 |
+| Invitaciones, bump, página pública, votos, liga, red | 8 | 8 |
+| Directos y contadores | 8 | 8 |
+| Música y salas de voz | 8 | 8 |
+| Crear mensaje, embeds, anuncios, fijos, auto-respuestas | 9 | 8 |
+| Ausente y traducir | 9 | 9 |
+| Analítica, parte diario, uso y staff | 8 | 8 |
+| Registro de actividad | 9 | 8 |
+| Diagnóstico | 9 | 9 |
+| Categorías y canales | 9 | 8 |
+| Emojis y stickers | 9 | 9 |
+| Acceso al panel | 9 | 9 |
+| Perfil del bot | 8 | 7 |
+| Comandos y prefijo | 8 | 8 |
+| Historial de cambios | 9 | 9 |
+| Copia de seguridad | 8 | 8 |
+| Plan y facturación, app móvil | 9 | 9 |
+| Grupo Propietario (4 pantallas) | 8 | 8 |
+
+### Tono de los textos
+
+| Fila | Comodidad (se entiende) | Calidad (suena a persona) |
+|---|---|---|
+| Tono de los textos (bot y panel) | 8 | 7 |
+
+Ha mejorado mucho: no quedan rayas largas uniendo frases ni «¡Listo!» de entrada, y los errores son cortos y claros.
+Lo que aún suena a IA o a folleto:
+
+**Panel** (lo que más se nota, `i18n/locales/es.panel.js` salvo que se diga; mirar también `en.panel.js`):
+- Eslóganes: «cuando tu comunidad despegue» (1352), «Para servidores que van en serio» (1388), «Radiografía de tu
+  servidor» (2686), «El pulso de tu comunidad en vivo… Tu punto de partida cada día» (528), «La primera impresión de tu
+  comunidad» (648), «Detecta cuellos de botella de un vistazo» (536).
+- La misma muletilla repetida: «sin pelearte con Discord» (568, 877, 1587 y el titular de la portada, `es.js:55`),
+  «Ideal para…» (448, 580, 760, 2317), «en tiempo real» (293, 688, 843, 2618, 2909).
+- «Monitorizando la actividad del servidor en tiempo real» (2618) → «Lo que va pasando en el servidor».
+- Celebraciones: «¡Así da gusto!» (`es.js:408`) y «¡Buen trabajo! Aprovecha el impulso para campañas y colaboraciones»
+  (recomendaciones de Analítica).
+- De programador o a medio traducir: «1 abierto(s)», «2 miembro(s) · 1 permiso(s)», «Rating medio», «Presets», «FAQs».
+
+**Bot**:
+- `utils/menu.js:417` «Sigue cuidando y subiendo a tu mascota: se te irán abriendo sorpresas».
+- `utils/onboarding.js:32` «Hago dos cosas: gestiono tu servidor… y le doy vida…» (presentación de folleto).
+- `slash/daily.js:30` «¡Recompensa diaria reclamada!» → «Tu oro de hoy».
+- «¡Sé el primero!» / «¡Sed los primeros!» calcado en cumpleaños, jefe, guardiana, combate y liga.
+- Siguen varios emojis por mensaje (la guía dice uno): `/votar` (uno en cada línea), `/menu` con tres
+  «🔓 Nuevo para ti» seguidos (juntarlos en uno), lista de `/mascotas menu`, `/ayuda` portada.
+- `/menu`, `/votar` y los juegos abusan de la negrita a media frase.
+
+### Qué falta para el 9 (por impacto)
+
+1. **Configurar desde Discord** (7/7): sigue habiendo cuatro puertas (`/setup`, `/setup-rapido`, `/configurar`, panel);
+   dejar una, decir para qué es cada una y poner botón al panel en cada respuesta.
+2. **Mercado de cartas** (7/7): botón «Vender» desde el álbum y la carta; `/jugar mercado vender` sin carta aún contesta
+   texto (usar `cartas.elegirCarta()`); precio sugerido; buscar por nombre o serie.
+3. **Solicitudes y presentaciones** (7/7): plantillas de preguntas (moderador, clan), revisar varias, acortar
+   Presentaciones (6.550 px en móvil).
+4. **Guardiana, mascotas y cartas, panel** (7/8): separar «lo que ajusto» de «catálogo»; `Casino y cofres` mide 8.600 px
+   en móvil: plegar más.
+5. **Cuando falta oro, botón** (afecta a cofres, cartas, bromas y liga, 8/8): los botones «Recompensa diaria» /
+   «Tirada gratis» solo salen en casino y tienda; `/jugar cofre abrir`, `/jugar carta abrir`, `/comunidad broma …` y
+   `liga impulsar` siguen con «usa /diario». Las bromas no dicen cuánto te falta.
+6. **Música** (8/7, `/play` y compañía): «Tienes que estar en un canal de voz» sin botón ni sugerencias; quitar y
+   reordenar en `/cola`.
+7. **Perfil del bot** (8/7): `api/routes/perfilBot.js` sigue devolviendo «Fallo interno» (líneas 20, 37, 44, 57); decir
+   qué hacer; vista previa.
+8. **Inicio del panel** (8/8): en móvil, subir lo pendiente (tickets y reportes) por encima de «¿Qué quieres hacer?»
+   (ahora está a media página de 5.900 px).
+9. **Oro** (8/8): botón «Recordármelo» tras `/diario`. **Recordatorios y cumpleaños** (8/8): botones «Cancelar»,
+   «Repetir» y «Cambiar».
+10. **Casino en canal** (8/8): la carrera sigue con botones de solo «×3.13» (poner nombre del corredor); «Ya hay un bingo»
+    sin enlace a la partida.
+11. **Cartas** (8/8): `/jugar carta mostrar` e `intercambiar` sin desplegable. **Combates** (8/8): reto a quien no tiene
+    mascota, ofrecer otra cosa. **Granja y expediciones** (8/8): «Está de expedición. Vuelve cuando termine» sin decir
+    cuándo; «recoger todo». **Guardiana** (8/8): con huevo, ocultar lo que no sirve. **Liga** (8/8): resumen más corto.
+    **Traducir** (8/8): decir cuándo vuelve el traductor. **Moderación** (8/8): `/sancionar` sin tipos, crear los
+    habituales ahí mismo.
+12. **Centro de mando** (8/8): acciones apagadas hasta elegir a alguien; ocupa mucho para lo que añade a Miembros.
+    **Automoderador** (8/8): probar un mensaje («¿lo bloquearía?»). **Verificación** (8/8): probar como miembro nuevo.
+13. **Mi cuenta y presentación** (8/8): un botón para publicar las dos cosas; los desplegables de canal listan los
+    canales `ticket-…` (quitarlos en todos los selectores de «dónde publicar»).
+14. **Casino, tienda y economía** (8/8): buscar persona y dar o quitar oro. **Invitaciones, bump, votos, red** (8/8):
+    «Probar aviso». **Directos y voz** (8/8): probar aviso, pegar varios enlaces. **Analítica** (8/8): índice más corto y
+    exportar. **Comandos y prefijo** (8/8): el idioma aún pide «Guardar cambios» cuando lo demás se guarda solo.
+    **Copia** (8/8): ver qué cambiará antes de importar. **Propietario** (8/8): sin cambios.
+15. **Filas con calidad 8 y comodidad 9** (ayuda, casino en mesa, clanes, temporadas, tickets en Discord, bandeja,
+    usuarios, sanciones, roles, colores, encuestas, niveles, dinámicas, bromas, mensajes, registro, canales): detalles de
+    acabado; spoiler «no ocultar», invitar al clan, `/ranking` vacío sin decir cómo entrar, ticket abierto sin botón para
+    añadir detalle, respuestas rápidas en la tarjeta, textos «(s)», copiar permisos a varios canales, y el tono de arriba.
+
+### Resumen de la vuelta 2
+
+- Filas: 72. **Comodidad 8.51** (antes 8,00). **Calidad 8.25** (antes 7,60). Sin contar «Tono» (8/7).
+- Comodidad por debajo de 9: 31 filas. Calidad por debajo de 9: 49. Con alguna de las dos: 49 (antes 63).
+- Las peores: Configurar desde Discord (7/7), Mercado de cartas (7/7), Solicitudes y presentaciones (7/7), Guardiana,
+  mascotas y cartas del panel (7/8).
