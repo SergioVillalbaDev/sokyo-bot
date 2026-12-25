@@ -36,7 +36,7 @@ module.exports = {
             .setColor('#5865F2')
             .setTitle(t(cfg, '📋 Historial de sanciones', '📋 Sanction history'))
             .setDescription(lineas.join('\n\n').slice(0, 4096))
-            .setFooter({ text: t(cfg, `${sanciones.length} sanción(es) registrada(s)`, `${sanciones.length} sanction(s) recorded`) });
+            .setFooter({ text: t(cfg, sanciones.length === 1 ? '1 sanción registrada' : `${sanciones.length} sanciones registradas`, sanciones.length === 1 ? '1 sanction recorded' : `${sanciones.length} sanctions recorded`) });
 
         await message.reply({ embeds: [embed] });
     },

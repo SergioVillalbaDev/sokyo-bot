@@ -112,7 +112,7 @@ module.exports = {
             const lista = await mascota.rankingCuidadores(gid, 10);
             const texto = lista.length
                 ? lista.map((c, i) => `${MEDALLAS[i] || `**${i + 1}.**`} <@${c.userId}>: ${c.puntos} ${t(idioma, 'puntos', 'points')}`).join('\n')
-                : t(idioma, 'Nadie la ha cuidado todavía este mes. ¡Sé el primero!', 'Nobody has looked after it yet this month. Be the first!');
+                : t(idioma, 'Nadie la ha cuidado todavía este mes.', 'Nobody has looked after it yet this month.');
             return interaction.reply({ content: `${t(idioma, '🏅 **Cuidadores de este mes**', '🏅 **This month’s carers**')}\n${texto}\n-# ${t(idioma, 'El primero a final de mes es el «Cuidador del mes».', 'Whoever is first at the end of the month becomes “Carer of the month”.')}`, allowedMentions: { parse: [] } });
         }
         if (sub === 'train') {

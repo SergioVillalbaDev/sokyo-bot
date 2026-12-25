@@ -13,6 +13,8 @@ import {
   Hourglass, Lightbulb, Sparkles, Mail, Archive, Loader2, Send, CheckCircle2, Copy,
 } from 'lucide-react';
 import BotonGuardar from '../BotonGuardar';
+import EstadoAutoguardado from '../EstadoAutoguardado';
+import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import { Card, Toggle } from '../../ui/primitives';
 import { OpcionCrear } from '../CrearAlVuelo';
 
@@ -53,7 +55,7 @@ export default function TicketsAjustesView({ dash }) {
     urgencias, nuevaUrgNombre, setNuevaUrgNombre, nuevaUrgColor, setNuevaUrgColor,
     nuevaUrgNivel, setNuevaUrgNivel, agregarUrgencia, eliminarUrgencia,
     motivos, nuevoMotivo, setNuevoMotivo, nuevaUrgencia, setNuevaUrgencia,
-    agregarMotivo, eliminarMotivo, editarMotivo, anadirMotivos, getColorUrgencia, guardarCambiosConfig,
+    agregarMotivo, eliminarMotivo, editarMotivo, anadirMotivos, getColorUrgencia, guardarCambiosConfig, setMotivos, setUrgencias,
     // Respuestas rápidas
     guardarMacros,
   } = dash;
@@ -67,6 +69,15 @@ export default function TicketsAjustesView({ dash }) {
   const [macroContenido, setMacroContenido] = useState('');
   const [errorStaff, setErrorStaff] = useState(null); // motivo si no se pudo cambiar el rol de soporte (solo admins)
   const [avisoPlantilla, setAvisoPlantilla] = useState(null); // { zona, texto, error }
+  // 2.8.7: los textos del panel y las urgencias/motivos también se guardan solos (como el resto de la sección);
+  // el botón «Guardar» sigue para quien tenga el autoguardado apagado.
+  const estadoTextos = useAutoguardado([tituloMensaje, descripcionMensaje, footerMensaje, colorEmbed, textoBoton, mensajeBienvenida, categoriaArchivados], guardarTextosConfig, {
+    listo: !!configServidor, borrador: 'tickets-textos',
+    restaurar: ([a, b, c2, d, e, f, g]) => { setTituloMensaje(a); setDescripcionMensaje(b); setFooterMensaje(c2); setColorEmbed(d); setTextoBoton(e); setMensajeBienvenida(f); setCategoriaArchivados(g); },
+  });
+  const estadoMotivos = useAutoguardado([urgencias, motivos], guardarCambiosConfig, {
+    listo: !!configServidor, borrador: 'tickets-motivos', restaurar: ([u, m]) => { setUrgencias(u); setMotivos(m); },
+  });
 
   if (!configServidor) {
     return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
@@ -125,7 +136,7 @@ export default function TicketsAjustesView({ dash }) {
             <h2 className="flex items-center gap-2 text-xl font-bold text-fg"><Pencil size={18} className="text-brand" /> {t('dashboard.tickets_set.panelTitle')}</h2>
             <p className="mt-1 text-sm text-muted">{t('dashboard.tickets_set.panelDesc')}</p>
           </div>
-          <BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar>
+          <div className="flex flex-wrap items-center gap-3"><EstadoAutoguardado estado={estadoTextos} /><BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar></div>
         </Card>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -328,7 +339,7 @@ export default function TicketsAjustesView({ dash }) {
             <h2 className="flex items-center gap-2 text-xl font-bold text-fg"><Gauge size={18} className="text-brand" /> {t('dashboard.incidents_v.title')}</h2>
             <p className="mt-1 text-sm text-muted">{t('dashboard.incidents_v.subtitle')}</p>
           </div>
-          <BotonGuardar onGuardar={guardarCambiosConfig}>{t('dashboard.incidents_v.save')}</BotonGuardar>
+          <div className="flex flex-wrap items-center gap-3"><EstadoAutoguardado estado={estadoMotivos} /><BotonGuardar onGuardar={guardarCambiosConfig}>{t('dashboard.incidents_v.save')}</BotonGuardar></div>
         </Card>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card data-help="incidents-urgencias" className="flex flex-col p-6">

@@ -32,7 +32,9 @@ function vista(cfg, idioma, userId, zona = null, modId = null, aviso = '') {
         filas.push(new ActionRowBuilder().addComponents(b));
     } else {
         const zs = zona ? [zona] : ZONAS_CFG;
-        e.setDescription([aviso, t(idioma, 'Elige una función para ver qué hace y encenderla o apagarla. 🟢 = encendida · ⚪ = apagada · ⏸️ = en pausa por mantenimiento.', 'Pick a feature to see what it does and turn it on or off. 🟢 = on · ⚪ = off · ⏸️ = paused for maintenance.'), '',
+        // 2.8.7: aquí es donde se configura desde Discord; se dice para qué está cada otra puerta.
+        const puertas = zona ? null : t(idioma, '-# ¿Primera vez? `/setup-rapido` crea canales y roles con unas preguntas. Para textos, canales y permisos, el panel.', '-# First time? `/quicksetup` creates channels and roles from a few questions. For texts, channels and permissions, use the panel.');
+        e.setDescription([aviso, t(idioma, 'Elige una función para ver qué hace y encenderla o apagarla. 🟢 = encendida · ⚪ = apagada · ⏸️ = en pausa por mantenimiento.', 'Pick a feature to see what it does and turn it on or off. 🟢 = on · ⚪ = off · ⏸️ = paused for maintenance.'), puertas, '',
             ...zs.map((z) => `${C.ZONAS[z].emoji} **${t(idioma, C.ZONAS[z].es, C.ZONAS[z].en)}**: ${C.MODULOS.filter((x) => x.zona === z).map((x) => `${icono(x, cfg)} ${t(idioma, x.es, x.en)}`).join(' · ')}`)].filter((x) => x !== null).join('\n'));
         const mods = C.MODULOS.filter((x) => zs.includes(x.zona) && (conmutable(x) || x.activar || x.tab));
         filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cfg:m:${userId}`).setPlaceholder(t(idioma, 'Elige una función…', 'Pick a feature…'))
@@ -132,4 +134,7 @@ async function manejar(interaction, client) {
     return false;
 }
 
-module.exports = { vista, cambiar, manejar, apuntarCambio: apuntar };
+// Botón para abrir esta vista desde otros mensajes (/setup, /setup-rapido, «Qué está activo»).
+const botonConfigurar = (idioma, userId) => new ButtonBuilder().setCustomId(`cfg:ver:${userId}`).setEmoji('⚙️').setLabel(t(idioma, 'Encender o apagar aquí', 'Turn things on or off here')).setStyle(ButtonStyle.Primary);
+
+module.exports = { vista, cambiar, manejar, apuntarCambio: apuntar, botonConfigurar };

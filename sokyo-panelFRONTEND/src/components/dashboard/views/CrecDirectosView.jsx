@@ -190,7 +190,7 @@ export default function CrecDirectosView({ dash }) {
                       </p>
                       <p className="truncate text-xs text-muted">
                         {f.ultimoAviso ? t('dashboard.crec_v.directos.lastAlert', { fecha: relativo(f.ultimoAviso, i18n.language) }) : t('dashboard.crec_v.directos.neverAlerted')}
-                        {f.pendientes > 0 ? ` · ${t('dashboard.crec_v.directos.scheduled', { n: f.pendientes })}` : ''}
+                        {f.pendientes > 0 ? ` · ${t('dashboard.crec_v.directos.scheduled', { count: f.pendientes })}` : ''}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">

@@ -174,7 +174,7 @@ export default function DinamicasView({ dash }) {
             className={input}
             placeholder={t('dashboard.dinamicas_v.qotdQuestionsPh')}
           />
-          <p className="mt-1 text-xs text-muted">{t('dashboard.dinamicas_v.qotdQuestionsHint', { n: (f.preguntas || []).filter((q) => q.trim()).length })}</p>
+          <p className="mt-1 text-xs text-muted">{t('dashboard.dinamicas_v.qotdQuestionsHint', { count: (f.preguntas || []).filter((q) => q.trim()).length })}</p>
         </div>
       </div>
     ),

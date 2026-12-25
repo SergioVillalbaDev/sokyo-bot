@@ -16,6 +16,11 @@ module.exports = {
         let config = await ServidorConfig.findOne({ guildId: message.guild.id });
         if (!config) config = await ServidorConfig.create({ guildId: message.guild.id });
 
-        await message.reply(construirBienvenida(message.guild, config));
+        // 2.8.7: /setup es la puerta de entrada; desde aquí se va a encender o apagar cosas sin salir de Discord.
+        const mensaje = construirBienvenida(message.guild, config);
+        const idioma = config.idioma === 'es' ? 'es' : 'en';
+        const { ActionRowBuilder } = require('discord.js');
+        mensaje.components = [...(mensaje.components || []), new ActionRowBuilder().addComponents(require('../utils/configurar.js').botonConfigurar(idioma, message.author?.id || message.user?.id || '0'))];
+        await message.reply(mensaje);
     },
 };

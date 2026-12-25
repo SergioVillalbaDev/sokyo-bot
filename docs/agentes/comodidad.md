@@ -211,10 +211,10 @@ plantilla de panel de roles y «qué falta» en sorteos. No probado: sonido, Dis
 Las filas que ya tenían 9/9 se han dejado como estaban.
 
 ### Fallos nuevos
-1. **«Los que más han ganado» enseña a quien ha perdido**: `/casino jackpot` y `/casino menu` sacan «🥉 ana 🪙 -690» y
+1. ✅ (2.8.7) **«Los que más han ganado» enseña a quien ha perdido**: `/casino jackpot` y `/casino menu` sacan «🥉 ana 🪙 -690» y
    premiados con «+🪙 0». `utils/casino.js` (`embedBote`, línea 1036, y el `top` de la línea 1156, que va al panel):
    filtrar `neto > 0`.
-2. **Ajustes de tickets se contradice**: arriba pone «Los cambios se guardan automáticamente al instante» y debajo hay
+2. ✅ (2.8.7: textos y motivos se guardan solos, como el resto) **Ajustes de tickets se contradice**: arriba pone «Los cambios se guardan automáticamente al instante» y debajo hay
    botones «Guardar cambios» (`views/TicketsAjustesView.jsx`, líneas 116, 128 y 331). Decir cuáles necesitan el botón o
    quitarlo.
 
@@ -308,6 +308,8 @@ Ninguno rompe nada ni pierde datos.
 |---|---|---|
 | Tono de los textos (bot y panel) | 8 | 7 |
 
+✅ (2.8.7) Hecho lo de esta lista: eslóganes y muletillas fuera (panel y portada, es/en), «(s)» cambiado por singular y plural de verdad, sin «¡Sé el primero!» ni celebraciones, «Rating medio», «Presets» y «FAQs» en castellano, /votar sin un emoji por línea, «🔓 Nuevo para ti» en una línea, /mascotas menu y la portada de /ayuda con menos emojis, «Hago dos cosas» y «¡Recompensa diaria reclamada!» reescritos.
+
 Ha mejorado mucho: no quedan rayas largas uniendo frases ni «¡Listo!» de entrada, y los errores son cortos y claros.
 Lo que aún suena a IA o a folleto:
 
@@ -333,13 +335,13 @@ Lo que aún suena a IA o a folleto:
 
 ### Qué falta para el 9 (por impacto)
 
-1. **Configurar desde Discord** (7/7): sigue habiendo cuatro puertas (`/setup`, `/setup-rapido`, `/configurar`, panel);
+1. ✅ (2.8.7: `/configurar` es la puerta; `/setup` y `/setup-rapido` llevan a ella con un botón y dicen para qué es cada una) **Configurar desde Discord** (7/7): sigue habiendo cuatro puertas (`/setup`, `/setup-rapido`, `/configurar`, panel);
    dejar una, decir para qué es cada una y poner botón al panel en cada respuesta.
-2. **Mercado de cartas** (7/7): botón «Vender» desde el álbum y la carta; `/jugar mercado vender` sin carta aún contesta
+2. ✅ (2.8.7) **Mercado de cartas** (7/7): botón «Vender» desde el álbum y la carta; `/jugar mercado vender` sin carta aún contesta
    texto (usar `cartas.elegirCarta()`); precio sugerido; buscar por nombre o serie.
-3. **Solicitudes y presentaciones** (7/7): plantillas de preguntas (moderador, clan), revisar varias, acortar
+3. ✅ (2.8.7: plantilla de clan, «Revisar varias», ver solo las que faltan; Presentaciones de 6.550 a ~2.900 px) **Solicitudes y presentaciones** (7/7): plantillas de preguntas (moderador, clan), revisar varias, acortar
    Presentaciones (6.550 px en móvil).
-4. **Guardiana, mascotas y cartas, panel** (7/8): separar «lo que ajusto» de «catálogo»; `Casino y cofres` mide 8.600 px
+4. ✅ (2.8.7: «Lo que ajustas» / «Para consultar»; casino de 8.600 a ~3.400 px; con huevo no salen las ventajas) **Guardiana, mascotas y cartas, panel** (7/8): separar «lo que ajusto» de «catálogo»; `Casino y cofres` mide 8.600 px
    en móvil: plegar más.
 5. **Cuando falta oro, botón** (afecta a cofres, cartas, bromas y liga, 8/8): los botones «Recompensa diaria» /
    «Tirada gratis» solo salen en casino y tienda; `/jugar cofre abrir`, `/jugar carta abrir`, `/comunidad broma …` y
@@ -365,7 +367,7 @@ Lo que aún suena a IA o a folleto:
     canales `ticket-…` (quitarlos en todos los selectores de «dónde publicar»).
 14. **Casino, tienda y economía** (8/8): buscar persona y dar o quitar oro. **Invitaciones, bump, votos, red** (8/8):
     «Probar aviso». **Directos y voz** (8/8): probar aviso, pegar varios enlaces. **Analítica** (8/8): índice más corto y
-    exportar. **Comandos y prefijo** (8/8): el idioma aún pide «Guardar cambios» cuando lo demás se guarda solo.
+    exportar. **Comandos y prefijo** (8/8): ✅ (2.8.7) el idioma aún pide «Guardar cambios» cuando lo demás se guarda solo.
     **Copia** (8/8): ver qué cambiará antes de importar. **Propietario** (8/8): sin cambios.
 15. **Filas con calidad 8 y comodidad 9** (ayuda, casino en mesa, clanes, temporadas, tickets en Discord, bandeja,
     usuarios, sanciones, roles, colores, encuestas, niveles, dinámicas, bromas, mensajes, registro, canales): detalles de

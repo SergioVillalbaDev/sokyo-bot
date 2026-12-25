@@ -275,7 +275,7 @@ export default {
       'seg-verificacion': { title: 'Verification', subtitle: 'Filter bots with a button or captcha before granting access.' },
       'seg-reportes': { title: 'Reports', subtitle: 'Users report and your staff handles it from here.' },
       'seg-backup': { title: 'Backup', subtitle: 'Export and import the whole server configuration.' },
-      'prod-autorespuestas': { title: 'Auto-replies', subtitle: 'If someone types X, the bot replies Y. Automatic FAQs.' },
+      'prod-autorespuestas': { title: 'Auto-replies', subtitle: 'If someone types X, the bot replies Y. For the usual questions.' },
       'prod-embeds': { title: 'Designed messages', subtitle: 'Create messages (plain text or embed), save them as presets and post them without touching Discord.' },
       'prod-crear': { title: 'Create a message', subtitle: 'Pick what you want to post and we guide you step by step: template, preview and post.' },
       'prod-anuncios': { title: 'Scheduled announcements', subtitle: 'Post messages to a channel at the time you choose, with repetition.' },
@@ -415,7 +415,7 @@ export default {
         },
         messages: {
           title: '💬 Messages & announcements',
-          desc: 'Scheduled announcements, the message creator with embeds and auto-replies for your FAQs.',
+          desc: 'Scheduled announcements, the message creator with embeds and auto-replies for the usual questions.',
         },
         data: {
           title: '📈 Stats & logs',
@@ -525,7 +525,7 @@ export default {
       done: 'Got it!',
       inicio: {
         title: '📊 Command center',
-        desc: 'Your community’s live pulse: total, open and closed tickets, your support team and the latest activity. Your daily starting point.',
+        desc: 'Total, open and closed tickets, your support team and the latest activity.',
       },
       'cuenta-plan': {
         title: '👑 Plans & subscription',
@@ -533,7 +533,7 @@ export default {
       },
       'datos-analitica': {
         title: '📈 Analytics',
-        desc: 'Your ticket metrics in charts: volume per day, urgencies, top reasons and satisfaction. Spot bottlenecks at a glance.',
+        desc: 'Your ticket metrics in charts: volume per day, urgencies, top reasons and satisfaction. So you see where things get stuck.',
       },
       'datos-resumen': {
         title: '📰 Daily summary',
@@ -565,7 +565,7 @@ export default {
       },
       'config-expresiones': {
         title: '😄 Emojis & Stickers',
-        desc: 'Add, rename and delete your server’s emojis and stickers by dragging and dropping, without wrestling with Discord’s settings.',
+        desc: 'Add, rename and delete your server’s emojis and stickers by dragging and dropping.',
       },
       'config-niveles': {
         title: '📈 Levels & XP',
@@ -577,7 +577,7 @@ export default {
       },
       'roles-autorol': {
         title: '➕ Auto-role on join',
-        desc: 'Assign roles automatically the moment someone joins the server. Perfect for granting basic access or tagging newcomers.',
+        desc: 'Assign roles automatically the moment someone joins the server. For example, to grant basic access or tag newcomers.',
       },
       'roles-paneles': {
         title: '🖱️ Role panels',
@@ -629,7 +629,7 @@ export default {
       },
       'prod-autorespuestas': {
         title: '💬 Auto-replies',
-        desc: 'If someone writes X, the bot answers Y automatically. Perfect for FAQs: it resolves repeat questions without your team lifting a finger.',
+        desc: 'If someone writes X, the bot answers Y automatically. That way repeat questions answer themselves.',
       },
       'prod-embeds': {
         title: '🎨 Designed messages',
@@ -645,7 +645,7 @@ export default {
       },
       'prod-bienvenidas': {
         title: 'Welcome & farewell',
-        desc: 'Greet who joins and bid farewell to who leaves with messages your way: text, embeds and GIFs. Your community’s first impression.',
+        desc: 'Greet who joins and bid farewell to who leaves with messages your way: text, embeds and GIFs.',
       },
       'config-textos': {
         title: '⌨️ Commands & prefix',
@@ -798,7 +798,7 @@ export default {
     },
     sectionTours: {
       inicio: { steps: {
-        stats: { title: '📊 Your numbers at a glance', desc: 'The four key figures: total, open and closed tickets, and how many of your team have handled them. The quick pulse of your support.' },
+        stats: { title: '📊 Your numbers at a glance', desc: 'The four key figures: total, open and closed tickets, and how many of your team have handled them.' },
         team: { title: '👥 Your support team', desc: 'Who is handling tickets in your server. Click “See users” for the full list with their stats.' },
         recientes: { title: '🎫 Recent tickets', desc: 'The latest open requests. Click any to jump straight into the conversation and reply.' },
         rail: { title: '📈 Memory, logs and satisfaction', desc: 'On the right you track your plan: memory used, log capacity, the average satisfaction score (CSAT) and the bot’s live latency.' },
@@ -820,7 +820,7 @@ export default {
         acciones: { title: '💾 Save and test', desc: 'Save your changes and, with “Send test now”, get a sample summary instantly to see how it looks.' },
       } },
       musica: { steps: {
-        player: { title: '▶️ Now playing', desc: 'The live player: you see the current track and the queue, and control play, pause, skip, stop and volume in real time.' },
+        player: { title: '▶️ Now playing', desc: 'The live player: you see the current track and the queue, and control play, pause, skip, stop and volume.' },
         tabs: { title: '🗂️ Settings · Playlists · Spotify', desc: 'Switch between the player settings, your saved playlists and (if you’re an owner) the Spotify connection.' },
         config: { title: '🎛️ Player settings', desc: 'Set the music channel, the DJ role, the volumes, the queue size and which sources (YouTube, Spotify, SoundCloud) are allowed.' },
       } },
@@ -840,7 +840,7 @@ export default {
         xp: { title: '📊 XP gain', desc: 'How much XP is earned per message (min/max), the cooldown between counting messages and the difficulty of the level curve.' },
         anuncios: { title: '📣 Level-up announcement', desc: 'Decide whether level-ups are announced in a channel, via DM or not at all, and customize the message with variables like {mention} or {level}.' },
         recompensas: { title: '🏆 Rewards and multipliers', desc: 'Grant automatic roles upon reaching certain levels and give extra XP (×2, ×3…) to specific roles to reward activity.' },
-        ranking: { title: '🥇 Live leaderboard', desc: 'Your community’s ranking by XP. Here you see who’s leading in real time.' },
+        ranking: { title: '🥇 Live leaderboard', desc: 'Your community’s ranking by XP. Here you see who’s ahead right now.' },
       } },
       'roles-autorol': { steps: {
         personas: { title: '🙋 Roles for people', desc: 'Tick the roles anyone will get automatically when they join the server. Click to toggle each one on or off.' },
@@ -891,7 +891,7 @@ export default {
         lista: { title: '📋 Your types', desc: 'Your custom sanctions. Edit or delete them anytime; changes are reflected in the Command Center.' },
       } },
       'mod-automod': { steps: {
-        presets: { title: '⚡ Quick presets', desc: 'Ready-made configs (soft, balanced, strict…). Apply one in a click and then fine-tune the details to taste.' },
+        presets: { title: '⚡ Ready-made setups', desc: 'Ready-made configs (soft, balanced, strict…). Apply one in a click and then fine-tune the details to taste.' },
         master: { title: '🔌 Master switch', desc: 'Turn the whole auto-moderator on or off and define where it warns (alert channel) when it acts.' },
         entradas: { title: '🛡️ Entry defense', desc: 'Protection against raids (many joins at once) and suspicious new or avatar-less accounts. It acts before they even write.' },
         mensajes: { title: '💬 Message filters', desc: 'They watch what gets written: scams, banned words, invites, links, spam, mass mentions and caps. Each with its own action.' },
@@ -1349,7 +1349,7 @@ export default {
         hecho: 'Plan changed to {{plan}} on “{{server}}”.',
       },
       thisServer: 'this server',
-      intro: 'Start free and upgrade when your community takes off. Cancel anytime.',
+      intro: 'Start free and upgrade when you need it. Cancel anytime.',
       promesa: '🤝 Our promise: Pro belongs to the server, not to each player. Nobody can buy gold, chests, cards or advantages: in the games everyone plays by the same rules.',
       currentPlan: 'Your current plan',
       renews: 'Renews on {{date}}',
@@ -1385,7 +1385,7 @@ export default {
           features: ['Tickets, moderation, welcomes & roles', 'Pets, cards, battles & casino in full (no pay-to-win)', 'Web panel + My account for your members', 'Server shop (3 products)', 'Includes Sokyo branding'],
         },
         pro: {
-          name: 'Sokyo Pro', desc: 'For servers that mean business.',
+          name: 'Sokyo Pro', desc: 'Everything in Free, without limits or the Sokyo branding.',
           features: ['Everything in Free', 'Full security (anti-raid, verification, anti-scam)', 'No Sokyo branding', 'Shop with 25 products & 100 custom pets', '24/7 music, transcripts & analytics', 'Animated cards, premium themes & priority support'],
         },
         agency: {
@@ -1546,7 +1546,7 @@ export default {
       panelButtons: 'Panel buttons', panelButtonsDesc: 'Choose what each room’s owner can do from Discord.',
       saving: 'Saving…', saved: 'Saved', saveChanges: 'Save changes',
       activeRooms: 'Active rooms now', refresh: 'Refresh', noActiveRooms: 'No temporary rooms open right now.',
-      owner: 'Owner', connected: 'connected', close: 'Close',
+      owner: 'Owner', connected_one: '{{count}} connected', connected_other: '{{count}} connected', close: 'Close',
       msgSaved: 'Saved.', msgSaveError: 'Couldn’t save.',
       msgImgUploaded: 'Image uploaded. Don’t forget to Save/Publish.', msgImgError: 'Couldn’t upload the image.', msgReadError: 'Couldn’t read the file.',
       pickTextFirst: 'Pick a text channel first.', savingPublishing: 'Saving and publishing…', saveConfigError: 'Couldn’t save the configuration.', panelPublished: '📨 Panel published in Discord.', publishError: 'Couldn’t publish.',
@@ -1560,7 +1560,7 @@ export default {
       noMatch: 'No matching servers.',
       unknownServer: '(unknown server)', botLeft: 'bot left',
       members: 'members', noSubscription: 'No subscription', expired: 'Expired',
-      expires: 'Expires {{date}} ({{n}} day(s))', lifetime: 'Lifetime', cancelsAtEnd: 'cancels at end',
+      expires_one: 'Expires {{date}} ({{count}} day left)', expires_other: 'Expires {{date}} ({{count}} days left)', lifetime: 'Lifetime', cancelsAtEnd: 'cancels at end',
       agency: 'Agency', subDays: 'Subscription days', forever: 'Forever', diasNoValen: 'Enter between 1 and 3650 days, or tick “Forever”.', days: 'days', done: 'Done', apply: 'Apply',
       stripe: {
         aviso: 'This server pays a Stripe subscription. If you only remove the plan, Stripe keeps charging and the plan comes back at the next renewal. Cancel the Stripe subscription too? It stops right away, with no refund.',
@@ -1583,10 +1583,10 @@ export default {
       advancedTitle: 'Advanced Discord options', gradient: 'Gradient colour', gradientDesc: 'The role name fades from the main colour into this second one.', gradientNo: 'Your server doesn’t have gradient role colours yet (Discord unlocks them with server boosts).',
       emoji: 'Role emoji', emojiDesc: 'Shows next to the name of anyone with the role. A regular emoji (not a server one).', emojiNo: 'Server boost level 2 (role icons) is needed to set an emoji.',
       copyFrom: 'Copy permissions from another role…', clearPerms: 'Clear all permissions',
-      intro: 'Create, edit and assign your server roles without fighting Discord.',
+      intro: 'Create, edit and assign your server roles from here.',
       create: 'Create role', createTitle: 'Create new role', editTitle: 'Edit role',
       empty: 'No custom roles in this server yet.',
-      memberCount: '{{count}} member(s)', permCount: '{{count}} permission(s)',
+      memberCount_one: '{{count}} member', memberCount_other: '{{count}} members', permCount_one: '{{count}} permission', permCount_other: '{{count}} permissions',
       locked: 'The bot cannot manage this role (it sits above it in the hierarchy).',
       hierarchyHint: 'Roles with 🔒 sit above Sokyo in the hierarchy, so Discord won’t let the bot manage them. To edit or use them, go to Server Settings → Roles and drag the Sokyo role above them.',
       edit: 'Edit', delete: 'Delete', confirmDelete: 'Delete the role "{{name}}"? This action cannot be undone.',
@@ -1857,7 +1857,7 @@ export default {
         min_one: '1 minute', min_other: '{{count}} minutes', horas_one: '1 hour', horas_other: '{{count}} hours', dias_one: '1 day', dias_other: '{{count}} days' },
       lote: { boton: 'Several at once', cada: 'Every', cadaAria: 'Every how many levels', desde: 'levels, starting at level', desdeAria: 'First level', elige: 'Tap the roles in the order they’re earned (the first one at the first level):', nivelN: 'Lv {{n}}', aplicar_one: 'Add 1 reward', aplicar_other: 'Add {{count}} rewards' },
       enable: 'Enable levels', enableDesc: 'Users earn XP by chatting and level up.',
-      gain: 'XP gain', xpMin: 'Min XP', xpMax: 'Max XP', cooldown: 'Cooldown (s)',
+      gain: 'XP gain', xpMin: 'Min XP', xpMax: 'Max XP', cooldown: 'Wait between messages (seconds)',
       difficulty: 'Difficulty', difficultyHint: 'Multiplies the XP needed per level. 1 = normal · >1 harder · <1 easier.',
       voice: 'Voice XP', voiceDesc: 'Earn XP for being in a voice channel with others.', voicePerMin: 'XP per minute',
       announce: 'Level-up announcements', announce_canal: 'In a channel', announce_dm: 'By DM', announce_off: 'Disabled',
@@ -1984,7 +1984,7 @@ export default {
       noRoles: 'No roles available.', noChannels: 'No channels available.',
       action: 'Action', timeoutMin: 'Timeout minutes',
       acc: { borrar: 'Delete only', aviso: 'Warning', timeout: 'Timeout', expulsion: 'Kick', kick: 'Kick', ban: 'Ban', alerta: 'Just alert staff' },
-      presetsTitle: 'Presets', presetsDesc: 'Apply a ready-made setup and tweak it to your liking.',
+      presetsTitle: 'Ready-made setups', presetsDesc: 'Apply a ready-made setup and tweak it to your liking.',
       presets: {
         equilibrado: { name: 'Balanced', desc: 'Solid protection without bothering normal users. Recommended.' },
         relajado: { name: 'Relaxed', desc: 'The basics: anti-scam, invites and light spam.' },
@@ -2137,7 +2137,7 @@ export default {
         role: 'Access role: @{{r}}', noRole: 'The access role is missing (pick it above).', channel: 'Verification channel: #{{c}}', noChannel: 'The verification channel is missing (pick it above).',
         openChannels: 'These are open to everyone on purpose: when closing, only people with the access role will see them: {{lista}}',
         autoRoles: 'Careful: these roles are given on joining and let people see everything (they’d skip the lock): {{lista}}. Remove “View Channels” from them or take them out of the auto role.',
-        categories: '{{n}} category(ies) or channel(s) linked to answers: only those who pick that answer will see them.', botPerms: 'The bot needs “Manage Roles” and “Manage Channels”.',
+        categories_one: '{{count}} category or channel linked to answers: only those who pick that answer will see it.', categories_other: '{{count}} categories or channels linked to answers: only those who pick that answer will see them.', botPerms: 'The bot needs “Manage Roles” and “Manage Channels”.',
         hideVerif: 'Hide verification from people already in', hideVerifDesc: 'People with the access role no longer see the verification channel (applied when closing).',
         close: 'Close the server', reapply: 'Apply the lock again', open: 'Open it again',
         confirm: 'Close the server? Anyone without the access role will only see the verification channel. You can open it again whenever you like.',
@@ -2188,6 +2188,7 @@ export default {
     },
     // Messages with a button the bot pins in a channel (Introduce yourself, Suggestions…), 1.9.14.
     panelMsg: {
+      plegableSub: 'The text, embed and button of the message that gets posted.', resPublicado: 'Posted', resSinPublicar: 'Not posted', resPendiente: 'Changes not posted',
       titulo: 'What the message looks like in Discord',
       desc: 'Change everything the message with the button says: the text, the embed (with images or GIFs) and the button. Anything you don’t touch stays as it comes by default.',
       texto: 'Text above the message (optional)', textoPh: 'For example: Hi! First of all, tell us a bit about yourself 👇',
@@ -2313,7 +2314,7 @@ export default {
         hola: { boton: 'Greeting', nombre: 'Greeting', patron: 'hello everyone', respuesta: 'Hi! Welcome, make yourself at home 👋' },
       },
       emptySub: 'For example: when someone writes «server ip», the bot answers on its own with the IP. Saves repeating the same thing.',
-      intro: 'If someone types a specific text, the bot replies automatically. Great for FAQs.',
+      intro: 'If someone types a specific text, the bot replies automatically. Handy for the usual questions.',
       note: 'Auto-replies only apply to messages that are NOT commands. There is a small few-second anti-spam per rule.',
       rules: 'Rules', add: 'Add rule', empty: 'No auto-replies yet. Create the first one.',
       namePh: 'Name (optional)',
@@ -2373,7 +2374,7 @@ export default {
     presets_a: {
       saveCurrent: 'Save the message above', rename: 'Rename', renamePrompt: 'New name for this saved message:',
       titleSaved: 'Saved messages', emptySaved: 'You haven’t saved any message yet. Write one and press “Save”, next to “Send”.', delete: 'Delete', confirmDelete: 'Delete the saved message “{{n}}”?',
-      title: 'Saved presets',
+      title: 'Saved setups',
       empty: 'No presets yet. Type a name below and save the current message.',
       load: 'Load this preset', namePh: 'Preset name',
       save: 'Save as preset', saving: 'Saving…', saved: 'Saved',
@@ -2420,7 +2421,7 @@ export default {
       create: 'Create panel', createTitle: 'Create panel', editTitle: 'Edit panel',
       empty: 'You haven’t created any panels yet.',
       untitled: 'Untitled panel',
-      roleCount: '{{count}} role(s)', exclusiveTag: 'exclusive',
+      roleCount_one: '{{count}} role', roleCount_other: '{{count}} roles', exclusiveTag: 'exclusive',
       published: 'Published', draft: 'Draft',
       publish: 'Publish', republish: 'Republish', edit: 'Edit', delete: 'Delete',
       confirmDelete: 'Delete this panel? The published message will be removed too.',
@@ -2484,7 +2485,7 @@ export default {
       applyTitle: 'Apply sanction', applyOn: 'To {{user}}', applyPickFirst: 'Select a user first.',
       bulkBtn: 'Bulk action', bulkTitle: 'Bulk action',
       bulkDesc: 'Apply the same action to several users at once. Paste their IDs (one per line or comma-separated). Up to 50 per batch.',
-      bulkIdsLabel: 'User IDs', bulkCount: '{{n}} ID(s) detected', bulkActionLabel: 'Action to apply',
+      bulkIdsLabel: 'User IDs', bulkCount_one: '{{count}} ID detected', bulkCount_other: '{{count}} IDs detected', bulkActionLabel: 'Action to apply',
       bulkNoIds: 'Add at least one user ID.', bulkApply: 'Apply to {{n}}', bulkError: 'Could not apply',
       bulkApplied: '{{ok}} of {{total}} applied successfully', bulkFailedTitle: 'Could not be applied', bulkClose: 'Close',
       quickActions: 'Quick actions', yourTypes: 'Your types',
@@ -2539,7 +2540,7 @@ export default {
       ordenes: { reciente: 'Most recent', tickets: 'Most tickets', abiertos: 'Most open', nota: 'Best rating' },
       empty: 'No user data', emptyDesc: 'No activity recorded in your server yet.',
       user: 'User', total: 'Total tickets', open: 'Open', rating: 'Avg. rating', lastActivity: 'Last activity',
-      openCount: '{{count}} open', allClosed: 'All closed', unknown: 'Unknown', viewInMod: 'View in moderation',
+      openCount_one: '{{count}} open', openCount_other: '{{count}} open', allClosed: 'All closed', unknown: 'Unknown', viewInMod: 'View in moderation',
     },
     commands_v: {
       prefixAvanzado: 'Advanced: text commands with «{{prefix}}»', prefixAvanzadoDesc: 'Almost everyone uses the «/» commands. This only changes the symbol for commands typed by hand (like «!help»); if you are not sure, leave it as it is.',
@@ -2609,7 +2610,7 @@ export default {
       nActivos: '{{n}} of {{total}} on', nEventos_one: '{{count}} event', nEventos_other: '{{count}} events', ultimos: 'Here you see the server’s latest {{n}} events', 
       imagenBorrada: 'Image from the deleted message', imagenCaducada: 'Image expired',
       prevTitle: 'How an entry looks in that channel', prevAction: 'Message deleted', prevCategory: 'Messages', prevDetails: 'Hi, does anyone know what time the event is?',
-      title: 'Audit Log', subtitle: 'Monitoring your server activity in real time.',
+      title: 'Audit log', subtitle: 'What’s happening on the server.',
       capacity: 'Capacity:', empty: 'No events recorded in this category.', involvedUser: 'User involved:',
       pills: { todos: 'All', tickets: 'Tickets', borrados: 'Deleted', editados: 'Edited', entradas: 'Joins', salidas: 'Leaves', seguridad: 'Security', moderacion: 'Moderation', config: 'Settings' },
     },
@@ -2677,7 +2678,7 @@ export default {
       activos: 'Members who write',
       claveTitulo: 'What matters most', claveEntradas: 'New members', claveNeto: 'Growth (joins − leaves)', claveMensajes: 'Messages written',
       cmpVs: 'before: {{n}} in the previous {{dias}} days', cmpSin: 'no data for the previous period yet', cmpIgual: '= same', masCifras: 'More numbers',
-      intro: 'A full snapshot of your server over the last {{dias}} days.',
+      intro: 'How your server did over the last {{dias}} days.',
       lockedTitle: 'Analytics is a Pro feature',
       lockedDesc: 'Upgrade to Pro for a full snapshot: member growth, activity by hour and channel, levels, moderation, tickets and growth recommendations.',
       lockedCta: 'Upgrade to Pro',
@@ -2778,7 +2779,7 @@ export default {
         eligeTipo: 'You are adding a {{tipo}} channel. Type its name or link below and press Add.',
         sourcesTitle: 'Channels you follow ({{n}}/{{max}})', add: 'Add', adding: 'Looking it up…', placeholderTwitch: 'Channel name or link (e.g. ibai)', placeholderYoutube: 'Channel link, @handle or ID',
         live: 'Live', offline: 'Offline', lastAlert: 'Last alert: {{fecha}}', neverAlerted: 'No alerts yet',
-        scheduled: '{{n}} scheduled stream(s) waiting', error: 'Error: {{e}}',
+        scheduled_one: '{{count}} scheduled stream waiting', scheduled_other: '{{count}} scheduled streams waiting', error: 'Error: {{e}}',
         test: 'Send test alert', testOk: 'Test alert sent', remove: 'Remove', confirmRemove: 'Remove {{n}} from the list?',
         twitchApi: 'Twitch: official API on (alerts include the game).',
         twitchBasic: 'Twitch: basic mode, without the game. For full mode add TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET to the bot’s .env.',
@@ -2819,7 +2820,7 @@ export default {
       imageTitle: 'Giveaway image', multipliers: 'Odds multipliers',
       multipliersDesc: 'Give certain roles more entries (e.g. boosters ×2). The highest multiplier the participant has is applied.',
       pickRole: 'Choose a role…',
-      intro: 'Run giveaways directly on your Discord server. The bot announces the giveaway, collects entries with a button, and picks the winner(s) when time is up.',
+      intro: 'Run giveaways directly on your Discord server. The bot announces the giveaway, collects entries with a button, and picks the winners when time is up.',
       note: 'Members join by clicking the button in the giveaway message on Discord. You can set a minimum level or role requirement to filter who can enter.',
       active: 'Active giveaways',
       emptyActive: 'No giveaways running. Create one below.',
@@ -2900,7 +2901,7 @@ export default {
       },
       prevTitle: 'How it will be posted', prevQuestionSample: 'Your question', prevOptionSample: 'Option', prevVotes_other: '0 votes',
       prevMultiple: ' · Multiple choice', prevAnonymous: ' · Anonymous',
-      intro: 'Create polls in your server. The bot publishes the poll with buttons in the chosen channel and you see the results here in real time.',
+      intro: 'Create polls in your server. The bot publishes the poll with buttons in the chosen channel and you see the results here as they come in.',
       note: 'Each member can vote once (or multiple times if multiple choice is enabled). When time runs out the poll closes and results are saved.',
       active: 'Active polls',
       emptyActive: 'No polls running. Create one below.',
@@ -2956,7 +2957,7 @@ export default {
       qotdMention: 'Ping a role (optional)',
       qotdQuestions: 'Question bank (one per line)',
       qotdQuestionsPh: "What's your favorite game?\nCoffee or tea?\nBest movie this year?",
-      qotdQuestionsHint: '{{n}} question(s) in the bank. They rotate.',
+      qotdQuestionsHint_one: '{{count}} question in the bank.', qotdQuestionsHint_other: '{{count}} questions in the bank. They take turns.',
       gotaEmoji: 'Emoji',
       gotaEvery: 'Every (min, approx.)',
       gotaWindow: 'Seconds to claim it',
@@ -3031,6 +3032,7 @@ export default {
       },
     },
     presentaciones_v: {
+      aprobOn: 'On', aprobOff: 'Off',
       onTitle: 'Introductions on', onDesc: 'The message with the “Introduce yourself” button is in the intros channel.', offDesc: 'Off: the bot removes the “Introduce yourself” message and its button stops working. What was already received stays here.', offShort: 'Off',
       approval: 'Staff approval', approvalDesc: 'Each intro reaches the staff channel with “Accept” and “Reject” (also down here). Accepted → it’s published in the intros channel. Rejected → they get a DM with the reason. Without approval, it’s published right away.',
       publicChannel: 'Channel where they’re published', publicSame: 'The same one where they introduce themselves', publicChannelDesc: 'The intro shows up here when the staff accepts it.',
@@ -3357,6 +3359,7 @@ export default {
       fights: 'Daily battles', fightsHint: 'The pet fights another one of similar strength every day.',
     },
     casino_v: {
+      juegosTitulo: 'Casino games', juegosSub: 'Turn each casino game on or off.', juegosResumen: '{{on}} of {{total}} on', encendidos: 'On', apagados: 'Off', howSub: 'How to play, and the pinned message with every game for the channel.', lobbyPublicado: 'Lobby posted',
       prevTitle: 'What members see', prevHint: 'The casino message with the games you have switched on. Picking one in the menu opens the game.', prevEmbed: '🎰 Casino', prevNone: 'No game is switched on.', prevFooter: 'Bets from 🪙 {{min}} to 🪙 {{max}} · play responsibly', prevMenu: 'Pick a game…',
       howTitle: 'How to play',
       how: {
@@ -3424,8 +3427,8 @@ export default {
         odds: 'The odds are fixed and the randomness is real (cryptographic).',
         cashback: 'Rare companions give back a bit of what you lose.',
       },
-      top: 'Biggest winners', noTop: 'Nobody has played yet',
-      noTopSub: 'It will show up once someone plays in the server\'s casino.',
+      top: 'Biggest winners', noTop: 'Nobody is ahead yet',
+      noTopSub: 'Shows whoever has won more gold than they bet.',
       big: 'Big wins', noBig: 'No big win yet',
       noBigSub: 'The biggest prizes anyone wins are listed here.',
       chestsTitle: 'Pet chests', chestsIntro: 'Each person collects companions (each server has its own: everyone starts from zero here). Equipped, each one gives perks by rarity; duplicates add stars (up to 5) and get better. At least one epic or better every {{n}} chests.',
@@ -3479,6 +3482,7 @@ export default {
       nada: 'No features with that name. Try another word.',
     },
     compis_v: {
+      grupoAjustes: 'What you set up', grupoConsultar: 'For reference',
       pase: {
         titulo: 'Season pass, achievements and guide', sub: 'What brings people back every day, for free.',
         intro: 'Every month there’s a new {{max}}-level pass ({{xp}} XP each). Everything they do with their pets, cards and farm gives XP; each level gives gold, every 5 a free pack and every 10 a free epic chest. Nothing is bought.',
@@ -3644,11 +3648,15 @@ export default {
       today: 'Today!', inDays_one: 'tomorrow', inDays_other: 'in {{count}} days',
     },
     solic_v: {
+      loteElegir: 'Review several', loteCancelar: 'Cancel', loteTodas: 'Select all', loteNinguna: 'Clear selection', loteMarcar: 'Select this application', loteN_one: '{{count}} selected', loteN_other: '{{count}} selected',
+      loteAceptadas_one: '{{count}} application accepted.', loteAceptadas_other: '{{count}} applications accepted.', loteRechazadas_one: '{{count}} application rejected.', loteRechazadas_other: '{{count}} applications rejected.', loteFallos_one: '{{count}} couldn’t be reviewed; try it on its own.', loteFallos_other: '{{count}} couldn’t be reviewed; try them one by one.',
+      verPendientes: 'To review ({{count}})', verTodas: 'All ({{count}})',
       plMas: 'More ready-made templates:',
       pl: {
         staff: { nombre: 'I want to be a moderator', desc: 'Join the team that looks after the server.', p1: 'How old are you and where are you writing from?', p2: 'Why do you want to be a moderator and how many hours a day can you be around?', p3: 'What would you do if two members argue in chat?' },
         alianza: { nombre: 'Partnership with another server', desc: 'Propose a partnership between communities.', p1: 'What is your server called and how many members does it have?', p2: 'Invite link to your server', p3: 'What do we both gain from the partnership?' },
         creador: { nombre: 'Content creator role', desc: 'For people who stream or make videos.', p1: 'Link to your channel (Twitch, YouTube, TikTok…)', p2: 'How often do you post or stream?', p3: 'What kind of content do you make?' },
+        clan: { nombre: 'Join a clan', desc: 'Ask to join one of the server’s clans.', p1: 'Which clan do you want to join?', p2: 'How much do you play each week, and what?', p3: 'What would you bring to the clan?' },
         torneo: { nombre: 'Tournament sign-up', desc: 'Sign up for the next tournament.', p1: 'Your in-game name', p2: 'Are you playing solo or with a team? If a team, who?', p3: 'Which days and times suit you?' },
       },
       emojiNoVale: 'That isn’t an emoji Discord accepts: paste one (e.g. 📝) or a server emoji (<:name:id>).',

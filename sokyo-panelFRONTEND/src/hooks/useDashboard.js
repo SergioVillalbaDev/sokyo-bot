@@ -2028,7 +2028,7 @@ export function useDashboard() {
     // personalización (Fase 2)
     colorEmbed, setColorEmbed, textoBoton, setTextoBoton, mensajeBienvenida, setMensajeBienvenida, prefijo, setPrefijo, idioma, setIdioma, categoriaArchivados, setCategoriaArchivados,
     // incidencias
-    motivos, nuevoMotivo, setNuevoMotivo, nuevaUrgencia, setNuevaUrgencia, editarMotivo,
+    motivos, setMotivos, setUrgencias, nuevoMotivo, setNuevoMotivo, nuevaUrgencia, setNuevaUrgencia, editarMotivo,
     urgencias, nuevaUrgNombre, setNuevaUrgNombre, nuevaUrgColor, setNuevaUrgColor, nuevaUrgNivel, setNuevaUrgNivel,
     // usuarios
     usuariosStats,

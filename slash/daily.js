@@ -27,7 +27,7 @@ module.exports = {
 
         const embed = new EmbedBuilder()
             .setColor('#f5b942')
-            .setTitle(t(cfg, '🪙 ¡Recompensa diaria reclamada!', '🪙 Daily reward claimed!'))
+            .setTitle(t(cfg, '🪙 Tu oro de hoy', '🪙 Your gold for today'))
             .setDescription(t(cfg,
                 `Has recibido **${cifra(r.total, cfg)}** de oro.${r.jackpot ? `\n¡Bonus de racha! **+${r.jackpot}** extra por llegar a ${r.racha} días.` : ''}${r.extraCompa ? `\n🐾 Tu compañero te trae **+${r.extraCompa}** más.` : ''}`,
                 `You received **${cifra(r.total, cfg)}** gold.${r.jackpot ? `\nStreak bonus! **+${r.jackpot}** extra for reaching ${r.racha} days.` : ''}${r.extraCompa ? `\n🐾 Your pet brings you **+${r.extraCompa}** more.` : ''}`))

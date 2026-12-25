@@ -10,6 +10,7 @@ import { OpcionCrear } from '../CrearAlVuelo';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
 import VistaDiscord from '../VistaDiscord';
 import VentanaDiscord from '../VentanaDiscord';
+import Plegable from '../Plegable';
 import EditorMensajePanel from '../EditorMensajePanel';
 import { PANEL_VACIO, panelDesde } from '../../../lib/panelMensaje';
 import EnVistazo from '../EnVistazo';
@@ -168,9 +169,13 @@ export default function SugerenciasView({ dash }) {
 
       {/* El mensaje con el botón «Nueva sugerencia» (solo en modo formulario; utils/comunidad.js: contenidoPanelSugerencias) */}
       {modo === 'formulario' && (
+        <Plegable id="sugerencias-panelmsg" emoji="🖌️" titulo={t('dashboard.panelMsg.titulo')} sub={t('dashboard.panelMsg.plegableSub')}
+          resumen={configServidor?.sugerenciasPanel?.pendiente ? t('dashboard.panelMsg.resPendiente') : configServidor?.sugerenciasPanel?.mensajeId ? t('dashboard.panelMsg.resPublicado') : t('dashboard.panelMsg.resSinPublicar')}
+          estado={configServidor?.sugerenciasPanel?.pendiente ? 'aviso' : configServidor?.sugerenciasPanel?.mensajeId ? 'on' : 'off'}>
         <EditorMensajePanel dash={dash} tipo="sugerencias" valor={panel} onCambio={(parche) => setPanel((pn) => ({ ...pn, ...parche }))}
           publicado={configServidor?.sugerenciasModo === 'formulario' && configServidor?.sugerenciasPanel?.mensajeId ? { canalId: configServidor.canalSugerencias, mensajeId: configServidor.sugerenciasPanel.mensajeId } : null}
           pendiente={!!configServidor?.sugerenciasPanel?.pendiente} />
+        </Plegable>
       )}
 
       {/* Cómo lo ve la gente en Discord (utils/comunidad.js: abrirModalSugerencia, construirEmbedSugerencia) */}

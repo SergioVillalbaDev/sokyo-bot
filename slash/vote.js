@@ -49,20 +49,20 @@ module.exports = {
             .setColor(0xff3366)
             .setTitle(t(idioma, '🗳️ Vota por Sokyo', '🗳️ Vote for Sokyo'))
             .setDescription([
-                t(idioma, 'Tarda 10 segundos y lo ganas **en cada servidor donde juegas con Sokyo**:', 'It takes 10 seconds and you get it **on every server where you play with Sokyo**:'),
-                t(idioma, `🪙 **${cifra(oro, idioma)} de oro** por voto (el doble el fin de semana) · se vota cada 12 h`, `🪙 **${cifra(oro, idioma)} gold** per vote (double on weekends) · vote every 12 h`),
-                t(idioma, '📦 **Un cofre básico gratis** con tu primer voto de cada día', '📦 **A free basic chest** with your first vote each day'),
-                t(idioma, '💜 **Un cofre épico** cada 7 días seguidos votando', '💜 **An epic chest** every 7 days in a row'),
-                t(idioma, '🎟️ XP para tu pase de temporada', '🎟️ XP for your season pass'),
+                t(idioma, 'Tarda 10 segundos y lo ganas en cada servidor donde juegas con Sokyo:', 'It takes 10 seconds and you get it on every server where you play with Sokyo:'),
+                t(idioma, `• **🪙 ${cifra(oro, idioma)}** por voto (el doble el fin de semana); se vota cada 12 h`, `• **🪙 ${cifra(oro, idioma)}** per vote (double on weekends); vote every 12 h`),
+                t(idioma, '• Un cofre básico gratis con tu primer voto de cada día', '• A free basic chest with your first vote each day'),
+                t(idioma, '• Un cofre épico cada 7 días seguidos votando', '• An epic chest every 7 days in a row'),
+                t(idioma, '• XP para tu pase de temporada', '• XP for your season pass'),
                 extras.length ? t(idioma, `Y en este servidor, además: ${extras.join(' y ')}.`, `And on this server, also: ${extras.join(' and ')}.`) : null,
                 '',
-                racha ? t(idioma, `🔥 Racha: **${racha} ${racha === 1 ? 'día' : 'días'}**${faltan ? ` · cofre épico en ${faltan} ${faltan === 1 ? 'día' : 'días'}` : ' · ¡hoy toca cofre épico!'}`, `🔥 Streak: **${racha} day${racha === 1 ? '' : 's'}**${faltan ? ` · epic chest in ${faltan} day${faltan === 1 ? '' : 's'}` : ' · epic chest today!'}`) : null,
+                racha ? t(idioma, `Racha: ${racha} ${racha === 1 ? 'día' : 'días'}${faltan ? ` · cofre épico en ${faltan} ${faltan === 1 ? 'día' : 'días'}` : ' · hoy toca cofre épico'}`, `Streak: ${racha} day${racha === 1 ? '' : 's'}${faltan ? ` · epic chest in ${faltan} day${faltan === 1 ? '' : 's'}` : ' · epic chest today'}`) : null,
                 proximo
-                    ? t(idioma, `⏳ Ya has votado: puedes volver a votar <t:${Math.floor(proximo.getTime() / 1000)}:R>.`, `⏳ You’ve already voted: you can vote again <t:${Math.floor(proximo.getTime() / 1000)}:R>.`)
-                    : t(idioma, '✅ ¡Ya puedes votar!', '✅ You can vote now!'),
-                total ? t(idioma, `Llevas ${total} ${total === 1 ? 'voto' : 'votos'}. ¡Gracias!`, `You’ve voted ${total} ${total === 1 ? 'time' : 'times'}. Thank you!`) : '',
+                    ? t(idioma, `Ya has votado: puedes volver a votar <t:${Math.floor(proximo.getTime() / 1000)}:R>.`, `You’ve already voted: you can vote again <t:${Math.floor(proximo.getTime() / 1000)}:R>.`)
+                    : t(idioma, 'Ya puedes votar.', 'You can vote now.'),
+                total ? t(idioma, `Llevas ${total} ${total === 1 ? 'voto' : 'votos'}. Gracias.`, `You’ve voted ${total} ${total === 1 ? 'time' : 'times'}. Thanks.`) : '',
                 conAviso
-                    ? t(idioma, '🔔 Te avisaremos por privado cuando puedas volver a votar (quítalo con `/votar recordar:no`).', '🔔 We’ll DM you when you can vote again (turn it off with `/vote remind:no`).')
+                    ? t(idioma, 'Te avisaremos por privado cuando puedas volver a votar (quítalo con `/votar recordar:no`).', 'We’ll DM you when you can vote again (turn it off with `/vote remind:no`).')
                     : t(idioma, '-# ¿Quieres un aviso cada 12 h? Usa `/votar recordar:sí`.', '-# Want a reminder every 12 h? Use `/vote remind:true`.'),
             ].filter((l) => l !== null).join('\n'));
         const fila = new ActionRowBuilder().addComponents(

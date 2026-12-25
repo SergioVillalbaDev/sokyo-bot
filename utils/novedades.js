@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.8.7': [
+        { es: '**Mercado de cartas con botones:** «Vender» desde el álbum, desde cada carta y desde el propio mercado, con el precio sugerido ya puesto. También se busca por nombre o serie con un botón.', en: '**Card market with buttons:** “Sell” from your album, from each card and from the market itself, with a suggested price already filled in. You can also search by name or series with a button.', tab: 'com-compis' },
+        { es: '**Configurar desde Discord:** `/setup` y `/setup-rapido` llevan a «Encender o apagar aquí», y `/configurar` dice para qué sirve cada cosa.', en: '**Setting up from Discord:** `/setup` and `/quicksetup` take you to “Turn things on or off here”, and `/configure` says what each one is for.', tab: 'funciones' },
+        { es: '**Solicitudes:** revisa varias a la vez, mira solo las que faltan y hay una plantilla nueva para entrar en un clan. Presentaciones y el casino ocupan mucho menos en el móvil.', en: '**Applications:** review several at once, see only the ones left and use a new “join a clan” template. Introductions and the casino take up much less space on mobile.', tab: 'com-solicitudes' },
+        { es: '**Se guarda solo:** los textos y motivos de los tickets, y el idioma y el prefijo del bot, ya no necesitan el botón «Guardar». En el casino, «Los que más han ganado» ya no enseña a quien va perdiendo.', en: '**Saves itself:** ticket texts and reasons, and the bot’s language and prefix, no longer need the “Save” button. In the casino, “Biggest winners” no longer lists people who are losing.', tab: 'tickets-config' },
+    ],
     '2.8.6': [
         { es: '**Textos más claros:** el bot y el panel hablan más corto y directo, con menos emojis y menos frases de relleno. Los comandos y botones son los mismos.', en: '**Plainer text:** the bot and the panel now write shorter and more directly, with fewer emojis and less filler. Commands and buttons are the same.', tab: 'config-textos' },
     ],

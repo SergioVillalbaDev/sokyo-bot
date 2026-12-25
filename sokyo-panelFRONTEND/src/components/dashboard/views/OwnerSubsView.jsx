@@ -86,7 +86,7 @@ function FilaServidor({ s, onAplicar }) {
             : !s.activo
               ? <span className="text-red-400">{t('dashboard.ownersubs_v.expired')}</span>
               : caduca
-                ? <span className={restantes <= 7 ? 'text-amber-400' : 'text-green-400'}>{t('dashboard.ownersubs_v.expires', { date: caduca.toLocaleDateString(i18nPanel.language), n: restantes })}</span>
+                ? <span className={restantes <= 7 ? 'text-amber-400' : 'text-green-400'}>{t('dashboard.ownersubs_v.expires', { date: caduca.toLocaleDateString(i18nPanel.language), count: restantes })}</span>
                 : <span className="inline-flex items-center gap-1 text-green-400"><InfinityIcon size={12} /> {t('dashboard.ownersubs_v.lifetime')}</span>}
           {s.cancelaAlFinal && <span className="text-amber-400"> · {t('dashboard.ownersubs_v.cancelsAtEnd')}</span>}
         </div>

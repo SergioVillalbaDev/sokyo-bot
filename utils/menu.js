@@ -318,7 +318,7 @@ async function vistaMenu(interaction, cfg, idioma, { resultado = [], completo = 
     if (resultado.length) lineas.push(...resultado, '');
     // 🔓 Lo que se acaba de abrir (una vez).
     if (e.nuevas.length) {
-        lineas.push(...e.nuevas.map((x) => `🔓 ${t(idioma, 'Nuevo para ti:', 'New for you:')} ${t(idioma, x.es, x.en)}`), '');
+        lineas.push(`🔓 ${t(idioma, 'Nuevo para ti:', 'New for you:')} ${e.nuevas.map((x) => t(idioma, x.es, x.en)).join(', ')}`, ''); // 2.8.7: en una línea (antes, un 🔓 por cada una)
         await ColeccionMascotas.updateOne({ guildId, userId }, { $addToSet: { etapasVistas: { $each: e.nuevas.map((x) => x.id) } } }).catch(() => {});
     }
     // 4A: arriba, solo lo que ya conoces (el pase no sale hasta que se abre).
@@ -394,12 +394,12 @@ async function vistaMascotas(interaction, cfg, idioma) {
         if (on('cofres')) abiertos.push(b('cofres', 'abrir', '📦', 'Abrir un cofre', 'Open a chest', ButtonStyle.Success));
     } else {
         if (e.equipada) lineas.push(t(idioma, `${e.equipada.emoji} **${e.equipada.nombre}** (nivel ${e.equipada.nivel}) va contigo · tienes **${e.mascotas}** ${e.mascotas === 1 ? 'mascota' : 'mascotas'}.`, `${e.equipada.emoji} **${e.equipada.nombreEn}** (level ${e.equipada.nivel}) is with you · you have **${e.mascotas}** pet${e.mascotas === 1 ? '' : 's'}.`));
-        if (e.hoy.cuidar) lineas.push(e.hoy.cuidar.listo ? t(idioma, '💗 Hoy aún no la has cuidado: dale de comer o juega con ella para que suba de nivel.', '💗 You haven’t cared for it today: feed it or play with it so it levels up.') : t(idioma, '✅ Hoy ya la has cuidado.', '✅ You’ve cared for it today.'));
-        if (e.granja && !e.granja.nueva) lineas.push(t(idioma, `🧺 Granja: **🪙 ${fmt(e.granja.oro, idioma)}** para recoger${e.granja.lleno ? ' (¡llena!)' : ''}.`, `🧺 Farm: **🪙 ${fmt(e.granja.oro, idioma)}** to collect${e.granja.lleno ? ' (full!)' : ''}.`));
+        if (e.hoy.cuidar) lineas.push(e.hoy.cuidar.listo ? t(idioma, 'Hoy aún no la has cuidado: dale de comer o juega con ella para que suba de nivel.', 'You haven’t cared for it today: feed it or play with it so it levels up.') : t(idioma, 'Hoy ya la has cuidado.', 'You’ve cared for it today.'));
+        if (e.granja && !e.granja.nueva) lineas.push(t(idioma, `Granja: **🪙 ${fmt(e.granja.oro, idioma)}** para recoger${e.granja.lleno ? ' (¡llena!)' : ''}.`, `Farm: **🪙 ${fmt(e.granja.oro, idioma)}** to collect${e.granja.lleno ? ' (full!)' : ''}.`));
         const listos = e.huevos.filter((h) => h.listo).length;
-        if (e.huevos.length) lineas.push(t(idioma, `🥚 Huevos: ${e.huevos.length}${listos ? ` (**${listos} listo${listos === 1 ? '' : 's'} para abrir**)` : ''}.`, `🥚 Eggs: ${e.huevos.length}${listos ? ` (**${listos} ready to open**)` : ''}.`));
-        if (e.vuelta.length) lineas.push(t(idioma, `🧭 ${e.vuelta.length} ${e.vuelta.length === 1 ? 'ha vuelto' : 'han vuelto'} de expedición: ábrela para ver lo que trae.`, `🧭 ${e.vuelta.length} back from an expedition: open it to see what it brought.`));
-        else if (e.fuera.length) lineas.push(t(idioma, `🧭 ${e.fuera.length} de expedición ahora mismo.`, `🧭 ${e.fuera.length} on an expedition right now.`));
+        if (e.huevos.length) lineas.push(t(idioma, `Huevos: ${e.huevos.length}${listos ? ` (**${listos} listo${listos === 1 ? '' : 's'} para abrir**)` : ''}.`, `Eggs: ${e.huevos.length}${listos ? ` (**${listos} ready to open**)` : ''}.`));
+        if (e.vuelta.length) lineas.push(t(idioma, `${e.vuelta.length} ${e.vuelta.length === 1 ? 'ha vuelto' : 'han vuelto'} de expedición: ábrela para ver lo que trae.`, `${e.vuelta.length} back from an expedition: open it to see what it brought.`));
+        else if (e.fuera.length) lineas.push(t(idioma, `${e.fuera.length} de expedición ahora mismo.`, `${e.fuera.length} on an expedition right now.`));
         abiertos.push(b('mascotas', 'ver', '🐾', 'Ver y cuidar', 'See and care', ButtonStyle.Success));
         abiertos.push(b('mascotas', 'expedicion', '🧭', 'Expedición en grupo', 'Group expedition'));
         if (on('cofres')) abiertos.push(b('cofres', 'abrir', '📦', 'Más mascotas (cofre)', 'More pets (chest)', ButtonStyle.Secondary));
@@ -408,13 +408,13 @@ async function vistaMascotas(interaction, cfg, idioma) {
         // Vuelta 5: granja, casa, guardería y armario van juntos en «🏡 Casa de mascotas» (una fila de pestañas).
         // Casa y guardería se pueden mirar aunque no estén abiertas: su pestaña dice qué falta, con el número exacto.
         lineas.push('', require('./casaMascotas.js').resumen(idioma));
-        if (!e.abiertas.has('tresMascotas')) lineas.push(t(idioma, `-# 🏠 La casa se abre con **3 mascotas distintas** (tienes ${Math.min(d.mascotas || 0, 3)}).`, `-# 🏠 The house opens with **3 different pets** (you have ${Math.min(d.mascotas || 0, 3)}).`));
-        if (!e.abiertas.has('nivel10')) lineas.push(t(idioma, `-# 🥚 La guardería se abre con **2 mascotas en nivel 10** (tienes ${Math.min(d.nivel10 || 0, 2)}; la más alta va por el nivel ${d.nivelMax || 1}).`, `-# 🥚 The nursery opens with **2 pets at level 10** (you have ${Math.min(d.nivel10 || 0, 2)}; your highest is level ${d.nivelMax || 1}).`));
+        if (!e.abiertas.has('tresMascotas')) lineas.push(t(idioma, `-# La casa se abre con **3 mascotas distintas** (tienes ${Math.min(d.mascotas || 0, 3)}).`, `-# The house opens with **3 different pets** (you have ${Math.min(d.mascotas || 0, 3)}).`));
+        if (!e.abiertas.has('nivel10')) lineas.push(t(idioma, `-# La guardería se abre con **2 mascotas en nivel 10** (tienes ${Math.min(d.nivel10 || 0, 2)}; la más alta va por el nivel ${d.nivelMax || 1}).`, `-# The nursery opens with **2 pets at level 10** (you have ${Math.min(d.nivel10 || 0, 2)}; your highest is level ${d.nivelMax || 1}).`));
         if (on('combates')) poner('conMascota', b('combates', 'practica', '🥊', 'Practicar un combate', 'Practice a battle'), '🥊', 'Combates', 'Battles', null);
         if (on('cartas')) poner('dosDias', b('cartas', 'album', '🃏', 'Cartas (poderes)', 'Cards (powers)'), '🃏', 'Cartas: dan poderes a tus mascotas', 'Cards: give your pets powers', null);
     }
     // 4A: sin cerrojos ni números («🔒 Casa 1/3» confundía): una sola frase. Lo que falta, en /menu → «Todo lo que hay».
-    if (cerrados.length) lineas.push('', t(idioma, '*Sigue cuidando y subiendo a tu mascota: se te irán abriendo sorpresas.*', '*Keep caring for your pet and levelling it up: surprises will open up for you.*'));
+    if (cerrados.length) lineas.push('', t(idioma, '-# Hay más cosas que se abren según sube de nivel tu mascota.', '-# More things open up as your pet levels up.'));
     const pista = await require('./glosario.js').pista(interaction.guildId, userId, e, idioma);
     if (pista) lineas.push('', pista);
     const emb = new EmbedBuilder().setColor(C.ZONAS.mascotas?.color || '#ec4899').setTitle(t(idioma, '🐾 Mis mascotas', '🐾 My pets')).setDescription(lineas.join('\n').slice(0, 4000))

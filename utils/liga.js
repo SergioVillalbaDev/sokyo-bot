@@ -125,7 +125,7 @@ function embedClasificacion(top, idioma, { mio = null, titulo = null } = {}) {
     const e = new EmbedBuilder()
         .setColor('#a855f7')
         .setTitle(titulo || t(idioma, '🏆 Liga Sokyo · este mes', '🏆 Sokyo League · this month'))
-        .setDescription(lineas.join('\n') || t(idioma, 'Todavía nadie tiene puntos este mes. ¡Sed los primeros!', 'Nobody has points yet this month. Be the first!'));
+        .setDescription(lineas.join('\n') || t(idioma, 'Todavía nadie tiene puntos este mes.', 'Nobody has points yet this month.'));
     if (mio) {
         const d = divisionDe(mio.puntos);
         const sig = siguienteDivision(mio.puntos);

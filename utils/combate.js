@@ -584,7 +584,7 @@ async function ranking(interaction, idioma) {
     const top = await PerfilCombate.find({ guildId: interaction.guildId, $or: [{ victorias: { $gt: 0 } }, { derrotas: { $gt: 0 } }] }).sort({ elo: -1 }).limit(10).lean();
     const e = new EmbedBuilder().setColor('#f59e0b').setTitle(t(idioma, '🏆 Clasificación de combate', '🏆 Battle ranking'))
         .setDescription(top.length ? top.map((p, i) => { const r = C.rangoDe(p.elo); return `${['🥇', '🥈', '🥉'][i] || `**${i + 1}.**`} <@${p.userId}> · ${r.emoji} **${p.elo}** · ${p.victorias}V ${p.derrotas}D`; }).join('\n')
-            : t(idioma, 'Aún no ha combatido nadie. ¡Sé el primero con `/jugar combate retar`!', 'Nobody has fought yet. Be the first with `/games fight challenge`!'))
+            : t(idioma, 'Aún no ha combatido nadie. Para retar a alguien: `/jugar combate retar`.', 'Nobody has fought yet. To challenge someone: `/games fight challenge`.'))
         .setFooter({ text: t(idioma, 'Rangos: 🥉 Bronce · 🥈 Plata 1100 · 🥇 Oro 1250 · 💠 Platino 1400 · 💎 Diamante 1550 · 👑 Maestro 1700', 'Ranks: 🥉 Bronze · 🥈 Silver 1100 · 🥇 Gold 1250 · 💠 Platinum 1400 · 💎 Diamond 1550 · 👑 Master 1700') });
     return { embeds: [e], allowedMentions: { parse: [] } };
 }

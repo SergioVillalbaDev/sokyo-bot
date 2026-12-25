@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
+const { SlashCommandBuilder, InteractionContextType, ActionRowBuilder } = require('discord.js');
 const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const mercado = require('../utils/mercado.js');
 const K = require('../utils/cofresNucleo.js');
@@ -37,6 +37,9 @@ module.exports = {
         if (sub === 'browse') return interaction.reply(await mercado.vista(interaction.guildId, interaction.user.id, idioma, { buscar: interaction.options.getString('search') }));
         if (sub === 'mine') return interaction.reply(await mercado.mias(interaction.guildId, interaction.user.id, idioma));
         const r = await mercado.vender(interaction.guildId, interaction.user.id, interaction.options.getString('card'), interaction.options.getInteger('price'), idioma);
-        return interaction.reply({ content: r.error ? `❌ ${r.error}` : r.texto, allowedMentions: { parse: [] } });
+        // 2.8.7: sin esa carta, un desplegable con las tuyas; con precio fuera de margen, botón para ponerlo con el sugerido.
+        if (r.elegir) return interaction.reply(await mercado.elegirParaVender(interaction.guildId, interaction.user.id, idioma, `❌ ${r.error}`));
+        if (r.error && r.carta) return interaction.reply({ content: `❌ ${r.error}`, components: [new ActionRowBuilder().addComponents(mercado.botonVender(idioma, r.carta))], flags: 64 });
+        return interaction.reply({ content: r.error ? `❌ ${r.error}` : r.texto, allowedMentions: { parse: [] }, ...(r.error ? { flags: 64 } : {}) });
     },
 };

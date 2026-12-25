@@ -210,7 +210,8 @@ export default function MascotaView({ dash }) {
   const estadoTab = (
     <>
       {ficha || principal}
-      <div data-help="mascota-ventajas" className={tarjeta}>
+      {/* 2.8.7: con huevo (o sin mascota) las ventajas por nivel aún no sirven: se ocultan. */}
+      {viva && <div data-help="mascota-ventajas" className={tarjeta}>
         <CabeceraTarjeta icono={Award} titulo={t('dashboard.mascota_v.perks')} />
         <p className="mt-1 text-xs text-muted">{t('dashboard.mascota_v.perksHint')}</p>
         <ol className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -230,7 +231,7 @@ export default function MascotaView({ dash }) {
             );
           })}
         </ol>
-      </div>
+      </div>}
       <div className="grid gap-5 lg:grid-cols-2">
         <div data-help="mascota-cuidadores" className={tarjeta}>
           <CabeceraTarjeta icono={Heart} titulo={t('dashboard.mascota_v.carers')} />

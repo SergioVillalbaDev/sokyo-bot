@@ -405,7 +405,7 @@ export default {
       idioma: 'Bot language with you', idiomas: { auto: 'My Discord’s', es: 'Español', en: 'English' },
       sorteosTitle: 'Giveaways you won', sorteoComo: 'Talk to that server’s staff to get the prize.', verEnDiscord: 'View in Discord',
       sancionesTitle: 'My sanctions', sancionesDesc: 'Warnings, timeouts, kicks and bans you got on servers with Sokyo.',
-      sinSanciones: 'Nothing here', sinSancionesDesc: 'You have no sanctions. Keep it up!',
+      sinSanciones: 'Nothing here', sinSancionesDesc: 'You have no sanctions.',
       acciones: { aviso: 'Warning', timeout: 'Timeout', expulsion: 'Kick', ban: 'Ban' },
       estados: { activa: 'In force', terminada: 'Over', quitada: 'Removed by the staff', registrada: 'Recorded' },
       hasta: 'Until {{fecha}}', sancionesNota: 'Think it’s a mistake? Open a ticket on that server and tell the staff.',

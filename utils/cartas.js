@@ -251,11 +251,16 @@ async function verAlbum(interaction, idioma, usuario = null) {
         comps.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('crt_ver').setPlaceholder(t(idioma, '🔍 Ver una carta…', '🔍 See a card…'))
             .addOptions(mejores.map((c) => ({ value: c.id, label: `${K.def(c.id).es} ${'★'.repeat(c.estrellas || 1)}`.slice(0, 100), description: `${t(idioma, K.RAREZAS[K.def(c.id).rareza].es, K.RAREZAS[K.def(c.id).rareza].en)} · ${K.def(c.id).serie}`.slice(0, 100) })))));
     }
-    if (!usuario) comps.push(botonesCartas(idioma, { album: false, gratis: !faltaGratis(col), sobre: !cartas.length || !!faltaGratis(col) }));
+    if (!usuario) {
+        const fila = botonesCartas(idioma, { album: false, gratis: !faltaGratis(col), sobre: !cartas.length || !!faltaGratis(col) });
+        if (cartas.length && fila.components.length < 5) fila.addComponents(require('./mercado.js').botonVender(idioma));
+        comps.push(fila);
+    }
     return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'album.png' })] : [], components: comps, allowedMentions: { parse: [] } };
 }
 
-async function verCarta(guildId, userId, id, idioma) {
+// 2.8.7: { vender: true } añade «Vender en el mercado» (al ver una carta tuya; no en el mercado ni al enseñarla).
+async function verCarta(guildId, userId, id, idioma, { vender = false } = {}) {
     const col = await ColeccionMascotas.findOne({ guildId, userId }).select('cartas seriesCompletas holos mazo').lean();
     const c = (col?.cartas || []).find((x) => x.id === id);
     if (!c) return { content: t(idioma, 'No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.', 'You don’t have that card. Pick it from the list that shows up as you type (those are yours) or see your album with `/games card album`. No cards? You get a free one every day with `/games card daily`.') };
@@ -277,7 +282,8 @@ async function verCarta(guildId, userId, id, idioma) {
             f ? t(idioma, `⏳ Se recarga en ${Math.ceil(f / 60)} h`, `⏳ Recharges in ${Math.ceil(f / 60)} h`) : t(idioma, '✅ Lista para usar en tu mascota (`/mascotas ver` → 🃏).', '✅ Ready to use on your pet (`/pets view` → 🃏).'),
         ].filter(Boolean).join('\n'));
     if (png) e.setImage('attachment://carta.png');
-    return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'carta.png' })] : [] };
+    const comps = vender ? [new ActionRowBuilder().addComponents(require('./mercado.js').botonVender(idioma, id))] : [];
+    return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'carta.png' })] : [], ...(vender ? { components: comps } : {}) };
 }
 
 // Enseñar una carta en el canal (1.25.0).
@@ -497,7 +503,7 @@ async function manejar(interaction) {
         if (!ACCIONES_ELEGIR.includes(accion)) return false;
         if (accion === 'ver') {
             await interaction.deferUpdate();
-            await interaction.editReply({ content: null, attachments: [], ...(await verCarta(interaction.guildId, interaction.user.id, carta, idioma)) });
+            await interaction.editReply({ content: null, attachments: [], ...(await verCarta(interaction.guildId, interaction.user.id, carta, idioma, { vender: true })) });
             return true;
         }
         if (!activas(cfg)) { await interaction.update({ content: textoApagadas(idioma), components: [] }); return true; }
@@ -528,7 +534,7 @@ async function manejar(interaction) {
     }
     if (interaction.isStringSelectMenu() && id === 'crt_ver') {
         await interaction.deferReply({ flags: 64 });
-        await interaction.editReply(await verCarta(interaction.guildId, interaction.user.id, interaction.values[0], idioma));
+        await interaction.editReply(await verCarta(interaction.guildId, interaction.user.id, interaction.values[0], idioma, { vender: true }));
         return true;
     }
     return false;

@@ -1,7 +1,9 @@
 // Mercado de cartas entre miembros (1.32.0). /jugar mercado vender · ver · mias. Lo que se vende es UNA copia
 // (si tenías varias estrellas, bajas una). La casa se queda una COMISION (sale oro de la economía).
 // Botones: mkt_comprar:<id> (desde el menú mkt_ver), mkt_quitar:<id>. Ofertas en models/OfertaMercado.js.
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require('discord.js');
+// 2.8.7: vender con botones (mkt_vender[:<carta>] → desplegable mkt_elegir → ventana mkt_precio:<carta> con el precio
+// sugerido ya puesto), buscar (mkt_buscar → mkt_buscarm) y mkt_mias.
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
 const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const OfertaMercado = require('../models/OfertaMercado.js');
 const K = require('./cofresNucleo.js');
@@ -41,20 +43,63 @@ const fmt = (n, idioma) => Math.round(n || 0).toLocaleString(t(idioma, 'es-ES', 
 const rz = (id) => K.RAREZAS[K.def(id).rareza];
 const nombreCarta = (id, idioma) => { const d = K.def(id); return t(idioma, d.es, d.en || d.es); };
 
+// Precio sugerido: la mediana de las últimas ventas de esa carta en el servidor (dentro de su margen) o, si no hay,
+// la mitad del máximo de su rareza. Redondeado a 10.
+async function precioSugerido(guildId, carta, holo = false) {
+    const min = precioMin(carta, holo); const max = precioMax(carta, holo);
+    const ventas = await OfertaMercado.find({ guildId, carta, holo: !!holo, estado: 'vendida' }).sort({ cerrada: -1 }).limit(9).select('precio').lean().catch(() => []);
+    let base = Math.floor(max / 2);
+    if (ventas.length) { const ps = ventas.map((v) => v.precio).sort((a, b) => a - b); base = ps[Math.floor(ps.length / 2)]; }
+    return Math.min(max, Math.max(min, Math.round(base / 10) * 10));
+}
+const textoMargen = (idioma, min, max, sug) => t(idioma, `entre 🪙 ${fmt(min, idioma)} y 🪙 ${fmt(max, idioma)}; sugerido 🪙 ${fmt(sug, idioma)}`, `between 🪙 ${fmt(min, idioma)} and 🪙 ${fmt(max, idioma)}; suggested 🪙 ${fmt(sug, idioma)}`);
+const botonVender = (idioma, carta = '') => new ButtonBuilder().setCustomId(`mkt_vender${carta ? `:${carta}` : ''}`).setEmoji('🏷️').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, carta ? 'Vender en el mercado' : 'Vender una carta', carta ? 'Sell on the market' : 'Sell a card'));
+// Desplegable con tus cartas para elegir cuál vender (las más raras primero).
+async function elegirParaVender(guildId, userId, idioma, aviso = '') {
+    const col = await ColeccionMascotas.findOne({ guildId, userId }).select('cartas holos').lean();
+    const cartas = col?.cartas || [];
+    if (!cartas.length) return { content: t(idioma, '🃏 Aún no tienes cartas que vender. Tienes una gratis cada día:', '🃏 You don’t have any cards to sell yet. You get a free one every day:'), components: [require('./cartas.js').botonesCartas(idioma, { sobre: true, guia: false })], flags: 64 };
+    const mejores = [...cartas].sort((a, b) => rz(b.id).orden - rz(a.id).orden || (b.estrellas || 1) - (a.estrellas || 1)).slice(0, 25);
+    return {
+        content: `${aviso ? `${aviso}
+` : ''}${t(idioma, `¿Qué carta quieres vender?${cartas.length > 25 ? ' Salen las 25 más raras; para otra, escribe su nombre en `/jugar mercado vender`.' : ''}`, `Which card do you want to sell?${cartas.length > 25 ? ' The 25 rarest are shown; for another one, type its name in `/games market sell`.' : ''}`)}`,
+        components: [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('mkt_elegir').setPlaceholder(t(idioma, 'Elige la carta…', 'Pick the card…'))
+            .addOptions(mejores.map((c) => {
+                const holo = (c.estrellas || 1) <= 1 && (col.holos || []).includes(c.id);
+                return { value: c.id, emoji: rz(c.id).emoji, label: `${nombreCarta(c.id, idioma)} ${'★'.repeat(c.estrellas || 1)}`.slice(0, 100), description: `${K.def(c.id).serie} · 🪙 ${fmt(precioMin(c.id, holo), idioma)}-${fmt(precioMax(c.id, holo), idioma)}`.slice(0, 100) };
+            })))],
+        flags: 64,
+    };
+}
+async function ventanaPrecio(guildId, userId, carta, idioma) {
+    const col = await ColeccionMascotas.findOne({ guildId, userId }).select('cartas holos').lean();
+    const c = (col?.cartas || []).find((x) => x.id === carta);
+    if (!c) return null;
+    const holo = (c.estrellas || 1) <= 1 && (col.holos || []).includes(carta);
+    const min = precioMin(carta, holo); const max = precioMax(carta, holo);
+    // La ventana tiene que salir en menos de 3 s: si las ventas tardan, se sugiere la mitad del máximo.
+    const sug = await Promise.race([precioSugerido(guildId, carta, holo), new Promise((r) => setTimeout(() => r(Math.min(max, Math.max(min, Math.round(max / 20) * 10))), 700))]);
+    return new ModalBuilder().setCustomId(`mkt_precio:${carta}`).setTitle(t(idioma, `Vender ${nombreCarta(carta, idioma)}`, `Sell ${nombreCarta(carta, idioma)}`).slice(0, 45))
+        .addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('precio').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(7)
+            .setLabel(t(idioma, `Precio (🪙 ${fmt(min, idioma)} a ${fmt(max, idioma)})`, `Price (🪙 ${fmt(min, idioma)} to ${fmt(max, idioma)})`).slice(0, 45)).setValue(String(sug))));
+}
+
 // Pone una copia de una carta a la venta.
 async function vender(guildId, userId, carta, precio, idioma) {
     precio = Math.floor(Number(precio) || 0);
-    if (precio < PRECIO_MIN) return { error: t(idioma, `El precio mínimo es 🪙 ${fmt(PRECIO_MIN, idioma)}.`, `The minimum price is 🪙 ${fmt(PRECIO_MIN, idioma)}.`) };
+    if (precio < PRECIO_MIN) return { error: t(idioma, `El precio mínimo es 🪙 ${fmt(PRECIO_MIN, idioma)}.`, `The minimum price is 🪙 ${fmt(PRECIO_MIN, idioma)}.`), carta };
     const activas = await OfertaMercado.countDocuments({ guildId, vendedor: userId, estado: 'activa' });
     if (activas >= MAX_OFERTAS) return { error: t(idioma, `Como mucho ${MAX_OFERTAS} cartas a la venta a la vez.`, `At most ${MAX_OFERTAS} cards on sale at once.`) };
     const col = await ColeccionMascotas.findOne({ guildId, userId }).lean();
     const c = (col?.cartas || []).find((x) => x.id === carta);
-    if (!c) return { error: t(idioma, 'No tienes esa carta. Elígela en la lista que sale al escribir (son las tuyas) o mira tu álbum con `/jugar carta album`. ¿Sin cartas? Tienes una gratis cada día con `/jugar carta diaria`.', 'You don’t have that card. Pick it from the list that shows up as you type (those are yours) or see your album with `/games card album`. No cards? You get a free one every day with `/games card daily`.') };
+    if (!c) return { error: t(idioma, 'No tienes esa carta.', 'You don’t have that card.'), elegir: true };
     const holoAntes = (c.estrellas || 1) <= 1 && (col.holos || []).includes(carta);
     const max = precioMax(carta, holoAntes);
     const min = precioMin(carta, holoAntes);
-    if (precio < min) return { error: t(idioma, `Una carta ${rz(carta).es.toLowerCase()}${holoAntes ? ' holográfica' : ''} se vende como poco por 🪙 ${fmt(min, idioma)}.`, `A ${rz(carta).en.toLowerCase()}${holoAntes ? ' holo' : ''} card sells for at least 🪙 ${fmt(min, idioma)}.`) };
-    if (precio > max) return { error: t(idioma, `Una carta ${rz(carta).es.toLowerCase()}${holoAntes ? ' holográfica' : ''} se vende como mucho por 🪙 ${fmt(max, idioma)}.`, `A ${rz(carta).en.toLowerCase()}${holoAntes ? ' holo' : ''} card sells for at most 🪙 ${fmt(max, idioma)}.`) };
+    if (precio < min || precio > max) {
+        const sug = await precioSugerido(guildId, carta, holoAntes);
+        return { carta, error: t(idioma, `Una carta ${rz(carta).es.toLowerCase()}${holoAntes ? ' holográfica' : ''} se vende ${textoMargen(idioma, min, max, sug)}.`, `A ${rz(carta).en.toLowerCase()}${holoAntes ? ' holo' : ''} card sells ${textoMargen(idioma, min, max, sug)}.`) };
+    }
     // La copia sale del álbum (como al desencantar, pero sin polvo). Solo si el álbum no ha cambiado a la vez.
     const r = S.desencantar(col.cartas, carta);
     const holo = r.ultima && (col.holos || []).includes(carta);
@@ -138,7 +183,7 @@ async function vista(guildId, userId, idioma, { buscar = '' } = {}) {
             const d = K.def(o.carta); const tec = C.tecnicaDe(o.carta);
             return `${rz(o.carta).emoji} **${nombreCarta(o.carta, idioma)}**${o.holo ? t(idioma, ' (holográfica)', ' (holographic)') : ''} · ${d.serie} · ⚔ ${t(idioma, tec.es, tec.en)} · **🪙 ${fmt(o.precio, idioma)}** · <@${o.vendedor}>`;
         }).join('\n') + (ofertas.length > 15 ? t(idioma, `\n…y ${ofertas.length - 15} más (búscalas por nombre).`, `\n…and ${ofertas.length - 15} more (search by name).`) : '')
-            : t(idioma, q ? 'No hay nada con ese nombre a la venta.' : 'No hay nada a la venta todavía.\n**Para vender una carta tuya:** escribe `/jugar mercado vender`, elige la carta de la lista y ponle precio. Cuando alguien la compre, el oro te llega solo.', q ? 'Nothing with that name is for sale.' : 'Nothing for sale yet.\n**To sell one of your cards:** type `/games market sell`, pick the card from the list and set a price. When someone buys it, the gold comes to you automatically.'))
+            : t(idioma, q ? 'No hay nada con ese nombre a la venta.' : 'No hay nada a la venta todavía. Pulsa «Vender una carta» para poner una tuya: cuando alguien la compre, el oro te llega solo.', q ? 'Nothing with that name is for sale.' : 'Nothing for sale yet. Press “Sell a card” to list one of yours: when someone buys it, the gold comes to you automatically.'))
         .setFooter({ text: t(idioma, `Comisión del ${Math.round(COMISION * 100)} % para quien vende · las ofertas caducan en ${CADUCA_DIAS} días`, `${Math.round(COMISION * 100)}% fee for the seller · listings expire in ${CADUCA_DIAS} days`) });
     // Vuelta 5: qué es cada color (la rareza) y el 🌈, a la vista.
     if (lista.length) e.setDescription(`${e.data.description}\n${t(idioma, `-# Rareza: ${require('./glosario.js').leyendaRarezas(idioma)} · «holográfica» = brilla y vale más`, `-# Rarity: ${require('./glosario.js').leyendaRarezas(idioma)} · “holographic” = shiny, worth more`)}`.slice(0, 4096));
@@ -148,6 +193,10 @@ async function vista(guildId, userId, idioma, { buscar = '' } = {}) {
         comps.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('mkt_ver').setPlaceholder(t(idioma, '🛒 Comprar una carta…', '🛒 Buy a card…'))
             .addOptions(compr.map((o) => ({ value: String(o._id), emoji: rz(o.carta).emoji, label: `${nombreCarta(o.carta, idioma)}${o.holo ? t(idioma, ' (holo)', ' (holo)') : ''} · 🪙 ${fmt(o.precio, idioma)}`.slice(0, 100), description: `${K.def(o.carta).serie}`.slice(0, 100) })))));
     }
+    comps.push(new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId('mkt_buscar').setEmoji('🔍').setStyle(ButtonStyle.Secondary).setLabel(q ? t(idioma, 'Buscar otra', 'Search again') : t(idioma, 'Buscar por nombre o serie', 'Search by name or series')),
+        botonVender(idioma),
+        new ButtonBuilder().setCustomId('mkt_mias').setEmoji('📋').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Mis ventas', 'My listings'))));
     return { embeds: [e], components: comps, allowedMentions: { parse: [] } };
 }
 async function mias(guildId, userId, idioma) {
@@ -160,6 +209,7 @@ async function mias(guildId, userId, idioma) {
         ].join('\n'));
     const comps = ofertas.length ? [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('mkt_quitar').setPlaceholder(t(idioma, '↩️ Quitar una del mercado…', '↩️ Remove one from the market…'))
         .addOptions(ofertas.slice(0, 25).map((o) => ({ value: String(o._id), label: `${nombreCarta(o.carta, idioma)} · 🪙 ${fmt(o.precio, idioma)}`.slice(0, 100) }))))] : [];
+    if (ofertas.length < MAX_OFERTAS) comps.push(new ActionRowBuilder().addComponents(botonVender(idioma)));
     return { embeds: [e], components: comps, flags: 64, allowedMentions: { parse: [] } };
 }
 // Programador: las ofertas de más de CADUCA_DIAS vuelven a su dueño.
@@ -178,6 +228,42 @@ async function manejar(interaction) {
     const { idiomaInteraccion } = require('./preferencias.js');
     const cfg = await getConfigCached(interaction.guildId).catch(() => null);
     const idioma = await idiomaInteraccion(interaction, cfg);
+    const g = interaction.guildId; const u = interaction.user.id;
+    // Vender y buscar, solo con las cartas encendidas (quitar y ver lo tuyo siguen: tus cartas no se quedan atrapadas).
+    if (/^mkt_(vender|elegir|precio|buscar)/.test(id) && !cfg?.compis?.anime) { await interaction.reply({ content: t(idioma, '🃏 Las cartas de anime no están activadas en este servidor.', '🃏 Anime cards aren’t turned on on this server.'), flags: 64 }); return true; }
+    if (interaction.isButton() && (id === 'mkt_vender' || id.startsWith('mkt_vender:'))) {
+        const carta = id.split(':')[1];
+        const modal = carta ? await ventanaPrecio(g, u, carta, idioma) : null;
+        if (modal) { await interaction.showModal(modal); return true; }
+        await interaction.reply(await elegirParaVender(g, u, idioma));
+        return true;
+    }
+    if (interaction.isStringSelectMenu() && id === 'mkt_elegir') {
+        const modal = await ventanaPrecio(g, u, interaction.values[0], idioma);
+        if (modal) await interaction.showModal(modal);
+        else await interaction.update({ ...(await elegirParaVender(g, u, idioma, t(idioma, 'Esa carta ya no está en tu álbum.', 'That card is no longer in your album.'))), flags: undefined });
+        return true;
+    }
+    if (interaction.isModalSubmit() && id.startsWith('mkt_precio:')) {
+        const carta = id.split(':')[1];
+        const precio = parseInt(String(interaction.fields.getTextInputValue('precio') || '').replace(/[^\d]/g, ''), 10);
+        const r = await vender(g, u, carta, precio, idioma);
+        const otra = new ActionRowBuilder().addComponents(r.error && r.carta ? botonVender(idioma, carta) : botonVender(idioma),
+            new ButtonBuilder().setCustomId('mkt_mias').setEmoji('📋').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Mis ventas', 'My listings')));
+        await interaction.reply({ content: r.error ? `❌ ${r.error}` : r.texto, components: [otra], flags: 64, allowedMentions: { parse: [] } });
+        return true;
+    }
+    if (interaction.isButton() && id === 'mkt_mias') { await interaction.reply(await mias(g, u, idioma)); return true; }
+    if (interaction.isButton() && id === 'mkt_buscar') {
+        await interaction.showModal(new ModalBuilder().setCustomId('mkt_buscarm').setTitle(t(idioma, 'Buscar en el mercado', 'Search the market'))
+            .addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('q').setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(60)
+                .setLabel(t(idioma, 'Carta o serie (vacío = todo)', 'Card or series (empty = everything)')))));
+        return true;
+    }
+    if (interaction.isModalSubmit() && id === 'mkt_buscarm') {
+        await interaction.reply({ ...(await vista(g, u, idioma, { buscar: interaction.fields.getTextInputValue('q') || '' })), flags: 64 });
+        return true;
+    }
     if (interaction.isStringSelectMenu() && id === 'mkt_ver') {
         const o = await OfertaMercado.findById(interaction.values[0]).lean().catch(() => null);
         if (!o || o.estado !== 'activa') { await interaction.reply({ content: t(idioma, '⌛ Esa carta ya no está a la venta.', '⌛ That card is no longer for sale.'), flags: 64 }); return true; }
@@ -210,4 +296,4 @@ async function manejar(interaction) {
     return false;
 }
 
-module.exports = { COMISION, MAX_OFERTAS, CADUCA_DIAS, PRECIO_MAX_RAREZA, VENTAS_PAREJA_DIA, DIAS_VUELTA, precioMax, precioMin, esVuelta, vender, comprar, quitar, vista, mias, barrerMercado, manejar, darCarta };
+module.exports = { precioSugerido, elegirParaVender, botonVender, COMISION, MAX_OFERTAS, CADUCA_DIAS, PRECIO_MAX_RAREZA, VENTAS_PAREJA_DIA, DIAS_VUELTA, precioMax, precioMin, esVuelta, vender, comprar, quitar, vista, mias, barrerMercado, manejar, darCarta };

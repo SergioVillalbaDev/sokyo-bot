@@ -448,7 +448,7 @@ export default function VozTemporalView({ dash }) {
                 <div className="min-w-0">
                   <div className="truncate font-semibold text-fg">🔊 {s.nombre}</div>
                   <div className="text-xs text-muted">
-                    {t('dashboard.voztemporal_v.owner')}: {s.dueno?.nombre || '—'} · {s.miembros} {t('dashboard.voztemporal_v.connected')}
+                    {t('dashboard.voztemporal_v.owner')}: {s.dueno?.nombre || '—'} · {t('dashboard.voztemporal_v.connected', { count: s.miembros })}
                     {s.bloqueado ? ' · 🔒' : ''}{s.oculto ? ' · 👁️' : ''}
                   </div>
                 </div>

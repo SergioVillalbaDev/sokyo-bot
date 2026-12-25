@@ -422,7 +422,7 @@ function BulkModal({ dash, onClose, onDone }) {
             {/* IDs */}
             <label className="mb-1.5 block text-xs font-semibold text-muted">{t('dashboard.mod_v.bulkIdsLabel')}</label>
             <textarea value={idsText} onChange={(e) => setIdsText(e.target.value)} rows={4} placeholder={'123456789012345678\n234567890123456789'} className="w-full resize-none rounded-xl border border-line bg-bg px-3.5 py-2.5 font-mono text-xs text-fg outline-none focus:border-brand" />
-            <p className="mb-4 mt-1 text-[11px] text-muted">{t('dashboard.mod_v.bulkCount', { n: ids.length })}</p>
+            <p className="mb-4 mt-1 text-[11px] text-muted">{t('dashboard.mod_v.bulkCount', { count: ids.length })}</p>
 
             {/* Acción */}
             <label className="mb-2 block text-xs font-semibold text-muted">{t('dashboard.mod_v.bulkActionLabel')}</label>

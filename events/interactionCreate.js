@@ -409,7 +409,10 @@ module.exports = {
                 await adaptarTextosAlIdioma(guildId, lang === 'es' ? 'es' : 'en').catch(() => {});
                 const config = await ServidorConfig.findOne({ guildId });
                 const guild = interaction.guild || client.guilds.cache.get(guildId);
-                return interaction.update(construirBienvenida(guild, config, lang));
+                const mensaje = construirBienvenida(guild, config, lang);
+                // 2.8.7: en el servidor (/setup), también «Encender o apagar aquí» (en el privado del dueño no sirve).
+                if (interaction.guildId) mensaje.components = [...(mensaje.components || []), new ActionRowBuilder().addComponents(require('../utils/configurar.js').botonConfigurar(lang === 'es' ? 'es' : 'en', interaction.user.id))];
+                return interaction.update(mensaje);
             } catch (e) {
                 console.error('Error en setup_lang:', e);
                 return interaction.reply({ content: lang === 'es' ? '❌ No se ha podido cambiar el idioma.' : '❌ Could not switch language.', flags: 64 }).catch(() => {});

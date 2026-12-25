@@ -275,7 +275,7 @@ export default {
       'seg-verificacion': { title: 'Verificación', subtitle: 'Filtra bots con un botón o un captcha antes de dar acceso.' },
       'seg-reportes': { title: 'Reportes', subtitle: 'Los usuarios reportan y tu staff gestiona desde aquí.' },
       'seg-backup': { title: 'Copia de seguridad', subtitle: 'Exporta e importa toda la configuración del servidor.' },
-      'prod-autorespuestas': { title: 'Respuestas automáticas', subtitle: 'Si alguien escribe X, el bot responde Y. FAQs automáticas.' },
+      'prod-autorespuestas': { title: 'Respuestas automáticas', subtitle: 'Si alguien escribe X, el bot responde Y. Para las preguntas de siempre.' },
       'prod-embeds': { title: 'Mensajes con diseño', subtitle: 'Crea mensajes (texto o embed), guárdalos como preset y publícalos sin tocar Discord.' },
       'prod-crear': { title: 'Crear mensaje', subtitle: 'Elige qué quieres publicar y te llevamos paso a paso: plantilla, vista previa y publicar.' },
       'prod-anuncios': { title: 'Anuncios programados', subtitle: 'Publica mensajes en un canal a la hora que elijas, con repetición.' },
@@ -290,7 +290,7 @@ export default {
       'com-micuenta': { title: 'Mi cuenta de los miembros', subtitle: 'Cómo entra cada miembro a su web (tickets, tienda, música y tarjeta) y el botón «Abrir mi cuenta» para un canal.' },
       'com-sorteos': { title: 'Sorteos', subtitle: 'Organiza sorteos en Discord: configura premio, duración, requisitos y ganadores.' },
       'com-eventos': { title: 'Eventos', subtitle: 'Crea y gestiona eventos del servidor: voz, escenario o presencial, con recordatorio automático.' },
-      'com-encuestas': { title: 'Encuestas', subtitle: 'Votaciones con resultados en tiempo real, opción múltiple y modo anónimo.' },
+      'com-encuestas': { title: 'Encuestas', subtitle: 'Votaciones con resultados al momento, varias opciones y modo anónimo.' },
       'com-sugerencias': { title: 'Sugerencias', subtitle: 'Buzón de ideas de tu comunidad: votos, ranking y flujo de estado para el staff.' },
       'com-presentaciones': { title: 'Presentaciones', subtitle: 'Formulario de bienvenida personalizable con filtros automáticos de descarte.' },
       'com-dinamicas': { title: 'Juegos y retos', subtitle: 'Mini-juegos automáticos que mantienen tu servidor activo: preguntas, retos, trivia, contador y más.' },
@@ -445,7 +445,7 @@ export default {
       tipos: {
         anuncio: { nombre: 'Anuncio', corto: 'Anuncio', cuando: 'Se publica una vez en un canal, ahora o a la hora que elijas, y se puede repetir (cada día, cada semana…).', ejTexto: '📣 **¡Torneo este sábado a las 18:00!** Apúntate en #eventos.' },
         diseno: { nombre: 'Mensaje con diseño', corto: 'Con diseño', cuando: 'Un mensaje bonito con título, color, imagen y botones. Lo publicas al momento y puedes guardarlo para reutilizarlo.', ejTitulo: 'Bienvenido a la comunidad', ejTexto: 'Lee las normas y elige tus roles para empezar.', ejBoton: 'Elegir roles' },
-        fijo: { nombre: 'Mensaje fijo', corto: 'Fijo', cuando: 'Se queda siempre al final de un canal, aunque la gente siga escribiendo. Ideal para normas o «cómo pedir ayuda».', ejTitulo: 'Normas del canal', ejTexto: 'Sé respetuoso · Nada de spam · Usa #ayuda para dudas' },
+        fijo: { nombre: 'Mensaje fijo', corto: 'Fijo', cuando: 'Se queda siempre al final de un canal, aunque la gente siga escribiendo. Sirve para normas o «cómo pedir ayuda».', ejTitulo: 'Normas del canal', ejTexto: 'Sé respetuoso · Nada de spam · Usa #ayuda para dudas' },
         auto: { nombre: 'Respuesta automática', corto: 'Respuesta auto.', cuando: 'El bot contesta solo cuando alguien escribe ciertas palabras (por ejemplo «ip del servidor»).', ejTexto: 'La IP del servidor es **play.ejemplo.com** 🎮' },
       },
     },
@@ -525,7 +525,7 @@ export default {
       done: '¡Entendido!',
       inicio: {
         title: '📊 Centro de mando',
-        desc: 'El pulso de tu comunidad en vivo: tickets totales, abiertos y cerrados, tu equipo de soporte y la actividad más reciente. Tu punto de partida cada día.',
+        desc: 'Tickets totales, abiertos y cerrados, tu equipo de soporte y lo último que ha pasado.',
       },
       'cuenta-plan': {
         title: '👑 Planes y suscripción',
@@ -533,7 +533,7 @@ export default {
       },
       'datos-analitica': {
         title: '📈 Analítica',
-        desc: 'Las métricas de tus tickets en gráficas: volumen por día, urgencias, motivos más frecuentes y satisfacción. Detecta cuellos de botella de un vistazo.',
+        desc: 'Las métricas de tus tickets en gráficas: volumen por día, urgencias, motivos más frecuentes y satisfacción. Así ves dónde se atascan.',
       },
       'datos-resumen': {
         title: '📰 Resumen diario',
@@ -565,7 +565,7 @@ export default {
       },
       'config-expresiones': {
         title: '😄 Emojis y Stickers',
-        desc: 'Añade, renombra y borra los emojis y stickers de tu servidor arrastrando y soltando, sin pelearte con los ajustes de Discord.',
+        desc: 'Añade, renombra y borra los emojis y stickers de tu servidor arrastrando y soltando.',
       },
       'config-niveles': {
         title: '📈 Niveles y XP',
@@ -577,7 +577,7 @@ export default {
       },
       'roles-autorol': {
         title: '➕ Autorol al entrar',
-        desc: 'Asigna roles automáticamente en cuanto alguien entra al servidor. Ideal para dar acceso básico o etiquetar a los recién llegados.',
+        desc: 'Asigna roles automáticamente en cuanto alguien entra al servidor. Por ejemplo, para dar acceso básico o marcar a los recién llegados.',
       },
       'roles-paneles': {
         title: '🖱️ Paneles de roles',
@@ -629,7 +629,7 @@ export default {
       },
       'prod-autorespuestas': {
         title: '💬 Auto-respuestas',
-        desc: 'Si alguien escribe X, el bot responde Y automáticamente. Perfecto para FAQs: resuelve dudas repetidas sin que tu equipo mueva un dedo.',
+        desc: 'Si alguien escribe X, el bot responde Y automáticamente. Así las dudas que se repiten se contestan solas.',
       },
       'prod-embeds': {
         title: '🎨 Mensajes con diseño',
@@ -645,7 +645,7 @@ export default {
       },
       'prod-bienvenidas': {
         title: 'Bienvenida y despedida',
-        desc: 'Saluda a quien entra y despide a quien sale con mensajes a tu gusto: texto, embeds y GIFs. La primera impresión de tu comunidad.',
+        desc: 'Saluda a quien entra y despide a quien sale con mensajes a tu gusto: texto, embeds y GIFs.',
       },
       'config-textos': {
         title: '⌨️ Comandos y prefijo',
@@ -685,7 +685,7 @@ export default {
       },
       'com-encuestas': {
         title: '📊 Encuestas',
-        desc: 'Lanza votaciones con resultados en tiempo real: opción múltiple, modo anónimo y gráficas de barras con el porcentaje de cada opción.',
+        desc: 'Lanza votaciones con resultados al momento: varias opciones, modo anónimo y gráficas de barras con el porcentaje de cada opción.',
       },
       'com-sugerencias': {
         title: 'Sugerencias',
@@ -757,7 +757,7 @@ export default {
       },
       'prod-fijos': {
         title: '📌 Mensajes fijos',
-        desc: 'Elige un canal y un mensaje: cada vez que alguien escribe, el bot lo vuelve a poner al final para que siempre se vea. Ideal para normas o para explicar cómo pedir ayuda.',
+        desc: 'Elige un canal y un mensaje: cada vez que alguien escribe, el bot lo vuelve a poner al final para que siempre se vea. Sirve para normas o para explicar cómo pedir ayuda.',
       },
       'crec-contadores': {
         title: '🔢 Contadores en canales',
@@ -840,7 +840,7 @@ export default {
         xp: { title: '📊 Ganancia de XP', desc: 'Cuánta XP se gana por mensaje (mín/máx), el tiempo de espera entre mensajes que cuentan y la dificultad de la curva de niveles.' },
         anuncios: { title: '📣 Aviso de subida', desc: 'Decide si al subir de nivel se avisa por un canal, por privado o nada, y personaliza el mensaje con variables como {mention} o {level}.' },
         recompensas: { title: '🏆 Recompensas y multiplicadores', desc: 'Otorga roles automáticos al alcanzar ciertos niveles y da XP extra (×2, ×3…) a roles concretos para premiar la actividad.' },
-        ranking: { title: '🥇 Ranking en vivo', desc: 'La clasificación de tu comunidad por XP. Aquí ves quién va líder en tiempo real.' },
+        ranking: { title: '🥇 Ranking en vivo', desc: 'La clasificación de tu comunidad por XP. Aquí ves quién va primero ahora mismo.' },
       } },
       'roles-autorol': { steps: {
         personas: { title: '🙋 Roles para personas', desc: 'Marca los roles que recibirá automáticamente cualquier persona al entrar al servidor. Pulsa para activar o desactivar cada uno.' },
@@ -891,7 +891,7 @@ export default {
         lista: { title: '📋 Tus tipos', desc: 'Tus sanciones a medida. Edítalas o bórralas cuando quieras; los cambios se reflejan en el Centro de Mando.' },
       } },
       'mod-automod': { steps: {
-        presets: { title: '⚡ Presets rápidos', desc: 'Configuraciones listas (suave, equilibrado, estricto…). Aplica una y luego afina los detalles a tu gusto.' },
+        presets: { title: '⚡ Ajustes listos', desc: 'Configuraciones listas (suave, equilibrado, estricto…). Aplica una y luego afina los detalles a tu gusto.' },
         master: { title: '🔌 Interruptor general', desc: 'Enciende o apaga todo el automoderador y define dónde avisa (canal de alertas) cuando actúa.' },
         entradas: { title: '🛡️ Defensa de entradas', desc: 'Protección contra raids (muchas entradas de golpe) y cuentas nuevas o sin avatar sospechosas. Actúa antes de que escriban.' },
         mensajes: { title: '💬 Filtros de mensajes', desc: 'Vigilan lo que se escribe: estafas, palabras prohibidas, invitaciones, enlaces, spam, menciones masivas y mayúsculas. Cada uno con su acción.' },
@@ -1349,7 +1349,7 @@ export default {
         hecho: 'Plan cambiado a {{plan}} en «{{server}}».',
       },
       thisServer: 'este servidor',
-      intro: 'Empieza gratis y sube de plan cuando tu comunidad despegue. Cancela cuando quieras.',
+      intro: 'Empieza gratis y sube de plan cuando lo necesites. Cancela cuando quieras.',
       promesa: '🤝 Nuestra promesa: Pro es del servidor, no de cada jugador. Nadie puede comprar oro, cofres, cartas ni ventajas: en los juegos todos juegan con las mismas reglas.',
       currentPlan: 'Tu plan actual',
       renews: 'Se renueva el {{date}}',
@@ -1385,7 +1385,7 @@ export default {
           features: ['Tickets, moderación, bienvenidas y roles', 'Mascotas, cartas, combates y casino completos (sin pagar para ganar)', 'Panel web + Mi cuenta para tus miembros', 'Tienda del servidor (3 productos)', 'Incluye la marca Sokyo'],
         },
         pro: {
-          name: 'Sokyo Pro', desc: 'Para servidores que van en serio.',
+          name: 'Sokyo Pro', desc: 'Todo lo de Free, sin límites y sin la marca Sokyo.',
           features: ['Todo lo del plan Free', 'Seguridad al completo (anti-raid, verificación, antiestafas)', 'Sin la marca Sokyo', 'Tienda con 25 productos y 100 mascotas propias', 'Música 24/7, transcripciones y estadísticas', 'Tarjetas animadas, temas premium y soporte prioritario'],
         },
         agency: {
@@ -1546,7 +1546,7 @@ export default {
       panelButtons: 'Botones del panel', panelButtonsDesc: 'Elige qué puede hacer el dueño de cada sala desde Discord.',
       saving: 'Guardando…', saved: 'Guardado', saveChanges: 'Guardar cambios',
       activeRooms: 'Salas activas ahora', refresh: 'Actualizar', noActiveRooms: 'No hay salas temporales abiertas ahora mismo.',
-      owner: 'Dueño', connected: 'conectado(s)', close: 'Cerrar',
+      owner: 'Dueño', connected_one: '{{count}} conectado', connected_other: '{{count}} conectados', close: 'Cerrar',
       msgSaved: 'Guardado.', msgSaveError: 'No se pudo guardar.',
       msgImgUploaded: 'Imagen subida. No olvides Guardar/Publicar.', msgImgError: 'No se pudo subir la imagen.', msgReadError: 'No se pudo leer el archivo.',
       pickTextFirst: 'Elige primero un canal de texto.', savingPublishing: 'Guardando y publicando…', saveConfigError: 'No se pudo guardar la configuración.', panelPublished: '📨 Panel publicado en Discord.', publishError: 'No se pudo publicar.',
@@ -1560,7 +1560,7 @@ export default {
       noMatch: 'No hay servidores que coincidan.',
       unknownServer: '(servidor desconocido)', botLeft: 'bot fuera',
       members: 'miembros', noSubscription: 'Sin suscripción', expired: 'Caducada',
-      expires: 'Caduca {{date}} ({{n}} día(s))', lifetime: 'De por vida', cancelsAtEnd: 'cancela al final',
+      expires_one: 'Caduca {{date}} (queda {{count}} día)', expires_other: 'Caduca {{date}} (quedan {{count}} días)', lifetime: 'De por vida', cancelsAtEnd: 'cancela al final',
       agency: 'Agencia', subDays: 'Días de suscripción',
       forever: 'Para siempre', diasNoValen: 'Pon entre 1 y 3650 días, o marca «Para siempre».', days: 'días', done: 'Hecho', apply: 'Aplicar',
       stripe: {
@@ -1584,10 +1584,10 @@ export default {
       advancedTitle: 'Opciones avanzadas de Discord', gradient: 'Color en degradado', gradientDesc: 'El nombre del rol pasa del color principal a este segundo color.', gradientNo: 'Tu servidor aún no tiene colores en degradado para los roles (Discord lo da con las mejoras de servidor).',
       emoji: 'Emoji del rol', emojiDesc: 'Sale al lado del nombre de quien tenga el rol. Un emoji normal (no uno del servidor).', emojiNo: 'Hace falta el nivel 2 de mejoras del servidor (iconos de rol) para poner un emoji.',
       copyFrom: 'Copiar los permisos de otro rol…', clearPerms: 'Quitar todos los permisos',
-      intro: 'Crea, edita y reparte los roles de tu servidor sin pelearte con Discord.',
+      intro: 'Crea, edita y reparte los roles de tu servidor desde aquí.',
       create: 'Crear rol', createTitle: 'Crear rol nuevo', editTitle: 'Editar rol',
       empty: 'Aún no hay roles personalizados en este servidor.',
-      memberCount: '{{count}} miembro(s)', permCount: '{{count}} permiso(s)',
+      memberCount_one: '{{count}} miembro', memberCount_other: '{{count}} miembros', permCount_one: '{{count}} permiso', permCount_other: '{{count}} permisos',
       locked: 'El bot no puede gestionar este rol (está por encima en la jerarquía).',
       hierarchyHint: 'Los roles con 🔒 están por encima de Sokyo en la jerarquía y Discord no permite que el bot los gestione. Para editarlos o usarlos, ve a Ajustes del servidor → Roles y arrastra el rol de Sokyo por encima de ellos.',
       edit: 'Editar', delete: 'Eliminar', confirmDelete: '¿Eliminar el rol "{{name}}"? Esta acción no se puede deshacer.',
@@ -1858,7 +1858,7 @@ export default {
         min_one: '1 minuto', min_other: '{{count}} minutos', horas_one: '1 hora', horas_other: '{{count}} horas', dias_one: '1 día', dias_other: '{{count}} días' },
       lote: { boton: 'Varias de golpe', cada: 'Cada', cadaAria: 'Cada cuántos niveles', desde: 'niveles, empezando en el nivel', desdeAria: 'Primer nivel', elige: 'Toca los roles en el orden en que se ganan (el primero, en el primer nivel):', nivelN: 'Nv {{n}}', aplicar_one: 'Añadir 1 recompensa', aplicar_other: 'Añadir {{count}} recompensas' },
       enable: 'Activar niveles', enableDesc: 'Los usuarios ganan XP al escribir y suben de nivel.',
-      gain: 'Ganancia de XP', xpMin: 'XP mín.', xpMax: 'XP máx.', cooldown: 'Cooldown (s)',
+      gain: 'Ganancia de XP', xpMin: 'XP mín.', xpMax: 'XP máx.', cooldown: 'Espera entre mensajes (segundos)',
       difficulty: 'Dificultad', difficultyHint: 'Multiplica la XP necesaria por nivel. 1 = normal · >1 más difícil · <1 más fácil.',
       voice: 'XP por voz', voiceDesc: 'Gana XP por estar en un canal de voz acompañado.', voicePerMin: 'XP por minuto',
       announce: 'Anuncios de subida', announce_canal: 'En un canal', announce_dm: 'Por MD', announce_off: 'Desactivado',
@@ -1985,7 +1985,7 @@ export default {
       noRoles: 'No hay roles disponibles.', noChannels: 'No hay canales disponibles.',
       action: 'Acción', timeoutMin: 'Minutos de aislamiento',
       acc: { borrar: 'Solo borrar', aviso: 'Aviso', timeout: 'Aislar (timeout)', expulsion: 'Expulsar', kick: 'Expulsar', ban: 'Banear', alerta: 'Solo avisar al staff' },
-      presetsTitle: 'Presets', presetsDesc: 'Aplica una configuración lista y retócala a tu gusto.',
+      presetsTitle: 'Ajustes listos', presetsDesc: 'Aplica una configuración lista y retócala a tu gusto.',
       presets: {
         equilibrado: { name: 'Equilibrado', desc: 'Protección sólida sin molestar a los usuarios normales. Recomendado.' },
         relajado: { name: 'Relajado', desc: 'Lo mínimo: anti-estafas, invitaciones y spam suave.' },
@@ -2138,7 +2138,7 @@ export default {
         role: 'Rol de acceso: @{{r}}', noRole: 'Falta el rol de acceso (elígelo arriba).', channel: 'Canal de verificación: #{{c}}', noChannel: 'Falta el canal de verificación (elígelo arriba).',
         openChannels: 'Estos dejan verlos a todos a propósito: al cerrar, pasarán a verlos solo quienes tengan el rol de acceso: {{lista}}',
         autoRoles: 'Ojo: estos roles se dan al entrar y dejan ver todo (se saltarían el cierre): {{lista}}. Quítales «Ver canales» o sácalos del rol automático.',
-        categories: '{{n}} categoría(s) o canal(es) ligados a respuestas: solo los verá quien elija esa respuesta.', botPerms: 'El bot necesita «Gestionar roles» y «Gestionar canales».',
+        categories_one: '{{count}} categoría o canal ligado a respuestas: solo lo verá quien elija esa respuesta.', categories_other: '{{count}} categorías o canales ligados a respuestas: solo los verá quien elija esa respuesta.', botPerms: 'El bot necesita «Gestionar roles» y «Gestionar canales».',
         hideVerif: 'Ocultar la verificación a quien ya ha entrado', hideVerifDesc: 'Quien tiene el rol de acceso deja de ver el canal de verificación (se aplica al cerrar).',
         close: 'Cerrar el servidor', reapply: 'Volver a aplicar el cierre', open: 'Volver a abrirlo',
         confirm: '¿Cerrar el servidor? Quien no tenga el rol de acceso solo verá el canal de verificación. Puedes volver a abrirlo cuando quieras.',
@@ -2189,6 +2189,7 @@ export default {
     },
     // Mensajes con botón que el bot deja fijos en un canal (Preséntate, Sugerencias…), 1.9.14.
     panelMsg: {
+      plegableSub: 'El texto, el embed y el botón del mensaje que se publica.', resPublicado: 'Publicado', resSinPublicar: 'Sin publicar', resPendiente: 'Cambios sin publicar',
       titulo: 'Cómo es el mensaje en Discord',
       desc: 'Cambia todo lo que dice el mensaje con el botón: el texto, el embed (con imágenes o GIF) y el botón. Lo que no toques sale como viene de fábrica.',
       texto: 'Texto encima del mensaje (opcional)', textoPh: 'Por ejemplo: ¡Hola! Antes de nada, cuéntanos algo de ti 👇',
@@ -2314,7 +2315,7 @@ export default {
         hola: { boton: 'Saludo', nombre: 'Saludo', patron: 'hola a todos', respuesta: '¡Hola! Bienvenido, ponte cómodo 👋' },
       },
       emptySub: 'Por ejemplo: cuando alguien escriba «ip del servidor», el bot contesta solo con la IP. Ahorra repetir siempre lo mismo.',
-      intro: 'Si alguien escribe un texto concreto, el bot responde automáticamente. Ideal para FAQs.',
+      intro: 'Si alguien escribe un texto concreto, el bot responde solo. Va bien para las preguntas de siempre.',
       note: 'Las auto-respuestas solo se aplican a mensajes que NO son comandos. Hay un pequeño anti-spam de unos segundos por regla.',
       rules: 'Reglas', add: 'Añadir regla', empty: 'Aún no hay auto-respuestas. Crea la primera.',
       namePh: 'Nombre (opcional)',
@@ -2374,7 +2375,7 @@ export default {
     presets_a: {
       saveCurrent: 'Guardar el mensaje de arriba', rename: 'Cambiar el nombre', renamePrompt: 'Nuevo nombre para este mensaje guardado:',
       titleSaved: 'Mensajes guardados', emptySaved: 'Aún no has guardado ningún mensaje. Escribe uno y pulsa «Guardar», junto a «Enviar».', delete: 'Borrar', confirmDelete: '¿Borrar el mensaje guardado «{{n}}»?',
-      title: 'Presets guardados',
+      title: 'Ajustes guardados',
       empty: 'No tienes presets. Escribe un nombre abajo y guarda el mensaje actual.',
       load: 'Cargar este preset', namePh: 'Nombre del preset',
       save: 'Guardar como preset', saving: 'Guardando…', saved: 'Guardado',
@@ -2421,7 +2422,7 @@ export default {
       empty: 'Aún no has creado ningún panel.',
       untitled: 'Panel sin título',
       defTitulo: '🎭 Elige tus roles', defDescripcion: 'Pulsa para asignarte o quitarte un rol.',
-      roleCount: '{{count}} rol(es)', exclusiveTag: 'exclusivo',
+      roleCount_one: '{{count}} rol', roleCount_other: '{{count}} roles', exclusiveTag: 'exclusivo',
       published: 'Publicado', draft: 'Sin publicar',
       publish: 'Publicar', republish: 'Republicar', edit: 'Editar', delete: 'Eliminar',
       confirmDelete: '¿Eliminar este panel? También se borrará el mensaje publicado.',
@@ -2489,7 +2490,7 @@ export default {
       applyTitle: 'Aplicar sanción', applyOn: 'A {{user}}', applyPickFirst: 'Selecciona un usuario primero.',
       bulkBtn: 'Acción masiva', bulkTitle: 'Acción masiva',
       bulkDesc: 'Aplica la misma acción a varios usuarios a la vez. Pega sus IDs (uno por línea o separados por comas). Máximo 50 por tanda.',
-      bulkIdsLabel: 'IDs de usuario', bulkCount: '{{n}} ID(s) detectados', bulkActionLabel: 'Acción a aplicar',
+      bulkIdsLabel: 'IDs de usuario', bulkCount_one: '{{count}} ID detectado', bulkCount_other: '{{count}} IDs detectados', bulkActionLabel: 'Acción a aplicar',
       bulkNoIds: 'Añade al menos un ID de usuario.', bulkApply: 'Aplicar a {{n}}', bulkError: 'No se pudo aplicar',
       bulkApplied: '{{ok}} de {{total}} aplicadas correctamente', bulkFailedTitle: 'No se pudieron aplicar', bulkClose: 'Cerrar',
       quickActions: 'Acciones rápidas', yourTypes: 'Tus tipos',
@@ -2544,8 +2545,8 @@ export default {
       verTickets: 'Ver sus tickets', buscar: 'Buscar por nombre…', ordenar: 'Ordenar', acciones: 'Acciones', sinResultados: 'Nadie coincide con la búsqueda.',
       ordenes: { reciente: 'Más recientes', tickets: 'Más tickets', abiertos: 'Más abiertos', nota: 'Mejor valoración' },
       empty: 'Sin datos de usuarios', emptyDesc: 'Aún no hay actividad registrada en tu servidor.',
-      user: 'Usuario', total: 'Total Tickets', open: 'Abiertos', rating: 'Rating Medio', lastActivity: 'Última Actividad',
-      openCount: '{{count}} abierto(s)', allClosed: 'Todo cerrado', unknown: 'Desconocida', viewInMod: 'Ver en moderación',
+      user: 'Usuario', total: 'Tickets', open: 'Abiertos', rating: 'Valoración media', lastActivity: 'Última actividad',
+      openCount_one: '{{count}} abierto', openCount_other: '{{count}} abiertos', allClosed: 'Todo cerrado', unknown: 'Desconocida', viewInMod: 'Ver en moderación',
     },
     commands_v: {
       prefixAvanzado: 'Avanzado: comandos de texto con «{{prefix}}»', prefixAvanzadoDesc: 'Casi todo el mundo usa los comandos con «/». Esto solo cambia el símbolo de los comandos escritos a mano (como «!ayuda»); si no sabes qué es, déjalo como está.',
@@ -2615,7 +2616,7 @@ export default {
       nActivos: '{{n}} de {{total}} activos', nEventos_one: '{{count}} evento', nEventos_other: '{{count}} eventos', ultimos: 'Aquí se ven los últimos {{n}} eventos del servidor', 
       imagenBorrada: 'Imagen del mensaje borrado', imagenCaducada: 'Imagen caducada',
       prevTitle: 'Así sale un registro en ese canal', prevAction: 'Mensaje borrado', prevCategory: 'Mensajes', prevDetails: 'Hola, ¿alguien sabe a qué hora es el evento?',
-      title: 'Registro de Auditoría', subtitle: 'Monitorizando la actividad del servidor en tiempo real.',
+      title: 'Registro de auditoría', subtitle: 'Lo que va pasando en el servidor.',
       capacity: 'Capacidad:', empty: 'No hay eventos registrados en esta categoría.', involvedUser: 'Usuario implicado:',
       pills: { todos: 'Todos', tickets: 'Tickets', borrados: 'Borrados', editados: 'Editados', entradas: 'Entradas', salidas: 'Salidas', seguridad: 'Seguridad', moderacion: 'Moderación', config: 'Ajustes' },
     },
@@ -2683,7 +2684,7 @@ export default {
       activos: 'Miembros que escriben',
       claveTitulo: 'Lo más importante', claveEntradas: 'Miembros nuevos', claveNeto: 'Crecimiento (entran − salen)', claveMensajes: 'Mensajes escritos',
       cmpVs: 'antes: {{n}} en los {{dias}} días anteriores', cmpSin: 'aún no hay datos del periodo anterior', cmpIgual: '= igual', masCifras: 'Más cifras',
-      intro: 'Radiografía de tu servidor en los últimos {{dias}} días.',
+      intro: 'Cómo ha ido tu servidor en los últimos {{dias}} días.',
       lockedTitle: 'La analítica es una función Pro',
       lockedDesc: 'Sube a Pro para una radiografía completa: crecimiento de miembros, actividad por hora y canal, niveles, moderación, tickets y recomendaciones de crecimiento.',
       lockedCta: 'Subir a Pro',
@@ -2784,7 +2785,7 @@ export default {
         eligeTipo: 'Vas a añadir un canal de {{tipo}}. Escribe abajo su nombre o enlace y pulsa Añadir.',
         sourcesTitle: 'Canales que sigues ({{n}}/{{max}})', add: 'Añadir', adding: 'Buscando…', placeholderTwitch: 'Nombre o enlace del canal (p. ej. ibai)', placeholderYoutube: 'Enlace, @usuario o ID del canal',
         live: 'En directo', offline: 'Desconectado', lastAlert: 'Último aviso: {{fecha}}', neverAlerted: 'Aún sin avisos',
-        scheduled: '{{n}} directo(s) programado(s) a la espera', error: 'Error: {{e}}',
+        scheduled_one: '{{count}} directo programado a la espera', scheduled_other: '{{count}} directos programados a la espera', error: 'Error: {{e}}',
         test: 'Probar aviso', testOk: 'Aviso de prueba enviado', remove: 'Quitar', confirmRemove: '¿Quitar {{n}} de la lista?',
         twitchApi: 'Twitch: API oficial activa (el aviso incluye el juego).',
         twitchBasic: 'Twitch: modo básico, sin el juego. Para el modo completo añade TWITCH_CLIENT_ID y TWITCH_CLIENT_SECRET al .env del bot.',
@@ -2906,7 +2907,7 @@ export default {
       },
       prevTitle: 'Así se publicará', prevQuestionSample: 'Tu pregunta', prevOptionSample: 'Opción', prevVotes_other: '0 votos',
       prevMultiple: ' · Opción múltiple', prevAnonymous: ' · Anónima',
-      intro: 'Crea votaciones en tu servidor. El bot publica la encuesta con botones en el canal elegido y tú ves los resultados aquí en tiempo real.',
+      intro: 'Crea votaciones en tu servidor. El bot publica la encuesta con botones en el canal elegido y tú ves los resultados aquí al momento.',
       note: 'Cada miembro puede votar una vez (o varias si activas opción múltiple). Cuando acaba el tiempo la encuesta se cierra y los resultados quedan registrados.',
       active: 'Encuestas activas',
       emptyActive: 'No hay encuestas en marcha. Crea una abajo.',
@@ -2962,7 +2963,7 @@ export default {
       qotdMention: 'Avisar a un rol (opcional)',
       qotdQuestions: 'Banco de preguntas (una por línea)',
       qotdQuestionsPh: '¿Cuál es tu videojuego favorito?\n¿Café o té?\n¿Tu peli del año?',
-      qotdQuestionsHint: '{{n}} pregunta(s) en el banco. Se publican rotando.',
+      qotdQuestionsHint_one: '{{count}} pregunta en el banco.', qotdQuestionsHint_other: '{{count}} preguntas en el banco. Se publican por turnos.',
       gotaEmoji: 'Emoji',
       gotaEvery: 'Cada (min, aprox.)',
       gotaWindow: 'Segundos para reclamarla',
@@ -3037,6 +3038,7 @@ export default {
       },
     },
     presentaciones_v: {
+      aprobOn: 'Encendida', aprobOff: 'Apagada',
       onTitle: 'Presentaciones activadas', onDesc: 'El mensaje con el botón «Preséntate» está en el canal de presentaciones.', offDesc: 'Apagadas: el bot quita el mensaje «Preséntate» y su botón deja de funcionar. Lo que ya se recibió sigue aquí.', offShort: 'Apagadas',
       approval: 'Aprobación del staff', approvalDesc: 'Cada presentación llega al canal del staff con «Aceptar» y «Rechazar» (también aquí abajo). Aceptada → se publica en el canal de presentaciones. Rechazada → le llega un privado con el motivo. Sin aprobación, se publica al momento.',
       publicChannel: 'Canal donde se publican', publicSame: 'El mismo donde se presentan', publicChannelDesc: 'Aquí sale la presentación cuando el staff la acepta.',
@@ -3363,6 +3365,7 @@ export default {
       fights: 'Combates diarios', fightsHint: 'La mascota lucha cada día contra otra de fuerza parecida.',
     },
     casino_v: {
+      juegosTitulo: 'Juegos del casino', juegosSub: 'Enciende o apaga cada juego del casino.', juegosResumen: '{{on}} de {{total}} encendidos', encendidos: 'Encendidos', apagados: 'Apagados', howSub: 'Cómo se juega, y el mensaje fijo con todos los juegos para el canal.', lobbyPublicado: 'Lobby publicado',
       prevTitle: 'Así lo ve el miembro', prevHint: 'El mensaje del casino con los juegos que tienes encendidos. Al elegir uno en el desplegable, se abre la partida.', prevEmbed: '🎰 Casino', prevNone: 'No hay ningún juego encendido.', prevFooter: 'Apuestas de 🪙 {{min}} a 🪙 {{max}} · juega con calma', prevMenu: 'Elige un juego…',
       howTitle: 'Cómo se juega',
       how: {
@@ -3430,8 +3433,8 @@ export default {
         odds: 'Las cuotas son las de siempre: el azar es de verdad (criptográfico).',
         cashback: 'Las mascotas raras devuelven un poco de lo que se pierde.',
       },
-      top: 'Los que más han ganado', noTop: 'Todavía nadie ha jugado',
-      noTopSub: 'Aparecerá cuando alguien juegue en el casino del servidor.',
+      top: 'Los que más han ganado', noTop: 'Nadie va ganando todavía',
+      noTopSub: 'Aquí sale quien lleve más oro ganado que apostado.',
       big: 'Grandes premios', noBig: 'Aún no ha salido ningún premio gordo',
       noBigSub: 'Se apuntan aquí los premios más grandes que se lleve alguien.',
       chestsTitle: 'Cofres de mascotas', chestsIntro: 'Cada persona colecciona mascotas (cada servidor, los suyos: aquí se empieza de cero). Equipado, cada uno da ventajas según su rareza; los repetidos suben estrellas (hasta 5) y mejoran. Como mucho cada {{n}} cofres sale una épica o mejor.',
@@ -3485,6 +3488,7 @@ export default {
       nada: 'No hay funciones con ese nombre. Prueba con otra palabra.',
     },
     compis_v: {
+      grupoAjustes: 'Lo que ajustas', grupoConsultar: 'Para consultar',
       pase: {
         titulo: 'Pase de temporada, logros y guía', sub: 'Lo que hace que la gente vuelva cada día, gratis.',
         intro: 'Cada mes hay un pase nuevo de {{max}} niveles ({{xp}} XP cada uno). Todo lo que hacen con sus mascotas, cartas y la granja da XP; cada nivel da oro, cada 5 un sobre gratis y cada 10 un cofre épico gratis. No se compra nada.',
@@ -3650,11 +3654,15 @@ export default {
       today: '¡Hoy!', inDays_one: 'mañana', inDays_other: 'en {{count}} días',
     },
     solic_v: {
+      loteElegir: 'Revisar varias', loteCancelar: 'Cancelar', loteTodas: 'Marcar todas', loteNinguna: 'Quitar marcas', loteMarcar: 'Marcar esta solicitud', loteN_one: '{{count}} marcada', loteN_other: '{{count}} marcadas',
+      loteAceptadas_one: '{{count}} solicitud aceptada.', loteAceptadas_other: '{{count}} solicitudes aceptadas.', loteRechazadas_one: '{{count}} solicitud rechazada.', loteRechazadas_other: '{{count}} solicitudes rechazadas.', loteFallos_one: '{{count}} no se ha podido revisar; prueba con ella sola.', loteFallos_other: '{{count}} no se han podido revisar; prueba con ellas una a una.',
+      verPendientes: 'Sin revisar ({{count}})', verTodas: 'Todas ({{count}})',
       plMas: 'Más plantillas listas:',
       pl: {
         staff: { nombre: 'Quiero ser moderador', desc: 'Únete al equipo que cuida el servidor.', p1: '¿Cuántos años tienes y desde dónde nos escribes?', p2: '¿Por qué quieres ser moderador y cuántas horas puedes estar al día?', p3: '¿Qué harías si dos miembros discuten en el chat?' },
         alianza: { nombre: 'Alianza con otro servidor', desc: 'Propón una alianza entre comunidades.', p1: '¿Cómo se llama tu servidor y cuántos miembros tiene?', p2: 'Enlace de invitación a tu servidor', p3: '¿Qué ganamos los dos con la alianza?' },
         creador: { nombre: 'Rol de creador de contenido', desc: 'Para quien hace directos o vídeos.', p1: 'Enlace a tu canal (Twitch, YouTube, TikTok…)', p2: '¿Cada cuánto publicas o haces directo?', p3: '¿Qué tipo de contenido haces?' },
+        clan: { nombre: 'Entrar en un clan', desc: 'Pide entrar en uno de los clanes del servidor.', p1: '¿En qué clan quieres entrar?', p2: '¿Cuánto juegas a la semana y a qué?', p3: '¿Qué aportarías al clan?' },
         torneo: { nombre: 'Inscripción al torneo', desc: 'Apúntate al próximo torneo.', p1: 'Tu nombre en el juego', p2: '¿Juegas solo o con equipo? Si es con equipo, ¿quiénes?', p3: '¿Qué días y horas te vienen bien?' },
       },
       emojiNoVale: 'Eso no es un emoji que Discord acepte: pega uno (por ejemplo 📝) o uno del servidor (<:nombre:id>).',

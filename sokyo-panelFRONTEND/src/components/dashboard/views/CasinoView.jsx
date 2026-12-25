@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import Plegable from '../Plegable';
 import { useTranslation } from 'react-i18next';
-import { Dices, ShieldCheck, Trophy, Sparkles, Gift, TrendingUp, Settings2, BookOpen, Pin, Swords } from 'lucide-react';
+import { Dices, ShieldCheck, Trophy, Sparkles, Gift, TrendingUp, Settings2, Pin } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, CabeceraTarjeta, Campo, SelectCanal, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
@@ -93,31 +93,10 @@ export default function CasinoView({ dash }) {
         <p className="relative mt-2 text-[11px] text-muted">{t('dashboard.casino_v.houseHint')}</p>
       </div>
 
-      {/* Juegos */}
-      <div data-help="casino-juegos" className={tarjeta}>
-        <CabeceraTarjeta icono={Dices} titulo={t('dashboard.casino_v.title')} activo={form.activo} onActivo={set('activo')} />
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {JUEGOS.map((j) => {
-            const on = juegos[j] !== false;
-            const st = datos.porJuego?.[j];
-            return (
-              <div key={j} className={`rounded-2xl border p-3 transition-colors ${on ? 'border-amber-400/40 bg-amber-400/5' : 'border-line bg-bg opacity-60'}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-3xl leading-none" aria-hidden>{EMOJI_JUEGO[j]}</span>
-                  <Toggle checked={on} onChange={setJuego(j)} />
-                </div>
-                <p className="mt-2 text-sm font-bold text-fg">{t(`dashboard.casino_v.juegos.${j}.n`)}</p>
-                <p className="text-xs text-muted">{t(`dashboard.casino_v.juegos.${j}.d`)}</p>
-                <p className="mt-2 text-[11px] font-semibold text-muted">{st ? t('dashboard.casino_v.gameStats', { j: n(st.jugadas), a: n(st.apostado) }) : t('dashboard.casino_v.noPlays')}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Ajustes y frenos */}
       <div data-help="casino-ajustes" className={tarjeta}>
-        <CabeceraTarjeta icono={ShieldCheck} titulo={t('dashboard.casino_v.limits')} />
+        <CabeceraTarjeta icono={Dices} titulo={t('dashboard.casino_v.title')} activo={form.activo} onActivo={set('activo')} />
+        <h4 className="mt-4 flex items-center gap-2 text-sm font-bold text-fg"><ShieldCheck size={15} className="text-brand" /> {t('dashboard.casino_v.limits')}</h4>
         <p className="mt-1 text-xs text-muted">{t('dashboard.casino_v.limitsHint')}</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Campo etiqueta={t('dashboard.casino_v.channel')} ayuda={t('dashboard.casino_v.channelHint')}>
@@ -148,11 +127,35 @@ export default function CasinoView({ dash }) {
         <div className="mt-5"><BotonGuardar estado={estado} onClick={guardar} autoguardado={autoguardado} /></div>
       </div>
 
+      {/* Juegos (2.8.7: el catálogo va plegado; el interruptor general está arriba, en Ajustes) */}
+      <Plegable id="casino-juegos" emoji="🎲" titulo={t('dashboard.casino_v.juegosTitulo')} sub={t('dashboard.casino_v.juegosSub')}
+        resumen={t('dashboard.casino_v.juegosResumen', { on: JUEGOS.filter((x) => juegos[x] !== false).length, total: JUEGOS.length })} estado={form.activo ? 'on' : 'off'}>
+      <div data-help="casino-juegos" className={tarjeta}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {JUEGOS.map((j) => {
+            const on = juegos[j] !== false;
+            const st = datos.porJuego?.[j];
+            return (
+              <div key={j} className={`rounded-2xl border p-3 transition-colors ${on ? 'border-amber-400/40 bg-amber-400/5' : 'border-line bg-bg opacity-60'}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-3xl leading-none" aria-hidden>{EMOJI_JUEGO[j]}</span>
+                  <Toggle checked={on} onChange={setJuego(j)} />
+                </div>
+                <p className="mt-2 text-sm font-bold text-fg">{t(`dashboard.casino_v.juegos.${j}.n`)}</p>
+                <p className="text-xs text-muted">{t(`dashboard.casino_v.juegos.${j}.d`)}</p>
+                <p className="mt-2 text-[11px] font-semibold text-muted">{st ? t('dashboard.casino_v.gameStats', { j: n(st.jugadas), a: n(st.apostado) }) : t('dashboard.casino_v.noPlays')}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      </Plegable>
+
       {/* 1.32.0: combates de compañeros (retos, torre, jefe semanal) */}
+      <Plegable id="casino-combates" emoji="⚔️" titulo={t('dashboard.casino_v.combate.titulo')} sub={t('dashboard.casino_v.combate.sub')}
+        resumen={combate.activo !== false ? t('dashboard.casino_v.encendidos') : t('dashboard.casino_v.apagados')} estado={combate.activo !== false ? 'on' : 'off'}>
       <div data-help="casino-combates" className={tarjeta}>
-        <CabeceraTarjeta icono={Swords} titulo={t('dashboard.casino_v.combate.titulo')} />
-        <p className="mt-1 text-xs text-muted">{t('dashboard.casino_v.combate.sub')}</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <FilaInterruptor titulo={t('dashboard.casino_v.combate.activo')} desc={t('dashboard.casino_v.combate.activoHint')}>
             <Toggle checked={combate.activo !== false} onChange={setCombate('activo')} />
           </FilaInterruptor>
@@ -172,11 +175,13 @@ export default function CasinoView({ dash }) {
         </ul>
         <div className="mt-5"><BotonGuardar estado={estado} onClick={guardar} autoguardado={autoguardado} /></div>
       </div>
+      </Plegable>
 
       {/* Cómo se juega */}
+      <Plegable id="casino-como" emoji="📌" titulo={t('dashboard.casino_v.howTitle')} sub={t('dashboard.casino_v.howSub')}
+        resumen={datos.config?.lobby?.mensajeId ? t('dashboard.casino_v.lobbyPublicado') : null} estado={datos.config?.lobby?.mensajeId ? 'on' : null}>
       <div data-help="casino-como" className={tarjeta}>
-        <CabeceraTarjeta icono={BookOpen} titulo={t('dashboard.casino_v.howTitle')} />
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((p) => (
             <li key={p} className="rounded-2xl border border-line bg-bg p-3">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-amber-400/15 text-sm font-black text-amber-300">{p}</span>
@@ -213,12 +218,12 @@ export default function CasinoView({ dash }) {
         </div>
         {guia && <div className="mt-3"><Aviso tipo={guia.tipo}>{guia.texto}</Aviso></div>}
       </div>
+      </Plegable>
 
       {/* Qué ve el miembro (B6): el lobby con los juegos que hay encendidos ahora mismo */}
+      <Plegable id="casino-previa" emoji="👀" titulo={t('dashboard.casino_v.prevTitle')} sub={t('dashboard.casino_v.prevHint')}>
       <div data-help="casino-previa" className={tarjeta}>
-        <CabeceraTarjeta icono={Dices} titulo={t('dashboard.casino_v.prevTitle')} />
-        <p className="mt-1 text-xs text-muted">{t('dashboard.casino_v.prevHint')}</p>
-        <div className="mt-3">
+        <div>
           <VistaDiscord
             embed={{
               titulo: t('dashboard.casino_v.prevEmbed'), color: '#c9a227',
@@ -229,6 +234,7 @@ export default function CasinoView({ dash }) {
           />
         </div>
       </div>
+      </Plegable>
 
       <Plegable id="casino-stats" emoji="📊" titulo={t('dashboard.plegable.casinoStats')} sub={t('dashboard.plegable.casinoStatsSub')}>
       <div className="grid gap-5 lg:grid-cols-2">

@@ -12,11 +12,11 @@ const MensajeEntrada = require('../models/MensajeEntrada.js');
 const TEXTOS_BIENVENIDA = {
     en: {
         title: '👋 Hi! I’m Sokyo',
-        descPlantilla: 'Thanks for adding me to **{server}**! I do two things: I **run your server** (tickets, moderation, welcomes, roles…) and I **keep it alive** (pets, casino, cards, battles, levels…). Everything is set up from a web panel, with no commands to learn.',
+        descPlantilla: 'Thanks for adding me to **{server}**. I can handle tickets, moderation, welcomes and roles, and I bring games for your members: pets, casino, cards, battles and levels. Most of it is set up from the web panel.',
         trial: (d) => `\n> 🎁 **You have Pro free for ${d} day${d !== 1 ? 's' : ''}**: try everything, no card needed.`,
         stepsTitle: '⚡ Ready in 1 minute',
         step1: 'Press **⚡ Set up in 1 minute**: you say what kind of server it is and I create the channels, roles and settings for you.',
-        step2: 'Change anything whenever you want: in the **web panel** or with **`/configure`** right here in Discord.',
+        step2: 'To turn things on or off without leaving Discord, use **`/configure`**. Texts, channels and permissions are in the **web panel**.',
         step3: 'Your members type **`/menu`** to play and **`/help`** to see everything. I’ve already greeted them in the server.',
         step3Ready: '3️⃣ (you’re ready!)',
         panelTitle: '🔒 Who can do what',
@@ -29,11 +29,11 @@ const TEXTOS_BIENVENIDA = {
     },
     es: {
         title: '👋 ¡Hola! Soy Sokyo',
-        descPlantilla: '¡Gracias por añadirme a **{server}**! Hago dos cosas: **gestiono tu servidor** (tickets, moderación, bienvenidas, roles…) y **le doy vida** (mascotas, casino, cartas, combates, niveles…). Todo se configura desde un panel web, sin aprender comandos.',
+        descPlantilla: 'Gracias por añadirme a **{server}**. Puedo llevar los tickets, la moderación, las bienvenidas y los roles, y traigo juegos para la gente: mascotas, casino, cartas, combates y niveles. Casi todo se ajusta desde el panel web.',
         trial: (d) => `\n> 🎁 **Tienes Pro gratis ${d} día${d !== 1 ? 's' : ''}**: pruébalo todo, sin tarjeta.`,
         stepsTitle: '⚡ Listo en 1 minuto',
         step1: 'Pulsa **⚡ Configurar en 1 minuto**: me dices qué tipo de servidor es y creo yo los canales, los roles y los ajustes.',
-        step2: 'Cambia lo que quieras cuando quieras: en el **panel web** o con **`/configurar`** aquí en Discord.',
+        step2: 'Para encender o apagar algo sin salir de Discord, **`/configurar`**. Textos, canales y permisos, en el **panel web**.',
         step3: 'Tus miembros escriben **`/menu`** para jugar y **`/ayuda`** para verlo todo. Ya les he saludado en el servidor.',
         step3Ready: '3️⃣ (¡todo listo!)',
         panelTitle: '🔒 Quién puede qué',

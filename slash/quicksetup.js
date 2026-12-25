@@ -73,9 +73,9 @@ module.exports = {
         const creados = resultado.creados.length
             ? `\n\n${t(idioma, '🆕 Canales creados', '🆕 Channels created')}: ${resultado.creados.map((c) => `<#${c.id}>`).join(' ')}`
             : '';
-        const fila = new ActionRowBuilder().addComponents(botonPanel(idioma, null, t(idioma, 'Afinarlo en el panel', 'Fine-tune it in the panel')));
+        const fila = new ActionRowBuilder().addComponents(require('../utils/configurar.js').botonConfigurar(idioma, interaction.user.id), botonPanel(idioma, null, t(idioma, 'Afinarlo en el panel', 'Fine-tune it in the panel')));
         return interaction.editReply({
-            content: `${t(idioma, '⚡ **¡Sokyo ya está funcionando!**', '⚡ **Sokyo is up and running!**')}\n\n${setup.resumenTexto(idioma, resultado)}${creados}`.slice(0, 2000),
+            content: `${t(idioma, '⚡ **Sokyo ya está funcionando.**', '⚡ **Sokyo is up and running.**')}\n\n${setup.resumenTexto(idioma, resultado)}${creados}`.slice(0, 2000),
             components: [fila],
         });
     },

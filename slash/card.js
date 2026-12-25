@@ -94,7 +94,7 @@ module.exports = {
         }
         if (sub === 'see') {
             await interaction.deferReply({ flags: 64 });
-            return interaction.editReply(await cartas.verCarta(interaction.guildId, interaction.user.id, interaction.options.getString('card'), idioma));
+            return interaction.editReply(await cartas.verCarta(interaction.guildId, interaction.user.id, interaction.options.getString('card'), idioma, { vender: !!cfg?.compis?.anime }));
         }
         if (sub === 'show') {
             await interaction.deferReply();

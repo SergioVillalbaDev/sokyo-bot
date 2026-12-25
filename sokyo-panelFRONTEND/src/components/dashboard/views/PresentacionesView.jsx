@@ -9,6 +9,7 @@ import EstadoAutoguardado from '../EstadoAutoguardado';
 import { OpcionCrear } from '../CrearAlVuelo';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
 import EnVistazo from '../EnVistazo';
+import Plegable from '../Plegable';
 import VistaDiscord from '../VistaDiscord';
 import VentanaDiscord from '../VentanaDiscord';
 import EditorMensajePanel from '../EditorMensajePanel';
@@ -322,15 +323,18 @@ export default function PresentacionesView({ dash }) {
       )}
 
       {/* El mensaje con el botón «Presentarme» (utils/comunidad.js: contenidoPanelPresentacion) */}
+      <Plegable id="presentaciones-panelmsg" emoji="🖌️" titulo={t('dashboard.panelMsg.titulo')} sub={t('dashboard.panelMsg.plegableSub')}
+        resumen={configServidor?.presentaciones?.panelPendiente ? t('dashboard.panelMsg.resPendiente') : configServidor?.presentaciones?.panelMensajeId ? t('dashboard.panelMsg.resPublicado') : t('dashboard.panelMsg.resSinPublicar')}
+        estado={configServidor?.presentaciones?.panelPendiente ? 'aviso' : configServidor?.presentaciones?.panelMensajeId ? 'on' : 'off'}>
       <EditorMensajePanel dash={dash} tipo="presentaciones" valor={panel} onCambio={(parche) => setPanel((pn) => ({ ...pn, ...parche }))}
         publicado={configServidor?.presentaciones?.panelMensajeId ? { canalId: configServidor.presentaciones.canalIntro, mensajeId: configServidor.presentaciones.panelMensajeId } : null}
         pendiente={!!configServidor?.presentaciones?.panelPendiente} />
+      </Plegable>
 
       {/* Cómo lo ve la gente en Discord (utils/comunidad.js: publicarPanelPresentacion, abrirModalPresentacion, procesarPresentacion) */}
+      {/* 2.8.7: plegados (en el móvil la sección medía más de 6.000 px). */}
+      <Plegable id="presentaciones-previa" emoji="👀" titulo={t('dashboard.presentaciones_v.prevTitle')} sub={t('dashboard.presentaciones_v.prevHint')}>
       <div data-help="presentaciones-previa" className={card}>
-        <EnVistazo titulo={t('dashboard.presentaciones_v.prevTitle')} emoji="👀" />
-        <h3 className="font-bold text-fg">{t('dashboard.presentaciones_v.prevTitle')}</h3>
-        <p className="mb-3 mt-0.5 text-xs text-muted">{t('dashboard.presentaciones_v.prevHint')}</p>
         <div className="space-y-4">
           <div>
             <p className="mb-1.5 text-xs font-semibold text-muted">{t('dashboard.presentaciones_v.prevStepWindow')}</p>
@@ -351,6 +355,7 @@ export default function PresentacionesView({ dash }) {
           </div>
         </div>
       </div>
+      </Plegable>
 
       {/* Filtros automáticos (acordeón) */}
       <div data-help="presentaciones-filtros" className={`${card} ${filtros.length > 0 ? 'border-warning/40' : ''}`}>
@@ -486,8 +491,9 @@ export default function PresentacionesView({ dash }) {
       </div>
 
       {/* Aprobación del staff (utils/comunidad.js: revisarPresentacion) */}
+      <Plegable id="presentaciones-aprobacion" emoji="🕵️" titulo={t('dashboard.presentaciones_v.approval')} abierto={aprobacion}
+        resumen={aprobacion ? t('dashboard.presentaciones_v.aprobOn') : t('dashboard.presentaciones_v.aprobOff')} estado={configServidor?.presentaciones?.aprobacion ? 'on' : 'off'}>
       <div data-help="presentaciones-aprobacion" className={card}>
-        <EnVistazo titulo={t('dashboard.presentaciones_v.approval')} emoji="🕵️" estado={configServidor?.presentaciones?.aprobacion ? 'on' : 'off'} />
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="flex items-center gap-2 font-bold text-fg"><ShieldCheck size={18} className="text-brand" /> {t('dashboard.presentaciones_v.approval')}</h3>
@@ -537,6 +543,7 @@ export default function PresentacionesView({ dash }) {
           </div>
         )}
       </div>
+      </Plegable>
 
       {/* Botón guardar */}
       <div className="flex flex-wrap items-center gap-3">

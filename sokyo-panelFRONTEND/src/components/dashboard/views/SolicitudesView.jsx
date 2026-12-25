@@ -3,7 +3,7 @@
 // o rechaza. Lógica del bot en utils/solicitudes.js.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClipboardCheck, FileText, Plus, Trash2, Send, Loader2, Check, X, ChevronDown, ExternalLink } from 'lucide-react';
+import { ClipboardCheck, FileText, Plus, Trash2, Send, Loader2, Check, X, ChevronDown, ExternalLink, CheckSquare, Square } from 'lucide-react';
 import { Avatar, Toggle } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
@@ -23,7 +23,7 @@ const emojiValido = (e) => {
   return !x || /^<a?:\w{2,32}:\d{15,22}>$/.test(x) || /^\p{RGI_Emoji}$/v.test(x);
 };
 
-const PLANTILLAS_FORM = [{ id: 'staff', emoji: '🛡️' }, { id: 'alianza', emoji: '🤝' }, { id: 'creador', emoji: '🎥' }, { id: 'torneo', emoji: '🏆' }];
+const PLANTILLAS_FORM = [{ id: 'staff', emoji: '🛡️' }, { id: 'clan', emoji: '⚔️' }, { id: 'alianza', emoji: '🤝' }, { id: 'creador', emoji: '🎥' }, { id: 'torneo', emoji: '🏆' }];
 
 export default function SolicitudesView({ dash }) {
   const { t } = useTranslation();
@@ -35,6 +35,12 @@ export default function SolicitudesView({ dash }) {
   const [ocupado, setOcupado] = useState('');
   const [aviso, setAviso] = useState('');
   const [verSol, setVerSol] = useState(null);
+  // 2.8.7: revisar varias a la vez (como sugerencias y tickets) y ver solo las que faltan por revisar.
+  const [soloPendientes, setSoloPendientes] = useState(true);
+  const [marcando, setMarcando] = useState(false);
+  const [marcadas, setMarcadas] = useState(() => new Set());
+  const [enLote, setEnLote] = useState(false);
+  const [avisoOk, setAvisoOk] = useState(false); // el aviso es de algo que ha ido bien (no una alerta)
 
   if (!datos) return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
   if (datos.error) return <Aviso tipo="alerta">{datos.error}</Aviso>;
@@ -69,7 +75,7 @@ export default function SolicitudesView({ dash }) {
       motivo = window.prompt(t('dashboard.solic_v.reasonPrompt'), '');
       if (motivo === null) return;
     }
-    setOcupado(s.id); setAviso('');
+    setOcupado(s.id); setAviso(''); setAvisoOk(false);
     const r = await accionModulo(`solicitudes/${s.id}/resolver`, 'POST', { aceptar, motivo });
     setOcupado('');
     if (r.error) { setAviso(r.error); return; }
@@ -77,6 +83,30 @@ export default function SolicitudesView({ dash }) {
     setDatos((d) => ({ ...d, solicitudes: d.solicitudes.map((x) => (x.id === s.id ? r.solicitud : x)) }));
   };
   const pendientes = datos.solicitudes.filter((s) => s.estado === 'pendiente').length;
+  const lista = soloPendientes && pendientes ? datos.solicitudes.filter((s) => s.estado === 'pendiente') : datos.solicitudes;
+  const marcables = lista.filter((s) => s.estado === 'pendiente');
+  const visiblesMarcadas = marcables.filter((s) => marcadas.has(s.id));
+  const todasMarcadas = marcables.length > 0 && visiblesMarcadas.length === marcables.length;
+  const alternarMarcada = (id) => setMarcadas((m) => { const n = new Set(m); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const salirDeMarcar = () => { setMarcando(false); setMarcadas(new Set()); };
+  const resolverVarias = async (aceptar) => {
+    let motivo = '';
+    if (!aceptar) {
+      motivo = window.prompt(t('dashboard.solic_v.reasonPrompt'), '');
+      if (motivo === null) return;
+    }
+    setEnLote(true); setAviso('');
+    let fallos = 0; const hechas = {}; const avisos = new Set();
+    for (const s of visiblesMarcadas) {
+      const r = await accionModulo(`solicitudes/${s.id}/resolver`, 'POST', { aceptar, motivo });
+      if (r.error) fallos += 1; else hechas[s.id] = r.solicitud;
+      if (r.aviso) avisos.add(r.aviso); // p. ej. «aceptada, pero el bot no ha podido darle el rol»
+    }
+    setDatos((d) => ({ ...d, solicitudes: d.solicitudes.map((x) => hechas[x.id] || x) }));
+    setEnLote(false); salirDeMarcar(); setAvisoOk(!fallos && !avisos.size);
+    const n = Object.keys(hechas).length;
+    setAviso([n ? t(aceptar ? 'dashboard.solic_v.loteAceptadas' : 'dashboard.solic_v.loteRechazadas', { count: n }) : '', fallos ? t('dashboard.solic_v.loteFallos', { count: fallos }) : '', ...avisos].filter(Boolean).join(' '));
+  };
 
   return (
     <div className="space-y-5">
@@ -204,14 +234,50 @@ export default function SolicitudesView({ dash }) {
 
       <div data-help="solic-lista" className={tarjeta}>
         <CabeceraTarjeta icono={ClipboardCheck} titulo={t('dashboard.solic_v.inbox', { count: pendientes })} />
-        {aviso && <div className="mt-3"><Aviso tipo="alerta">{aviso}</Aviso></div>}
+        {aviso && <div className="mt-3"><Aviso tipo={avisoOk ? 'info' : 'alerta'}>{aviso}</Aviso></div>}
+        {datos.solicitudes.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {pendientes > 0 && pendientes < datos.solicitudes.length && (
+              <div className="flex rounded-xl border border-line p-0.5 text-xs font-semibold">
+                <button type="button" aria-pressed={soloPendientes} onClick={() => setSoloPendientes(true)} className={`rounded-lg px-3 py-1.5 ${soloPendientes ? 'bg-brand/15 text-brand' : 'text-muted'}`}>{t('dashboard.solic_v.verPendientes', { count: pendientes })}</button>
+                <button type="button" aria-pressed={!soloPendientes} onClick={() => setSoloPendientes(false)} className={`rounded-lg px-3 py-1.5 ${!soloPendientes ? 'bg-brand/15 text-brand' : 'text-muted'}`}>{t('dashboard.solic_v.verTodas', { count: datos.solicitudes.length })}</button>
+              </div>
+            )}
+            {marcables.length > 1 && (marcando ? (
+              <button type="button" onClick={salirDeMarcar} disabled={enLote} className="sk-foco ml-auto rounded-xl border border-line px-3 py-2 text-xs font-semibold text-fg hover:border-brand">{t('dashboard.solic_v.loteCancelar')}</button>
+            ) : (
+              <button type="button" onClick={() => { setMarcando(true); setAviso(''); }} className="sk-foco ml-auto flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-fg hover:border-brand">
+                <CheckSquare size={13} /> {t('dashboard.solic_v.loteElegir')}
+              </button>
+            ))}
+          </div>
+        )}
+        {marcando && (
+          <div data-pegado-movil className="sk-flotante sticky top-0 z-10 mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line px-3 py-2.5">
+            <button type="button" onClick={() => setMarcadas(todasMarcadas ? new Set() : new Set(marcables.map((s) => s.id)))} className="sk-foco rounded-lg px-2 py-1.5 text-xs font-semibold text-brand">
+              {t(todasMarcadas ? 'dashboard.solic_v.loteNinguna' : 'dashboard.solic_v.loteTodas')}
+            </button>
+            <span className="text-xs text-muted">{t('dashboard.solic_v.loteN', { count: visiblesMarcadas.length })}</span>
+            <div className="ml-auto flex flex-wrap gap-1.5">
+              {enLote && <Loader2 size={16} className="animate-spin self-center text-muted" />}
+              <button type="button" disabled={!visiblesMarcadas.length || enLote} onClick={() => resolverVarias(true)} className="flex items-center gap-1.5 rounded-lg bg-success/15 px-2.5 py-1.5 text-xs font-bold text-success hover:bg-success/25 disabled:opacity-40"><Check size={13} /> {t('dashboard.solic_v.accept')}</button>
+              <button type="button" disabled={!visiblesMarcadas.length || enLote} onClick={() => resolverVarias(false)} className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-bold text-muted hover:text-danger disabled:opacity-40"><X size={13} /> {t('dashboard.solic_v.reject')}</button>
+            </div>
+          </div>
+        )}
         {datos.solicitudes.length === 0 ? (
           <Vacio icono={ClipboardCheck} titulo={t('dashboard.solic_v.emptyTitle')} sub={t('dashboard.solic_v.emptySub')} accion={{ texto: t('dashboard.solic_v.emptyBtn'), onClick: () => irA('solic-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">
-            {datos.solicitudes.map((s) => (
-              <li key={s.id} className="rounded-2xl border border-line bg-bg">
-                <button type="button" onClick={() => setVerSol(verSol === s.id ? null : s.id)} className="flex w-full flex-wrap items-center gap-3 px-3 py-2.5 text-left">
+            {lista.map((s) => (
+              <li key={s.id} className={`flex items-start rounded-2xl border bg-bg ${marcando && marcadas.has(s.id) ? 'border-brand ring-2 ring-brand/20' : 'border-line'}`}>
+                {marcando && s.estado === 'pendiente' && (
+                  <button type="button" onClick={() => alternarMarcada(s.id)} aria-pressed={marcadas.has(s.id)} aria-label={t('dashboard.solic_v.loteMarcar')} className="sk-foco shrink-0 p-3 text-brand">
+                    {marcadas.has(s.id) ? <CheckSquare size={20} /> : <Square size={20} className="text-muted" />}
+                  </button>
+                )}
+                <div className="min-w-0 flex-1">
+                <button type="button" onClick={() => (marcando && s.estado === 'pendiente' ? alternarMarcada(s.id) : setVerSol(verSol === s.id ? null : s.id))} className="flex w-full flex-wrap items-center gap-3 px-3 py-2.5 text-left">
                   <Avatar src={s.usuario?.avatar} name={s.usuario?.nombre || '?'} size={32} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-fg">{s.usuario?.nombre}</span>
@@ -242,6 +308,7 @@ export default function SolicitudesView({ dash }) {
                     )}
                   </div>
                 )}
+                </div>
               </li>
             ))}
           </ul>

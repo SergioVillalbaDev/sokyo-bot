@@ -39,7 +39,7 @@ async function vista(guild, j, idioma) {
         vida: j.vida, max: j.max, vidaTexto: `${fmt(Math.max(0, j.vida), idioma)} / ${fmt(j.max, idioma)}`,
         lineaFin: j.muerto ? t(idioma, '💀 ¡Derrotado! Premios repartidos.', '💀 Defeated! Rewards handed out.') : t(idioma, 'Se va el lunes a las 00:00 (UTC)', 'Leaves Monday at 00:00 (UTC)'),
         rankingTitulo: t(idioma, '⚔️ Los que más pegan', '⚔️ Top damage'), ranking: r.slice(0, 6).map((x, i) => ({ nombre: nombres[i], danioTexto: fmt(x.danio, idioma) })),
-        nadie: t(idioma, 'Nadie le ha pegado aún. ¡Sé el primero!', 'Nobody has hit it yet. Be the first!'), muerto: !!j.muerto,
+        nadie: t(idioma, 'Nadie le ha pegado aún.', 'Nobody has hit it yet.'), muerto: !!j.muerto,
     }).catch(() => null);
     const el = C.ELEMENTOS[def.el];
     const debil = Object.entries(C.GANA_A).filter(([, bs]) => bs.includes(def.el)).map(([a]) => `${C.ELEMENTOS[a].emoji} ${t(idioma, C.ELEMENTOS[a].es, C.ELEMENTOS[a].en)}`).join(', ');

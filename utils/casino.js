@@ -1033,12 +1033,12 @@ async function resumenUsuario(guildId, userId) {
 }
 async function embedBote(guild, idioma, userId) {
     const bote = await CasinoBote.findOneAndUpdate({ guildId: guild.id }, { $setOnInsert: { bote: BOTE_INICIAL } }, { upsert: true, returnDocument: 'after' });
-    const top = await PerfilCasino.aggregate([{ $match: { guildId: guild.id, jugadas: { $gt: 0 } } }, { $addFields: { neto: { $subtract: ['$ganado', '$apostado'] } } }, { $sort: { neto: -1 } }, { $limit: 5 }]);
+    const top = await PerfilCasino.aggregate([{ $match: { guildId: guild.id, jugadas: { $gt: 0 } } }, { $addFields: { neto: { $subtract: ['$ganado', '$apostado'] } } }, { $match: { neto: { $gt: 0 } } }, { $sort: { neto: -1 } }, { $limit: 5 }]);
     const yo = await resumenUsuario(guild.id, userId);
     return new EmbedBuilder().setColor('#f59e0b').setTitle(t(idioma, '🎰 Casino', '🎰 Casino'))
         .addFields(
             { name: t(idioma, '💎 Bote de la tragaperras', '💎 Slots jackpot'), value: `**🪙 ${fmt(bote.bote, idioma)}**${bote.ultimoGanadorId ? t(idioma, `\nÚltimo: <@${bote.ultimoGanadorId}> (🪙 ${fmt(bote.ultimoPremio, idioma)})`, `\nLast: <@${bote.ultimoGanadorId}> (🪙 ${fmt(bote.ultimoPremio, idioma)})`) : ''}` },
-            { name: t(idioma, '🏆 Los que más han ganado', '🏆 Biggest winners'), value: top.map((p, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} <@${p.userId}> ${p.neto >= 0 ? '+' : ''}🪙 ${fmt(p.neto, idioma)}`).join('\n') || '—' },
+            { name: t(idioma, '🏆 Los que más han ganado', '🏆 Biggest winners'), value: top.map((p, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} <@${p.userId}> +🪙 ${fmt(p.neto, idioma)}`).join('\n') || t(idioma, 'Nadie va ganando todavía.', 'Nobody is ahead yet.') },
             { name: t(idioma, '📊 Tú', '📊 You'), value: t(idioma, `${fmt(yo.jugadas, idioma)} jugadas · apostado 🪙 ${fmt(yo.apostado, idioma)} · cobrado 🪙 ${fmt(yo.ganado, idioma)} · mayor premio 🪙 ${fmt(yo.mayorPremio, idioma)}`, `${fmt(yo.jugadas, idioma)} plays · wagered 🪙 ${fmt(yo.apostado, idioma)} · won 🪙 ${fmt(yo.ganado, idioma)} · biggest win 🪙 ${fmt(yo.mayorPremio, idioma)}`) },
         )
         .setFooter({ text: t(idioma, 'El oro es virtual: no se compra ni se cambia por dinero. Juega con cabeza 💛', 'Gold is virtual: it can’t be bought or exchanged for money. Play smart 💛') });
@@ -1153,7 +1153,7 @@ async function resumenServidor(client, guildId) {
     const [hoy, semana, porJuego, top, grandes, bote] = await Promise.all([
         sumar(1), sumar(7),
         JugadaCasino.aggregate([{ $match: { guildId, estado: 'hecha', fecha: { $gte: desde(7) } } }, { $group: { _id: '$juego', jugadas: { $sum: 1 }, apostado: { $sum: '$apuesta' }, premios: { $sum: '$premio' } } }]),
-        PerfilCasino.aggregate([{ $match: { guildId, jugadas: { $gt: 0 } } }, { $addFields: { neto: { $subtract: ['$ganado', '$apostado'] } } }, { $sort: { neto: -1 } }, { $limit: 8 }]),
+        PerfilCasino.aggregate([{ $match: { guildId, jugadas: { $gt: 0 } } }, { $addFields: { neto: { $subtract: ['$ganado', '$apostado'] } } }, { $match: { neto: { $gt: 0 } } }, { $sort: { neto: -1 } }, { $limit: 8 }]),
         JugadaCasino.find({ guildId, estado: 'hecha', mult: { $gte: 5 }, premio: { $gte: 200 } }).sort({ fecha: -1 }).limit(10).lean(),
         CasinoBote.findOne({ guildId }).lean(),
     ]);

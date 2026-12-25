@@ -179,8 +179,9 @@ function construirEmbedSorteo(s, color, finalizado = false, idioma) {
     if (finalizado) {
         const ganadores = s.ganadoresSeleccionados.length
             ? s.ganadoresSeleccionados.map((g) => `<@${g.id}>`).join(', ')
-            : t(idioma, 'Nadie cumplió los requisitos 😢', 'Nobody met the requirements 😢');
-        embed.setTitle(t(idioma, `🎊 ${s.nombre} · ¡Terminado!`, `🎊 ${s.nombre} · Ended!`)).addFields({ name: t(idioma, '🏆 Ganador(es)', '🏆 Winner(s)'), value: ganadores });
+            : t(idioma, 'Nadie cumplió los requisitos.', 'Nobody met the requirements.');
+        const varios = s.ganadoresSeleccionados.length > 1;
+        embed.setTitle(t(idioma, `${s.nombre} · Terminado`, `${s.nombre} · Ended`)).addFields({ name: varios ? t(idioma, '🏆 Ganadores', '🏆 Winners') : t(idioma, '🏆 Ganador', '🏆 Winner'), value: ganadores });
     } else {
         embed.addFields({ name: t(idioma, '⏰ Termina', '⏰ Ends'), value: `<t:${Math.floor(new Date(s.fechaFin).getTime() / 1000)}:R>`, inline: false },
             // 2.7.5: cómo se participa, para quien nunca ha visto un sorteo.
@@ -370,9 +371,9 @@ async function finalizarSorteo(client, s, { reroll = false } = {}) {
         }
         const aviso = ganadores.length
             ? t(idioma,
-                `🎊 ${reroll ? '**Nuevo sorteo**' : 'El sorteo'} **${s.nombre}** ha terminado.\n🏆 Ganador(es): ${ganadores.map((g) => `<@${g.id}>`).join(', ')}\n🎁 Premio: **${s.premio}**`,
-                `🎊 ${reroll ? '**New draw**' : 'The giveaway'} **${s.nombre}** has ended.\n🏆 Winner(s): ${ganadores.map((g) => `<@${g.id}>`).join(', ')}\n🎁 Prize: **${s.premio}**`)
-            : t(idioma, `😢 El sorteo **${s.nombre}** terminó sin participantes válidos.`, `😢 The giveaway **${s.nombre}** ended with no valid participants.`);
+                `🎊 ${reroll ? '**Nuevo sorteo**' : 'El sorteo'} **${s.nombre}** ha terminado.\n${ganadores.length > 1 ? 'Ganadores' : 'Ganador'}: ${ganadores.map((g) => `<@${g.id}>`).join(', ')}\nPremio: **${s.premio}**`,
+                `🎊 ${reroll ? '**New draw**' : 'The giveaway'} **${s.nombre}** has ended.\n${ganadores.length > 1 ? 'Winners' : 'Winner'}: ${ganadores.map((g) => `<@${g.id}>`).join(', ')}\nPrize: **${s.premio}**`)
+            : t(idioma, `El sorteo **${s.nombre}** terminó sin participantes válidos.`, `The giveaway **${s.nombre}** ended with no valid participants.`);
         await canal.send({ content: aviso, allowedMentions: { users: ganadores.map((g) => g.id) } }).catch(() => {});
     }
     // Un privado a cada ganador (si no lo ha apagado en /preferencias).

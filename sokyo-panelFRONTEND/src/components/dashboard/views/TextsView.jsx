@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Terminal, BookOpen, Languages } from 'lucide-react';
 import { Card } from '../../ui/primitives';
 import BotonGuardar from '../BotonGuardar';
+import EstadoAutoguardado from '../EstadoAutoguardado';
+import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import { useCatalogo } from '../../../lib/catalogo';
 import { esMenuClic, textoMenuClic } from '../../../lib/menuClic';
 
@@ -58,6 +60,10 @@ export default function TextsView({ dash }) {
   const { t, i18n } = useTranslation();
   const { configServidor, prefijo, setPrefijo, idioma, setIdioma, guardarTextosConfig, guildId } = dash;
   const catalogo = useCatalogo(guildId, i18n.language);
+  // 2.8.7: idioma y prefijo se guardan solos, como el resto del panel.
+  const estadoGuardado = useAutoguardado([prefijo, idioma], guardarTextosConfig, {
+    listo: !!configServidor, borrador: 'comandos-prefijo', restaurar: ([p, i]) => { setPrefijo(p); setIdioma(i); },
+  });
 
   if (!configServidor) {
     return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
@@ -66,7 +72,6 @@ export default function TextsView({ dash }) {
   const field = 'w-full rounded-xl border border-line bg-bg px-4 py-3 text-sm text-fg outline-none transition-shadow focus:ring-2 focus:ring-brand/40';
   const label = 'text-xs font-bold uppercase tracking-wide text-muted';
   const pfx = prefijo || '!';
-  const sinGuardar = (prefijo || '!') !== (configServidor.prefijo || '!') || (idioma || 'en') !== (configServidor.idioma || 'en');
 
   return (
     <div className="flex flex-col gap-6">
@@ -99,8 +104,7 @@ export default function TextsView({ dash }) {
         {/* PRB-0120: el botón va debajo de lo que guarda (prefijo e idioma). */}
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
           <BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar>
-          {/* CAL-0090: avisar de lo que aún no se ha guardado (aquí no hay autoguardado) */}
-          {sinGuardar && <span role="status" className="text-xs font-semibold text-warning">{t('dashboard.autoguardado.sinGuardar')}</span>}
+          <EstadoAutoguardado estado={estadoGuardado} />
         </div>
       </Card>
 

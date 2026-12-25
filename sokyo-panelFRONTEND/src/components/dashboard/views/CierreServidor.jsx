@@ -77,7 +77,7 @@ export default function CierreServidor({ dash, sinTitulo = false }) {
               <Punto ok={false}>{t('dashboard.verif_v.lock.autoRoles', { lista: estado.autoRolesQueVen.map((r) => `@${r.nombre}`).join(', ') })}</Punto>
             )}
             {estado.categorias.length > 0 && (
-              <Punto ok>{t('dashboard.verif_v.lock.categories', { n: estado.categorias.filter((c) => c.existe).length })}</Punto>
+              <Punto ok>{t('dashboard.verif_v.lock.categories', { count: estado.categorias.filter((c) => c.existe).length })}</Punto>
             )}
             {(!estado.bot.gestionarRoles || !estado.bot.gestionarCanales) && <Punto ok={false}>{t('dashboard.verif_v.lock.botPerms')}</Punto>}
           </ul>

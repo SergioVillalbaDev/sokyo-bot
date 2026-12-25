@@ -286,89 +286,8 @@ export default function CompisView({ dash }) {
         </div>
       </div>
 
-      <Plegable id="compis-como" emoji="🧭" titulo={t('dashboard.compis_v.comoTit')} sub={t('dashboard.compis_v.comoSub')}>
-        <div className={tarjeta}>
-          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {PASOS.map(([emoji, p], i) => (
-              <li key={p} className="rounded-2xl border border-line bg-bg p-3">
-                <div className="flex items-center gap-2">
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-pink-500/15 text-sm font-black text-pink-300">{i + 1}</span>
-                  <span className="text-xl" aria-hidden>{emoji}</span>
-                </div>
-                <p className="mt-2 text-sm font-bold text-fg">{t(`dashboard.compis_v.paso.${p}.t`)}</p>
-                <p className="mt-0.5 text-xs text-muted">{t(`dashboard.compis_v.paso.${p}.d`)}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-4 text-xs text-muted">{t('dashboard.compis_v.sano')}</p>
-        </div>
-      </Plegable>
-
-      <Plegable id="compis-granja" emoji="🧺" titulo={t('dashboard.compis_v.granja.titulo')} sub={t('dashboard.compis_v.granja.sub')}>
-        <div className={tarjeta}>
-          <p className="text-sm text-fg">{t('dashboard.compis_v.granja.intro', { h: GRANJA.topeH, huecos: GRANJA.huecos })}</p>
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <div className="rounded-2xl border border-line bg-bg p-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.granja.porHora')}</p>
-              <ul className="mt-2 space-y-1">
-                {ORDEN_R.map((r) => (
-                  <li key={r} className="flex items-center justify-between text-sm">
-                    <span style={{ color: RAREZAS[r].color }}>{t(`dashboard.casino_v.rareza.${r}`)}</span>
-                    <span className="font-bold text-fg">🪙 {GRANJA.produccion[r]}/h</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-[11px] text-muted">{t('dashboard.compis_v.granja.extra', { e: Math.round(GRANJA.porEstrella * 100), n: Math.round(GRANJA.porNivel * 100) })}</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-bg p-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.granja.album')}</p>
-              <ul className="mt-2 space-y-1 text-sm">
-                {GRANJA.hitos.map((h) => (
-                  <li key={h.n} className="flex items-center justify-between gap-2">
-                    <span className="text-fg">{h.n === 'todas' ? t('dashboard.compis_v.granja.todas', { n: Object.keys(COMPANEROS).length }) : t('dashboard.compis_v.granja.distintas', { n: h.n })}</span>
-                    <span className="shrink-0 font-bold text-fg">🪙 {n(h.oro)}{h.hueco ? ' · 🧺+1' : ''}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-2xl border border-line bg-bg p-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.granja.semana')}</p>
-              <ul className="mt-2 space-y-1 text-sm text-fg">
-                {Object.entries(GRANJA.semana).map(([k, v]) => <li key={k}>{v.emoji} {t(`dashboard.compis_v.granja.mision.${k}`, { n: v.n })}</li>)}
-              </ul>
-              <p className="mt-2 text-[11px] text-muted">{t('dashboard.compis_v.granja.premios', { cada: GRANJA.premioSemana, todas: GRANJA.premioTodas })}</p>
-            </div>
-          </div>
-          <p className="mt-4 text-xs text-muted">{t('dashboard.compis_v.granja.comandos')}</p>
-        </div>
-      </Plegable>
-
-      <Plegable id="compis-pase" emoji="🎟️" titulo={t('dashboard.compis_v.pase.titulo')} sub={t('dashboard.compis_v.pase.sub')}>
-        <div className={tarjeta}>
-          <p className="text-sm text-fg">{t('dashboard.compis_v.pase.intro', { max: PASE.nivelMax, xp: PASE.xpNivel })}</p>
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border border-line bg-bg p-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.pase.xpTitulo')}</p>
-              <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                {Object.entries(PASE.xp).map(([k, v]) => (
-                  <li key={k} className="flex items-center justify-between gap-2"><span className="text-fg">{t(`dashboard.compis_v.pase.accion.${k}`)}</span><b className="text-fg">+{v}</b></li>
-                ))}
-              </ul>
-              <p className="mt-2 text-[11px] text-muted">{t('dashboard.compis_v.pase.tope', { n: PASE.topeCasino })}</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-bg p-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.pase.logros', { n: PASE.logros.length })}</p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {PASE.logros.map((l) => (
-                  <li key={l.id} className="rounded-full border border-line px-2 py-0.5 text-xs text-fg" title={`🪙 ${n(l.oro)}`}>{l.emoji} {i18n.language.startsWith('en') ? l.en : l.es}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <p className="mt-4 text-xs text-muted">{t('dashboard.compis_v.pase.empezar')}</p>
-        </div>
-      </Plegable>
-
+      {/* 2.8.7: primero lo que se ajusta; luego lo que es para consultar (cómo va, catálogo, quién cuida más). */}
+      <h3 className="px-1 pt-2 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.grupoAjustes')}</h3>
       {datos.anime && <PackAnime dash={dash} info={datos.anime} onCambio={recargar} />}
 
       {/* Los de tu servidor */}
@@ -463,6 +382,95 @@ export default function CompisView({ dash }) {
       </div>
       </Plegable>
 
+      {/* 2.7.26: empezar de cero (a un miembro o a todo el servidor), con «Deshacer» durante 7 días. */}
+      <Plegable id="compis-reinicio" emoji="🔄" titulo={t('dashboard.compis_v.reinicio.titulo')} sub={t('dashboard.compis_v.reinicio.sub')}>
+        <ReinicioMascotas dash={dash} onCambio={recargar} />
+      </Plegable>
+
+      <h3 className="px-1 pt-2 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.grupoConsultar')}</h3>
+      <Plegable id="compis-como" emoji="🧭" titulo={t('dashboard.compis_v.comoTit')} sub={t('dashboard.compis_v.comoSub')}>
+        <div className={tarjeta}>
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {PASOS.map(([emoji, p], i) => (
+              <li key={p} className="rounded-2xl border border-line bg-bg p-3">
+                <div className="flex items-center gap-2">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-pink-500/15 text-sm font-black text-pink-300">{i + 1}</span>
+                  <span className="text-xl" aria-hidden>{emoji}</span>
+                </div>
+                <p className="mt-2 text-sm font-bold text-fg">{t(`dashboard.compis_v.paso.${p}.t`)}</p>
+                <p className="mt-0.5 text-xs text-muted">{t(`dashboard.compis_v.paso.${p}.d`)}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-xs text-muted">{t('dashboard.compis_v.sano')}</p>
+        </div>
+      </Plegable>
+
+      <Plegable id="compis-granja" emoji="🧺" titulo={t('dashboard.compis_v.granja.titulo')} sub={t('dashboard.compis_v.granja.sub')}>
+        <div className={tarjeta}>
+          <p className="text-sm text-fg">{t('dashboard.compis_v.granja.intro', { h: GRANJA.topeH, huecos: GRANJA.huecos })}</p>
+          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+            <div className="rounded-2xl border border-line bg-bg p-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.granja.porHora')}</p>
+              <ul className="mt-2 space-y-1">
+                {ORDEN_R.map((r) => (
+                  <li key={r} className="flex items-center justify-between text-sm">
+                    <span style={{ color: RAREZAS[r].color }}>{t(`dashboard.casino_v.rareza.${r}`)}</span>
+                    <span className="font-bold text-fg">🪙 {GRANJA.produccion[r]}/h</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[11px] text-muted">{t('dashboard.compis_v.granja.extra', { e: Math.round(GRANJA.porEstrella * 100), n: Math.round(GRANJA.porNivel * 100) })}</p>
+            </div>
+            <div className="rounded-2xl border border-line bg-bg p-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.granja.album')}</p>
+              <ul className="mt-2 space-y-1 text-sm">
+                {GRANJA.hitos.map((h) => (
+                  <li key={h.n} className="flex items-center justify-between gap-2">
+                    <span className="text-fg">{h.n === 'todas' ? t('dashboard.compis_v.granja.todas', { n: Object.keys(COMPANEROS).length }) : t('dashboard.compis_v.granja.distintas', { n: h.n })}</span>
+                    <span className="shrink-0 font-bold text-fg">🪙 {n(h.oro)}{h.hueco ? ' · 🧺+1' : ''}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-line bg-bg p-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.granja.semana')}</p>
+              <ul className="mt-2 space-y-1 text-sm text-fg">
+                {Object.entries(GRANJA.semana).map(([k, v]) => <li key={k}>{v.emoji} {t(`dashboard.compis_v.granja.mision.${k}`, { n: v.n })}</li>)}
+              </ul>
+              <p className="mt-2 text-[11px] text-muted">{t('dashboard.compis_v.granja.premios', { cada: GRANJA.premioSemana, todas: GRANJA.premioTodas })}</p>
+            </div>
+          </div>
+          <p className="mt-4 text-xs text-muted">{t('dashboard.compis_v.granja.comandos')}</p>
+        </div>
+      </Plegable>
+
+      <Plegable id="compis-pase" emoji="🎟️" titulo={t('dashboard.compis_v.pase.titulo')} sub={t('dashboard.compis_v.pase.sub')}>
+        <div className={tarjeta}>
+          <p className="text-sm text-fg">{t('dashboard.compis_v.pase.intro', { max: PASE.nivelMax, xp: PASE.xpNivel })}</p>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-2xl border border-line bg-bg p-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.pase.xpTitulo')}</p>
+              <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+                {Object.entries(PASE.xp).map(([k, v]) => (
+                  <li key={k} className="flex items-center justify-between gap-2"><span className="text-fg">{t(`dashboard.compis_v.pase.accion.${k}`)}</span><b className="text-fg">+{v}</b></li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[11px] text-muted">{t('dashboard.compis_v.pase.tope', { n: PASE.topeCasino })}</p>
+            </div>
+            <div className="rounded-2xl border border-line bg-bg p-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.compis_v.pase.logros', { n: PASE.logros.length })}</p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {PASE.logros.map((l) => (
+                  <li key={l.id} className="rounded-full border border-line px-2 py-0.5 text-xs text-fg" title={`🪙 ${n(l.oro)}`}>{l.emoji} {i18n.language.startsWith('en') ? l.en : l.es}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <p className="mt-4 text-xs text-muted">{t('dashboard.compis_v.pase.empezar')}</p>
+        </div>
+      </Plegable>
+
       <Plegable id="compis-ventajas" emoji="💎" titulo={t('dashboard.compis_v.ventajasTitulo')} sub={t('dashboard.compis_v.ventajasSub')}>
       {/* Qué da cada rareza */}
       <div className={tarjeta}>
@@ -550,10 +558,6 @@ export default function CompisView({ dash }) {
         )}
         <p className="mt-4 text-xs text-muted">{t('dashboard.compis_v.comandos')}</p>
       </div>
-      </Plegable>
-      {/* 2.7.26: empezar de cero (a un miembro o a todo el servidor), con «Deshacer» durante 7 días. */}
-      <Plegable id="compis-reinicio" emoji="🔄" titulo={t('dashboard.compis_v.reinicio.titulo')} sub={t('dashboard.compis_v.reinicio.sub')}>
-        <ReinicioMascotas dash={dash} onCambio={recargar} />
       </Plegable>
     </div>
   );

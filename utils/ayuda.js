@@ -23,8 +23,8 @@ function nombreComando(nombre, idioma) {
 // La portada (la misma en /ayuda y en la presentación fija, utils/presentacionSokyo.js).
 function textoPortada(idioma) {
     return t(idioma,
-        `🏠 **Todo empieza en /menu** (botón verde «🏠 Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te enseña solo 4 botones, uno detrás de otro.\n**/jugar** · **/mascotas** · **/comunidad**: escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo.`,
-        `🏠 **Everything starts at /menu** (green «🏠 Open my menu» button below): your stuff, what’s ready and buttons for everything. First time? It shows you just 4 buttons, one after another.\n**/games** · **/pets** · **/community**: type one and Discord shows everything inside.\n\nPick a zone in the menu below.`);
+        `Todo empieza en **/menu** (el botón verde «Abrir mi menú» de abajo): lo tuyo, lo que tienes listo y botones para todo. Si es tu primera vez, te enseña solo 4 botones, uno detrás de otro.\n**/jugar** · **/mascotas** · **/comunidad**: escribe una y Discord te enseña todo lo de dentro.\n\nElige una zona en el menú de abajo.`,
+        `Everything starts at **/menu** (the green “Open my menu” button below): your stuff, what’s ready and buttons for everything. First time? It shows you just 4 buttons, one after another.\n**/games** · **/pets** · **/community**: type one and Discord shows everything inside.\n\nPick a zone in the menu below.`);
 }
 // Un campo por zona con lo que hay dentro.
 function camposZonas(idioma, cfg, staff = false, quien = quienLee({ staff })) {

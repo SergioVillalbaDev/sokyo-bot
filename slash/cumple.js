@@ -60,7 +60,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setColor('#f472b6')
             .setTitle(t(idioma, '🎂 Próximos cumpleaños', '🎂 Upcoming birthdays'))
-            .setDescription(lineas.length ? lineas.join('\n') : t(idioma, 'Nadie ha guardado su cumpleaños todavía. ¡Sé el primero con `/cumple guardar`!', 'Nobody has saved their birthday yet. Be the first with `/birthday set`!'))
+            .setDescription(lineas.length ? lineas.join('\n') : t(idioma, 'Nadie ha guardado su cumpleaños todavía. Guarda el tuyo con `/cumple guardar`.', 'Nobody has saved their birthday yet. Save yours with `/birthday set`.'))
             .setFooter({ text: mio?.dia ? t(idioma, `El tuyo: ${textoFecha(mio.dia, mio.mes, 'es')}`, `Yours: ${textoFecha(mio.dia, mio.mes, 'en')}`) : t(idioma, 'Guarda el tuyo con /cumple guardar', 'Save yours with /birthday set') });
         return interaction.editReply({ embeds: [embed] });
     },
