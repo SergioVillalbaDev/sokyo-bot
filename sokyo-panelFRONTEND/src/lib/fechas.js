@@ -17,3 +17,9 @@ export function dentroDeDiasALas(dias, hora) {
 }
 // ¿Ya ha pasado (o no es una fecha)?
 export const yaPaso = (fecha) => !(new Date(fecha).getTime() > Date.now());
+// Desde cuándo filtrar «los últimos `dias` días» (1 = desde las 00:00 de hoy; 0 = sin límite). Registro de actividad (2.8.3).
+export function inicioPeriodo(dias) {
+  if (!dias) return 0;
+  if (dias === 1) return new Date().setHours(0, 0, 0, 0);
+  return Date.now() - dias * 86400000;
+}

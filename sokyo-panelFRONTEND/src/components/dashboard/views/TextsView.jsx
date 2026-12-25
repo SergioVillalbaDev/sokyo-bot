@@ -76,21 +76,26 @@ export default function TextsView({ dash }) {
           <h2 className="flex items-center gap-2 text-xl font-bold text-fg"><Terminal size={18} className="text-brand" /> {t('dashboard.commands_v.prefixTitle')}</h2>
           <p className="mt-1 text-sm text-muted">{t('dashboard.commands_v.prefixDesc')}</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="max-w-xs">
+        {/* 2.8.3: primero el idioma; el prefijo «!» (comandos de texto) va plegado como avanzado: los «/» no lo usan. */}
+        <div className="max-w-xs">
+          <label className={label}><Languages size={12} className="mr-1 inline-block text-brand" />{t('dashboard.texts_v.botLanguage')}</label>
+          <select value={idioma} onChange={(e) => setIdioma(e.target.value)} aria-label={t('dashboard.texts_v.botLanguage')} className={`${field} mt-2`}>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
+          <p className="mt-1 text-xs text-muted">{t('dashboard.texts_v.botLanguageHint')}</p>
+        </div>
+        <details className="group rounded-2xl border border-line bg-bg px-4 py-3" open={pfx !== '!' || undefined}>
+          <summary className="sk-foco cursor-pointer list-none text-sm font-semibold text-fg [&::-webkit-details-marker]:hidden">
+            <span className="mr-1 inline-block transition-transform group-open:rotate-90">›</span> {t('dashboard.commands_v.prefixAvanzado', { prefix: pfx })}
+          </summary>
+          <p className="mt-2 text-xs text-muted">{t('dashboard.commands_v.prefixAvanzadoDesc')}</p>
+          <div className="mt-3 max-w-xs">
             <label className={label}>{t('dashboard.texts_v.prefix')}</label>
             <input type="text" value={prefijo} onChange={(e) => setPrefijo(e.target.value.replace(/\s/g, ''))} maxLength={5} placeholder="!" aria-label={t('dashboard.texts_v.prefix')} className={`${field} mt-2`} />
             <p className="mt-1 text-xs text-muted">{t('dashboard.texts_v.prefixHint', { prefix: pfx })}</p>
           </div>
-          <div className="max-w-xs">
-            <label className={label}><Languages size={12} className="mr-1 inline-block text-brand" />{t('dashboard.texts_v.botLanguage')}</label>
-            <select value={idioma} onChange={(e) => setIdioma(e.target.value)} aria-label={t('dashboard.texts_v.botLanguage')} className={`${field} mt-2`}>
-              <option value="en">English</option>
-              <option value="es">Español</option>
-            </select>
-            <p className="mt-1 text-xs text-muted">{t('dashboard.texts_v.botLanguageHint')}</p>
-          </div>
-        </div>
+        </details>
         {/* PRB-0120: el botón va debajo de lo que guarda (prefijo e idioma). */}
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
           <BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar>

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { MessageSquare, Lock, Unlock, EyeOff, ShieldCheck, Tag, Inbox, Hourglass, CalendarDays } from 'lucide-react';
+import { MessageSquare, Lock, Unlock, EyeOff, ShieldCheck, Tag, Inbox, Hourglass, CalendarDays, CheckSquare, Square, Loader2 } from 'lucide-react';
 import { Avatar, Badge, Stars, Card } from '../../ui/primitives';
 import { cn } from '../../../lib/cn';
 import { nombrePrioridad } from '../../../lib/prioridad';
@@ -33,8 +33,15 @@ export default function TicketsView({ dash }) {
   const { t, i18n } = useTranslation();
   const {
     getTicketsOrdenados, getColorUrgencia, verMensajes,
-    handleCerrarTicket, handleReabrirTicket, handleOcultarTicket, query, setQuery,
+    handleCerrarTicket, handleReabrirTicket, handleOcultarTicket, ticketsEnLote, query, setQuery,
   } = dash;
+  // 2.8.3: elegir varios tickets y cerrarlos u ocultarlos de una vez.
+  const [marcando, setMarcando] = useState(false);
+  const [marcados, setMarcados] = useState(() => new Set());
+  const [enLote, setEnLote] = useState(false);
+  const [avisoLote, setAvisoLote] = useState('');
+  const alternarMarcado = (id) => setMarcados((m) => { const n = new Set(m); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const salirDeMarcar = () => { setMarcando(false); setMarcados(new Set()); };
 
   const [tagFiltro, setTagFiltro] = useState(null);
   const [soloSinResponder, setSoloSinResponder] = useState(false);
@@ -47,6 +54,18 @@ export default function TicketsView({ dash }) {
   const porEtiqueta = tagFiltro ? ordenados.filter((tk) => (tk.etiquetas || []).includes(tagFiltro)) : ordenados;
   const pendientes = porEtiqueta.filter(sinResponder);
   const tickets = soloSinResponder ? pendientes : porEtiqueta;
+  const elegidos = tickets.filter((tk) => marcados.has(tk.canalId));
+  const todosElegidos = tickets.length > 0 && elegidos.length === tickets.length;
+  const loteAccion = async (accion) => {
+    const ids = (accion === 'cerrar' ? elegidos.filter((tk) => tk.estado !== 'Cerrado') : elegidos).map((tk) => tk.canalId);
+    setEnLote(true); setAvisoLote('');
+    const fallos = await ticketsEnLote(ids, accion);
+    setEnLote(false);
+    if (fallos === null) return; // ha dicho que no
+    salirDeMarcar();
+    setAvisoLote(fallos ? t('dashboard.tickets_v.loteFallos', { count: fallos }) : t(accion === 'cerrar' ? 'dashboard.tickets_v.loteCerrados' : 'dashboard.tickets_v.loteOcultos', { count: ids.length }));
+  };
+  const nAbiertosElegidos = elegidos.filter((tk) => tk.estado !== 'Cerrado').length;
 
   return (
     <div className="flex flex-col gap-5">
@@ -85,6 +104,30 @@ export default function TicketsView({ dash }) {
         </div>
       )}
 
+      {(marcando || tickets.length > 1) && (marcando ? (
+        <div data-pegado-movil className="sk-flotante sticky top-0 z-20 flex flex-wrap items-center gap-2 rounded-2xl border border-line px-3 py-2.5 shadow-lg">
+          <button type="button" onClick={() => setMarcados(todosElegidos ? new Set() : new Set(tickets.map((tk) => tk.canalId)))} className="sk-foco rounded-lg px-2 py-1.5 text-xs font-semibold text-brand">
+            {t(todosElegidos ? 'dashboard.tickets_v.loteNinguno' : 'dashboard.tickets_v.loteTodos')}
+          </button>
+          <span className="text-xs text-muted">{t('dashboard.tickets_v.loteN', { count: elegidos.length })}</span>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {enLote && <Loader2 size={16} className="animate-spin text-muted" />}
+            <button type="button" onClick={() => loteAccion('cerrar')} disabled={!nAbiertosElegidos || enLote} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-fg hover:border-danger hover:text-danger disabled:opacity-40">
+              <Lock size={13} /> {t('dashboard.tickets_v.loteCerrar', { count: nAbiertosElegidos })}
+            </button>
+            <button type="button" onClick={() => loteAccion('ocultar')} disabled={!elegidos.length || enLote} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-fg hover:border-brand disabled:opacity-40">
+              <EyeOff size={13} /> {t('dashboard.tickets_v.loteOcultar', { count: elegidos.length })}
+            </button>
+            <button type="button" onClick={salirDeMarcar} disabled={enLote} className="rounded-xl border border-line px-3 py-2 text-xs font-semibold text-muted hover:text-fg">{t('dashboard.tickets_v.loteCancelar')}</button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => { setMarcando(true); setAvisoLote(''); }} className="sk-foco flex items-center gap-1.5 self-start rounded-xl border border-line px-3 py-2 text-xs font-semibold text-fg hover:border-brand">
+          <CheckSquare size={13} /> {t('dashboard.tickets_v.loteElegir')}
+        </button>
+      ))}
+      {avisoLote && <p role="status" className="rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{avisoLote}</p>}
+
       {tickets.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line py-24 text-center">
           <Inbox size={48} className="text-muted/50" />
@@ -103,11 +146,18 @@ export default function TicketsView({ dash }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: Math.min(index * 0.04, 0.4) }}
           >
-            <Card className="group relative flex h-full flex-col overflow-hidden p-5 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-black/20">
+            <Card className={cn('group relative flex h-full flex-col overflow-hidden p-5 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-black/20', marcando && marcados.has(ticket.canalId) && 'ring-2 ring-brand')}>
               {/* Franja de color de urgencia */}
               <span className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: color }} />
+              {marcando && (
+                <button type="button" onClick={() => alternarMarcado(ticket.canalId)} aria-pressed={marcados.has(ticket.canalId)}
+                  aria-label={t('dashboard.tickets_v.loteMarcar')}
+                  className="sk-foco absolute inset-0 z-10 flex items-start justify-end bg-transparent p-3 text-brand">
+                  {marcados.has(ticket.canalId) ? <CheckSquare size={22} /> : <Square size={22} className="text-muted" />}
+                </button>
+              )}
 
-              <div className="flex items-start justify-between gap-2">
+              <div className={cn('flex items-start justify-between gap-2', marcando && 'pr-8')}>
                 <h3 className="font-bold leading-tight text-fg">
                   {ticket.titulo || ticket.motivo || t('dashboard.tickets_v.untitled', 'Ticket')}
                 </h3>

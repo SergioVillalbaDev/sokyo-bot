@@ -16,6 +16,8 @@ import CuentaYoutube from '../CuentaYoutube';
 import Plegable from '../Plegable';
 import EnVistazo from '../EnVistazo';
 import { preguntar } from '../../../lib/preguntar';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
 
 const VERDE = '#1db954';
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
@@ -81,6 +83,7 @@ export default function MusicaView({ dash }) {
 
   // ── Playlists propias ──
   const [playlists, setPlaylists] = useState(null);       // null = sin cargar todavía
+  const [buscaPlaylist, setBuscaPlaylist] = useState(''); // 2.8.3
   const [playlistActiva, setPlaylistActiva] = useState(null); // { _id, nombre, canciones }
   const [nuevaNombre, setNuevaNombre] = useState('');
   const [busquedaCancion, setBusquedaCancion] = useState('');
@@ -737,7 +740,9 @@ export default function MusicaView({ dash }) {
             <p className="py-8 text-center text-muted">{t('dashboard.music_v.noPlaylists')}</p>
           ) : (
             <div className="space-y-3">
-              {playlists.map((pl) => (
+              {playlists.length > 4 && <CajaBusqueda valor={buscaPlaylist} onCambio={setBuscaPlaylist} texto={t('dashboard.music_v.buscarPlaylist')} />}
+              {buscaPlaylist && !playlists.some((pl) => coincide(buscaPlaylist, pl.nombre)) && <p className="py-4 text-center text-sm text-muted">{t('dashboard.music_v.sinPlaylists')}</p>}
+              {playlists.filter((pl) => coincide(buscaPlaylist, pl.nombre)).map((pl) => (
                 <div key={pl._id} className={card}>
                   {/* Cabecera */}
                   <div className="flex items-center gap-3">

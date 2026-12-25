@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toggle } from '../../ui/primitives';
-import { MessagesSquare, Plus, Trash2, Save, Check, Info } from 'lucide-react';
+import { MessagesSquare, Plus, Trash2, Save, Check, Info, Copy, Upload } from 'lucide-react';
 import VistaDiscord from '../VistaDiscord';
 import Plegable from '../Plegable';
 import { pieConMarca, textoConMarca } from '../../../lib/pieMarca';
@@ -13,9 +13,20 @@ const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const input = 'w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none';
 
 const REGLA_VACIA = { activo: true, nombre: '', patron: '', tipo: 'contiene', respuesta: '', comoEmbed: false, eliminarMensaje: false };
+// 2.8.3: reglas de ejemplo (textos en autoresp_v.pl.<id>) e importar varias pegando «palabra = respuesta» por línea.
+const PLANTILLAS = ['normas', 'ticket', 'invitacion', 'hola'];
+function leerReglasPegadas(texto) {
+  return String(texto || '').split(/\r?\n/).map((l) => {
+    const m = l.match(/^(.+?)\s*(?:=|→|->)\s*(.+)$/);
+    if (!m) return null;
+    const patron = m[1].trim().slice(0, 200);
+    const respuesta = m[2].trim().replace(/\\n/g, '\n').slice(0, 2000);
+    return patron && respuesta ? { ...REGLA_VACIA, nombre: patron.slice(0, 80), patron, respuesta } : null;
+  }).filter(Boolean);
+}
 
 // Una tarjeta de regla (a nivel de módulo para cumplir react-hooks).
-function ReglaCard({ regla, onSet, onDelete, t, esPremium }) {
+function ReglaCard({ regla, onSet, onDelete, onDuplicar, t, esPremium }) {
   return (
     <div className="rounded-2xl border border-line bg-bg p-4">
       <div className="flex items-center justify-between gap-3">
@@ -28,7 +39,8 @@ function ReglaCard({ regla, onSet, onDelete, t, esPremium }) {
         />
         <div className="flex items-center gap-3">
           <Toggle checked={regla.activo} onChange={(v) => onSet('activo', v)} />
-          <button type="button" onClick={onDelete} className="rounded-xl border border-line px-2 py-2 text-muted transition-colors hover:text-danger"><Trash2 size={15} /></button>
+          <button type="button" onClick={onDuplicar} className="rounded-xl border border-line px-2 py-2 text-muted transition-colors hover:text-brand" aria-label={t('dashboard.duplicar.boton')} title={t('dashboard.duplicar.boton')}><Copy size={15} /></button>
+          <button type="button" onClick={onDelete} className="rounded-xl border border-line px-2 py-2 text-muted transition-colors hover:text-danger" aria-label={t('dashboard.autoresp_v.borrar')} title={t('dashboard.autoresp_v.borrar')}><Trash2 size={15} /></button>
         </div>
       </div>
 
@@ -76,6 +88,7 @@ export default function AutoRespuestasView({ dash }) {
   const [lista, setLista] = useState([]);
   const [guardando, setGuardando] = useState(false);
   const [guardado, setGuardado] = useState(false);
+  const [falloGuardar, setFalloGuardar] = useState('');
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -86,12 +99,23 @@ export default function AutoRespuestasView({ dash }) {
   const setRegla = (i, k, v) => { setGuardado(false); setLista((prev) => prev.map((r, idx) => (idx === i ? { ...r, [k]: v } : r))); };
   const addRegla = () => { setGuardado(false); setLista((prev) => [...prev, { ...REGLA_VACIA }]); };
   const delRegla = (i) => { setGuardado(false); setLista((prev) => prev.filter((_, idx) => idx !== i)); };
+  const dupRegla = (i) => { setGuardado(false); setLista((prev) => [...prev.slice(0, i + 1), { ...prev[i], nombre: t('dashboard.autoresp_v.nombreCopia', { name: prev[i].nombre || prev[i].patron }).slice(0, 80) }, ...prev.slice(i + 1)]); };
+  const addPlantilla = (id) => {
+    setGuardado(false);
+    setLista((prev) => [...prev, { ...REGLA_VACIA, nombre: t(`dashboard.autoresp_v.pl.${id}.nombre`), patron: t(`dashboard.autoresp_v.pl.${id}.patron`), respuesta: t(`dashboard.autoresp_v.pl.${id}.respuesta`) }]);
+  };
+  const [pegando, setPegando] = useState(false);
+  const [pegado, setPegado] = useState('');
+  const leidas = leerReglasPegadas(pegado);
+  const importar = () => { setGuardado(false); setLista((prev) => [...prev, ...leidas]); setPegado(''); setPegando(false); };
 
   const guardar = async () => {
     setGuardando(true);
-    const ok = await guardarAutoRespuestas(lista.filter((r) => r.patron.trim() && r.respuesta.trim()));
+    const validas = lista.filter((r) => r.patron.trim() && r.respuesta.trim());
+    const ok = await guardarAutoRespuestas(validas);
     setGuardando(false);
     setGuardado(ok);
+    setFalloGuardar(ok ? '' : t(esPremium === false && validas.length > 5 ? 'dashboard.autoresp_v.errorLimite' : 'dashboard.autoresp_v.errorGuardar'));
   };
 
   return (
@@ -109,6 +133,33 @@ export default function AutoRespuestasView({ dash }) {
         <button type="button" onClick={addRegla} className="flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-2 text-sm font-semibold text-fg transition-colors hover:border-brand">
           <Plus size={15} /> {t('dashboard.autoresp_v.add')}
         </button>
+      </div>
+
+      {/* 2.8.3: ejemplos de un toque e importar varias de golpe */}
+      <div className="rounded-2xl border border-line bg-card p-4">
+        <p className="mb-2 text-xs font-semibold text-muted">{t('dashboard.autoresp_v.plantillas')}</p>
+        <div className="flex flex-wrap gap-2">
+          {PLANTILLAS.map((id) => (
+            <button key={id} type="button" onClick={() => addPlantilla(id)} className="rounded-xl border border-line bg-bg px-3 py-2 text-xs font-semibold text-fg hover:border-brand">
+              + {t(`dashboard.autoresp_v.pl.${id}.boton`)}
+            </button>
+          ))}
+          <button type="button" onClick={() => setPegando((v) => !v)} aria-expanded={pegando} className="flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-2 text-xs font-semibold text-fg hover:border-brand">
+            <Upload size={13} /> {t('dashboard.autoresp_v.importar')}
+          </button>
+        </div>
+        {pegando && (
+          <div className="mt-3">
+            <p className="mb-1.5 text-xs text-muted">{t('dashboard.autoresp_v.importarAyuda')}</p>
+            <textarea rows={5} value={pegado} onChange={(e) => setPegado(e.target.value)} className={input + ' resize-y font-mono text-xs'} placeholder={t('dashboard.autoresp_v.importarPh')} />
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={importar} disabled={!leidas.length} className="rounded-xl bg-gradient-brand px-4 py-2 text-xs font-bold text-on-brand disabled:opacity-50">
+                {t('dashboard.autoresp_v.importarBoton', { count: leidas.length })}
+              </button>
+              {pegado.trim() && !leidas.length && <span className="text-xs font-semibold text-warning">{t('dashboard.autoresp_v.importarNada')}</span>}
+            </div>
+          </div>
+        )}
       </div>
 
       {lista.length === 0 ? (
@@ -132,7 +183,7 @@ export default function AutoRespuestasView({ dash }) {
               resumen={!regla.patron.trim() || !regla.respuesta.trim() ? t('dashboard.autoresp_v.incompleta') : regla.activo ? t('dashboard.autoresp_v.activa') : t('dashboard.autoresp_v.pausada')}
               estado={!regla.patron.trim() || !regla.respuesta.trim() ? 'aviso' : regla.activo ? 'on' : 'off'}
             >
-              <ReglaCard regla={regla} onSet={(k, v) => setRegla(i, k, v)} onDelete={() => delRegla(i)} t={t} esPremium={esPremium} />
+              <ReglaCard regla={regla} onSet={(k, v) => setRegla(i, k, v)} onDelete={() => delRegla(i)} onDuplicar={() => dupRegla(i)} t={t} esPremium={esPremium} />
             </Plegable>
           ))}
         </div>
@@ -148,6 +199,10 @@ export default function AutoRespuestasView({ dash }) {
           <Save size={16} /> {guardando ? t('dashboard.autoresp_v.saving') : t('dashboard.autoresp_v.save')}
         </button>
         {guardado && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.autoresp_v.saved')}</span>}
+        {falloGuardar && <span role="alert" className="text-xs font-semibold text-danger">{falloGuardar}</span>}
+        {!falloGuardar && !guardado && !guardando && configServidor && JSON.stringify(lista) !== JSON.stringify((configServidor.autoRespuestas || []).map((a) => ({ ...REGLA_VACIA, ...a }))) && (
+          <span className="text-xs font-semibold text-warning">{t('dashboard.autoresp_v.sinGuardar')}</span>
+        )}
       </div>
     </div>
   );

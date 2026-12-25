@@ -32,6 +32,9 @@ export default function CambiosView({ dash }) {
   const [conflicto, setConflicto] = useState(null); // id del cambio que alguien tocó después
   const [aviso, setAviso] = useState('');
   const [ahora, setAhora] = useState(0); // cuándo llegó la lista (para «hace 5 minutos»)
+  // 2.8.3: filtrar por sección y por persona.
+  const [filtroSeccion, setFiltroSeccion] = useState('');
+  const [filtroPersona, setFiltroPersona] = useState('');
 
   const cargar = useCallback(async () => {
     if (!guildId) return;
@@ -88,6 +91,13 @@ export default function CambiosView({ dash }) {
   if (error) return <p className="rounded-2xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger">{t('dashboard.cambios.errorCarga')}</p>;
   if (!lista) return <div className="flex justify-center py-16"><Loader2 className="animate-spin text-muted" /></div>;
 
+  const nombreSeccion = (s) => (s === 'inicio' ? t('dashboard.cambios.otros') : t(`dashboard.nav.items.${s}`));
+  const persona = (c) => c.usuarioNombre || t('dashboard.cambios.alguien');
+  const seccionesHay = [...new Set(lista.flatMap((c) => c.secciones))];
+  const personasHay = [...new Set(lista.map(persona))];
+  const visibles = lista.filter((c) => (!filtroSeccion || c.secciones.includes(filtroSeccion)) && (!filtroPersona || persona(c) === filtroPersona));
+  const claseFiltro = 'min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-2.5 text-sm text-fg outline-none focus:border-brand';
+
   return (
     <div className="space-y-4">
       <p data-help="cambios-intro" className="flex items-start gap-2 text-sm text-muted"><History size={16} className="mt-0.5 shrink-0 text-brand" /> {t('dashboard.cambios.intro')}</p>
@@ -101,8 +111,22 @@ export default function CambiosView({ dash }) {
         </div>
       )}
 
+      {lista.length > 3 && (seccionesHay.length > 1 || personasHay.length > 1) && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <select value={filtroSeccion} onChange={(e) => setFiltroSeccion(e.target.value)} aria-label={t('dashboard.cambios.filtroSeccion')} className={claseFiltro}>
+            <option value="">{t('dashboard.cambios.todasSecciones')}</option>
+            {seccionesHay.map((s) => <option key={s} value={s}>{nombreSeccion(s)}</option>)}
+          </select>
+          <select value={filtroPersona} onChange={(e) => setFiltroPersona(e.target.value)} aria-label={t('dashboard.cambios.filtroPersona')} className={claseFiltro}>
+            <option value="">{t('dashboard.cambios.todasPersonas')}</option>
+            {personasHay.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </div>
+      )}
+      {lista.length > 0 && !visibles.length && <p className="py-6 text-center text-sm text-muted">{t('dashboard.cambios.sinResultados')}</p>}
+
       <ul data-help="cambios-lista" className="space-y-3">
-        {lista.map((c) => {
+        {visibles.map((c) => {
           const detalles = c.claves.flatMap((k) => hojas(c.antes?.[k], c.despues?.[k], k));
           const desplegado = abierto === c.id;
           return (
@@ -111,11 +135,11 @@ export default function CambiosView({ dash }) {
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                     <User size={14} className="text-muted" />
-                    <span className="font-semibold text-fg">{c.usuarioNombre || t('dashboard.cambios.alguien')}</span>
+                    <span className="font-semibold text-fg">{persona(c)}</span>
                     <span className="text-muted">{c.deshaceA ? t('dashboard.cambios.deshizo') : t('dashboard.cambios.cambio')}</span>
                     {c.secciones.map((s) => (
                       <button key={s} onClick={() => s !== 'inicio' && setActiveTab(s)} className="sk-foco rounded-full bg-elevated px-2 py-0.5 text-xs font-semibold text-fg hover:text-brand">
-                        {s === 'inicio' ? t('dashboard.cambios.otros') : t(`dashboard.nav.items.${s}`)}
+                        {nombreSeccion(s)}
                       </button>
                     ))}
                     <span className="text-xs text-muted" title={new Date(c.fecha).toLocaleString(i18n.language)}>· {hace(c.fecha)}</span>

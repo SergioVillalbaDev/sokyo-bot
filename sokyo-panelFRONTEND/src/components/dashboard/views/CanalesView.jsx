@@ -6,8 +6,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   FolderTree, FolderPlus, Plus, Pencil, Trash2, X, ChevronDown,
-  Hash, Volume2, Megaphone, MessagesSquare, Radio, Check, Minus, Search, Move, CheckCircle2, Info, Lock, ChevronsDownUp, ChevronsUpDown,
+  Hash, Volume2, Megaphone, MessagesSquare, Radio, Check, Minus, Search, Move, CheckCircle2, Info, Lock, ChevronsDownUp, ChevronsUpDown, Copy,
 } from 'lucide-react';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
 import OrdenarCanales from './OrdenarCanales';
 import { Toggle, Avatar } from '../../ui/primitives';
 import { ESTILOS_FUENTE, aplicarEstilo } from '../../../lib/fancyText';
@@ -80,6 +82,14 @@ export default function CanalesView({ dash }) {
   const [editandoCategoria, setEditandoCategoria] = useState(null);
   // Modal de canal: null = cerrado · {categoriaId} = creando dentro de esa categoría · {canal} = editando.
   const [editandoCanal, setEditandoCanal] = useState(null);
+  // 2.8.3: buscar canal. Si la categoría coincide salen todos sus canales; si no, solo los que coinciden.
+  const [filtro, setFiltro] = useState('');
+  const catsVisibles = filtro
+    ? categorias.map((c) => (coincide(filtro, c.nombre) ? c : { ...c, canales: c.canales.filter((x) => coincide(filtro, x.nombre)) }))
+      .filter((c) => c.canales.length || coincide(filtro, c.nombre))
+    : categorias;
+  const sueltosVisibles = sinCategoria.filter((x) => coincide(filtro, x.nombre));
+  const duplicarCanal = (canal) => setEditandoCanal({ copiaDe: canal });
 
   if (ordenando) {
     return (
@@ -168,6 +178,13 @@ export default function CanalesView({ dash }) {
         )}
       </AnimatePresence>
 
+      {(categorias.length + sinCategoria.length) > 4 && (
+        <CajaBusqueda valor={filtro} onCambio={setFiltro} texto={t('dashboard.canales_v.buscar')} />
+      )}
+      {filtro && !catsVisibles.length && !sueltosVisibles.length && (
+        <p className="py-6 text-center text-sm text-muted">{t('dashboard.canales_v.sinResultados')}</p>
+      )}
+
       {categorias.length === 0 && sinCategoria.length === 0 ? (
         <div className={`${card} flex flex-col items-center gap-2 p-12 text-center`}>
           <FolderTree size={32} className="text-muted" />
@@ -175,10 +192,11 @@ export default function CanalesView({ dash }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {categorias.map((cat, i) => (
+          {catsVisibles.map((cat, i) => (
             <CategoriaRow
-              key={cat.id} categoria={cat} index={i}
-              abierto={!plegadas.has(cat.id)} onAlternar={() => alternarPlegada(cat.id)}
+              key={cat.id} categoria={cat} index={Math.min(i, 10)}
+              abierto={!!filtro || !plegadas.has(cat.id)} onAlternar={() => alternarPlegada(cat.id)}
+              onDuplicarCanal={duplicarCanal}
               onMover={() => setOrdenando({ foco: cat.id, compacto: true })}
               onEditar={() => setEditandoCategoria(cat)}
               onEliminar={async () => { if (await preguntar(t('dashboard.canales_v.confirmDeleteCategory', { name: cat.nombre }))) await eliminarCategoriaCanal(cat.id); }}
@@ -188,17 +206,17 @@ export default function CanalesView({ dash }) {
             />
           ))}
 
-          {sinCategoria.length > 0 && (
+          {sueltosVisibles.length > 0 && (
             <div className={card}>
               <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
                 <FolderTree size={16} className="text-muted" />
                 <span className="text-sm font-bold text-fg">{t('dashboard.canales_v.uncategorized')}</span>
               </div>
               <div className="space-y-1.5 p-3">
-                {sinCategoria.map((canal) => (
+                {sueltosVisibles.map((canal) => (
                   <CanalRow
                     key={canal.id} canal={canal}
-                    onEditar={() => setEditandoCanal({ canal })}
+                    onEditar={() => setEditandoCanal({ canal })} onDuplicar={() => duplicarCanal(canal)}
                     onEliminar={async () => { if (await preguntar(t('dashboard.canales_v.confirmDeleteChannel', { name: canal.nombre }))) await eliminarCanalServidor(canal.id); }}
                   />
                 ))}
@@ -237,7 +255,7 @@ export default function CanalesView({ dash }) {
 }
 
 // --- Fila de categoría (desplegable con sus canales dentro) ---
-function CategoriaRow({ categoria, index, abierto, onAlternar, onMover, onEditar, onEliminar, onAddCanal, onEditarCanal, onEliminarCanal }) {
+function CategoriaRow({ categoria, index, abierto, onAlternar, onMover, onEditar, onEliminar, onAddCanal, onEditarCanal, onEliminarCanal, onDuplicarCanal }) {
   const { t } = useTranslation();
 
   return (
@@ -277,7 +295,7 @@ function CategoriaRow({ categoria, index, abierto, onAlternar, onMover, onEditar
           >
             <div className="space-y-1.5 border-t border-line p-3">
               {categoria.canales.map((canal) => (
-                <CanalRow key={canal.id} canal={canal} onEditar={() => onEditarCanal(canal)} onEliminar={() => onEliminarCanal(canal)} />
+                <CanalRow key={canal.id} canal={canal} onEditar={() => onEditarCanal(canal)} onEliminar={() => onEliminarCanal(canal)} onDuplicar={() => onDuplicarCanal(canal)} />
               ))}
             </div>
           </motion.div>
@@ -288,7 +306,7 @@ function CategoriaRow({ categoria, index, abierto, onAlternar, onMover, onEditar
 }
 
 // --- Fila de un canal individual ---
-function CanalRow({ canal, onEditar, onEliminar }) {
+function CanalRow({ canal, onEditar, onEliminar, onDuplicar }) {
   const { t } = useTranslation();
   const Icono = ICONO_TIPO[canal.tipo] || Hash;
   return (
@@ -300,6 +318,11 @@ function CanalRow({ canal, onEditar, onEliminar }) {
       <button onClick={onEditar} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.edit')}>
         <Pencil size={13} />
       </button>
+      {onDuplicar && (
+        <button onClick={onDuplicar} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.duplicar')} aria-label={t('dashboard.canales_v.duplicar')}>
+          <Copy size={13} />
+        </button>
+      )}
       <button onClick={onEliminar} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:text-danger" title={t('dashboard.canales_v.delete')}>
         <X size={14} />
       </button>
@@ -582,17 +605,19 @@ function CanalModal({ estado, categorias, roles, catalogo, permisosBot, comunida
   const { t } = useTranslation();
   const canal = estado.canal || null;
   const editando = !!canal;
+  // 2.8.3: «Duplicar» abre el de crear con todo copiado del original (permisos incluidos).
+  const base = canal || estado.copiaDe || null;
 
-  const [tipo, setTipo] = useState(canal?.tipo || 'texto');
-  const [nombre, setNombre] = useState(canal?.nombre || '');
+  const [tipo, setTipo] = useState(base?.tipo || 'texto');
+  const [nombre, setNombre] = useState(canal?.nombre || (base ? t('dashboard.canales_v.nombreCopia', { name: base.nombre }).slice(0, 100) : ''));
   const [estiloFuente, setEstiloFuente] = useState('normal');
-  const [categoriaId, setCategoriaId] = useState(canal?.categoriaId || estado.categoriaId || '');
-  const [topic, setTopic] = useState(canal?.topic || '');
-  const [nsfw, setNsfw] = useState(!!canal?.nsfw);
-  const [slowmode, setSlowmode] = useState(canal?.slowmode || 0);
-  const [bitrate, setBitrate] = useState(canal?.bitrate ? Math.round(canal.bitrate / 1000) : 64);
-  const [userLimit, setUserLimit] = useState(canal?.userLimit || 0);
-  const [overwrites, setOverwrites] = useState(canal?.overwrites || []);
+  const [categoriaId, setCategoriaId] = useState(base?.categoriaId || estado.categoriaId || '');
+  const [topic, setTopic] = useState(base?.topic || '');
+  const [nsfw, setNsfw] = useState(!!base?.nsfw);
+  const [slowmode, setSlowmode] = useState(base?.slowmode || 0);
+  const [bitrate, setBitrate] = useState(base?.bitrate ? Math.round(base.bitrate / 1000) : 64);
+  const [userLimit, setUserLimit] = useState(base?.userLimit || 0);
+  const [overwrites, setOverwrites] = useState(base?.overwrites || []);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
 

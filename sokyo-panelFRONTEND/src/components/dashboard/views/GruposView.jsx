@@ -11,6 +11,8 @@ import { irA } from '../../../lib/irA';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 import VentanaDiscord from '../VentanaDiscord';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
 
 const COLOR = { abierto: 'bg-success/15 text-success', lleno: 'bg-brand/15 text-brand', cerrado: 'bg-elevated text-muted' };
 
@@ -20,6 +22,7 @@ export default function GruposView({ dash }) {
   const { datos, setDatos, form, set, guardar, estado, autoguardado } = useModulo(dash, 'grupos');
   const relativo = useRelativo();
   const [cerrando, setCerrando] = useState('');
+  const [busqueda, setBusqueda] = useState(''); // 2.8.3
 
   if (!datos) return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
   if (datos.error) return <Aviso tipo="alerta">{datos.error}</Aviso>;
@@ -103,8 +106,11 @@ export default function GruposView({ dash }) {
         {datos.grupos.length === 0 ? (
           <Vacio icono={Gamepad2} titulo={t('dashboard.grupos_v.emptyTitle')} sub={t('dashboard.grupos_v.emptySub')} accion={{ texto: t('dashboard.grupos_v.emptyBtn'), onClick: () => irA('grupos-config') }} />
         ) : (
+          <>
+          {datos.grupos.length > 5 && <CajaBusqueda valor={busqueda} onCambio={setBusqueda} texto={t('dashboard.grupos_v.buscar')} className="mt-3 sm:max-w-md" />}
+          {busqueda && !datos.grupos.some((g) => coincide(busqueda, g.juego, g.creador?.nombre, g.descripcion)) && <p className="mt-4 text-sm text-muted">{t('dashboard.grupos_v.sinResultados')}</p>}
           <ul className="mt-4 space-y-2">
-            {datos.grupos.map((g) => (
+            {datos.grupos.filter((g) => coincide(busqueda, g.juego, g.creador?.nombre, g.descripcion)).map((g) => (
               <li key={g.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-bg px-3 py-2.5">
                 <Avatar src={g.creador?.avatar} name={g.creador?.nombre || '?'} size={32} />
                 <span className="min-w-0 flex-1">
@@ -123,6 +129,7 @@ export default function GruposView({ dash }) {
               </li>
             ))}
           </ul>
+          </>
         )}
       </div>
     </div>

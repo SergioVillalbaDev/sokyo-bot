@@ -3,7 +3,7 @@
 // abajo. Lógica del bot en utils/mensajesFijos.js.
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pin, Plus, Trash2, Save, Loader2, Check, Pencil } from 'lucide-react';
+import { Pin, Plus, Trash2, Save, Loader2, Check, Pencil, Copy } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, Aviso } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
@@ -12,6 +12,11 @@ import { preguntar } from '../../../lib/preguntar';
 import { PasosMensaje } from './CrearMensajeView';
 
 const NUEVO = { canalId: '', titulo: '', texto: '', color: '#a855f7', comoEmbed: true, activo: true };
+// 2.8.3: plantillas para empezar (textos en fijos_v.pl.<id>).
+const PLANTILLAS = [
+  { id: 'normas', color: '#ef4444' }, { id: 'ayuda', color: '#3b82f6' },
+  { id: 'publicar', color: '#22c55e' }, { id: 'sinCharla', color: '#f59e0b' },
+];
 
 // Vista previa con el aspecto de Discord.
 // Cómo sale en Discord (utils/mensajesFijos.js): con embed o como texto, con el 📌 delante.
@@ -84,6 +89,9 @@ export default function MensajesFijosView({ dash }) {
                 </span>
                 {!f.activo && <span className="shrink-0 rounded-full bg-elevated px-2 py-0.5 text-xs text-muted">{t('dashboard.fijos_v.off')}</span>}
                 <button type="button" onClick={() => { setEdicion({ ...f }); setEstado(''); }} className="shrink-0 rounded-xl border border-line p-2 text-muted hover:text-fg" aria-label={t('dashboard.fijos_v.edit')} title={t('dashboard.fijos_v.edit')}><Pencil size={14} /></button>
+                {datos.fijos.length < datos.max && (
+                  <button type="button" onClick={() => { setEdicion({ ...NUEVO, titulo: f.titulo, texto: f.texto, color: f.color, comoEmbed: f.comoEmbed }); setEstado('copiado'); }} className="shrink-0 rounded-xl border border-line p-2 text-muted hover:text-fg" aria-label={t('dashboard.fijos_v.duplicar')} title={t('dashboard.fijos_v.duplicar')}><Copy size={14} /></button>
+                )}
                 <button type="button" onClick={() => borrar(f)} className="shrink-0 rounded-xl border border-line p-2 text-muted hover:text-danger" aria-label={t('dashboard.fijos_v.delete')} title={t('dashboard.fijos_v.delete')}><Trash2 size={14} /></button>
               </li>
             ))}
@@ -94,6 +102,20 @@ export default function MensajesFijosView({ dash }) {
       {edicion && (
         <div data-help="fijos-editor" className={tarjeta}>
           <CabeceraTarjeta icono={Pencil} titulo={edicion.id ? t('dashboard.fijos_v.editTitle', { canal: nombreCanal(edicion.canalId) }) : t('dashboard.fijos_v.newTitle')} />
+          {!edicion.id && (
+            <div className="mt-4">
+              <p className="mb-2 text-xs font-semibold text-muted">{t('dashboard.fijos_v.plantillas')}</p>
+              <div className="flex flex-wrap gap-2">
+                {PLANTILLAS.map((p) => (
+                  <button key={p.id} type="button" onClick={() => { setEdicion((e) => ({ ...e, titulo: t(`dashboard.fijos_v.pl.${p.id}.titulo`), texto: t(`dashboard.fijos_v.pl.${p.id}.texto`), color: p.color, comoEmbed: true })); setEstado(''); }}
+                    className="rounded-xl border border-line bg-bg px-3 py-2 text-xs font-semibold text-fg hover:border-brand">
+                    {t(`dashboard.fijos_v.pl.${p.id}.boton`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {estado === 'copiado' && <p role="status" className="mt-3 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{t('dashboard.fijos_v.copiado')}</p>}
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
             <div className="space-y-4">
               <Campo etiqueta={t('dashboard.fijos_v.channel')}>
@@ -127,7 +149,7 @@ export default function MensajesFijosView({ dash }) {
             </button>
             <button type="button" onClick={() => setEdicion(null)} className="rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-muted hover:text-fg">{t('dashboard.fijos_v.cancel')}</button>
             {estado === 'ok' && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.fijos_v.saved')}</span>}
-            {estado && !['ok', 'guardando'].includes(estado) && <span className="text-sm font-semibold text-danger">{estado}</span>}
+            {estado && !['ok', 'guardando', 'copiado'].includes(estado) && <span className="text-sm font-semibold text-danger">{estado}</span>}
           </div>
         </div>
       )}

@@ -7,6 +7,8 @@ import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
 import EnVistazo from '../EnVistazo';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const colorVisible = (c) => (!c || c === '#000000' ? '#99AAB5' : c);
@@ -14,10 +16,13 @@ const colorVisible = (c) => (!c || c === '#000000' ? '#99AAB5' : c);
 // Selector de varios roles como "chips" que se activan/desactivan al pulsar.
 function SelectorRoles({ roles, seleccion, onToggle }) {
   const { t } = useTranslation();
+  const [busqueda, setBusqueda] = useState(''); // 2.8.3: con muchos roles
   if (roles.length === 0) return <p className="text-sm italic text-muted">{t('dashboard.autorol_v.noRoles')}</p>;
   return (
+    <div className="space-y-3">
+    {roles.length > 12 && <CajaBusqueda valor={busqueda} onCambio={setBusqueda} texto={t('dashboard.roles_v.buscar')} className="sm:max-w-sm" />}
     <div className="flex flex-wrap gap-2">
-      {roles.map((rol) => {
+      {roles.filter((rol) => seleccion.includes(rol.id) || coincide(busqueda, rol.nombre)).map((rol) => {
         const activo = seleccion.includes(rol.id);
         const color = colorVisible(rol.color);
         return (
@@ -34,6 +39,7 @@ function SelectorRoles({ roles, seleccion, onToggle }) {
           </button>
         );
       })}
+    </div>
     </div>
   );
 }

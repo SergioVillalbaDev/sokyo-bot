@@ -1,14 +1,36 @@
 // Vista de logs — timeline con filtro por "pills" e indicador de capacidad del plan.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Inbox, Crown, ScrollText, Hash, Save, Check } from 'lucide-react';
+import { Inbox, Crown, ScrollText, Hash, Save, Check, Download } from 'lucide-react';
 import { Card, Toggle } from '../../ui/primitives';
 import { cn } from '../../../lib/cn';
 import { OpcionCrear } from '../CrearAlVuelo';
 import VistaDiscord from '../VistaDiscord';
 import Plegable from '../Plegable';
 import { apiFetch } from '../../../lib/api';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
+import { inicioPeriodo } from '../../../lib/fechas';
+
+// 2.8.3: el registro se enseña de POR_PAGINA en POR_PAGINA, con buscador, filtro de fecha y exportar a CSV.
+const POR_PAGINA = 40;
+const PERIODOS = { todo: 0, hoy: 1, semana: 7, mes: 30 };
+// Lo que empieza por = + - @ (o tabulador) se marca con ' para que Excel no lo ejecute como fórmula.
+const celdaCsv = (v) => {
+  const x = String(v ?? '');
+  return `"${(/^[=+\-@\t\r]/.test(x) ? `'${x}` : x).replace(/"/g, '""')}"`;
+};
+function exportarCsv(logs, idioma) {
+  const filas = [['fecha', 'categoria', 'accion', 'usuario', 'detalles']]
+    .concat(logs.map((l) => [new Date(l.fecha).toLocaleString(idioma), l.categoria, l.accion, l.usuario, l.detalles]));
+  const blob = new Blob(['\ufeff' + filas.map((f) => f.map(celdaCsv).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `registro-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 const pills = [
   { tab: 'logs-todos', key: 'todos' },
@@ -131,7 +153,19 @@ function ImagenLog({ url, t }) {
 export default function LogsView({ dash }) {
   const { t, i18n } = useTranslation();
   const { obtenerLogsFiltrados, limiteLogs, esPremium, activeTab, setActiveTab } = dash;
-  const logs = obtenerLogsFiltrados();
+  const logsCategoria = obtenerLogsFiltrados();
+  const [busqueda, setBusqueda] = useState('');
+  const [periodo, setPeriodo] = useState('todo');
+  const [mostrar, setMostrar] = useState(POR_PAGINA);
+  const logs = useMemo(() => {
+    const dias = PERIODOS[periodo] || 0;
+    const desde = inicioPeriodo(dias);
+    return logsCategoria.filter((l) => (!desde || new Date(l.fecha).getTime() >= desde)
+      && coincide(busqueda, l.accion, l.usuario, l.detalles, l.categoria));
+  }, [logsCategoria, busqueda, periodo]);
+  const filtrando = !!busqueda || periodo !== 'todo';
+  const visibles = logs.slice(0, mostrar);
+  const cambiarBusqueda = (v) => { setBusqueda(v); setMostrar(POR_PAGINA); };
 
   // CAL-0056: «Qué se registra» (ajustes) y «Eventos» en bloques. CAL-0089: ya no sale «Capacidad 50/50» (parecía
   // que el registro estaba lleno): es cuántos de los últimos eventos se enseñan aquí según el plan.
@@ -164,7 +198,7 @@ export default function LogsView({ dash }) {
           return (
             <button
               key={p.tab}
-              onClick={() => setActiveTab(p.tab)}
+              onClick={() => { setActiveTab(p.tab); setMostrar(POR_PAGINA); }}
               className={cn(
                 'rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
                 active ? 'bg-gradient-brand text-on-brand shadow-md shadow-brand/20' : 'border border-line bg-bg text-muted hover:text-fg'
@@ -176,15 +210,37 @@ export default function LogsView({ dash }) {
         })}
       </div>
 
+      {/* 2.8.3: buscar, elegir fechas y exportar */}
+      {logsCategoria.length > 0 && (
+        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <CajaBusqueda valor={busqueda} onCambio={cambiarBusqueda} texto={t('dashboard.logs_v.buscar')} className="flex-1" />
+          <div className="flex gap-2">
+            <select value={periodo} onChange={(e) => { setPeriodo(e.target.value); setMostrar(POR_PAGINA); }} aria-label={t('dashboard.logs_v.periodo')}
+              className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-2.5 text-sm text-fg outline-none focus:border-brand sm:flex-none">
+              {Object.keys(PERIODOS).map((k) => <option key={k} value={k}>{t(`dashboard.logs_v.periodos.${k}`)}</option>)}
+            </select>
+            <button type="button" onClick={() => exportarCsv(logs, i18n.language)} disabled={!logs.length}
+              className="sk-foco flex shrink-0 items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-2.5 text-sm font-semibold text-fg hover:border-brand disabled:opacity-50">
+              <Download size={15} /> {t('dashboard.logs_v.exportar')}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Timeline */}
       {logs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Inbox size={44} className="text-muted/50" />
-          <p className="mt-3 text-sm text-muted">{t('dashboard.logs_v.empty')}</p>
+          <p className="mt-3 text-sm text-muted">{t(filtrando && logsCategoria.length ? 'dashboard.logs_v.sinResultados' : 'dashboard.logs_v.empty')}</p>
+          {filtrando && logsCategoria.length > 0 && (
+            <button type="button" onClick={() => { cambiarBusqueda(''); setPeriodo('todo'); }} className="sk-foco mt-3 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-fg hover:border-brand">
+              {t('dashboard.logs_v.quitarFiltros')}
+            </button>
+          )}
         </div>
       ) : (
         <div data-help="logs-timeline" className="relative ml-2 border-l-2 border-line pl-6">
-          {logs.map((log, index) => (
+          {visibles.map((log, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, x: -10 }}
@@ -214,6 +270,12 @@ export default function LogsView({ dash }) {
               </div>
             </motion.div>
           ))}
+          {logs.length > visibles.length && (
+            <button type="button" onClick={() => setMostrar((n) => n + POR_PAGINA)}
+              className="sk-foco mt-2 w-full rounded-xl border border-line bg-bg px-4 py-3 text-sm font-semibold text-fg hover:border-brand">
+              {t('dashboard.logs_v.verMas', { n: visibles.length, total: logs.length })}
+            </button>
+          )}
         </div>
       )}
     </Card>

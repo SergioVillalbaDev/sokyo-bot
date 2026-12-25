@@ -4,8 +4,9 @@ import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  MousePointerClick, List, Smile, ShieldCheck, Plus, Pencil, Trash2, X, Send, Hash, Info, GripVertical, Upload,
+  MousePointerClick, List, Smile, ShieldCheck, Plus, Pencil, Trash2, X, Send, Hash, Info, GripVertical, Upload, Copy, Loader2,
 } from 'lucide-react';
+import { normalizarBusqueda } from '../../../lib/busqueda';
 import { Toggle } from '../../ui/primitives';
 import { EmojiPicker } from '../../ui/EmojiPicker';
 import { API_URL } from '../../../lib/api';
@@ -30,11 +31,51 @@ const TIPOS = [
 ];
 const ESTILOS_BTN = ['primary', 'secondary', 'success', 'danger'];
 const COLOR_DEFECTO = '#5865F2';
+// 2.8.3: plantillas. Los roles que falten se crean al elegirla (si ya hay uno con ese nombre, se usa ese).
+// Nombres y textos en paneles_v.pl.<id>; `roles`: [clave, color, emoji].
+const PLANTILLAS = [
+  { id: 'colores', tipo: 'boton', exclusivo: true, roles: [['rojo', '#ef4444', '🔴'], ['azul', '#3b82f6', '🔵'], ['verde', '#22c55e', '🟢'], ['amarillo', '#eab308', '🟡'], ['morado', '#a855f7', '🟣'], ['rosa', '#ec4899', '🌸']] },
+  { id: 'avisos', tipo: 'boton', exclusivo: false, roles: [['anuncios', '#5865F2', '📢'], ['eventos', '#f59e0b', '🎉'], ['sorteos', '#22c55e', '🎁'], ['directos', '#ef4444', '🔴']] },
+  { id: 'edad', tipo: 'menu', exclusivo: true, roles: [['menor', '#99AAB5', '🧒'], ['mayor', '#99AAB5', '🧑']] },
+  { id: 'pronombres', tipo: 'menu', exclusivo: false, roles: [['el', '#99AAB5', '🔹'], ['ella', '#99AAB5', '🔸'], ['elle', '#99AAB5', '🔺']] },
+];
 
 export default function PanelesView({ dash }) {
   const { t } = useTranslation();
-  const { paneles, canales, emojisServidor, rolesDetalle, crearPanel, editarPanel, publicarPanel, eliminarPanel, subirImagenPanel } = dash;
+  const { paneles, canales, emojisServidor, rolesDetalle, crearPanel, editarPanel, publicarPanel, eliminarPanel, subirImagenPanel, crearRol } = dash;
   const [editando, setEditando] = useState(null); // null | {} (nuevo) | panel (editar)
+  const [preparando, setPreparando] = useState(null); // id de la plantilla que está creando sus roles
+  const [falloPlantilla, setFalloPlantilla] = useState('');
+
+  const usarPlantilla = async (pl) => {
+    setPreparando(pl.id); setFalloPlantilla('');
+    const items = [];
+    let creados = 0; let fallos = 0;
+    for (const [clave, color, emoji] of pl.roles) {
+      const nombre = t(`dashboard.paneles_v.pl.${pl.id}.roles.${clave}`);
+      const existe = rolesDetalle.find((r) => normalizarBusqueda(r.nombre) === normalizarBusqueda(nombre));
+      let id = existe?.gestionable ? existe.id : null;
+      if (existe && !existe.gestionable) fallos += 1; // ya existe, pero está por encima del bot
+      if (!existe) {
+        const r = await crearRol({ nombre, color }, { recargar: false });
+        if (r?.ok && r.rol?.id) { id = r.rol.id; creados += 1; } else fallos += 1;
+      }
+      if (id) items.push({ roleId: id, emoji, label: nombre, descripcion: '', duracionMin: 0, estilo: 'secondary' });
+    }
+    if (creados) await dash.cargarRolesDetalle?.();
+    setPreparando(null);
+    if (!items.length) { setFalloPlantilla(t('dashboard.paneles_v.plFallo')); return; }
+    if (fallos) setFalloPlantilla(t('dashboard.paneles_v.plParcial', { count: fallos }));
+    borrarBorrador('paneles:nuevo'); // que un borrador viejo no pise la plantilla
+    setEditando({ tipo: pl.tipo, exclusivo: pl.exclusivo, titulo: t(`dashboard.paneles_v.pl.${pl.id}.titulo`), descripcion: t(`dashboard.paneles_v.pl.${pl.id}.descripcion`), items });
+  };
+  // «Duplicar»: el editor de crear con todo copiado, como borrador nuevo (sin publicar ni mensaje).
+  const duplicar = (p) => {
+    const { _id, messageId, ...resto } = p;
+    void _id; void messageId;
+    borrarBorrador('paneles:nuevo');
+    setEditando({ ...resto, titulo: t('dashboard.paneles_v.tituloCopia', { name: p.titulo || t('dashboard.paneles_v.untitled') }).slice(0, 256), items: (p.items || []).map((i) => ({ ...i })) });
+  };
 
   const nombreCanal = (id) => canales.find((c) => c.id === id)?.nombre;
   const hayBloqueados = rolesDetalle.some((r) => !r.gestionable);
@@ -60,7 +101,8 @@ export default function PanelesView({ dash }) {
                   <button onClick={() => publicarPanel(p._id, p.channelId)} disabled={!p.channelId} className="flex h-9 items-center gap-1.5 rounded-xl border border-line px-3 text-xs font-semibold text-muted transition-colors hover:text-fg disabled:cursor-not-allowed disabled:opacity-40" title={t('dashboard.paneles_v.publish')}>
                     <Send size={14} /> {p.messageId ? t('dashboard.paneles_v.republish') : t('dashboard.paneles_v.publish')}
                   </button>
-                  <button onClick={() => setEditando(p)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.paneles_v.edit')}><Pencil size={15} /></button>
+                  <button onClick={() => setEditando(p)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.paneles_v.edit')} aria-label={t('dashboard.paneles_v.edit')}><Pencil size={15} /></button>
+                  <button onClick={() => duplicar(p)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg" title={t('dashboard.duplicar.boton')} aria-label={t('dashboard.duplicar.boton')}><Copy size={15} /></button>
                   <button onClick={async () => { if (await preguntar(t('dashboard.paneles_v.confirmDelete'))) await eliminarPanel(p._id); }} className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger" title={t('dashboard.paneles_v.delete')}><Trash2 size={15} /></button>
                 </div>
               </div>
@@ -88,6 +130,21 @@ export default function PanelesView({ dash }) {
           <p className="text-xs text-muted">{t('dashboard.roles_v.hierarchyHint')}</p>
         </div>
       )}
+
+      {/* 2.8.3: plantillas que crean los roles que falten */}
+      <div className="rounded-2xl border border-line bg-card p-4">
+        <p className="text-sm font-semibold text-fg">{t('dashboard.paneles_v.plTitulo')}</p>
+        <p className="mb-3 text-xs text-muted">{t('dashboard.paneles_v.plSub')}</p>
+        <div className="flex flex-wrap gap-2">
+          {PLANTILLAS.map((pl) => (
+            <button key={pl.id} type="button" onClick={() => usarPlantilla(pl)} disabled={!!preparando}
+              className="flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-2 text-xs font-semibold text-fg hover:border-brand disabled:opacity-50">
+              {preparando === pl.id && <Loader2 size={13} className="animate-spin" />} {t(`dashboard.paneles_v.pl.${pl.id}.boton`)}
+            </button>
+          ))}
+        </div>
+        {falloPlantilla && <p role="alert" className="mt-2 text-xs font-semibold text-warning">{falloPlantilla}</p>}
+      </div>
 
       {/* CAL-0056: los paneles en bloques: primero los que ya están en Discord y luego los borradores. */}
       {paneles.length === 0 ? (

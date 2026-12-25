@@ -5,10 +5,12 @@
 // según el nivel de mejoras y los que Discord ha desactivado por falta de hueco.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Smile, Sticker, UploadCloud, Trash2, Loader2, X, Check, AlertTriangle } from 'lucide-react';
+import { Smile, Sticker, UploadCloud, Trash2, Loader2, X, Check, AlertTriangle, CheckSquare } from 'lucide-react';
 import { prepararImagen, aDataUrl, textoErrorImagen } from '../../../lib/imagenes';
 import { ACEPTA_IMAGEN, ACEPTA_SOLO_IMAGEN } from '../../../hooks/useSubidaImagen';
 import { preguntar } from '../../../lib/preguntar';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
 
 // Lo que admite Discord: emoji ≤ 256 KB (PNG, JPG o GIF), sticker PNG ≤ 512 KB.
 const OPC_EMOJI = { max: 256 * 1024, sinWebp: true };
@@ -116,6 +118,24 @@ export default function ExpresionesView({ dash }) {
   const animados = emojisServidor.length - estaticos;
   const desactivados = emojisServidor.filter((e) => e.disponible === false).length;
   const fichaDe = emojisServidor.find((e) => e.id === elegido) || null;
+  // 2.8.3: buscar por nombre y elegir varios para borrarlos de una vez.
+  const [filtro, setFiltro] = useState('');
+  const [marcando, setMarcando] = useState(false);
+  const [marcados, setMarcados] = useState(() => new Set());
+  const [borrando, setBorrando] = useState(false);
+  const emojisVisibles = emojisServidor.filter((e) => coincide(filtro, e.nombre));
+  const alternarMarcado = (id) => setMarcados((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const salirDeMarcar = () => { setMarcando(false); setMarcados(new Set()); };
+  const borrarMarcados = async () => {
+    const ids = [...marcados].filter((id) => emojisVisibles.some((e) => e.id === id)); // solo lo que se ve
+    if (!ids.length || !(await preguntar(t('dashboard.expr_v.confirmarVarios', { count: ids.length })))) return;
+    setBorrando(true); setError('');
+    let fallos = 0;
+    for (const id of ids) { if (!(await eliminarEmoji(id, { recargar: false }))) fallos += 1; }
+    await dash.cargarEmojisServidor?.();
+    setBorrando(false); salirDeMarcar();
+    if (fallos) setError(t('dashboard.expr_v.fallosVarios', { count: fallos }));
+  };
 
   // Sube una tanda de archivos como emojis o stickers. Antes se prepara cada uno
   // (lib/imagenes.js): un GIF del móvil que pasa de 256 KB se encoge hasta que cabe, un
@@ -167,11 +187,33 @@ export default function ExpresionesView({ dash }) {
         <Dropzone onArchivos={(a) => subir(a, crearEmoji, setSubiendoE, OPC_EMOJI)} accept={ACEPTA_IMAGEN} hint={t('dashboard.expr_v.emojiLimits')} subiendo={subiendoE} />
 
         {emojisServidor.length > 0 && (
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <CajaBusqueda valor={filtro} onCambio={(v) => { setFiltro(v); setMarcados(new Set()); }} texto={t('dashboard.expr_v.buscar')} className="flex-1" />
+            {marcando ? (
+              <div className="flex gap-2">
+                <button type="button" onClick={borrarMarcados} disabled={!marcados.size || borrando}
+                  className="sk-foco flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-danger px-3 py-2.5 text-sm font-bold text-white disabled:opacity-50 sm:flex-none">
+                  {borrando ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} {t('dashboard.expr_v.borrarVarios', { count: marcados.size })}
+                </button>
+                <button type="button" onClick={salirDeMarcar} disabled={borrando} className="sk-foco rounded-xl border border-line px-3 py-2.5 text-sm font-semibold text-fg hover:border-brand">{t('dashboard.expr_v.cancelarVarios')}</button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => { setMarcando(true); setElegido(null); }}
+                className="sk-foco flex items-center justify-center gap-1.5 rounded-xl border border-line px-3 py-2.5 text-sm font-semibold text-fg hover:border-brand">
+                <CheckSquare size={14} /> {t('dashboard.expr_v.elegirVarios')}
+              </button>
+            )}
+          </div>
+        )}
+        {emojisServidor.length > 0 && filtro && !emojisVisibles.length && <p className="mt-3 text-sm text-muted">{t('dashboard.expr_v.sinResultados')}</p>}
+        {emojisVisibles.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
-            {emojisServidor.map((e) => (
-              <button key={e.id} type="button" onClick={() => setElegido(elegido === e.id ? null : e.id)} aria-pressed={elegido === e.id}
-                className={`relative flex flex-col items-center gap-1 rounded-xl border bg-bg p-2 transition-colors ${elegido === e.id ? 'border-brand ring-2 ring-brand/30' : 'border-line hover:border-brand/50'}`}
+            {emojisVisibles.map((e) => (
+              <button key={e.id} type="button" onClick={() => (marcando ? alternarMarcado(e.id) : setElegido(elegido === e.id ? null : e.id))}
+                aria-pressed={marcando ? marcados.has(e.id) : elegido === e.id}
+                className={`relative flex flex-col items-center gap-1 rounded-xl border bg-bg p-2 transition-colors ${(marcando ? marcados.has(e.id) : elegido === e.id) ? (marcando ? 'border-danger ring-2 ring-danger/30' : 'border-brand ring-2 ring-brand/30') : 'border-line hover:border-brand/50'}`}
                 title={e.disponible === false ? t('dashboard.expr_v.unavailableShort') : t('dashboard.expr_v.tapToEdit', { n: e.nombre })}>
+                {marcando && marcados.has(e.id) && <Check size={12} className="absolute -left-1 -top-1 rounded-full bg-danger text-white" />}
                 <img src={e.url} alt={e.nombre} className={`h-9 w-9 object-contain ${e.disponible === false ? 'opacity-40 grayscale' : ''}`} />
                 <span className="max-w-[64px] truncate text-[10px] text-muted">{e.nombre}</span>
                 {e.disponible === false && <AlertTriangle size={12} className="absolute -right-1 -top-1 text-warning" />}
@@ -179,7 +221,7 @@ export default function ExpresionesView({ dash }) {
             ))}
           </div>
         )}
-        {fichaDe && <FichaEmoji key={fichaDe.id} emoji={fichaDe} onRenombrar={renombrarEmoji} onBorrar={eliminarEmoji} onCerrar={() => setElegido(null)} />}
+        {fichaDe && !marcando && <FichaEmoji key={fichaDe.id} emoji={fichaDe} onRenombrar={renombrarEmoji} onBorrar={eliminarEmoji} onCerrar={() => setElegido(null)} />}
         {emojisServidor.length > 0 && !fichaDe && <p className="mt-3 text-xs text-muted">{t('dashboard.expr_v.tapHint')}</p>}
       </div>
 

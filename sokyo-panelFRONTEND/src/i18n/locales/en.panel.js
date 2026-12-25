@@ -1047,6 +1047,7 @@ export default {
       avisoInicioSub: 'Press to see what it is and fix it (almost always with a button).',
     },
     cambios: {
+      filtroSeccion: 'Section', filtroPersona: 'Person', todasSecciones: 'All sections', todasPersonas: 'Everyone', sinResultados: 'No changes match the filters.',
       intro: 'Every time someone saves something, it shows up here. “Put it back” undoes just that change. Kept for 90 days.',
       vacioTitulo: 'No changes yet',
       vacioSub: 'When someone on the staff changes a setting, it will appear here.',
@@ -1420,6 +1421,7 @@ export default {
       presets: { m30: '30 minutes', h1: '1 hour', h6: '6 hours', h12: '12 hours', d1: '1 day', d3: '3 days', w1: '1 week' },
     },
     music_v: {
+      buscarPlaylist: 'Search playlists…', sinPlaylists: 'No playlist has that name.',
       ctrlFallo: 'That didn\'t work. Try again in a moment.', volumen: 'Volume', ctrlNada: 'Nothing is playing any more.',
       bloques: {
         reglas: 'What can be played', reglasSub: 'Which sites, whole playlists, queue limit and whether you must be in the bot’s channel.', reglasRes: '{{n}} sources',
@@ -1575,6 +1577,7 @@ export default {
       chooseServer: 'Choose a server', manageMultiple: 'You manage several; pick which one to view now.', close: 'Close',
     },
     roles_v: {
+      buscar: 'Search roles…', sinResultados: 'No roles match your search.', duplicar: 'Duplicate (creates an identical one)', nombreCopia: '{{name}} (copy)',
       hoist: 'Display role members separately from online members', hoistDesc: 'In Discord’s member list they show up in their own group, apart from everyone else online.', badgeHoist: 'Separate', badgeMention: 'Mentionable',
       mentionable: 'Allow anyone to @mention this role', mentionableDesc: 'Anyone can ping everyone with it by typing @role. Without this, only people with “Mention @everyone, @here and All Roles”.',
       advancedTitle: 'Advanced Discord options', gradient: 'Gradient colour', gradientDesc: 'The role name fades from the main colour into this second one.', gradientNo: 'Your server doesn’t have gradient role colours yet (Discord unlocks them with server boosts).',
@@ -1781,6 +1784,7 @@ export default {
       unbanError: 'Couldn’t unban. Check that the bot has “Ban members”.',
     },
     canales_v: {
+      buscar: 'Search channels or categories…', sinResultados: 'No channels match your search.', duplicar: 'Duplicate (with its permissions)', nombreCopia: '{{name}}-copy',
       memberTag: 'Member', removeOverwrite: 'Remove', allowAll: '✓ Allow all', denyAll: '✕ Deny all', resetAll: '— Reset', everyoneHint: 'the whole server',
       addMember: 'Add a specific member', searchMemberPlaceholder: 'Search by name…', memberNote: 'Heads up: tickets and temporary voice rooms give access to specific people; removing them here takes that access away.',
       orderHelpShort: 'Drag by the ⠿ handle or use the arrows.',
@@ -1874,6 +1878,7 @@ export default {
       save: 'Save', saving: 'Saving…', saved: 'Saved',
     },
     expr_v: {
+      buscar: 'Search emojis by name…', sinResultados: 'No emoji has that name.', elegirVarios: 'Select several', cancelarVarios: 'Cancel', borrarVarios_one: 'Delete {{count}}', borrarVarios_other: 'Delete {{count}}', confirmarVarios_one: 'Delete {{count}} emoji from the server? This can’t be undone.', confirmarVarios_other: 'Delete {{count}} emojis from the server? This can’t be undone.', fallosVarios_one: '{{count}} emoji couldn’t be deleted (does the bot have «Manage Expressions»?).', fallosVarios_other: '{{count}} emojis couldn’t be deleted (does the bot have «Manage Expressions»?).',
       drop: 'Drag here or click to upload',
       emojis: 'Emojis', emojisHint: 'Upload by dragging several images at once. The name comes from the file; you can change it afterwards by tapping the emoji.',
       emojiLimits: 'PNG, JPG, GIF (or a short video) · if it’s over 256 KB, it’s shrunk automatically',
@@ -2292,6 +2297,18 @@ export default {
       rolesQuitados: 'These roles have staff permissions and the bot would give them to anyone, so they were left empty: {{lista}}. Pick another one in their section.',
     },
     autoresp_v: {
+      errorGuardar: 'Couldn’t save. Check your connection and try again.', errorLimite: 'The Free plan saves up to 5 rules: remove some or upgrade to Pro.',
+      borrar: 'Delete rule', nombreCopia: '{{name}} (copy)', sinGuardar: 'You have unsaved changes.',
+      plantillas: 'Add an example or import several:', importar: 'Import several',
+      importarAyuda: 'One per line: what people write = what the bot replies. For a line break in the reply, write \\n.',
+      importarPh: 'ip = The server IP is play.example.com\nhours = We are open 6pm to 11pm',
+      importarBoton_one: 'Add {{count}} rule', importarBoton_other: 'Add {{count}} rules', importarNada: 'I can’t see any line with «=». Example: hello = Welcome!',
+      pl: {
+        normas: { boton: 'Rules', nombre: 'Rules', patron: 'rules', respuesta: 'The rules are in the rules channel. Please read them before joining in!' },
+        ticket: { boton: 'Ask for help', nombre: 'Ask for help', patron: 'help', respuesta: 'If you need the staff, open a ticket and we will reply as soon as we can.' },
+        invitacion: { boton: 'Invite', nombre: 'Invite', patron: 'invite', respuesta: 'Want to bring someone? Create an invite from the server menu.' },
+        hola: { boton: 'Greeting', nombre: 'Greeting', patron: 'hello everyone', respuesta: 'Hi! Welcome, make yourself at home 👋' },
+      },
       emptySub: 'For example: when someone writes «server ip», the bot answers on its own with the IP. Saves repeating the same thing.',
       intro: 'If someone types a specific text, the bot replies automatically. Great for FAQs.',
       note: 'Auto-replies only apply to messages that are NOT commands. There is a small few-second anti-spam per rule.',
@@ -2382,6 +2399,15 @@ export default {
       save: 'Save auto-role', saving: 'Saving…', saved: 'Saved',
     },
     paneles_v: {
+      plTitulo: 'Start from a template', plSub: 'Sokyo creates any missing roles (if you already have one with that name, it uses yours) and opens the panel for you to review.',
+      plFallo: 'The roles couldn’t be created. Does the bot have «Manage Roles»?', plParcial_one: '{{count}} role couldn’t be created or is above the bot: check the list before saving.', plParcial_other: '{{count}} roles couldn’t be created or are above the bot: check the list before saving.',
+      tituloCopia: '{{name}} (copy)',
+      pl: {
+        colores: { boton: '🎨 Colours', titulo: 'Pick your colour', descripcion: 'Press a button to change your name colour. You can only have one.', roles: { rojo: 'Red', azul: 'Blue', verde: 'Green', amarillo: 'Yellow', morado: 'Purple', rosa: 'Pink' } },
+        avisos: { boton: '🔔 Notifications', titulo: 'What do you want to hear about?', descripcion: 'Choose which pings you want. Press again to remove it.', roles: { anuncios: 'Announcement pings', eventos: 'Event pings', sorteos: 'Giveaway pings', directos: 'Stream pings' } },
+        edad: { boton: '🎂 Age', titulo: 'Your age', descripcion: 'Tell us whether you are over or under 18.', roles: { menor: 'Under 18', mayor: 'Over 18' } },
+        pronombres: { boton: '💬 Pronouns', titulo: 'Your pronouns', descripcion: 'Choose how you want to be called.', roles: { el: 'He/him', ella: 'She/her', elle: 'They/them' } },
+      },
       bloquePublicados: 'Published panels', bloquePublicadosSub: 'The ones already in a Discord channel', bloqueBorradores: 'Drafts', bloqueBorradoresSub: 'Not in Discord yet: pick a channel and press “Publish”',
       nPaneles_one: '{{count}} panel', nPaneles_other: '{{count}} panels', ningunoPublicado: 'You haven’t published any yet.',
       defTitulo: '🎭 Choose your roles', defDescripcion: 'Click to assign or remove a role.',
@@ -2471,6 +2497,12 @@ export default {
       dmTitle: 'Notify the user by DM', dmHint: 'They get a private message with the type, duration and reason of the sanction.',
     },
     tickets_v: {
+      loteElegir: 'Select several', loteCancelar: 'Cancel', loteTodos: 'Select all', loteNinguno: 'Clear selection', loteMarcar: 'Select this ticket',
+      loteN_one: '{{count}} selected', loteN_other: '{{count}} selected', loteCerrar: 'Close ({{count}})', loteOcultar: 'Hide ({{count}})',
+      confirmarCerrarVarios_one: 'Close {{count}} ticket?', confirmarCerrarVarios_other: 'Close {{count}} tickets?',
+      confirmarOcultarVarios_one: 'Hide {{count}} ticket from the panel? Nothing changes in Discord.', confirmarOcultarVarios_other: 'Hide {{count}} tickets from the panel? Nothing changes in Discord.',
+      loteCerrados_one: 'Done: {{count}} ticket closed.', loteCerrados_other: 'Done: {{count}} tickets closed.', loteOcultos_one: 'Done: {{count}} ticket hidden.', loteOcultos_other: 'Done: {{count}} tickets hidden.',
+      loteFallos_one: '{{count}} ticket couldn’t be changed. Try again.', loteFallos_other: '{{count}} tickets couldn’t be changed. Try again.',
       estado: { abierto: 'Open', cerrado: 'Closed' },
       confirmClose: 'Close the ticket in Discord?', confirmReopen: 'Reopen this ticket in Discord?', confirmHide: 'Hide it from the web panel? Nothing changes in Discord.',
       untitled: 'Untitled ticket',
@@ -2505,7 +2537,8 @@ export default {
       openCount: '{{count}} open', allClosed: 'All closed', unknown: 'Unknown', viewInMod: 'View in moderation',
     },
     commands_v: {
-      prefixTitle: 'Command prefix', prefixDesc: 'The symbol that goes before the bot text commands (for example “!ping”).',
+      prefixAvanzado: 'Advanced: text commands with «{{prefix}}»', prefixAvanzadoDesc: 'Almost everyone uses the «/» commands. This only changes the symbol for commands typed by hand (like «!help»); if you are not sure, leave it as it is.',
+      prefixTitle: 'Bot language', prefixDesc: 'The language the bot replies in on this server.',
       guideTitle: 'Command guide', guideDesc: 'The bot’s commands in Discord, by area, named in the panel’s language. The greyed-out ones belong to features that are off on this server (they don’t show in Discord until you turn them on).',
       legend: 'Type “/” in Discord and pick the command from the list. Almost all of them also work with your prefix in front (“{{prefix}}”). The ones with 🖱️ are used by right-clicking a message or a person.',
       ctxMensaje: 'In Discord: right-click a message → “Apps” → “{{nombre}}”. You don’t type it: it’s a menu.', ctxPersona: 'In Discord: right-click a person’s name → “Apps” → “{{nombre}}”. You don’t type it: it’s a menu.',
@@ -2557,6 +2590,8 @@ export default {
       urgPlaceholder: 'E.g. Critical', motivoPlaceholder: 'E.g. Payment issue',
     },
     logs_v: {
+      buscar: 'Search by person, action or text…', periodo: 'Dates', periodos: { todo: 'Any time', hoy: 'Today', semana: 'Last 7 days', mes: 'Last 30 days' },
+      exportar: 'Export', sinResultados: 'No events match your search.', quitarFiltros: 'Clear filters', verMas: 'Show more ({{n}} of {{total}})',
       nActivos: '{{n}} of {{total}} on', nEventos_one: '{{count}} event', nEventos_other: '{{count}} events', ultimos: 'Here you see the server’s latest {{n}} events', 
       imagenBorrada: 'Image from the deleted message', imagenCaducada: 'Image expired',
       prevTitle: 'How an entry looks in that channel', prevAction: 'Message deleted', prevCategory: 'Messages', prevDetails: 'Hi, does anyone know what time the event is?',
@@ -2951,6 +2986,7 @@ export default {
       },
     },
     sugerencias_v: {
+      loteElegir: 'Select several', loteCancelar: 'Cancel', loteTodas: 'Select all', loteNinguna: 'Clear selection', loteMarcar: 'Select this suggestion', loteN_one: '{{count}} selected', loteN_other: '{{count}} selected', loteHecho_one: 'Done: {{count}} suggestion moved to «{{estado}}».', loteHecho_other: 'Done: {{count}} suggestions moved to «{{estado}}».', loteFallos_one: '{{count}} suggestion couldn’t be changed. Try again.', loteFallos_other: '{{count}} suggestions couldn’t be changed. Try again.',
       borrar: 'Delete suggestion',
       buscar: 'Search suggestions…',
       prevTitle: 'How people will see it', prevHint: 'What each member sees in Discord with what you chose above.',
@@ -3641,6 +3677,7 @@ export default {
       emptySub: 'When a message gets {{n}} {{emoji}}, it’ll show up here and in the hall channel.', open: 'View in Discord',
     },
     grupos_v: {
+      buscar: 'Search by game or person…', sinResultados: 'No groups match your search.',
       prevTitle: 'How it works in Discord', prevHint: 'Whoever starts it can change everything later (the message too) with “Edit”. If posting fails, nothing written is lost: it’s kept as a draft.',
       prevStepWindow: '1. Typing /group opens this form', prevStepPost: '2. And this is how the group looks in the channel', prevModalTitle: 'Look for a group',
       prevFGame: 'What are you going to play?', prevFGamePh: 'Valorant, Minecraft, Among Us…', prevFSlots: 'Total slots, counting you', prevFSlotsPh: 'A number from 2 to 25',
@@ -3717,6 +3754,7 @@ export default {
       delete: 'Delete the clan', confirmDelete: 'Delete the “{{n}}” clan? Its members will be left without a clan.',
     },
     confes_v: {
+      buscar: 'Search confessions…', sinResultados: 'No confessions match your search.',
       prevTitle: 'How it will look', prevHint: 'The published confession and, if you picked a review channel, the notice the staff gets. It’s anonymous.',
       prevPosted: '💬 Confession #12', prevPostedText: 'Sometimes I stay up listening to music until 5 in the morning…', prevPostedFooter: 'Anonymous · use /confess to send yours', prevPostedFooterAqui: 'Anonymous · write here or use /confess to send yours', prevPostedFooterCanal: 'Anonymous · write in #{{canal}} or use /confess to send yours',
       prevReview: '💬 Confession to review', prevReviewFooter: 'It’s anonymous: nobody sees who wrote it', prevPublish: '✅ Publish', prevReject: '🗑️ Reject', prevStepPosted: 'The confession in the channel', prevStepReview: 'The notice for the staff',
@@ -3752,6 +3790,14 @@ export default {
       translateNote: 'It uses a free translator.',
     },
     fijos_v: {
+      duplicar: 'Duplicate to another channel', copiado: 'Copied: choose the channel where you want the same message and press «Create».',
+      plantillas: 'Start from a template (you can change everything):',
+      pl: {
+        normas: { boton: '📜 Rules', titulo: 'Channel rules', texto: '1. Respect everyone.\n2. No spam or advertising.\n3. Use each channel for its purpose.\n4. If you see something odd, tell the staff.' },
+        ayuda: { boton: '🆘 How to ask for help', titulo: 'Need help?', texto: 'Explain what is happening in detail and, if you can, add a screenshot.\nIf it is private, open a ticket and the staff will reply.' },
+        publicar: { boton: '🖼️ Before posting', titulo: 'Before posting', texto: 'Share your creations here.\nOne message per post, and reply in threads to keep the channel tidy.' },
+        sinCharla: { boton: '🔕 No-chat channel', titulo: 'This channel is for announcements only', texto: 'No chatting here: to comment, go to the general channel.\nThanks for keeping it tidy.' },
+      },
       intro: 'A message the bot always keeps at the bottom of a channel: when someone writes, it moves it back down (it waits a few seconds for people to stop typing so the channel doesn’t fill up).',
       title: 'Sticky messages ({{n}}/{{max}})', add: 'New sticky message',
       emptyTitle: 'No sticky messages', emptySub: 'Create one so the rules or how to ask for help are always visible.',

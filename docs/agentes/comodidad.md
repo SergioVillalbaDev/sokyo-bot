@@ -137,41 +137,41 @@ Qué falta para el 9 (de peor a mejor):
 - **Encuestas, sorteos y eventos** (7/5): ✅ (2.8.2) Borrar sin confirmar ni deshacer; «Lanzar/Crear» gris sin decir qué falta; duplicar o «repetir» uno anterior; plantillas en encuestas y eventos.
 - **Juegos y retos (dinámicas)** (6/6): ✅ (2.8.2; el contador queda fuera de «recomendadas»: necesita canal propio) Cada dinámica exige su «Guardar» (el resto del panel se guarda solo): autoguardado; «Encender las recomendadas»; canal común para todas; trivia en lote.
 - **Centro de mando** (7/6): Repite Miembros: unir o explicar la diferencia; «Acciones rápidas» apagadas sin decir por qué hasta elegir; 0 tipos disponibles sin botón «Crear».
-- **Paneles de roles** (7/6): Sin plantillas (colores, juegos, avisos): añadirlas; duplicar panel; crear los roles desde el propio formulario en lote.
-- **Sugerencias** (7/6): ✅ borrar con deshacer y buscador — pendiente: cambiar estado a varias. Borrar es de un solo toque (ver Fallos); buscador; cambiar estado a varias a la vez.
+- **Paneles de roles** (7/6): ✅ (2.8.3: 4 plantillas que crean los roles que falten, duplicar) Sin plantillas (colores, juegos, avisos): añadirlas; duplicar panel; crear los roles desde el propio formulario en lote.
+- **Sugerencias** (7/6): ✅ borrar con deshacer y buscador; ✅ (2.8.3) cambiar estado a varias. Borrar es de un solo toque (ver Fallos); buscador; cambiar estado a varias a la vez.
 - **Solicitudes al staff y presentaciones** (7/6): ✅ borrar con deshacer — pendiente: plantillas de preguntas, revisar varias, acortar. Borrar presentación de un toque; plantillas de preguntas (moderador, clan…); revisar varias a la vez; Presentaciones es muy larga (4.600 px en escritorio).
-- **Registro de actividad** (7/6): Sin buscador ni filtro por persona, canal o fecha (6.000 px de scroll); paginar; exportar.
-- **Comandos y prefijo** (7/6): ✅ «sokyolanguage» → /idioma — pendiente: plegar el prefijo como avanzado. Menciona «sokyolanguage», que no existe como comando (usar /idioma, `es.panel.js` y `en.panel.js`); el prefijo «!» confunde a un novato: plegarlo como avanzado.
-- **Crear mensaje, embeds, anuncios, fijos, auto-respuestas** (8/6): ✅ borrar anuncio con deshacer — pendiente: duplicar anuncio/mensaje/regla, plantillas, importar reglas. Borrar anuncio de un toque; duplicar anuncio, mensaje y regla (no existe en ningún sitio); plantillas en fijos y auto-respuestas; importar varias reglas.
-- **Bandeja de tickets y chat** (8/7): ✅ buscador — pendiente: cerrar varios, respuestas rápidas en la tarjeta. Buscador por usuario o texto; cerrar/ocultar varios a la vez; respuestas rápidas visibles desde la tarjeta.
+- **Registro de actividad** (7/6): ✅ (2.8.3: buscador, fechas, «Ver más» de 40 en 40 y exportar CSV; el filtro por canal va dentro del buscador) Sin buscador ni filtro por persona, canal o fecha (6.000 px de scroll); paginar; exportar.
+- **Comandos y prefijo** (7/6): ✅ «sokyolanguage» → /idioma; ✅ (2.8.3) prefijo plegado como avanzado. Menciona «sokyolanguage», que no existe como comando (usar /idioma, `es.panel.js` y `en.panel.js`); el prefijo «!» confunde a un novato: plegarlo como avanzado.
+- **Crear mensaje, embeds, anuncios, fijos, auto-respuestas** (8/6): ✅ borrar anuncio con deshacer; ✅ (2.8.3) duplicar anuncio, fijo y regla, plantillas en fijos y auto-respuestas, importar varias reglas. Borrar anuncio de un toque; duplicar anuncio, mensaje y regla (no existe en ningún sitio); plantillas en fijos y auto-respuestas; importar varias reglas.
+- **Bandeja de tickets y chat** (8/7): ✅ buscador; ✅ (2.8.3) cerrar/ocultar varios — pendiente: respuestas rápidas en la tarjeta. Buscador por usuario o texto; cerrar/ocultar varios a la vez; respuestas rápidas visibles desde la tarjeta.
 - **Reportes e historial de sanciones** (8/7): Filtro por fecha y moderador; ocultar IDs largos; un botón «Guardar» suelto entre secciones que se guardan solas; exportar.
-- **Roles y permisos** (8/7): Buscador de roles; duplicar rol; mover y editar varios a la vez.
+- **Roles y permisos** (8/7): ✅ (2.8.3: buscador y duplicar; mover varios ya está en Discord) Buscador de roles; duplicar rol; mover y editar varios a la vez.
 - **Guardiana, mascotas y cartas** (7/8): Página con demasiados apartados (9): separar «lo que ajusto» de «catálogo»; marcar lo recomendado.
-- **Directos y contadores** (8/7): Contadores: añadir los 4 habituales de golpe; directos: pegar varios enlaces a la vez y probar el aviso.
-- **Música y salas de voz** (8/7): Buscador en playlists; crear el canal generador de voz con un botón si no existe.
+- **Directos y contadores** (8/7): ✅ contadores habituales de un clic (ya existía) — pendiente: directos en lote y probar aviso. Contadores: añadir los 4 habituales de golpe; directos: pegar varios enlaces a la vez y probar el aviso.
+- **Música y salas de voz** (8/7): ✅ (2.8.3) buscador de playlists — pendiente: crear el canal generador. Buscador en playlists; crear el canal generador de voz con un botón si no existe.
 - **Perfil del bot** (8/7): Errores «Fallo interno» sin decir qué hacer (`api/routes/perfilBot.js`); previsualización de cómo queda.
 - **Inicio del panel** (8/8): ✅ cabecera sin guiones — pendiente: subir «lo pendiente» en móvil. Cabecera parte «Nébula Ga-ming» (ver Fallos); en móvil hay que bajar mucho: subir «lo pendiente» (tickets, reportes) arriba.
 - **Ajustes de tickets** (8/8): Plantillas de motivos y respuestas rápidas listas; duplicar motivo.
 - **Automoderador** (8/8): Móvil: la barra «Guardar automod» tapa campos; probar un mensaje de ejemplo («¿lo bloquearía?»).
-- **Verificación** (8/8): «No está funcionando» suena a avería: «Está apagada»; botón para probarla como miembro nuevo.
+- **Verificación** (8/8): ✅ (2.8.3) «Está apagada» (aviso común) — pendiente: probar como miembro nuevo. «No está funcionando» suena a avería: «Está apagada»; botón para probarla como miembro nuevo.
 - **Bienvenida y despedida** (8/8): Duplicar un mensaje; «Enviarme una prueba» visible arriba.
 - **Mi cuenta de los miembros y presentación** (8/8): Un solo botón «Publicar todo en este canal».
 - **Niveles y XP** (8/8): Recompensas por nivel en lote («cada 5 niveles este rol»); vista de cuánto se tarda en subir.
 - **Casino, tienda y economía** (8/8): Tienda: duplicar producto, reordenar, plantillas; economía: buscar persona y dar/quitar oro desde la lista.
 - **Invitaciones, bump, página pública, votos, liga, red** (8/8): Red Sokyo depende de Página pública: activarla desde ahí; botón «Probar aviso» en bump y votos.
 - **Analítica, parte diario, uso y staff** (8/8): Analítica: índice de 12 apartados muy largo; exportar CSV; elegir rango.
-- **Emojis y stickers** (8/8): Buscador; seleccionar y borrar varios.
+- **Emojis y stickers** (8/8): ✅ (2.8.3) Buscador; seleccionar y borrar varios.
 - **Acceso al panel** (8/8): 12 filtros en móvil ocupan la pantalla: desplegable.
-- **Historial de cambios** (8/8): Filtro por sección y persona; deshacer varios a la vez.
+- **Historial de cambios** (8/8): ✅ (2.8.3) filtro por sección y persona — deshacer varios no (cada cambio puede chocar con otro). Filtro por sección y persona; deshacer varios a la vez.
 - **Copia de seguridad** (8/8): Ver qué cambiará antes de importar; elegir qué partes restaurar o copiar a otro servidor con un botón.
-- **Grupo Propietario (4 pantallas)** (8/8): Suscripciones: confirmar antes de aplicar «Free» y avisar de guardado; interruptores: buscador.
+- **Grupo Propietario (4 pantallas)** (8/8): ✅ interruptores con buscador (ya existía) — Suscripciones: confirmar antes de aplicar «Free» y avisar de guardado; interruptores: buscador.
 - **Menú lateral, buscador y gestos del móvil** (9/8): ✅ (abre en la última sección, 24 h) Recordar la última sección al volver a abrir `/panel`.
-- **Roles al entrar** (9/8): Buscador de roles cuando hay muchos; aviso de roles que el bot no puede dar.
+- **Roles al entrar** (9/8): ✅ (2.8.3) buscador — pendiente: aviso de roles que el bot no puede dar (ya salen con candado). Buscador de roles cuando hay muchos; aviso de roles que el bot no puede dar.
 - **Colores de nombre** (9/8): Importar una paleta entera de un clic y ver el resultado.
-- **Cumpleaños, confesiones, grupos, clanes** (9/8): Confesiones y grupos: buscador en el listado.
+- **Cumpleaños, confesiones, grupos, clanes** (9/8): ✅ (2.8.3) Confesiones y grupos: buscador en el listado.
 - **Temporadas y salón de la fama** (9/8): Botón de prueba del salón.
 - **Bromas y apagados de juegos** (9/8): Decir qué hace cada broma con ejemplo.
-- **Categorías y canales** (9/8): Buscador de canales; duplicar canal con permisos; copiar permisos a varios.
+- **Categorías y canales** (9/8): ✅ (2.8.3: buscador y duplicar con permisos) — pendiente: copiar permisos a varios. Buscador de canales; duplicar canal con permisos; copiar permisos a varios.
 - **Plan y facturación, app móvil** (9/8): App: instrucciones para iPhone a la vista.
 
 ## Estado tras la vuelta 1, parte A (2.8.2)
@@ -187,15 +187,15 @@ Marcado con ✅ lo hecho; lo demás queda para la parte B.
 ## Las 15 mejoras de calidad de vida más rentables
 
 1. ✅ Confirmar o «Deshacer» en todos los borrados, con aviso si falla (los 7 del informe; el resto ya preguntaba).
-2. (parcial ✅ sorteos, eventos, encuestas, tipos de sanción; pendiente el resto) «Duplicar» en sorteos, eventos, encuestas, anuncios, mensajes, paneles, productos, tipos y canales (hoy no existe en ninguna parte).
+2. (parcial ✅ sorteos, eventos, encuestas, tipos de sanción; ✅ 2.8.3 anuncios, fijos, reglas, paneles, roles y canales; pendiente productos) «Duplicar» en sorteos, eventos, encuestas, anuncios, mensajes, paneles, productos, tipos y canales (hoy no existe en ninguna parte).
 3. (parcial ✅ sorteos, eventos, encuestas con `QueFalta.jsx`; pendiente el resto) Botones gris («Lanzar sorteo», crear…): decir debajo qué falta.
 4. (parcial ✅ Juegos y retos; pendiente quitar «Guardar» sueltos) Autoguardado también en Juegos y retos, y quitar los «Guardar» sueltos donde todo se guarda solo.
 5. (parcial ✅ tipos de sanción y dinámicas; pendiente paneles de roles, contadores, motivos) «Crear los habituales» de un clic: tipos de sanción, paneles de roles, contadores, motivos de ticket, dinámicas.
-6. (parcial ✅ tickets, usuarios de tickets, sugerencias con `CajaBusqueda.jsx`; pendiente registro, historial, canales, roles, emojis) Buscador en registro de actividad, historial de cambios, tickets, canales, roles, emojis y usuarios de tickets.
+6. ✅ (2.8.2 tickets, usuarios, sugerencias; 2.8.3 registro, historial, canales, roles, emojis, confesiones, grupos, playlists) Buscador en registro de actividad, historial de cambios, tickets, canales, roles, emojis y usuarios de tickets.
 7. Discord: cuando falta algo (oro, clan, carta, guardiana), botón que lo resuelva en el mismo mensaje.
 8. ✅ /ayuda completo, con todos los comandos y según tus permisos.
 9. Elegir carta, canción o clan desde un desplegable en vez de repetir el comando.
-10. Selección múltiple en tickets, sugerencias, presentaciones y emojis.
+10. (✅ 2.8.3 tickets, sugerencias y emojis; pendiente presentaciones) Selección múltiple en tickets, sugerencias, presentaciones y emojis.
 11. Aviso único y claro al guardar («Guardado: canal de bienvenida») y en rojo con qué hacer al fallar; fuera «Fallo interno».
 12. (parcial ✅ última sección; pendiente recordar filtros) Abrir `/panel` en la última sección visitada y recordar filtros.
 13. ✅ Usuarios y valoraciones en tarjetas en el móvil.

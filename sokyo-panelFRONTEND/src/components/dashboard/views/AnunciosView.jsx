@@ -2,7 +2,8 @@
 // para publicarse en un canal a una fecha/hora, con repetición opcional.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Trash2, Info, Repeat, Pencil, X } from 'lucide-react';
+import { CalendarClock, Trash2, Info, Repeat, Pencil, X, Copy } from 'lucide-react';
+import { siguienteIgual } from '../../../lib/fechas';
 import EmbedBuilder from './EmbedBuilder';
 import PresetsAnuncio from './PresetsAnuncio';
 import { EMBED_VACIO } from './embedDefaults';
@@ -58,6 +59,14 @@ export default function AnunciosView({ dash }) {
     document.querySelector('[data-help="anuncios-crear"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // 2.8.3: «Duplicar» (también uno ya enviado): al formulario como uno nuevo; si su hora ya pasó, la misma hora del día siguiente.
+  const duplicar = (a) => {
+    editar(a); setEditando(null);
+    const sig = siguienteIgual(a.fechaEnvio, 1);
+    setFechaEnvio(sig ? aLocal(sig) : '');
+    setEstado('copiado');
+  };
+
   // Presets: cargar uno repuebla el embed/texto; guardar guarda el actual.
   const cargarPreset = (p) => {
     setEstado('');
@@ -91,6 +100,7 @@ export default function AnunciosView({ dash }) {
       </div>
       <div className="flex shrink-0 gap-2">
         {editable && <button type="button" onClick={() => editar(a)} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand" aria-label={t('dashboard.editar.edit')} title={a.fallido ? t('dashboard.anuncios_v.retry') : t('dashboard.editar.edit')}><Pencil size={15} /></button>}
+        <button type="button" onClick={() => duplicar(a)} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-brand" aria-label={t('dashboard.duplicar.boton')} title={t('dashboard.duplicar.boton')}><Copy size={15} /></button>
         <button type="button" onClick={() => { if (editando === a._id) vaciar(); eliminarAnuncio(a._id); }} className="rounded-xl border border-line px-2.5 py-2 text-muted transition-colors hover:text-danger" aria-label={t('dashboard.anuncios_v.delete')}><Trash2 size={15} /></button>
       </div>
     </div>
@@ -194,6 +204,7 @@ export default function AnunciosView({ dash }) {
             </button>
           )}
           {estado === 'editado' && <span className="text-sm font-semibold text-success">{t('dashboard.editar.saved')}</span>}
+          {estado === 'copiado' && <span role="status" className="text-sm font-semibold text-fg">{t('dashboard.duplicar.copiado')}</span>}
           {!estado && <EstadoAutoguardado estado={borrador} />}
           {estado === 'ok' && <span className="text-sm font-semibold text-success">{t('dashboard.anuncios_v.scheduledOk')}</span>}
           {estado.startsWith('error:') && <span className="text-sm font-semibold text-danger">{estado.slice(6)}</span>}

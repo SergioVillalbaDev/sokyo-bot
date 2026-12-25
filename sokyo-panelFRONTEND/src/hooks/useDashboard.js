@@ -277,14 +277,15 @@ export function useDashboard() {
   });
 
   // Crea un rol y refresca la lista. Devuelve true/false según el resultado.
-  const crearRol = async (datos) => {
+  const crearRol = async (datos, opciones = {}) => {
     try {
       const res = await apiFetch('/api/roles', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(datosRol(datos)),
       });
       const data = await res.json().catch(() => ({}));
-      if (data.success) { await cargarRolesDetalle(); return { ok: true }; }
+      // 2.8.3: { recargar: false } para crear varios seguidos (plantillas de paneles); devuelve el rol creado.
+      if (data.success) { if (opciones.recargar !== false) await cargarRolesDetalle(); return { ok: true, rol: data.rol || null }; }
       return { ok: false, error: data.error || null, codigo: data.codigo || null, permisos: data.permisos || [] };
     } catch (error) { console.error('Error creando rol:', error); }
     return { ok: false };
@@ -545,8 +546,9 @@ export function useDashboard() {
   };
   // Cuántos emojis caben de cada tipo (estáticos / animados) con el nivel de mejoras.
   const cargarLimiteEmojis = () => apiFetch(`/api/servidor/emojis/limite${gp()}`).then(procesarRespuesta).catch(() => null);
-  const eliminarEmoji = async (emojiId) => {
-    try { const res = await apiFetch(`/api/servidor/emojis/${emojiId}${gp()}`, { method: 'DELETE' }); if (res.ok) { await cargarEmojisServidor(); return true; } }
+  // 2.8.3: { recargar: false } para borrar varios seguidos y recargar una sola vez al final.
+  const eliminarEmoji = async (emojiId, { recargar = true } = {}) => {
+    try { const res = await apiFetch(`/api/servidor/emojis/${emojiId}${gp()}`, { method: 'DELETE' }); if (res.ok) { if (recargar) await cargarEmojisServidor(); return true; } }
     catch (error) { console.error('Error eliminando emoji:', error); }
     return false;
   };
@@ -1330,11 +1332,13 @@ export function useDashboard() {
 
   // --- COMUNIDAD: sugerencias ---
   const cargarSugerencias = () => apiFetch(`/api/sugerencias${gp()}`).then(procesarRespuesta).then((d) => setSugerencias(Array.isArray(d) ? sinPendientes(d) : [])).catch(reportarError('cargando sugerencias'));
-  const actualizarSugerencia = async (id, datos) => {
+  // 2.8.3: devuelve si ha ido bien; { recargar: false } para cambiar varias y recargar una vez.
+  const actualizarSugerencia = async (id, datos, { recargar = true } = {}) => {
     try {
       const res = await apiFetch(`/api/sugerencias/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
-      if (res.ok) await cargarSugerencias();
-    } catch (error) { console.error('Error actualizando sugerencia:', error); }
+      if (res.ok && recargar) await cargarSugerencias();
+      return res.ok;
+    } catch (error) { console.error('Error actualizando sugerencia:', error); return false; }
   };
   const eliminarSugerencia = (id) => borrarDiferido('sugerencias', id, setSugerencias, cargarSugerencias, 'sugerencia');
   const guardarConfigSugerencias = async (datos) => {
@@ -1596,6 +1600,30 @@ export function useDashboard() {
     if (!await preguntar(i18nPanel.t('dashboard.tickets_v.confirmHide'))) return;
     const res = await apiFetch(`/api/tickets/${canalId}/ocultar`, { method: 'PUT' });
     if (res.ok) { setTicketsReales(ticketsReales.filter((t) => t.canalId !== canalId)); if (ticketSeleccionado?.canalId === canalId) cerrarMensajes(); }
+  };
+
+  // 2.8.3: cerrar u ocultar varios tickets de una vez (una sola pregunta). Devuelve cuántos han fallado.
+  const ticketsEnLote = async (canalIds, accion) => {
+    const ids = [...new Set(canalIds)].filter(Boolean);
+    if (!ids.length) return 0;
+    if (!await preguntar(i18nPanel.t(accion === 'cerrar' ? 'dashboard.tickets_v.confirmarCerrarVarios' : 'dashboard.tickets_v.confirmarOcultarVarios', { count: ids.length }))) return null;
+    const hechos = []; let fallos = 0;
+    for (const id of ids) {
+      try {
+        const res = accion === 'cerrar'
+          ? await apiFetch(`/api/tickets/${id}/cerrar`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ autor: 'Admin' }) })
+          : await apiFetch(`/api/tickets/${id}/ocultar`, { method: 'PUT' });
+        if (res.ok || (accion === 'cerrar' && res.status === 409)) hechos.push(id); else fallos += 1;
+      } catch { fallos += 1; }
+    }
+    const listos = new Set(hechos);
+    setTicketsReales((prev) => (accion === 'cerrar'
+      ? prev.map((tk) => (listos.has(tk.canalId) ? { ...tk, estado: 'Cerrado' } : tk))
+      : prev.filter((tk) => !listos.has(tk.canalId))));
+    if (ticketSeleccionado && listos.has(ticketSeleccionado.canalId)) {
+      if (accion === 'cerrar') setTicketSeleccionado({ ...ticketSeleccionado, estado: 'Cerrado' }); else cerrarMensajes();
+    }
+    return fallos;
   };
 
   const cargarConfiguracion = () => {
@@ -1992,10 +2020,10 @@ export function useDashboard() {
     errorConexion, sesionCaducada, ping,
     // acciones
     verMensajes, cerrarMensajes, enviarMensaje, errorEnvio, agregarNotaInterna,
-    handleCerrarTicket, handleReabrirTicket, handleOcultarTicket,
+    handleCerrarTicket, handleReabrirTicket, handleOcultarTicket, ticketsEnLote,
     agregarUrgencia, eliminarUrgencia, agregarMotivo, eliminarMotivo,
     guardarCambiosConfig, guardarTextosConfig, cambiarIdiomaBot, cargarPanelDefecto,
     // helpers
-    getTicketsOrdenados, getColorUrgencia, obtenerParticipantes, obtenerLogsFiltrados,
+    getTicketsOrdenados, getColorUrgencia, obtenerParticipantes, obtenerLogsFiltrados, cargarEmojisServidor, cargarRolesDetalle,
   };
 }

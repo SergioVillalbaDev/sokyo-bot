@@ -12,6 +12,8 @@ import { irA } from '../../../lib/irA';
 import { useModulo, useRelativo } from '../../../hooks/useModulo';
 import VistaDiscord from '../VistaDiscord';
 import { preguntar } from '../../../lib/preguntar';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide } from '../../../lib/busqueda';
 
 const COLOR = { pendiente: 'bg-warning/15 text-warning', publicada: 'bg-success/15 text-success', rechazada: 'bg-elevated text-muted' };
 const FILTROS = ['todas', 'pendiente', 'publicada', 'rechazada'];
@@ -22,6 +24,7 @@ export default function ConfesionesView({ dash }) {
   const { datos, setDatos, form, set, guardar, estado, autoguardado } = useModulo(dash, 'confesiones');
   const relativo = useRelativo();
   const [filtro, setFiltro] = useState('todas');
+  const [busqueda, setBusqueda] = useState(''); // 2.8.3
   const [ocupado, setOcupado] = useState('');
   const [autores, setAutores] = useState({});
   const [error, setError] = useState('');
@@ -46,7 +49,7 @@ export default function ConfesionesView({ dash }) {
     setOcupado('');
     if (r.error) setError(r.error); else setAutores((a) => ({ ...a, [c.id]: r.autor }));
   };
-  const lista = datos.confesiones.filter((c) => filtro === 'todas' || c.estado === filtro);
+  const lista = datos.confesiones.filter((c) => (filtro === 'todas' || c.estado === filtro) && coincide(busqueda, c.texto, c.numero ? `#${c.numero}` : '', c.revisadoPor));
   // Pie de la confesión publicada, como lo pone el bot (utils/confesiones.js: pieConfesion).
   const escritura = form.escribirEnCanal && form.canalId ? (form.canalEscrituraId || form.canalId) : null;
   const canalEscritura = escritura && escritura !== form.canalId ? (canales || []).find((c) => c.id === escritura) : null;
@@ -115,8 +118,9 @@ export default function ConfesionesView({ dash }) {
             </button>
           ))}
         </div>
+        {datos.confesiones.length > 5 && <CajaBusqueda valor={busqueda} onCambio={setBusqueda} texto={t('dashboard.confes_v.buscar')} className="mt-3 sm:max-w-md" />}
         {error && <div className="mt-3"><Aviso tipo="alerta">{error}</Aviso></div>}
-        {lista.length === 0 ? (
+        {busqueda && !lista.length ? <p className="mt-4 text-sm text-muted">{t('dashboard.confes_v.sinResultados')}</p> : lista.length === 0 ? (
           <Vacio icono={MessageSquareHeart} titulo={t('dashboard.confes_v.emptyTitle')} sub={t('dashboard.confes_v.emptySub')} accion={{ texto: t('dashboard.confes_v.emptyBtn'), onClick: () => irA('confes-config') }} />
         ) : (
           <ul className="mt-4 space-y-2">

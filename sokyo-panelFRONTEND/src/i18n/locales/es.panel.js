@@ -1047,6 +1047,7 @@ export default {
       avisoInicioSub: 'Pulsa para ver qué es y arreglarlo (casi siempre con un botón).',
     },
     cambios: {
+      filtroSeccion: 'Sección', filtroPersona: 'Persona', todasSecciones: 'Todas las secciones', todasPersonas: 'Todas las personas', sinResultados: 'Ningún cambio coincide con los filtros.',
       intro: 'Cada vez que alguien guarda algo, queda aquí. «Volver a como estaba» deshace solo ese cambio. Se guardan 90 días.',
       vacioTitulo: 'Aún no hay cambios',
       vacioSub: 'Cuando alguien del staff cambie un ajuste, aparecerá aquí.',
@@ -1420,6 +1421,7 @@ export default {
       presets: { m30: '30 minutos', h1: '1 hora', h6: '6 horas', h12: '12 horas', d1: '1 día', d3: '3 días', w1: '1 semana' },
     },
     music_v: {
+      buscarPlaylist: 'Buscar playlist…', sinPlaylists: 'Ninguna playlist se llama así.',
       ctrlFallo: 'No se pudo hacer. Inténtalo de nuevo en un momento.', volumen: 'Volumen', ctrlNada: 'Ya no está sonando nada.',
       bloques: {
         reglas: 'Qué se puede poner', reglasSub: 'Desde qué webs, listas enteras, tope de la cola y si hay que estar en el canal del bot.', reglasRes: '{{n}} fuentes',
@@ -1576,6 +1578,7 @@ export default {
       chooseServer: 'Elige un servidor', manageMultiple: 'Gestionas varios; elige cuál ver ahora.', close: 'Cerrar',
     },
     roles_v: {
+      buscar: 'Buscar rol…', sinResultados: 'Ningún rol coincide con la búsqueda.', duplicar: 'Duplicar (crea uno igual)', nombreCopia: '{{name}} (copia)',
       hoist: 'Mostrar a los miembros del rol por separado', hoistDesc: 'En la lista de miembros de Discord salen en su propio grupo, separados de los demás conectados.', badgeHoist: 'Por separado', badgeMention: 'Mencionable',
       mentionable: 'Permitir que cualquiera @mencione este rol', mentionableDesc: 'Cualquiera podrá avisar a todos los que lo tengan escribiendo @rol. Sin esto, solo quien tenga «Mencionar @everyone, @here y todos los roles».',
       advancedTitle: 'Opciones avanzadas de Discord', gradient: 'Color en degradado', gradientDesc: 'El nombre del rol pasa del color principal a este segundo color.', gradientNo: 'Tu servidor aún no tiene colores en degradado para los roles (Discord lo da con las mejoras de servidor).',
@@ -1782,6 +1785,7 @@ export default {
       unbanError: 'No se pudo quitar el ban. Comprueba que el bot tiene «Banear miembros».',
     },
     canales_v: {
+      buscar: 'Buscar canal o categoría…', sinResultados: 'Ningún canal coincide con la búsqueda.', duplicar: 'Duplicar (con sus permisos)', nombreCopia: '{{name}}-copia',
       memberTag: 'Miembro', removeOverwrite: 'Quitar', allowAll: '✓ Permitir todo', denyAll: '✕ Denegar todo', resetAll: '— Restablecer', everyoneHint: 'todo el servidor',
       addMember: 'Añadir un miembro concreto', searchMemberPlaceholder: 'Busca por nombre…', memberNote: 'Ojo: los tickets y las salas de voz temporales dan acceso a personas concretas; si los quitas aquí, esa persona pierde el acceso.',
       orderHelpShort: 'Arrastra por el asa ⠿ o usa las flechas.',
@@ -1875,6 +1879,7 @@ export default {
       save: 'Guardar', saving: 'Guardando…', saved: 'Guardado',
     },
     expr_v: {
+      buscar: 'Buscar emoji por nombre…', sinResultados: 'Ningún emoji se llama así.', elegirVarios: 'Elegir varios', cancelarVarios: 'Cancelar', borrarVarios_one: 'Borrar {{count}}', borrarVarios_other: 'Borrar {{count}}', confirmarVarios_one: '¿Borrar {{count}} emoji del servidor? No se puede deshacer.', confirmarVarios_other: '¿Borrar {{count}} emojis del servidor? No se puede deshacer.', fallosVarios_one: '{{count}} emoji no se ha podido borrar (¿tiene el bot «Gestionar expresiones»?).', fallosVarios_other: '{{count}} emojis no se han podido borrar (¿tiene el bot «Gestionar expresiones»?).',
       drop: 'Arrastra aquí o haz clic para subir',
       emojis: 'Emojis', emojisHint: 'Súbelos arrastrando varias imágenes a la vez. El nombre se saca del archivo; luego puedes cambiarlo tocando el emoji.',
       emojiLimits: 'PNG, JPG, GIF (o un vídeo corto) · si pasa de 256 KB, se encoge solo',
@@ -2293,6 +2298,18 @@ export default {
       rolesQuitados: 'Estos roles tienen permisos de staff y el bot se los daría a cualquiera, así que se han dejado vacíos: {{lista}}. Elige otro en su sección.',
     },
     autoresp_v: {
+      errorGuardar: 'No se ha podido guardar. Revisa la conexión y prueba otra vez.', errorLimite: 'El plan Free guarda hasta 5 reglas: quita alguna o pásate a Pro.',
+      borrar: 'Borrar regla', nombreCopia: '{{name}} (copia)', sinGuardar: 'Tienes cambios sin guardar.',
+      plantillas: 'Añade una de ejemplo o importa varias:', importar: 'Importar varias',
+      importarAyuda: 'Una por línea: lo que escriben = lo que contesta el bot. Para saltar de línea en la respuesta, escribe \\n.',
+      importarPh: 'ip = La IP del servidor es play.ejemplo.com\nhorario = Abrimos de 18:00 a 23:00',
+      importarBoton_one: 'Añadir {{count}} regla', importarBoton_other: 'Añadir {{count}} reglas', importarNada: 'No veo ninguna línea con «=». Ejemplo: hola = ¡Bienvenido!',
+      pl: {
+        normas: { boton: 'Normas', nombre: 'Normas', patron: 'normas', respuesta: 'Las normas están en el canal de normas. ¡Léelas antes de participar!' },
+        ticket: { boton: 'Pedir ayuda', nombre: 'Pedir ayuda', patron: 'ayuda', respuesta: 'Si necesitas ayuda del staff, abre un ticket y te contestamos lo antes posible.' },
+        invitacion: { boton: 'Invitación', nombre: 'Invitación', patron: 'invitación', respuesta: '¿Quieres traer a alguien? Crea una invitación desde el menú del servidor.' },
+        hola: { boton: 'Saludo', nombre: 'Saludo', patron: 'hola a todos', respuesta: '¡Hola! Bienvenido, ponte cómodo 👋' },
+      },
       emptySub: 'Por ejemplo: cuando alguien escriba «ip del servidor», el bot contesta solo con la IP. Ahorra repetir siempre lo mismo.',
       intro: 'Si alguien escribe un texto concreto, el bot responde automáticamente. Ideal para FAQs.',
       note: 'Las auto-respuestas solo se aplican a mensajes que NO son comandos. Hay un pequeño anti-spam de unos segundos por regla.',
@@ -2383,6 +2400,15 @@ export default {
       save: 'Guardar autorol', saving: 'Guardando…', saved: 'Guardado',
     },
     paneles_v: {
+      plTitulo: 'Empieza con una plantilla', plSub: 'Sokyo crea los roles que falten (si ya tienes uno con ese nombre, usa el tuyo) y te abre el panel para que lo revises.',
+      plFallo: 'No se han podido crear los roles. ¿Tiene el bot el permiso «Gestionar roles»?', plParcial_one: '{{count}} rol no se ha podido crear o está por encima del bot: revisa la lista antes de guardar.', plParcial_other: '{{count}} roles no se han podido crear o están por encima del bot: revisa la lista antes de guardar.',
+      tituloCopia: '{{name}} (copia)',
+      pl: {
+        colores: { boton: '🎨 Colores', titulo: 'Elige tu color', descripcion: 'Pulsa un botón para cambiar el color de tu nombre. Solo puedes tener uno.', roles: { rojo: 'Rojo', azul: 'Azul', verde: 'Verde', amarillo: 'Amarillo', morado: 'Morado', rosa: 'Rosa' } },
+        avisos: { boton: '🔔 Avisos', titulo: '¿De qué quieres enterarte?', descripcion: 'Elige qué avisos quieres recibir. Pulsa otra vez para quitarlo.', roles: { anuncios: 'Avisos de anuncios', eventos: 'Avisos de eventos', sorteos: 'Avisos de sorteos', directos: 'Avisos de directos' } },
+        edad: { boton: '🎂 Edad', titulo: 'Tu edad', descripcion: 'Dinos si eres mayor o menor de edad.', roles: { menor: 'Menor de 18', mayor: 'Mayor de 18' } },
+        pronombres: { boton: '💬 Pronombres', titulo: 'Tus pronombres', descripcion: 'Elige cómo quieres que te llamen.', roles: { el: 'Él', ella: 'Ella', elle: 'Elle' } },
+      },
       bloquePublicados: 'Paneles publicados', bloquePublicadosSub: 'Los que ya están en un canal de Discord', bloqueBorradores: 'Borradores', bloqueBorradoresSub: 'Aún no están en Discord: elige canal y pulsa «Publicar»',
       nPaneles_one: '{{count}} panel', nPaneles_other: '{{count}} paneles', ningunoPublicado: 'Todavía no has publicado ninguno.',
       discardConfirm: '¿Cerrar sin guardar? Se perderán los cambios de este panel.',
@@ -2477,6 +2503,12 @@ export default {
       dmTitle: 'Avisar por MD al usuario', dmHint: 'Le llega un mensaje privado con el tipo, la duración y el motivo de la sanción.',
     },
     tickets_v: {
+      loteElegir: 'Elegir varios', loteCancelar: 'Cancelar', loteTodos: 'Elegir todos', loteNinguno: 'Quitar todos', loteMarcar: 'Elegir este ticket',
+      loteN_one: '{{count}} elegido', loteN_other: '{{count}} elegidos', loteCerrar: 'Cerrar ({{count}})', loteOcultar: 'Ocultar ({{count}})',
+      confirmarCerrarVarios_one: '¿Cerrar {{count}} ticket?', confirmarCerrarVarios_other: '¿Cerrar {{count}} tickets?',
+      confirmarOcultarVarios_one: '¿Ocultar {{count}} ticket del panel? En Discord no cambia nada.', confirmarOcultarVarios_other: '¿Ocultar {{count}} tickets del panel? En Discord no cambia nada.',
+      loteCerrados_one: 'Hecho: {{count}} ticket cerrado.', loteCerrados_other: 'Hecho: {{count}} tickets cerrados.', loteOcultos_one: 'Hecho: {{count}} ticket oculto.', loteOcultos_other: 'Hecho: {{count}} tickets ocultos.',
+      loteFallos_one: '{{count}} ticket no se ha podido cambiar. Prueba otra vez.', loteFallos_other: '{{count}} tickets no se han podido cambiar. Prueba otra vez.',
       untitled: 'Ticket sin título',
       estado: { abierto: 'Abierto', cerrado: 'Cerrado' },
       confirmClose: '¿Cerrar el ticket en Discord?', confirmReopen: '¿Reabrir este ticket en Discord?', confirmHide: '¿Ocultarlo del panel web? En Discord no cambia nada.',
@@ -2511,7 +2543,8 @@ export default {
       openCount: '{{count}} abierto(s)', allClosed: 'Todo cerrado', unknown: 'Desconocida', viewInMod: 'Ver en moderación',
     },
     commands_v: {
-      prefixTitle: 'Prefijo de comandos', prefixDesc: 'El símbolo que va antes de los comandos de texto del bot (por ejemplo «!ping»).',
+      prefixAvanzado: 'Avanzado: comandos de texto con «{{prefix}}»', prefixAvanzadoDesc: 'Casi todo el mundo usa los comandos con «/». Esto solo cambia el símbolo de los comandos escritos a mano (como «!ayuda»); si no sabes qué es, déjalo como está.',
+      prefixTitle: 'Idioma del bot', prefixDesc: 'En qué idioma contesta el bot en este servidor.',
       guideTitle: 'Guía de comandos', guideDesc: 'Los comandos del bot en Discord, por zonas, con su nombre en el idioma del panel. Los que salen en gris son de funciones apagadas en este servidor (no se ven en Discord hasta encenderlas).',
       legend: 'Escribe «/» en Discord y elige el comando de la lista. Casi todos funcionan también con tu prefijo delante («{{prefix}}»). Los que llevan 🖱️ se usan con clic derecho sobre un mensaje o una persona.',
       ctxMensaje: 'En Discord: haz clic derecho sobre un mensaje → «Apps» → «{{nombre}}». No se escribe: es un menú.', ctxPersona: 'En Discord: haz clic derecho sobre el nombre de una persona → «Apps» → «{{nombre}}». No se escribe: es un menú.',
@@ -2563,6 +2596,8 @@ export default {
       urgPlaceholder: 'Ej.: Muy urgente', motivoPlaceholder: 'Ej.: Problema con un pago',
     },
     logs_v: {
+      buscar: 'Buscar por persona, acción o texto…', periodo: 'Fechas', periodos: { todo: 'Siempre', hoy: 'Hoy', semana: 'Últimos 7 días', mes: 'Últimos 30 días' },
+      exportar: 'Exportar', sinResultados: 'Ningún evento coincide con la búsqueda.', quitarFiltros: 'Quitar filtros', verMas: 'Ver más ({{n}} de {{total}})',
       nActivos: '{{n}} de {{total}} activos', nEventos_one: '{{count}} evento', nEventos_other: '{{count}} eventos', ultimos: 'Aquí se ven los últimos {{n}} eventos del servidor', 
       imagenBorrada: 'Imagen del mensaje borrado', imagenCaducada: 'Imagen caducada',
       prevTitle: 'Así sale un registro en ese canal', prevAction: 'Mensaje borrado', prevCategory: 'Mensajes', prevDetails: 'Hola, ¿alguien sabe a qué hora es el evento?',
@@ -2957,6 +2992,7 @@ export default {
       },
     },
     sugerencias_v: {
+      loteElegir: 'Elegir varias', loteCancelar: 'Cancelar', loteTodas: 'Elegir todas', loteNinguna: 'Quitar todas', loteMarcar: 'Elegir esta sugerencia', loteN_one: '{{count}} elegida', loteN_other: '{{count}} elegidas', loteHecho_one: 'Hecho: {{count}} sugerencia pasa a «{{estado}}».', loteHecho_other: 'Hecho: {{count}} sugerencias pasan a «{{estado}}».', loteFallos_one: '{{count}} sugerencia no se ha podido cambiar. Prueba otra vez.', loteFallos_other: '{{count}} sugerencias no se han podido cambiar. Prueba otra vez.',
       borrar: 'Borrar sugerencia',
       buscar: 'Buscar en las sugerencias…',
       prevTitle: 'Cómo lo verá la gente', prevHint: 'Lo que ve cada miembro en Discord con lo que has elegido arriba.',
@@ -3052,7 +3088,7 @@ export default {
       discarded: 'Descartada',
     },
     activar: {
-      apagadoEtiqueta: 'Apagado ahora mismo', apagado: '{{n}} no está funcionando',
+      apagadoEtiqueta: 'Apagado ahora mismo', apagado: 'La función «{{n}}» está apagada',
       alActivar: 'Al activarlo, Sokyo hará esto por ti:',
       boton: 'Activarlo ahora', activando: 'Activando…', irInterruptor: 'Encenderlo aquí abajo',
       yoMismo: 'Prefiero configurarlo yo', ocultar: 'Ahora no',
@@ -3647,6 +3683,7 @@ export default {
       emptySub: 'Cuando un mensaje llegue a {{n}} {{emoji}}, aparecerá aquí y en el canal del salón.', open: 'Ver en Discord',
     },
     grupos_v: {
+      buscar: 'Buscar por juego o persona…', sinResultados: 'Ningún grupo coincide con la búsqueda.',
       prevTitle: 'Así funciona en Discord', prevHint: 'Quien lo crea puede cambiarlo todo después (también el mensaje) con «Editar». Si algo falla al publicar, lo escrito no se pierde: queda guardado como borrador.',
       prevStepWindow: '1. Al escribir /grupo se abre esta ventana', prevStepPost: '2. Y así sale el grupo en el canal', prevModalTitle: 'Buscar grupo',
       prevFGame: '¿A qué vais a jugar?', prevFGamePh: 'Valorant, Minecraft, Among Us…', prevFSlots: 'Plazas en total, contándote a ti', prevFSlotsPh: 'Un número del 2 al 25',
@@ -3723,6 +3760,7 @@ export default {
       delete: 'Borrar el clan', confirmDelete: '¿Borrar el clan «{{n}}»? Sus miembros quedarán sin clan.',
     },
     confes_v: {
+      buscar: 'Buscar en las confesiones…', sinResultados: 'Ninguna confesión coincide con la búsqueda.',
       prevTitle: 'Así se verá', prevHint: 'La confesión publicada y, si has elegido canal de revisión, el aviso que recibe el staff. Es anónima.',
       prevPosted: '💬 Confesión #12', prevPostedText: 'A veces me quedo despierto escuchando música hasta las 5 de la mañana…', prevPostedFooter: 'Anónima · escribe /confesar para enviar la tuya', prevPostedFooterAqui: 'Anónima · escribe aquí o usa /confesar para enviar la tuya', prevPostedFooterCanal: 'Anónima · escribe en #{{canal}} o usa /confesar para enviar la tuya',
       prevReview: '💬 Confesión para revisar', prevReviewFooter: 'Es anónima: nadie ve quién la ha escrito', prevPublish: '✅ Publicar', prevReject: '🗑️ Rechazar', prevStepPosted: 'La confesión en el canal', prevStepReview: 'El aviso para el staff',
@@ -3758,6 +3796,14 @@ export default {
       translateNote: 'Usa un traductor gratuito.',
     },
     fijos_v: {
+      duplicar: 'Duplicar en otro canal', copiado: 'Copiado: elige el canal donde quieres el mismo mensaje y pulsa «Crear».',
+      plantillas: 'Empieza con una plantilla (puedes cambiar todo):',
+      pl: {
+        normas: { boton: '📜 Normas', titulo: 'Normas del canal', texto: '1. Respeto a todo el mundo.\n2. Nada de spam ni publicidad.\n3. Usa cada canal para lo suyo.\n4. Si ves algo raro, avisa al staff.' },
+        ayuda: { boton: '🆘 Cómo pedir ayuda', titulo: '¿Necesitas ayuda?', texto: 'Cuenta qué te pasa con detalle y, si puedes, añade una captura.\nSi es algo privado, abre un ticket y el staff te contestará.' },
+        publicar: { boton: '🖼️ Antes de publicar', titulo: 'Antes de publicar', texto: 'Comparte aquí tus creaciones.\nUn mensaje por publicación y comenta en hilos para no llenar el canal.' },
+        sinCharla: { boton: '🔕 Canal sin charla', titulo: 'Este canal es solo para avisos', texto: 'Aquí no se habla: para comentar, ve al canal general.\nGracias por mantenerlo ordenado.' },
+      },
       intro: 'Un mensaje que el bot mantiene siempre al final de un canal: cuando alguien escribe, lo vuelve a poner abajo (espera unos segundos a que paren de escribir para no llenar el canal).',
       title: 'Mensajes fijos ({{n}}/{{max}})', add: 'Nuevo mensaje fijo',
       emptyTitle: 'No hay mensajes fijos', emptySub: 'Crea uno para que las normas o cómo pedir ayuda se vean siempre.',

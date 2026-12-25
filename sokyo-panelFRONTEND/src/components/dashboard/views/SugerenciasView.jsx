@@ -3,7 +3,7 @@ import {useState } from 'react';
 import CajaBusqueda from '../../ui/CajaBusqueda';
 import { coincide } from '../../../lib/busqueda';
 import { useTranslation } from 'react-i18next';
-import { ThumbsUp, ThumbsDown, Trash2, Info, Check, X, Clock, Eye } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, Trash2, Info, Check, X, Clock, Eye, CheckSquare, Square, Loader2 } from 'lucide-react';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { OpcionCrear } from '../CrearAlVuelo';
@@ -77,6 +77,24 @@ export default function SugerenciasView({ dash }) {
   });
 
   const cambiarEstado = (id, nuevoEstado) => actualizarSugerencia(id, { estado: nuevoEstado });
+  // 2.8.3: elegir varias y cambiarles el estado de una vez.
+  const [marcando, setMarcando] = useState(false);
+  const [marcadas, setMarcadas] = useState(() => new Set());
+  const [enLote, setEnLote] = useState(false);
+  const [avisoLote, setAvisoLote] = useState('');
+  const alternarMarcada = (id) => setMarcadas((m) => { const n = new Set(m); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const salirDeMarcar = () => { setMarcando(false); setMarcadas(new Set()); };
+  const visiblesMarcadas = filtradas.filter((s) => marcadas.has(s._id));
+  const todasMarcadas = filtradas.length > 0 && visiblesMarcadas.length === filtradas.length;
+  const cambiarEstadoVarias = async (est) => {
+    const ids = visiblesMarcadas.filter((s) => s.estado !== est).map((s) => s._id);
+    setEnLote(true); setAvisoLote('');
+    let fallos = 0;
+    for (const id of ids) { if (!(await actualizarSugerencia(id, { estado: est }, { recargar: false }))) fallos += 1; }
+    await dash.cargarSugerencias?.();
+    setEnLote(false); salirDeMarcar();
+    setAvisoLote(fallos ? t('dashboard.sugerencias_v.loteFallos', { count: fallos }) : t('dashboard.sugerencias_v.loteHecho', { count: ids.length, estado: t(`dashboard.sugerencias_v.estados.${est}`) }));
+  };
 
   return (
     <div className="space-y-5">
@@ -209,10 +227,37 @@ export default function SugerenciasView({ dash }) {
       {/* Lista */}
       <div data-help="sugerencias-lista" className={card}>
         <EnVistazo titulo={t('dashboard.sugerencias_v.list')} icono={ThumbsUp} />
-        <h3 className="mb-3 font-bold text-fg">
-          {t('dashboard.sugerencias_v.list')}
-          <span className="ml-2 text-sm font-normal text-muted">({filtradas.length})</span>
-        </h3>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-bold text-fg">
+            {t('dashboard.sugerencias_v.list')}
+            <span className="ml-2 text-sm font-normal text-muted">({filtradas.length})</span>
+          </h3>
+          {filtradas.length > 1 && (marcando ? (
+            <button type="button" onClick={salirDeMarcar} disabled={enLote} className="sk-foco rounded-xl border border-line px-3 py-2 text-xs font-semibold text-fg hover:border-brand">{t('dashboard.sugerencias_v.loteCancelar')}</button>
+          ) : (
+            <button type="button" onClick={() => { setMarcando(true); setAvisoLote(''); }} className="sk-foco flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-fg hover:border-brand">
+              <CheckSquare size={13} /> {t('dashboard.sugerencias_v.loteElegir')}
+            </button>
+          ))}
+        </div>
+        {avisoLote && <p role="status" className="mb-3 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-fg">{avisoLote}</p>}
+        {marcando && (
+          <div data-pegado-movil className="sk-flotante sticky top-0 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line px-3 py-2.5">
+            <button type="button" onClick={() => setMarcadas(todasMarcadas ? new Set() : new Set(filtradas.map((s) => s._id)))} className="sk-foco rounded-lg px-2 py-1.5 text-xs font-semibold text-brand">
+              {t(todasMarcadas ? 'dashboard.sugerencias_v.loteNinguna' : 'dashboard.sugerencias_v.loteTodas')}
+            </button>
+            <span className="text-xs text-muted">{t('dashboard.sugerencias_v.loteN', { count: visiblesMarcadas.length })}</span>
+            <div className="ml-auto flex flex-wrap gap-1.5">
+              {enLote && <Loader2 size={16} className="animate-spin self-center text-muted" />}
+              {ESTADOS.map((est) => (
+                <button key={est} type="button" disabled={!visiblesMarcadas.length || enLote} onClick={() => cambiarEstadoVarias(est)}
+                  className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:border-brand hover:text-brand disabled:opacity-40">
+                  → {t(`dashboard.sugerencias_v.estados.${est}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {filtradas.length === 0 ? (
           <p className="py-6 text-center text-sm italic text-muted">{t('dashboard.sugerencias_v.empty')}</p>
         ) : (
@@ -222,8 +267,14 @@ export default function SugerenciasView({ dash }) {
               const estadoCfg = ESTADO_CONFIG[s.estado] || ESTADO_CONFIG.pendiente;
               const { Icon: EstadoIcon, color } = estadoCfg;
               return (
-                <div key={s._id} className="rounded-2xl border border-line bg-bg p-4">
+                <div key={s._id} className={`rounded-2xl border bg-bg p-4 ${marcando && marcadas.has(s._id) ? 'border-brand ring-2 ring-brand/20' : 'border-line'}`}>
                   <div className="flex items-start gap-4">
+                    {marcando && (
+                      <button type="button" onClick={() => alternarMarcada(s._id)} aria-pressed={marcadas.has(s._id)} aria-label={t('dashboard.sugerencias_v.loteMarcar')}
+                        className="sk-foco -m-1 shrink-0 p-1 text-brand">
+                        {marcadas.has(s._id) ? <CheckSquare size={20} /> : <Square size={20} className="text-muted" />}
+                      </button>
+                    )}
                     {/* Puntuación neta */}
                     <div className="flex shrink-0 flex-col items-center gap-0.5 pt-0.5" style={{ minWidth: 36 }}>
                       <ThumbsUp size={13} className="text-success" />

@@ -7,7 +7,9 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { UsersRound, Plus, Pencil, Trash2, X, Lock, ChevronDown, Search, UserPlus, Loader2, ShieldAlert, Globe, MessageSquare, Volume2, Wrench, Info, Rows3, AtSign } from 'lucide-react';
+import { UsersRound, Plus, Pencil, Trash2, X, Lock, ChevronDown, Search, UserPlus, Loader2, ShieldAlert, Globe, MessageSquare, Volume2, Wrench, Info, Rows3, AtSign, Copy } from 'lucide-react';
+import CajaBusqueda from '../../ui/CajaBusqueda';
+import { coincide as coincideBusqueda } from '../../../lib/busqueda';
 import { Card, Badge, Avatar, Toggle } from '../../ui/primitives';
 import { ESTILOS_FUENTE, aplicarEstilo } from '../../../lib/fancyText';
 import { useModoPermisos } from '../../../lib/modoPermisos';
@@ -45,6 +47,10 @@ export default function RolesView({ dash }) {
 
   // El modal: null = cerrado · {} = creando · {rol} = editando ese rol.
   const [editando, setEditando] = useState(null);
+  const [filtro, setFiltro] = useState('');
+  const visibles = rolesDetalle.filter((r) => coincideBusqueda(filtro, r.nombre, r.emoji));
+  // 2.8.3: «Duplicar» abre el formulario de crear con todo copiado (sin id = rol nuevo).
+  const duplicar = (rol) => setEditando({ ...rol, id: undefined, nombre: t('dashboard.roles_v.nombreCopia', { name: rol.nombre }).slice(0, 100) });
 
   // ¿Hay roles que el bot no puede gestionar? (están por encima en la jerarquía)
   const hayBloqueados = rolesDetalle.some((r) => !r.gestionable);
@@ -78,9 +84,11 @@ export default function RolesView({ dash }) {
         </div>
       ) : (
         <div data-help="roles-lista" className="space-y-3">
-          {rolesDetalle.map((rol, i) => (
-            <RolRow key={rol.id} rol={rol} index={i} dash={dash} onEditar={() => setEditando(rol)} />
+          {rolesDetalle.length > 6 && <CajaBusqueda valor={filtro} onCambio={setFiltro} texto={t('dashboard.roles_v.buscar')} />}
+          {visibles.map((rol, i) => (
+            <RolRow key={rol.id} rol={rol} index={Math.min(i, 10)} dash={dash} onEditar={() => setEditando(rol)} onDuplicar={() => duplicar(rol)} />
           ))}
+          {!visibles.length && <p className="py-6 text-center text-sm text-muted">{t('dashboard.roles_v.sinResultados')}</p>}
         </div>
       )}
 
@@ -106,7 +114,7 @@ export default function RolesView({ dash }) {
 }
 
 // --- Una fila de rol (desplegable con permisos + miembros) ---
-function RolRow({ rol, index, dash, onEditar }) {
+function RolRow({ rol, index, dash, onEditar, onDuplicar }) {
   const { t } = useTranslation();
   const { listarMiembrosRol, buscarMiembros, asignarRolMiembro, quitarRolMiembro, eliminarRol } = dash;
 
@@ -196,6 +204,13 @@ function RolRow({ rol, index, dash, onEditar }) {
             title={t('dashboard.roles_v.edit')}
           >
             <Pencil size={15} />
+          </button>
+          <button
+            onClick={onDuplicar}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:text-fg"
+            title={t('dashboard.roles_v.duplicar')} aria-label={t('dashboard.roles_v.duplicar')}
+          >
+            <Copy size={15} />
           </button>
           <button
             onClick={async () => { if (await preguntar(t('dashboard.roles_v.confirmDelete', { name: rol.nombre }))) await eliminarRol(rol.id); }}
