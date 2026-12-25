@@ -278,3 +278,34 @@ html.sk-compacto .sk-dash nav .py-2 { padding-top: .3rem; padding-bottom: .3rem;
 @media (prefers-reduced-motion: reduce) { .sk-dash .sk-rodillo, .sk-dash .sk-bote, .sk-dash .sk-divina { animation: none; } }
 .sk-dash .sk-divina-texto { background-image: linear-gradient(90deg, #f87171, #fb923c, #facc15, #4ade80, #60a5fa, #a78bfa, #f472b6, #f87171); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sk-bote 4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .sk-dash .sk-divina-texto { animation: none; } }
+
+/* ------------------------------------------- 2.7.29: el panel en el móvil, con aire */
+/* Sin capa a propósito: así gana a las utilidades de Tailwind (p-5, text-xs…), y solo en pantallas
+   estrechas o táctiles. Vale para todas las secciones a la vez; el escritorio no cambia. */
+@media (max-width: 639px) {
+  /* Tarjetas grandes: algo menos de relleno, para que lo de dentro no quede estrujado; menos aún si van
+     unas dentro de otras (cada borde y cada relleno le quitaba ancho al contenido). */
+  .sk-dash main :is(.p-5, .p-6) { padding: 1rem; }
+  .sk-dash main :is(.px-5, .px-6) { padding-left: 1rem; padding-right: 1rem; }
+  .sk-dash main :is(.bg-card, .sk-glass) :is(.bg-card, .bg-elevated) :is(.p-4, .p-5) { padding: .875rem; }
+  /* Letra pequeña que se lee sin forzar la vista. */
+  .sk-dash main .text-xs { font-size: .8125rem; line-height: 1.45; }
+  .sk-dash main :is(.text-\[10px\], .text-\[10\.5px\], .text-\[11px\]) { font-size: .75rem; }
+  /* Filtros y barras pegajosos ocupaban media pantalla al bajar: en el móvil se quedan en su sitio,
+     salvo los que hacen falta a mano (data-pegado-movil: guardar, ordenar canales). */
+  .sk-dash main .sticky:not([data-pegado-movil]) { position: relative; top: auto; bottom: auto; }
+  /* Botones y chips en fila: un poco más separados para no pulsar el de al lado. */
+  .sk-dash main .flex-wrap:is(.gap-1, .gap-1\.5, .gap-2) { gap: .5rem; }
+}
+/* Pantallas táctiles (móvil y tablet): todo lo que se pulsa mide al menos 44 px. */
+@media (pointer: coarse) and (max-width: 1023px) {
+  .sk-dash main :is(button, [role="button"], a.flex, a.inline-flex, select, input:not([type]), input:is([type="text"], [type="search"], [type="number"], [type="url"], [type="email"], [type="password"], [type="time"], [type="date"], [type="datetime-local"])):not([role="switch"], [data-sin-minimo]) { min-height: 44px; }
+  .sk-dash main button:is([class~="w-6"], [class~="w-7"], [class~="w-8"], [class~="w-9"], [class~="w-10"]):not([role="switch"], [data-sin-minimo]) { min-width: 44px; }
+  .sk-boton-icono::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; }
+  .sk-dash main :is(input[type="checkbox"], input[type="radio"]) { width: 22px; height: 22px; }
+  /* Chips en fila (los comandos de cada sección): se ven de 36 px y se pulsan en 44 (4 px más por cada lado,
+     que caben en el hueco de 8 px entre chips). */
+  .sk-dash .sk-toque { position: relative; min-height: 36px; }
+  .sk-dash .flex-wrap:has(> .sk-toque) { gap: .5rem; }
+  .sk-dash .sk-toque::after { content: ''; position: absolute; inset: -4px; }
+}

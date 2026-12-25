@@ -57,13 +57,13 @@ export default function CabeceraSeccion({ tab, dash }) {
         <span className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.cabecera.enDiscord')}</span>
         <span className="flex min-w-0 flex-wrap gap-1.5">
           {[...new Set(mods.flatMap((m) => m.comandos))].slice(0, 8).map((c) => esMenuClic(c) ? (
-            <button key={c} type="button" aria-expanded={explica === c} onClick={() => setExplica(explica === c ? null : c)}
-              className={`sk-foco inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[12px] font-semibold text-fg hover:border-brand/50 ${explica === c ? 'border-brand bg-brand/10' : 'border-line bg-elevated/60'}`}>
+            <button key={c} type="button" data-sin-minimo aria-expanded={explica === c} onClick={() => setExplica(explica === c ? null : c)}
+              className={`sk-foco sk-toque inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[12px] font-semibold text-fg hover:border-brand/50 ${explica === c ? 'border-brand bg-brand/10' : 'border-line bg-elevated/60'}`}>
               {c}
             </button>
           ) : (
-            <button key={c} type="button" onClick={() => copiar(c)} title={t('dashboard.cabecera.copiar')}
-              className="sk-foco inline-flex items-center gap-1 rounded-lg border border-line bg-elevated/60 px-2 py-0.5 font-mono text-[12px] text-fg hover:border-brand/50">
+            <button key={c} type="button" data-sin-minimo onClick={() => copiar(c)} title={t('dashboard.cabecera.copiar')}
+              className="sk-foco sk-toque inline-flex items-center gap-1 rounded-lg border border-line bg-elevated/60 px-2 py-0.5 font-mono text-[12px] text-fg hover:border-brand/50">
               {copiado === c ? <Check size={12} className="text-success" /> : <Copy size={11} className="opacity-50" />} {c}
             </button>
           ))}

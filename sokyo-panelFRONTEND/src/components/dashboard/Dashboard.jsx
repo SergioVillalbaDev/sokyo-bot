@@ -9,6 +9,7 @@ import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, LogIn, ArrowUp } from 'lucide-react';
 import { useDashboard } from '../../hooks/useDashboard';
+import useGestoMenu from '../../hooks/useGestoMenu';
 import { maybeStartOnboarding } from '../../lib/onboarding';
 import { marcarEnPanel } from '../../i18n';
 import RecargaSiFalla from '../RecargaSiFalla';
@@ -150,6 +151,8 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
 
   // Menú lateral como "drawer" en móvil (en escritorio es fijo).
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Móvil: deslizar desde el borde izquierdo abre el menú y hacia la izquierda lo cierra (hooks/useGestoMenu.js).
+  useGestoMenu(mobileOpen, setMobileOpen);
 
   // Buscador de todo el panel: Ctrl/⌘ + K desde cualquier sitio, o "/" si no se
   // está escribiendo en un campo.

@@ -294,7 +294,7 @@ export default function OrdenarCanales({ estructura, foco = null, compactoInicia
     <div ref={raiz} className="space-y-4">
       {/* Barra de acciones: siempre a la vista (compacta en el móvil) */}
       {/* Casi opaca (sk-flotante): la lista pasa por debajo al hacer scroll y no debe transparentarse. */}
-      <div className="sk-flotante sticky top-0 z-20 flex flex-col gap-2.5 rounded-2xl border border-line px-3.5 py-3 shadow-lg sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:px-4">
+      <div data-pegado-movil className="sk-flotante sticky top-0 z-20 flex flex-col gap-2.5 rounded-2xl border border-line px-3.5 py-3 shadow-lg sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:px-4">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <Move size={18} className="shrink-0 text-brand" />
           <p className="min-w-0 flex-1 text-sm text-muted">

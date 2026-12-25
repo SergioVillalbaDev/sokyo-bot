@@ -101,7 +101,7 @@ export default function CanalesView({ dash }) {
     <div className="space-y-5">
       <p className="text-sm text-muted">{t('dashboard.canales_v.intro')}</p>
       {/* Siempre a la vista al bajar por la lista: no hay que volver arriba para mover o crear. */}
-      <div className="sk-flotante sticky top-0 z-20 flex flex-wrap items-center gap-2 rounded-2xl border border-line px-3 py-2.5 shadow-lg">
+      <div data-pegado-movil className="sk-flotante sticky top-0 z-20 flex flex-wrap items-center gap-2 rounded-2xl border border-line px-3 py-2.5 shadow-lg">
         {categorias.length > 0 && (
           <button
             onClick={() => setPlegadas(todasPlegadas ? new Set() : new Set(categorias.map((c) => c.id)))}

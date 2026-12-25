@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.7.29': [
+        { tab: 'inicio', es: '👆 **El panel en el móvil, más cómodo:** desliza el dedo desde el borde izquierdo para abrir el menú y hacia la izquierda para cerrarlo. La cabecera ocupa menos, la letra pequeña se lee mejor y los botones son más fáciles de pulsar.', en: '👆 **A more comfortable panel on your phone:** swipe from the left edge to open the menu and swipe left to close it. The header takes up less space, small text is easier to read and buttons are easier to tap.' },
+    ],
     '2.7.28': [
         { tab: 'inicio', es: '🔐 **Arreglado el aviso «Tu sesión ha caducado»:** a veces salía a los pocos segundos de entrar al panel con Discord, aunque acabaras de iniciar sesión. Ya no pasa: entras una vez y sigues dentro.', en: '🔐 **Fixed the “Your session has expired” notice:** it sometimes appeared a few seconds after logging in to the panel with Discord, even if you had just signed in. It no longer happens: you log in once and stay in.' },
     ],

@@ -266,8 +266,9 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
   const subtitulo = enInicio ? t('dashboard.header.greetingSub') : t(`dashboard.meta.${mk}.subtitle`);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-30 px-3 pt-3 sm:px-4 lg:pl-4 lg:pr-5">
-      <div className="sk-cabecera flex items-center gap-2 rounded-[22px] px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+    <header ref={headerRef} className="sticky top-0 z-30 px-2 pt-2 sm:px-4 sm:pt-3 lg:pl-4 lg:pr-5">
+      {/* 2.7.29: en el móvil, más baja (deja sitio a la sección). */}
+      <div className="sk-cabecera flex items-center gap-1.5 rounded-[20px] px-2 py-1.5 sm:gap-3 sm:rounded-[22px] sm:px-4 sm:py-3">
         {/* Abrir el menú (móvil) */}
         <button onClick={onOpenMenu} className="sk-boton-icono shrink-0 lg:hidden" aria-label={t('dashboard.sidebar.open')}>
           <Menu size={18} />
@@ -295,10 +296,10 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
                 </span>
               </>
             )}
-            {botonVideo(true)}
           </nav>
-          <div className="mt-0.5 flex min-w-0 items-center gap-2">
-            <h1 className="sk-titulo min-w-[7rem] text-[17px] font-extrabold leading-tight tracking-tight text-fg sm:text-2xl sm:leading-8">{titulo}</h1>
+          <div className="flex min-w-0 items-center gap-2 sm:mt-0.5">
+            <h1 className="sk-titulo min-w-0 text-[16px] font-extrabold leading-[1.2] tracking-tight text-fg sm:min-w-[7rem] sm:text-2xl sm:leading-8">{titulo}</h1>
+            {botonVideo(true)}
             <span className="hidden sm:block">{ayudaSeccion}</span>
             {botonVideo(false)}
           </div>

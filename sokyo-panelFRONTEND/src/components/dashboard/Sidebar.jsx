@@ -91,6 +91,7 @@ export default function Sidebar({
       <div
         onClick={() => setMobileOpen(false)}
         aria-hidden="true"
+        data-velo-menu
         className={cn('fixed inset-0 z-40 bg-black/55 backdrop-blur-sm transition-opacity duration-300 lg:hidden', mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0')}
       />
 
@@ -98,7 +99,7 @@ export default function Sidebar({
         aria-label={t('dashboard.sidebar.aria')}
         className={cn(
           'sk-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh w-[284px] flex-col rounded-r-[26px] p-3',
-          'transition-[transform,width] duration-300 ease-out',
+          'transition-[translate,width] duration-300 ease-out motion-reduce:transition-none',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
           // Escritorio: flotante, con margen y esquinas redondeadas.
           'lg:relative lg:z-20 lg:m-3 lg:mr-0 lg:h-[calc(100dvh-1.5rem)] lg:translate-x-0 lg:rounded-[26px]',

@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.28.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.7.29.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -100,6 +100,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Panel «Preséntate»/«Nueva sugerencia»: panel fijo nuevo → `utils/panelMensaje.js` + apuntar en `utils/panelesPublicados.js`.
 - Campos que lleva el bot por su cuenta: `utils/camposInternos.js` (no se deshacen, copian ni importan).
 - Sesión del panel: `/api` va con `no-store` y sin 304 (`utils/sinCacheApi.js`); la caché devolvía una `X-Sokyo-Token` vieja y cerraba la sesión. Renovar solo con `aceptarRenovacion` (`src/lib/sesionStaff.js`: mismo usuario y dura más).
+- Panel en el móvil: espaciado y toques de 44 px con CSS sin capa al final de `src/dashboard.css` (no sección a sección); gestos del menú en `hooks/useGestoMenu.js` (zona que no deba abrirlo: `data-sin-gesto`; barra pegajosa necesaria en el móvil: `data-pegado-movil`; botón pequeño a propósito: `data-sin-minimo`). Tailwind v4 mueve con `translate`, no `transform`.
 - `messageReactionAdd/Remove`: discord.js manda `(reaction, user, detalles)`; el `client` va 4.º.
 - Botones nuevos de comunidad pasan por `utils/interaccionesComunidad.js`; extras por `utils/interaccionesExtra.js`.
 - Direcciones escritas por el staff pasan por `utils/redSegura.js` (sin IPs privadas).
