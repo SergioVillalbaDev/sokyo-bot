@@ -733,3 +733,83 @@ Sin rayas largas, «¡Listo!», «al instante», «sin esfuerzo» ni «a tu gust
 - ✅ Tono: Bromas y «Clave de soporte» sin emojis en cada línea; portada de `/ayuda` más corta.
 - Sin ✅: probar la verificación como miembro nuevo, tiempo de respuesta al abrir ticket, copiar permisos a varios canales,
   spoiler del casino, música («entra en voz» recuerda lo pedido) y el contador «👥 Miembros» de `utils/musica.js:262`.
+
+## Vuelta 6 (2.9.7, 26 de diciembre de 2026)
+
+Cómo se probó: `npm test` (1.450, todos bien), lint y build del panel; simulador (1.579 interacciones, 64 comandos, 0 fallos;
+181 eventos: 178 bien, 0 fallos, 1 «raro»: los comandos `!` no se cargan en el simulador), transcripción leída por trozos;
+panel con la demo y sesión de propietario en Chromium a 390 y 1440 px (las secciones repuntuadas y las 4 de Propietario, sin
+errores de consola ni desbordes a lo ancho). Salas de voz: el interruptor manda el `PUT` y sale «Guardado automáticamente».
+No probados: sonido, Discord real, pagos, y el parte diario, uso y staff (no se han vuelto a mirar).
+
+| Función / sección | Vuelta 5 | Comodidad | Calidad | Qué falta para 9 |
+|---|---|---|---|---|
+| /ayuda | 9/8 | 9 | 9 | Nada importante (portada corta antes de las zonas). |
+| Casino (juegos en mesa) | 9/8 | 9 | 8 | Igual que en la vuelta 5: resultado tapado en spoiler sin opción para quitarlo. |
+| Mercado de cartas | 9/8 | 9 | 9 | Nada importante (`vender` ya no pide precio a ciegas). |
+| Granja, casa, guardería, expediciones | 8/9 | 9 | 8 | Granja «🪙 0/h» sin decir por qué (fallo G); guardería cerrada con 3 pasos y dos desplegables que aún no sirven. |
+| Música | 9/8 | 9 | 8 | Sonido sin probar; «entra en voz» no recuerda lo pedido. |
+| Tickets en Discord | 9/8 | 9 | 9 | Nada importante (el saludo dice qué hacer). |
+| Reportes y moderación en Discord | 9/8 | 9 | 9 | Nada importante (una sola frase de «sin permiso»). |
+| Inicio del panel | 8/8 | 8 | 8 | 3.460 px en móvil (antes 4.990), pero tres tarjetas seguidas para configurar (asistente, «Todo lo que puede hacer», «Estado de tu servidor») e iconos repetidos (fallo B). |
+| Bandeja de tickets y chat | 9/8 | 9 | 9 | Nada importante (respuesta rápida en la tarjeta si hay alguna guardada). |
+| Reportes e historial de sanciones | 9/8 | 9 | 9 | Nada importante (el aislamiento caducado ya no ofrece «Revocar»). |
+| Verificación | 8/9 | 8 | 9 | No se puede probar como miembro nuevo; 3.650 px en móvil y descripciones largas. |
+| Encuestas, sorteos y eventos | 9/8 | 9 | 9 | Nada importante («Más opciones» en sorteos). |
+| Solicitudes al staff y presentaciones | 8/9 | 9 | 9 | Nada importante (menor: en el índice «Canales · Apagadas» se lee raro; «DM» aquí y «MD» en Niveles). |
+| Mi cuenta de los miembros y presentación | 9/8 | 9 | 8 | «Botón fijo en un canal» dos veces seguidas y a media anchura en escritorio (fallo C). |
+| Niveles y XP | 9/8 | 9 | 8 | Habla de `!nivel` (fallo E); 4.300 px en móvil. |
+| Temporadas y salón de la fama | 9/8 | 9 | 9 | Nada importante. |
+| Música y salas de voz | 8/9 | 9 | 9 | Nada importante (menor: «Publicar / actualizar panel» gris sin decir qué falta). |
+| Analítica, parte diario, uso y staff | 8/9 | 9 | 8 | El subtítulo de Analítica habla solo de tickets (fallo A). |
+| Registro de actividad | 9/8 | 9 | 8 | «Registros de auditoría» y «Registro de auditoría» uno encima de otro (fallo H). |
+| Categorías y canales | 8/8 | 9 | 9 | Nada importante (nombres enteros; sigue sin copiar permisos a varios). |
+| Grupo Propietario (4 pantallas) | 8/8 | 9 | 9 | Nada importante. |
+| Ajustes de tickets (baja desde 9/9) | 9/9 | 9 | 8 | La vista previa manda ejecutar `!sokyo` y la categoría sale en inglés (fallos D y F). |
+
+| Fila | Comodidad | Calidad |
+|---|---|---|
+| Tono de los textos (bot y panel) | 9 (antes 9) | 8 (antes 8) |
+
+Las filas 9/9 tocadas en 2.9.5 a 2.9.7 (mascotas y «Recoger todo», `/ayuda`, mercado, tickets y «sin permiso») no han bajado.
+
+### Resumen de la vuelta 6
+
+- 72 filas. **Comodidad 8.97** (antes 8.89). **Calidad 8.88** (antes 8.78). Sin contar «Tono».
+- Comodidad < 9: **2** filas (antes 8). Calidad < 9: **9** (antes 16). Con alguna de las dos: **10** (antes 21).
+- La peor: Inicio del panel (8/8).
+
+### Fallos reales nuevos
+
+- **A. Subtítulo de Analítica equivocado.** Panel → Analítica: bajo el título (escritorio) pone «Métricas de tus tickets:
+  volumen, urgencias, motivos y satisfacción» y la sección es de todo el servidor. `es.panel.js:250`, `en.panel.js:250`.
+- **B. Icono repetido en Inicio.** Las tarjetas «⚡ Deja Sokyo listo en 1 minuto» y «🧩 Todo lo que puede hacer Sokyo» ya
+  tienen su icono al lado y el título lo vuelve a poner. `es.panel.js:3148` y `:3495`; `en.panel.js:3142` y `:3489`.
+- **C. Título doble en «Mi cuenta de los miembros».** El bloque plegable «Botón fijo en un canal» y, dentro, una tarjeta con
+  el mismo título (la de «Presentación de Sokyo» no lo repite); a 1440 px esa tarjeta ocupa la mitad. `MiCuentaView.jsx`.
+- **D. `!sokyo` en Ajustes de tickets.** Bajo la vista previa: «Así se verá el panel cuando ejecutes !sokyo en Discord», y
+  debajo «Ya no hace falta escribir !sokyo». `es.panel.js:2573`, `en.panel.js:2567`.
+- **E. `!nivel` en Niveles.** «Tarjeta de rango: … y en !nivel». `es.panel.js:1870`, `en.panel.js:1869`.
+- **F. «🗄️ Archived Tickets» en un servidor en español.** Ajustes de tickets → Mensaje para abrir tickets, campo de la
+  categoría de cerrados. `models/ServidorConfig.js:79` (va por nombre: no renombrar la de quien ya la tiene).
+- **G. Granja «🪙 0/h».** `/mascotas granja` con la única mascota de expedición: «Tus mascotas producen 🪙 0/h solas. Pulsa
+  «Recoger»» sin decir que están fuera (y el botón apagado). `utils/granja.js:152`.
+- **H. Dos bloques casi con el mismo nombre** en Registro de actividad, y «la pestaña de Logs». `es.panel.js:2626` y `:2639`.
+
+### Tono
+
+Sin «al instante», «todo el potencial» ni «De un vistazo». Queda:
+
+- `es.panel.js:3148` y `:3199` (`en.panel.js:3142`, `:3193`): «⚡ Deja Sokyo listo en 1 minuto» suena a anuncio. Mejor
+  «Configurar Sokyo (1 minuto)» sin emoji.
+- `utils/onboarding.js:35` (en: `:18`): «⚡ Listo en 1 minuto», y ese mensaje al dueño lleva un emoji casi en cada línea.
+- `es.panel.js:245`: «Todo lo que hace Sokyo: enciende lo que quieras», que en Inicio repite el título de la tarjeta.
+
+### Lo que falta, por orden (más nota con menos trabajo)
+
+1. Fallos A, B, D y E: solo textos. Suben Analítica, Ajustes de tickets y Niveles.
+2. Fallos C y H: quitar un título y renombrar un bloque. Suben Mi cuenta y Registro.
+3. Fallo G (línea «N de expedición: no producen») y, en la guardería cerrada, quitar los desplegables que no se pueden usar.
+4. Inicio: juntar las tres tarjetas de «configurar» o plegar las que sobren cuando el servidor ya está en marcha.
+5. F (categoría por idioma solo en servidores nuevos), opción para no tapar el resultado del casino, «entra en voz» que
+   recuerde lo pedido y probar la verificación como miembro nuevo.
