@@ -5,6 +5,7 @@ const { revocarSancion } = require('../utils/moderationManager.js');
 const { getConfigCached } = require('../utils/config.js');
 const { miembroPuedeModerar } = require('../utils/permisos.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 module.exports = {
     name: 'unban',
@@ -14,7 +15,7 @@ module.exports = {
     async execute(message, args, client) {
         const cfg = await getConfigCached(message.guild.id);
         if (!miembroPuedeModerar(message.member, cfg, PermissionsBitField.Flags.BanMembers)) {
-            return message.reply(t(cfg, '❌ Necesitas el permiso Banear miembros.', '❌ You need the Ban Members permission.'));
+            return message.reply(faltaPermiso(cfg, 'BanMembers', { rolModeracion: true }));
         }
 
         // El usuario está fuera del servidor: por mención o por ID en bruto.

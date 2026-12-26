@@ -1881,7 +1881,7 @@ export default {
       cumulative: 'Stack roles', cumulativeDesc: 'On: keep all earned roles. Off: only the highest-level one.',
       level: 'Level', pickRole: 'Pick a role…',
       exclusions: 'Exclusions', exclusionsDesc: 'Where and to whom NO XP is given.', noXpChannels: 'No-XP channels', noXpRoles: 'No-XP roles', nada: 'No options available.',
-      ranking: 'Leaderboard', noRanking: 'No activity for the leaderboard yet.', lvl: 'Lv {{n}}',
+      ranking: 'Leaderboard', noRanking: 'No activity for the leaderboard yet.', lvl: 'Lv {{n}}', verMasRanking: 'Show {{n}} more',
       save: 'Save', saving: 'Saving…', saved: 'Saved',
     },
     expr_v: {
@@ -2509,6 +2509,7 @@ export default {
       dmTitle: 'Notify the user by DM', dmHint: 'They get a private message with the type, duration and reason of the sanction.',
     },
     tickets_v: {
+      rapida: 'Quick reply…', rapidaEnviar: 'Send', rapidaOk: 'Sent to the ticket.', rapidaError: 'Couldn’t send it. Try again.',
       loteElegir: 'Select several', loteCancelar: 'Cancel', loteTodos: 'Select all', loteNinguno: 'Clear selection', loteMarcar: 'Select this ticket',
       loteN_one: '{{count}} selected', loteN_other: '{{count}} selected', loteCerrar: 'Close ({{count}})', loteOcultar: 'Hide ({{count}})',
       confirmarCerrarVarios_one: 'Close {{count}} ticket?', confirmarCerrarVarios_other: 'Close {{count}} tickets?',
@@ -3466,7 +3467,7 @@ export default {
       comoDar: 'Only paste it in the secure window that appears when it’s requested (“Authorization: Bearer” header for dashboard.sokyo.studio). Don’t share it in any chat.',
       activa: 'Active', caducada: 'Expired', termina: 'Key ending in …{{pista}}', creada: 'Created', caduca: 'Expires', ultimoUso: 'Last used', usos: 'Times used', quepuede: 'What it can do',
     },
-    vistazo: { lista_one: '{{count}} in the list', lista_other: '{{count}} in the list', nuevo: 'Create a new one', pendientes_one: '{{count}} to review', pendientes_other: '{{count}} to review', ninguno: 'None', titulo: 'In this section', ir: 'Open and scroll here', on: 'On', off: 'Off', aviso: 'Something missing' },
+    vistazo: { lista_one: '{{count}} in the list', lista_other: '{{count}} in the list', nuevo: 'Create a new one', pendientes_one: '{{count}} to review', pendientes_other: '{{count}} to review', ninguno: 'None', titulo: 'In this section', ir: 'Open and scroll here', on: 'On', off: 'Off', aviso: 'Something missing', verTodas: 'See all {{count}}', menos: 'See less' },
     plegable: {
       areasSub: 'Optional: which roles can open each part of the panel.',
       ver: 'Show', ocultar: 'Hide',

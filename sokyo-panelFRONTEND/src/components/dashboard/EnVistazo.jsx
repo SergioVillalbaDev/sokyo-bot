@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { apuntarBloque, quitarBloque } from '../../lib/bloques';
 
 // `nivel`: cuántos padres subir hasta la tarjeta (1 = el que lo contiene).
-export default function EnVistazo({ titulo, icono = null, emoji = '⚙️', estado = null, resumen, nivel = 1 }) {
+export default function EnVistazo({ titulo, icono = null, emoji = '⚙️', estado = null, resumen, nivel = 1, abrir = null }) {
   const { t } = useTranslation();
   const id = useId();
   const ref = useRef(null);
@@ -16,8 +16,8 @@ export default function EnVistazo({ titulo, icono = null, emoji = '⚙️', esta
     let el = ref.current;
     for (let i = 0; i < nivel && el; i += 1) el = el.parentElement;
     if (!el) return undefined;
-    apuntarBloque({ id, titulo, Icono: icono, emoji, resumen: texto, estado, el, tarjeta: true });
+    apuntarBloque({ id, titulo, Icono: icono, emoji, resumen: texto, estado, el, tarjeta: true, ...(abrir ? { abrir } : {}) });
     return () => quitarBloque(id, el);
-  }, [id, titulo, icono, emoji, texto, estado, nivel]);
+  }, [id, titulo, icono, emoji, texto, estado, nivel, abrir]);
   return <span ref={ref} hidden />;
 }

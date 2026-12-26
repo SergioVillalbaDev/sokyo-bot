@@ -2,13 +2,55 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { MessageSquare, Lock, Unlock, EyeOff, ShieldCheck, Tag, Inbox, Hourglass, CalendarDays, CheckSquare, Square, Loader2 } from 'lucide-react';
+import { MessageSquare, Lock, Unlock, EyeOff, ShieldCheck, Tag, Inbox, Hourglass, CalendarDays, CheckSquare, Square, Loader2, Send } from 'lucide-react';
 import { Avatar, Badge, Stars, Card } from '../../ui/primitives';
 import { cn } from '../../../lib/cn';
 import { nombrePrioridad } from '../../../lib/prioridad';
 import FichaRapida from '../FichaRapida';
 import CajaBusqueda from '../../ui/CajaBusqueda';
 import { coincide } from '../../../lib/busqueda';
+import { apiFetch } from '../../../lib/api';
+
+// 2.9.5: responder desde la tarjeta con una respuesta rápida, sin abrir la conversación. Se elige y luego «Enviar».
+function RespuestaRapida({ ticket, macros, onEnviada }) {
+  const { t } = useTranslation();
+  const [elegida, setElegida] = useState('');
+  const [estado, setEstado] = useState(null); // null | 'enviando' | 'ok' | 'error'
+  const [motivo, setMotivo] = useState(''); // el error que da la API (p. ej. sesión caducada)
+  const macro = elegida === '' ? null : macros[Number(elegida)];
+  const enviar = async () => {
+    if (!macro) return;
+    setEstado('enviando');
+    try {
+      const res = await apiFetch(`/api/mensajes/${ticket.canalId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario: 'Sokyo', contenido: macro.contenido }) });
+      const datos = await res.json().catch(() => ({}));
+      if (!res.ok || !datos.success) { setMotivo(datos.error || ''); setEstado('error'); return; }
+      setEstado('ok'); setElegida('');
+      onEnviada?.();
+      setTimeout(() => setEstado((e) => (e === 'ok' ? null : e)), 3000);
+    } catch { setMotivo(''); setEstado('error'); }
+  };
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex gap-2">
+        <select value={elegida} onChange={(e) => { setElegida(e.target.value); setEstado(null); }} aria-label={t('dashboard.tickets_v.rapida')}
+          className="min-w-0 flex-1 rounded-lg border border-line bg-bg px-2.5 py-2 text-sm text-fg outline-none focus:border-brand">
+          <option value="">{t('dashboard.tickets_v.rapida')}</option>
+          {macros.map((m, i) => <option key={i} value={i}>{m.titulo || String(m.contenido || '').slice(0, 40)}</option>)}
+        </select>
+        {macro && (
+          <button type="button" onClick={enviar} disabled={estado === 'enviando'}
+            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-brand/50 px-3 py-2 text-sm font-semibold text-brand hover:bg-brand/10 disabled:opacity-50">
+            {estado === 'enviando' ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} {t('dashboard.tickets_v.rapidaEnviar')}
+          </button>
+        )}
+      </div>
+      {macro && <p className="line-clamp-2 text-xs text-muted">{macro.contenido}</p>}
+      {estado === 'ok' && <p role="status" className="text-xs font-semibold text-success">{t('dashboard.tickets_v.rapidaOk')}</p>}
+      {estado === 'error' && <p role="status" className="text-xs font-semibold text-danger">{motivo || t('dashboard.tickets_v.rapidaError')}</p>}
+    </div>
+  );
+}
 
 // ¿Esperando respuesta del staff? Lo último lo escribió quien abrió el ticket.
 const sinResponder = (tk) => tk.estado !== 'Cerrado' && tk.esperaRespuesta && tk.ultimoMensajeUsuario;
@@ -33,8 +75,10 @@ export default function TicketsView({ dash }) {
   const { t, i18n } = useTranslation();
   const {
     getTicketsOrdenados, getColorUrgencia, verMensajes,
-    handleCerrarTicket, handleReabrirTicket, handleOcultarTicket, ticketsEnLote, query, setQuery,
+    handleCerrarTicket, handleReabrirTicket, handleOcultarTicket, ticketsEnLote, query, setQuery, configServidor, cargarTickets,
   } = dash;
+  // Solo las que se pueden mandar tal cual (con texto y dentro del límite de la API, 1.900 caracteres).
+  const macros = ((configServidor && configServidor.respuestasRapidas) || []).filter((m) => String(m?.contenido || '').trim() && String(m.contenido).length <= 1900);
   // 2.8.3: elegir varios tickets y cerrarlos u ocultarlos de una vez.
   const [marcando, setMarcando] = useState(false);
   const [marcados, setMarcados] = useState(() => new Set());
@@ -224,6 +268,7 @@ export default function TicketsView({ dash }) {
 
               {/* Acciones */}
               <div className="mt-auto flex flex-col gap-2 pt-4">
+                {!cerrado && macros.length > 0 && <RespuestaRapida ticket={ticket} macros={macros} onEnviada={cargarTickets} />}
                 <button
                   onClick={() => verMensajes(ticket)}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-brand py-2 text-sm font-semibold text-on-brand transition-transform hover:scale-[1.02]"

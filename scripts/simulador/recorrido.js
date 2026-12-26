@@ -61,6 +61,11 @@ module.exports = async function recorrido({ sim, personas, casino, interaccionBa
     const cuantas = async () => ((await ColeccionMascotas.findOne({ guildId: sim.GA.id, userId: nora.id }).lean())?.mascotas || []).length;
     const antes = await cuantas();
     if (!antes) { fallo('reinicio de mascotas', 'nora no tiene mascota para probar el reinicio'); return; }
+    // 2.9.5: «Recoger todo» de /mascotas menu (granja y expediciones de una vez): con 6 h de granja sale y recoge.
+    await ColeccionMascotas.updateOne({ guildId: sim.GA.id, userId: nora.id }, { $set: { granja: { desde: new Date(Date.now() - 6 * 3600000) } } });
+    i = await comando('pets', 'menu');
+    const rec = await pulsar(i, /^menu:recm:/, '5b. recoger todo (granja)');
+    if (rec && !/granja|farm/i.test(textos(rec))) fallo('recorrido virgen', '«Recoger todo» no dice lo que ha recogido de la granja');
     i = await comando('pets', 'menu');
     i = await pulsar(i, /^rmc:aj:/, '6. ajustes de mascotas');
     i = i && await pulsar(i, /^rmc:p1:/, '6b. empezar de cero');

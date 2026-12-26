@@ -4,6 +4,7 @@ const ActividadUsuario = require('../models/ActividadUsuario.js');
 const { getConfigCached } = require('../utils/config.js');
 const { xpTotalParaNivel, nivelDeXp } = require('../utils/niveles.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 module.exports = {
     name: 'xp',
@@ -13,7 +14,7 @@ module.exports = {
         const cfg = await getConfigCached(message.guild.id);
         const p = message.member.permissions;
         if (!p.has(PermissionsBitField.Flags.Administrator) && !p.has(PermissionsBitField.Flags.ManageGuild)) {
-            return message.reply(t(cfg, '❌ Necesitas el permiso **Gestionar servidor**.', '❌ You need the **Manage Server** permission.'));
+            return message.reply(faltaPermiso(cfg, 'ManageGuild'));
         }
 
         const sub = args[0]?.toLowerCase();

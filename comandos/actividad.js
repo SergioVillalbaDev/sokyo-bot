@@ -5,6 +5,7 @@ const RegistroMensaje = require('../models/RegistroMensaje.js');
 const { getConfigCached } = require('../utils/config.js');
 const { miembroPuedeModerar } = require('../utils/permisos.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 module.exports = {
     name: 'activity',
@@ -15,7 +16,7 @@ module.exports = {
         // Requiere permiso de moderación (es información sensible).
         const cfg = await getConfigCached(message.guild.id);
         if (!miembroPuedeModerar(message.member, cfg, PermissionsBitField.Flags.ModerateMembers)) {
-            return message.reply(t(cfg, '❌ Necesitas permiso de moderación para ver la actividad.', '❌ You need moderation permission to view activity.'));
+            return message.reply(faltaPermiso(cfg, 'ModerateMembers', { rolModeracion: true }));
         }
 
         const target = primeraMencion(message);

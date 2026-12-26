@@ -167,8 +167,9 @@ function lineasHoy(e, idioma) {
     const hechas = l.filter((x) => x.startsWith('✅')).length;
     return { titulo: t(idioma, `📅 **Hoy** · ${hechas}/${l.length}${hechas === l.length ? ' ¡todo hecho!' : ''}`, `📅 **Today** · ${hechas}/${l.length}${hechas === l.length ? ' all done!' : ''}`), lineas: l };
 }
-// Qué se puede recoger de golpe (sin animación ni sitio concreto): oro diario, carta gratis y granja.
-const recogibles = (e) => [e.hoy?.diario?.listo && 'diario', e.hoy?.carta?.listo && e.abiertas?.has('dosDias') && 'carta', e.granja && !e.granja.nueva && e.granja.oro >= 1 && 'granja'].filter(Boolean);
+// Qué se puede recoger de golpe (sin animación ni sitio concreto): oro diario, carta gratis, granja y (2.9.5)
+// lo que traen las mascotas que han vuelto de expedición.
+const recogibles = (e) => [e.hoy?.diario?.listo && 'diario', e.hoy?.carta?.listo && e.abiertas?.has('dosDias') && 'carta', e.granja && !e.granja.nueva && e.granja.oro >= 1 && 'granja', e.vuelta?.length > 0 && 'vuelta'].filter(Boolean);
 // Botones de «Hoy» (máx. 5). `excluir`: lo que ya se ha hecho en ese mensaje (p. ej. /diario).
 function botonesHoy(e, userId, idioma, { excluir = [], clientId = null, canalId = null } = {}) {
     const h = e.hoy || {};
@@ -180,6 +181,7 @@ function botonesHoy(e, userId, idioma, { excluir = [], clientId = null, canalId 
         if (rec.includes('diario')) l.push(b(`menu:hoy:diario:${userId}`, '🪙', 'Oro diario', 'Daily gold'));
         if (rec.includes('carta')) l.push(b(`menu:hoy:carta:${userId}`, '🎁', 'Carta gratis', 'Free card'));
         if (rec.includes('granja')) l.push(b(`menu:hoy:granja:${userId}`, '🧺', `Granja (🪙 ${fmt(e.granja.oro, idioma)})`, `Farm (🪙 ${fmt(e.granja.oro, idioma)})`));
+        if (rec.includes('vuelta')) l.push(b(`menu:hoy:vuelta:${userId}`, '🧭', 'Lo de la expedición', 'Expedition loot'));
     }
     if (h.casino?.listo && e.abiertas?.has('primerDiario') && !excluir.includes('casino')) {
         // 2.5.0: la tirada se juega en cualquier canal, en privado y en el mismo mensaje del menú (sin ir al casino).
@@ -194,9 +196,14 @@ function botonesHoy(e, userId, idioma, { excluir = [], clientId = null, canalId 
 async function hacerHoy(interaction, cfg, idioma, que) {
     const g = interaction.guildId; const u = interaction.user.id;
     const res = []; let carta = null;
-    const todo = que === 'todo';
+    // 2.9.5: «mascotas» es el «Recoger todo» de /mascotas menu (granja y expediciones).
+    const todo = que === 'todo' || que === 'mascotas';
     // «Recoger todo» hace solo lo que se ve en el menú (lo desbloqueado y listo).
-    const lista = todo ? recogibles(await estadoJugador(g, u, cfg)) : [que];
+    const lista0 = todo ? recogibles(await estadoJugador(g, u, cfg)).filter((x) => que === 'todo' || ['granja', 'vuelta'].includes(x)) : [que];
+    // Granja y expediciones son de las mascotas: con esa función apagada o en pausa no se recoge nada de ellas.
+    const F = require('./funciones.js');
+    const mascotasOn = !!C.modulo('mascotas')?.activo(cfg) && F.activa(F.deModulo('mascotas'), g);
+    const lista = mascotasOn ? lista0 : lista0.filter((x) => !['granja', 'vuelta'].includes(x));
     const toca = (x) => lista.includes(x);
     const paso = async (nombre, f) => {
         try { await f(); } catch (err) {
@@ -227,7 +234,18 @@ async function hacerHoy(interaction, cfg, idioma, que) {
         if (!r.fallo) res.push(...(r.mensajes || []));
         else if (!todo) { const x = G.FALLOS[r.fallo] || G.FALLOS.vacia; res.push(`🧺 ${t(idioma, x[0], x[1])}`); }
     });
-    if (todo && !res.length) res.push(t(idioma, '😌 Ahora mismo no hay nada que recoger. ¡Vuelve luego!', '😌 Nothing to collect right now. Come back later!'));
+    if (toca('vuelta')) await paso('vuelta', async () => {
+        // Ver a la mascota recoge lo que trae de la expedición (utils/compis.js → accion).
+        const e = await estadoJugador(g, u, cfg);
+        const lineas = [];
+        for (const id of e.vuelta || []) {
+            const r = await require('./compis.js').accion(g, u, id, 'ver', { idioma });
+            lineas.push(...(r?.mensajes || []));
+        }
+        // Con muchas de vuelta, las primeras líneas y cuántas más (que no tape el resto del menú).
+        res.push(...lineas.slice(0, 6), ...(lineas.length > 6 ? [t(idioma, `-# y ${lineas.length - 6} más`, `-# and ${lineas.length - 6} more`)] : []));
+    });
+    if (todo && !res.length) res.push(t(idioma, 'Ahora mismo no hay nada que recoger. Vuelve luego.', 'Nothing to collect right now. Come back later.'));
     return { res, carta };
 }
 
@@ -376,14 +394,14 @@ function sinRepetidos(filas) {
 // 🐾 2.7.5: TODO lo de tus mascotas en un solo menú (/mascotas menu y el botón «Mis mascotas» de /menu): verlas y
 // cuidarlas, granja, expediciones, huevos, combates y cartas. Casa y guardería no salen hasta poder usarse; abajo,
 // «🔒 Se abre más adelante» dice qué falta (y cuánto llevas).
-async function vistaMascotas(interaction, cfg, idioma) {
+async function vistaMascotas(interaction, cfg, idioma, { resultado = [] } = {}) {
     const userId = interaction.user.id;
     const e = await estadoJugador(interaction.guildId, userId, cfg);
     const d = e.progreso || {};
     const on = (id) => !!C.modulo(id)?.activo(cfg);
     // 4A: paso 3 de los primeros pasos («mira a tu mascota»).
     if (e.mascotas && !e.vistas.includes('mascotaVista')) { await ColeccionMascotas.updateOne({ guildId: interaction.guildId, userId }, { $addToSet: { etapasVistas: 'mascotaVista' } }).catch(() => {}); e.vistas.push('mascotaVista'); }
-    const lineas = [];
+    const lineas = resultado.length ? [...resultado, ''] : [];
     const b = (mod, clave, emoji, es, en, estilo = ButtonStyle.Primary) => new ButtonBuilder().setCustomId(`menu:a:${mod}:${clave}:${userId}`).setEmoji(emoji).setLabel(t(idioma, es, en).slice(0, 80)).setStyle(estilo);
     const abiertos = []; const cerrados = [];
     const poner = (etapaId, boton, emoji, es, en, cuanto) => {
@@ -396,12 +414,18 @@ async function vistaMascotas(interaction, cfg, idioma) {
     } else {
         if (e.equipada) lineas.push(t(idioma, `${e.equipada.emoji} **${e.equipada.nombre}** (nivel ${e.equipada.nivel}) va contigo · tienes **${e.mascotas}** ${e.mascotas === 1 ? 'mascota' : 'mascotas'}.`, `${e.equipada.emoji} **${e.equipada.nombreEn}** (level ${e.equipada.nivel}) is with you · you have **${e.mascotas}** pet${e.mascotas === 1 ? '' : 's'}.`));
         if (e.hoy.cuidar) lineas.push(e.hoy.cuidar.listo ? t(idioma, 'Hoy aún no la has cuidado: dale de comer o juega con ella para que suba de nivel.', 'You haven’t cared for it today: feed it or play with it so it levels up.') : t(idioma, 'Hoy ya la has cuidado.', 'You’ve cared for it today.'));
-        if (e.granja && !e.granja.nueva) lineas.push(t(idioma, `Granja: **🪙 ${fmt(e.granja.oro, idioma)}** para recoger${e.granja.lleno ? ' (¡llena!)' : ''}.`, `Farm: **🪙 ${fmt(e.granja.oro, idioma)}** to collect${e.granja.lleno ? ' (full!)' : ''}.`));
+        if (e.granja && !e.granja.nueva && e.granja.oro >= 1) lineas.push(t(idioma, `Granja: **🪙 ${fmt(e.granja.oro, idioma)}** para recoger${e.granja.lleno ? ' (¡llena!)' : ''}.`, `Farm: **🪙 ${fmt(e.granja.oro, idioma)}** to collect${e.granja.lleno ? ' (full!)' : ''}.`));
         const listos = e.huevos.filter((h) => h.listo).length;
         if (e.huevos.length) lineas.push(t(idioma, `Huevos: ${e.huevos.length}${listos ? ` (**${listos} listo${listos === 1 ? '' : 's'} para abrir**)` : ''}.`, `Eggs: ${e.huevos.length}${listos ? ` (**${listos} ready to open**)` : ''}.`));
         if (e.vuelta.length) lineas.push(t(idioma, `${e.vuelta.length} ${e.vuelta.length === 1 ? 'ha vuelto' : 'han vuelto'} de expedición: ábrela para ver lo que trae.`, `${e.vuelta.length} back from an expedition: open it to see what it brought.`));
         else if (e.fuera.length) lineas.push(t(idioma, `${e.fuera.length} de expedición ahora mismo.`, `${e.fuera.length} on an expedition right now.`));
         abiertos.push(b('mascotas', 'ver', '🐾', 'Ver y cuidar', 'See and care', ButtonStyle.Success));
+        // 2.9.5: granja y expediciones de una vez.
+        const hayGranja = e.granja && !e.granja.nueva && e.granja.oro >= 1;
+        if (hayGranja || e.vuelta.length) {
+            const que = [hayGranja ? t(idioma, `🪙 ${fmt(e.granja.oro, idioma)}`, `🪙 ${fmt(e.granja.oro, idioma)}`) : null, e.vuelta.length ? t(idioma, 'expedición', 'expedition') : null].filter(Boolean).join(' + ');
+            abiertos.push(new ButtonBuilder().setCustomId(`menu:recm:${userId}`).setEmoji('🧺').setLabel(t(idioma, `Recoger todo (${que})`, `Collect all (${que})`).slice(0, 80)).setStyle(ButtonStyle.Success));
+        }
         abiertos.push(b('mascotas', 'expedicion', '🧭', 'Expedición en grupo', 'Group expedition'));
         if (on('cofres')) abiertos.push(b('cofres', 'abrir', '📦', 'Más mascotas (cofre)', 'More pets (chest)', ButtonStyle.Secondary));
     }
@@ -587,6 +611,12 @@ async function manejar(interaction, client) {
         const r = await hacerHoy(interaction, cfg, idioma, partes[2]);
         await interaction.editReply(await vistaMenu(interaction, cfg, idioma, { resultado: r.res }));
         if (r.carta) await interaction.followUp({ ...r.carta, flags: 64 }).catch(() => {});
+        return true;
+    }
+    if (tipo === 'recm' && mio) {
+        if (enMiMenu) await interaction.deferUpdate().catch(() => {}); else await interaction.deferReply({ flags: 64 }).catch(() => {});
+        const r = await hacerHoy(interaction, cfg, idioma, 'mascotas');
+        await interaction.editReply(await vistaMascotas(interaction, cfg, idioma, { resultado: r.res }));
         return true;
     }
     if (tipo === 'z') {

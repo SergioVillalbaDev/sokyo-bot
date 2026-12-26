@@ -40,3 +40,23 @@ test('vista previa del mensaje de entrada: solo los botones que hay', () => {
     const v = panel('components/dashboard/views/OwnerEntradaView.jsx');
     assert.ok(!/p\.botones\[3\]/.test(v));
 });
+
+test('«sin permiso» se dice siempre igual', () => {
+    const { faltaPermiso } = require('../utils/sinPermiso.js');
+    assert.strictEqual(faltaPermiso('es', 'ManageGuild'), '❌ Necesitas el permiso **Gestionar servidor**.');
+    assert.strictEqual(faltaPermiso('en', 'BanMembers', { rolModeracion: true }), '❌ You need the **Ban Members** permission or one of the bot’s moderation roles.');
+    const dirs = ['comandos', 'slash'];
+    for (const d of dirs) {
+        for (const f of fs.readdirSync(path.join(__dirname, '..', d)).filter((x) => x.endsWith('.js'))) {
+            const c = fs.readFileSync(path.join(__dirname, '..', d, f), 'utf8');
+            assert.ok(!/No tienes permiso para|Necesitas permiso de|Necesitas el permiso (?:de )?[A-Z«*]/.test(c), `${d}/${f}: usa faltaPermiso() de utils/sinPermiso.js`);
+        }
+    }
+});
+
+test('casa cerrada y guardería bloqueada traen un botón', () => {
+    const casa = fs.readFileSync(path.join(__dirname, '../utils/casa.js'), 'utf8');
+    assert.match(casa, /menu:a:cofres:abrir:/);
+    const grd = fs.readFileSync(path.join(__dirname, '../utils/guarderia.js'), 'utf8');
+    assert.match(grd, /bloqueo && mascotas\.length/);
+});

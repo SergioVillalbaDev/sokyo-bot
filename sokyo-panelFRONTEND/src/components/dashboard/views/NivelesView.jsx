@@ -48,6 +48,7 @@ export default function NivelesView({ dash }) {
   const esPropietario = !!getStaffSession()?.owner;
 
   const [f, setF] = useState(null); // formulario
+  const [verRanking, setVerRanking] = useState(10);
   const [lote, setLote] = useState(null); // null | { cada, desde, roles: [] }
   const [recompensas, setRecompensas] = useState([]);
   const [multiplicadores, setMultiplicadores] = useState([]);
@@ -425,7 +426,8 @@ export default function NivelesView({ dash }) {
           <p className="py-4 text-center text-sm italic text-muted">{t('dashboard.niveles_v.noRanking')}</p>
         ) : (
           <div className="space-y-2">
-            {ranking.map((u) => (
+            {/* 2.9.5: los 10 primeros y «Ver más» (con 34 personas eran 1.900 px en el móvil). */}
+            {ranking.slice(0, verRanking).map((u) => (
               <motion.div key={u.userId} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-3 rounded-xl border border-line bg-bg px-3 py-2">
                 <span className={`w-6 text-center text-sm font-extrabold ${u.posicion <= 3 ? 'text-amber-400' : 'text-muted'}`}>{u.posicion}</span>
                 <Avatar src={u.avatar} name={u.nombre} size={32} />
@@ -436,6 +438,12 @@ export default function NivelesView({ dash }) {
                 <span className="rounded-full border border-line bg-card px-2.5 py-0.5 text-xs font-bold text-brand">{t('dashboard.niveles_v.lvl', { n: u.nivel })}</span>
               </motion.div>
             ))}
+            {ranking.length > verRanking && (
+              <button type="button" onClick={() => setVerRanking((n) => n + 10)}
+                className="sk-foco w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-sm font-semibold text-fg hover:border-brand">
+                {t('dashboard.niveles_v.verMasRanking', { n: Math.min(10, ranking.length - verRanking) })}
+              </button>
+            )}
           </div>
         )}
       </div>

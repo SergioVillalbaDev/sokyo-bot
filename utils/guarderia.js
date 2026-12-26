@@ -76,6 +76,12 @@ async function vista(guildId, userId, idioma, aviso = '') {
     for (const h of huevos.filter((x) => new Date(x.listo).getTime() <= ahora).slice(0, 4)) {
         botones.push(new ButtonBuilder().setCustomId(`grd_abrir:${userId}:${h.uid}`).setEmoji('🐣').setStyle(ButtonStyle.Primary).setLabel(t(idioma, `Abrir huevo ${t(idioma, K.RAREZAS[h.rareza].es, K.RAREZAS[h.rareza].en).toLowerCase()}`, `Hatch ${K.RAREZAS[h.rareza].en.toLowerCase()} egg`).slice(0, 80)));
     }
+    // 2.9.5: bloqueada, un botón para cuidar a la que está más cerca del nivel (antes no traía ninguno).
+    if (bloqueo && mascotas.length) {
+        const cerca = mascotas.filter((m) => P.nivel(m.afinidad || 0) < P.CRIA.nivel && !P.expedicionActiva(m, ahora)).sort((x, y) => (y.afinidad || 0) - (x.afinidad || 0))[0];
+        if (cerca) botones.push(new ButtonBuilder().setCustomId(`cmp:ver:${userId}:${cerca.id}`).setEmoji(K.def(cerca.id)?.emoji || '🐾').setStyle(ButtonStyle.Success)
+            .setLabel(t(idioma, `Cuidar a ${nombre(cerca, idioma)}`, `Care for ${nombre(cerca, idioma)}`).slice(0, 80)));
+    }
     if (botones.length) filas.push(new ActionRowBuilder().addComponents(botones.slice(0, 5)));
     if (!mascotas.length) e.setDescription(t(idioma, 'Aún no tienes mascotas. Consíguelas en los cofres: `/jugar cofre`.', 'You have no pets yet. Get them from chests: `/games chest`.'));
     return { embeds: [e], components: filas, files: [], attachments: [] };

@@ -11,6 +11,7 @@ const ALIAS = {
 };
 
 const { adaptarTextosAlIdioma } = require('../utils/textosPorDefecto.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 module.exports = {
     name: 'sokyolanguage',
@@ -18,7 +19,7 @@ module.exports = {
     description: 'Set the language the bot uses in this server (spanish/english)',
     async execute(message, args, client, cfg) {
         if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-            return message.reply(t(cfg, '❌ Necesitas el permiso de Administrador para cambiar el idioma del bot.', '❌ You need Administrator permission to change the bot’s language.'));
+            return message.reply(faltaPermiso(cfg, 'Administrator'));
         }
 
         const elegido = ALIAS[(args[0] || '').toLowerCase()];

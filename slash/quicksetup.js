@@ -2,6 +2,7 @@ const { SlashCommandBuilder, PermissionFlagsBits, PermissionsBitField, Interacti
 const setup = require('../utils/setupRapido.js');
 const { botonPanel } = require('../utils/enlacesPanel.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 const PERMISO_ES = { ManageChannels: 'Gestionar canales', ManageMessages: 'Gestionar mensajes', ModerateMembers: 'Aislar temporalmente a miembros' };
@@ -42,7 +43,7 @@ module.exports = {
     async execute(interaction, client) {
         const idioma = interaction.options.getString('language') === 'es' ? 'es' : 'en';
         if (!interaction.member?.permissions.has(PermissionsBitField.Flags.Administrator)) {
-            return interaction.reply({ content: t(idioma, '❌ Solo un administrador puede hacer el setup rápido.', '❌ Only an administrator can run the quick setup.'), flags: 64 });
+            return interaction.reply({ content: faltaPermiso(idioma, 'Administrator'), flags: 64 });
         }
         const tipo = interaction.options.getString('type');
         const modulos = new Set(setup.recomendados(tipo));

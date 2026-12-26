@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, InteractionContextType } = require('discord.js');
 const { publicarPanelCuenta, puedePublicar } = require('../utils/cuenta.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 // Publica en un canal el mensaje fijo de «Mi cuenta» (utils/cuenta.js): un botón
 // que cualquier miembro pulsa para entrar a su cuenta con un clic. Si ya estaba
@@ -25,7 +26,7 @@ module.exports = {
     async execute(interaction, client, cfg) {
         if (!interaction.guild) return interaction.reply({ content: t(cfg, '❌ Este comando solo funciona en un servidor.', '❌ This command only works in a server.'), flags: 64 });
         if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-            return interaction.reply({ content: t(cfg, '❌ Necesitas el permiso «Gestionar servidor».', '❌ You need the “Manage Server” permission.'), flags: 64 });
+            return interaction.reply({ content: faltaPermiso(cfg, 'ManageGuild'), flags: 64 });
         }
         const canal = interaction.options.getChannel('channel') || interaction.channel;
         if (!puedePublicar(canal)) {

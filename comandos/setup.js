@@ -2,6 +2,7 @@ const { PermissionsBitField } = require('discord.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 const { construirBienvenida } = require('../utils/onboarding.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 module.exports = {
     name: 'setup',
@@ -10,7 +11,7 @@ module.exports = {
     async execute(message, args, client, cfg) {
         // Solo administradores ven/relanzan la guía.
         if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-            return message.reply(t(cfg, '❌ Necesitas el permiso de Administrador para ver la configuración.', '❌ You need Administrator permission to view the configuration.'));
+            return message.reply(faltaPermiso(cfg, 'Administrator'));
         }
 
         let config = await ServidorConfig.findOne({ guildId: message.guild.id });

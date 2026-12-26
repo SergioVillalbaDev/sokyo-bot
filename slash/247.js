@@ -5,6 +5,7 @@ const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 const { esPro } = require('../utils/billing.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 const ES = (v) => ({ 'es-ES': v, 'es-419': v }); // nombres y textos en español
 
 module.exports = {
@@ -15,7 +16,7 @@ module.exports = {
 
     async execute(interaction, client, cfgArg) {
         if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-            return interaction.reply({ content: t(cfgArg, '🔧 Necesitas el permiso **Gestionar servidor** para cambiar el modo 24/7.', '🔧 You need the **Manage Server** permission to change 24/7 mode.'), flags: 64 });
+            return interaction.reply({ content: faltaPermiso(cfgArg, 'ManageGuild'), flags: 64 });
         }
 
         const cfg = await ServidorConfig.findOne({ guildId: interaction.guildId });

@@ -3,6 +3,7 @@ const L = require('../utils/limpiarMensajes.js');
 const { miembroPuedeModerar } = require('../utils/permisos.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 
@@ -30,7 +31,7 @@ module.exports = {
     async execute(interaction, client, cfg) {
         const idioma = await idiomaInteraccion(interaction, cfg);
         if (!miembroPuedeModerar(interaction.member, cfg, PermissionFlagsBits.ManageMessages)) {
-            return interaction.reply({ content: t(idioma, '❌ Necesitas el permiso **Gestionar mensajes** para limpiar el canal.', '❌ You need the **Manage Messages** permission to clear the channel.'), flags: 64 });
+            return interaction.reply({ content: faltaPermiso(idioma, 'ManageMessages', { rolModeracion: true }), flags: 64 });
         }
         const canal = interaction.channel;
         if (!canal?.messages || !canal.bulkDelete) {

@@ -10,7 +10,7 @@ const fmt = (n, idioma) => Math.round(n || 0).toLocaleString(t(idioma, 'es-ES', 
 const pct = (v) => Math.round(v * 100);
 const dia = () => new Date().toISOString().slice(0, 10);
 
-async function vista(guildId, ownerId, viewerId, idioma, { nombre = '', aviso = '' } = {}) {
+async function vista(guildId, ownerId, viewerId, idioma, { nombre = '', aviso = '', cfg = null } = {}) {
     const col = await ColeccionMascotas.findOne({ guildId, userId: ownerId }).lean();
     const casa = col?.casa || {};
     const propia = ownerId === viewerId;
@@ -32,7 +32,10 @@ async function vista(guildId, ownerId, viewerId, idioma, { nombre = '', aviso = 
         e.setDescription(t(idioma,
             `🔒 **Tu casa aún está cerrada.** Se abre cuando tengas **3 mascotas distintas** (tienes ${nMascotas}). Consíguelas abriendo cofres con \`/jugar cofre abrir\`.\n\nCuando se abra podrás comprar muebles: cada mueble hace la casa más **cómoda** y eso hace que tu **granja dé más oro**.`,
             `🔒 **Your house is still closed.** It opens when you have **3 different pets** (you have ${nMascotas}). Get them by opening chests with \`/games chest open\`.\n\nOnce open you can buy furniture: each piece makes the house **comfier**, and that makes your **farm give more gold**.`));
-        return { embeds: [e], components: [], files: [], attachments: [], allowedMentions: { parse: [] } };
+        // 2.9.5: con un botón para conseguir la siguiente mascota (antes no traía ninguno).
+        const abrir = new ButtonBuilder().setCustomId(`menu:a:cofres:abrir:${viewerId}`).setEmoji('📦').setLabel(t(idioma, 'Abrir un cofre', 'Open a chest')).setStyle(ButtonStyle.Success);
+        const cofresOn = !!require('./catalogo.js').modulo('cofres')?.activo(cfg || await require('./config.js').getConfigCached(guildId).catch(() => null) || {});
+        return { embeds: [e], components: cofresOn ? [new ActionRowBuilder().addComponents(abrir)] : [], files: [], attachments: [], allowedMentions: { parse: [] } };
     }
     if (propia) lineas.push(t(idioma, `Compra muebles con tu oro y colócalos. Cada mueble da **comodidad**, y cada punto sube tu **granja un ${pct(H.BONUS_POR_CONFORT)} %** (hasta +${pct(H.BONUS_MAX)} %). Los demás pueden visitarla con \`/mascotas casa miembro:@tú\` y darle ❤️.`, `Buy furniture with your gold and place it. Every piece adds **comfort**, and each point boosts your **farm by ${pct(H.BONUS_POR_CONFORT)}%** (up to +${pct(H.BONUS_MAX)}%). Others can visit with \`/pets house member:@you\` and give it ❤️.`));
     if (!png) lineas.push(Object.entries(casa.puestos || {}).map(([, id]) => `${H.MUEBLES[id]?.emoji || ''} ${t(idioma, H.MUEBLES[id]?.es || id, H.MUEBLES[id]?.en || id)}`).join(' · ') || t(idioma, '*Aún sin muebles.*', '*No furniture yet.*'));

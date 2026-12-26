@@ -15,7 +15,7 @@ import { coincide } from '../../../lib/busqueda';
 import { inicioPeriodo } from '../../../lib/fechas';
 
 // 2.8.3: el registro se enseña de POR_PAGINA en POR_PAGINA, con buscador, filtro de fecha y exportar a CSV.
-const POR_PAGINA = 40;
+const POR_PAGINA = 15; // 2.9.5: antes 40 (en el móvil, 6.500 px); «Ver más» trae los siguientes
 const PERIODOS = { todo: 0, hoy: 1, semana: 7, mes: 30 };
 // Lo que empieza por = + - @ (o tabulador) se marca con ' para que Excel no lo ejecute como fórmula.
 function exportarCsv(logs, idioma) {
@@ -165,7 +165,7 @@ export default function LogsView({ dash }) {
     {activeTab === 'logs-todos' && <AjustesLogs dash={dash} />}
     <Plegable id="logs-eventos" emoji="📜" abierto titulo={t('dashboard.logs_v.title')} sub={t('dashboard.logs_v.subtitle')}
       resumen={t('dashboard.logs_v.nEventos', { count: logs.length })} estado={logs.length ? 'on' : 'off'}>
-    <Card className="p-6">
+    <Card className="p-4 sm:p-6">
       {/* Cabecera con capacidad del plan */}
       <div data-help="logs-capacidad" className="border-b border-line pb-4">
         <div>
@@ -244,7 +244,7 @@ export default function LogsView({ dash }) {
                 className="absolute -left-[31px] top-1.5 h-3.5 w-3.5 rounded-full ring-4 ring-bg"
                 style={{ backgroundColor: log.color || '#3498db' }}
               />
-              <div className="rounded-xl border border-line bg-bg p-4" style={{ borderLeft: `3px solid ${log.color || '#3498db'}` }}>
+              <div className="rounded-xl border border-line bg-bg p-3 sm:p-4" style={{ borderLeft: `3px solid ${log.color || '#3498db'}` }}>
                 <div className="flex items-start justify-between gap-3">
                   <strong className="text-[0.95rem]" style={{ color: log.color || 'var(--text-primary)' }}>{log.accion}</strong>
                   <span className="shrink-0 text-xs text-muted">{new Date(log.fecha).toLocaleString(i18n.language)}</span>

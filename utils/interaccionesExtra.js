@@ -8,6 +8,7 @@ const { idiomaInteraccion } = require('./preferencias.js');
 const { respuestaError } = require('./erroresDiscord.js');
 const { miembroPuedeModerar } = require('./permisos.js');
 const { t } = require('./i18n.js');
+const { faltaPermiso } = require('./sinPermiso.js');
 
 const DESHACER_MS = 15 * 60 * 1000; // «Deshacer» vale 15 minutos
 const ETIQUETAS = { aviso: ['Aviso puesto', 'Warning given'], timeout: ['Aislado', 'Timed out'], expulsion: ['Expulsado', 'Kicked'], ban: ['Baneado', 'Banned'] };
@@ -101,7 +102,7 @@ async function manejar(interaction, client) {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);
         const idioma = await idiomaInteraccion(interaction, cfg);
         if (!miembroPuedeModerar(interaction.member, cfg, PermissionsBitField.Flags[FLAG[accion]])) {
-            await interaction.reply({ content: t(idioma, '❌ No tienes permiso para esta acción.', '❌ You don’t have permission for this action.'), flags: 64 });
+            await interaction.reply({ content: faltaPermiso(idioma, FLAG[accion], { rolModeracion: true }), flags: 64 });
             return true;
         }
         const { modalSancion } = require('./moderacionRapida.js');
@@ -114,7 +115,7 @@ async function manejar(interaction, client) {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);
         const idioma = await idiomaInteraccion(interaction, cfg);
         if (!miembroPuedeModerar(interaction.member, cfg, PermissionsBitField.Flags[FLAG[accion]])) {
-            await interaction.reply({ content: t(idioma, '❌ No tienes permiso para esta acción.', '❌ You don’t have permission for this action.'), flags: 64 });
+            await interaction.reply({ content: faltaPermiso(idioma, FLAG[accion], { rolModeracion: true }), flags: 64 });
             return true;
         }
         const objetivo = await client.users.fetch(userId).catch(() => null);

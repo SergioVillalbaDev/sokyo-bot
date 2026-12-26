@@ -1,5 +1,6 @@
 const { PermissionsBitField } = require('discord.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 module.exports = {
     name: 'emoji',
@@ -8,7 +9,7 @@ module.exports = {
     async execute(message, args, client, cfg) {
         const p = message.member.permissions;
         if (!p.has(PermissionsBitField.Flags.Administrator) && !p.has(PermissionsBitField.Flags.ManageGuildExpressions)) {
-            return message.reply(t(cfg, '❌ Necesitas el permiso **Gestionar expresiones**.', '❌ You need the **Manage Expressions** permission.'));
+            return message.reply(faltaPermiso(cfg, 'ManageGuildExpressions'));
         }
 
         const sub = args[0]?.toLowerCase();

@@ -1,11 +1,11 @@
 // Analítica (Pro) — radiografía completa del servidor con gráficas SVG (sin
 // dependencias) + insights de crecimiento. Candado con CTA a Pro para Free.
-import { useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Crown, Lock, Users, UserPlus, MessageSquare, Activity, Ticket, Star, Shield,
   TrendingUp, BarChart3, Clock, Lightbulb, AlertTriangle, CheckCircle2, Flag,
-  Mic, Gauge, Trash2, UserCog, Sparkles, Loader2, X, FlaskConical, Trophy, Download,
+  Mic, Gauge, Trash2, UserCog, Sparkles, Loader2, X, FlaskConical, Trophy, Download, ChevronDown,
 } from 'lucide-react';
 import { nombrePrioridad } from '../../../lib/prioridad';
 import EnVistazo from '../EnVistazo';
@@ -86,16 +86,36 @@ function Stat({ icon: Icon, label, value, sub, color }) {
   );
 }
 
+// ¿Pantalla de 640 px o más? (lo mismo que `sm:` de Tailwind)
+const ANCHA = '(min-width: 640px)';
+const suscribirAncho = (avisar) => { const m = window.matchMedia(ANCHA); m.addEventListener('change', avisar); return () => m.removeEventListener('change', avisar); };
+const useAncha = () => useSyncExternalStore(suscribirAncho, () => window.matchMedia(ANCHA).matches, () => true);
+
+// 2.9.5: en el móvil cada gráfica sale recogida (la página medía 6.000 px): se abre al tocar su título o desde
+// «En esta sección». En pantallas anchas, siempre abierta y con su título normal.
 function Seccion({ icon: Icon, titulo, children, right }) {
+  const ancha = useAncha();
+  const [abierta, setAbierta] = useState(false);
+  const abrir = useCallback(() => setAbierta(true), []);
+  const vista = ancha || abierta;
   return (
     <div className={card}>
       {/* CAL-0056: cada gráfica sale en «En esta sección» */}
-      <EnVistazo titulo={typeof titulo === 'string' ? titulo : ''} icono={Icon} resumen={null} />
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 font-bold text-fg"><Icon size={18} className="text-brand" /> {titulo}</h3>
-        {right}
+      <EnVistazo titulo={typeof titulo === 'string' ? titulo : ''} icono={Icon} resumen={null} abrir={abrir} />
+      <div className={`flex items-center justify-between gap-3 ${vista ? 'mb-4' : ''}`}>
+        {ancha ? (
+          <h3 className="flex items-center gap-2 font-bold text-fg"><Icon size={18} className="text-brand" /> {titulo}</h3>
+        ) : (
+          <h3 className="min-w-0 flex-1 font-bold text-fg">
+            <button type="button" onClick={() => setAbierta((v) => !v)} aria-expanded={abierta} data-sin-gesto className="flex w-full items-center gap-2 text-left">
+              <Icon size={18} className="shrink-0 text-brand" /> <span className="min-w-0 flex-1">{titulo}</span>
+              <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${abierta ? 'rotate-180' : ''}`} aria-hidden />
+            </button>
+          </h3>
+        )}
+        {vista && right}
       </div>
-      {children}
+      {vista && children}
     </div>
   );
 }

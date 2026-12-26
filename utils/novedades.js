@@ -10,6 +10,13 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.6': [
+        { es: '**Mascotas:** en `/mascotas menu`, «Recoger todo» junta el oro de la granja y lo que traen las que vuelven de expedición. «Recoger todo» de `/menu` también recoge las expediciones.', en: '**Pets:** in `/pets menu`, “Collect all” takes the farm gold and what the pets back from an expedition bring. “Collect all” in `/menu` also collects expeditions.', tab: null },
+        { es: '**Casa y guardería cerradas:** traen un botón para avanzar (abrir un cofre o cuidar a la mascota que está más cerca del nivel 10).', en: '**Closed house and nursery:** they come with a button to move on (open a chest or care for the pet closest to level 10).', tab: null },
+        { es: '**Permisos:** cuando te falta un permiso, el bot te dice siempre cuál, con la misma frase.', en: '**Permissions:** when you’re missing a permission, the bot always tells you which one, the same way.', tab: null },
+        { es: '**Bandeja de tickets:** cada ticket abierto se puede contestar con una respuesta rápida desde su tarjeta.', en: '**Ticket inbox:** each open ticket can be answered with a quick reply from its card.', tab: 'tickets-gestion' },
+        { es: '**Panel en el móvil:** Analítica enseña cada gráfica recogida, el registro de actividad va de 15 en 15 y el ranking de niveles de 10 en 10.', en: '**Panel on phones:** Analytics shows each chart collapsed, the activity log loads 15 at a time and the level leaderboard 10 at a time.', tab: 'datos-analitica' },
+    ],
     '2.9.5': [
         { es: '**Salas de voz:** el interruptor y el resto de ajustes se guardan solos, como en las demás secciones. Antes había que bajar hasta «Guardar cambios».', en: '**Voice rooms:** the switch and the other settings save on their own, like in the other sections. Before, you had to scroll down to “Save changes”.', tab: 'voz-temporal' },
         { es: '**/nivel:** si aún no tienes XP ya no dice «puesto #1»; y `/casino stats` con una sola partida dice «Tu última partida».', en: '**/level:** with no XP yet it no longer says “rank #1”; and `/casino stats` after one game says “Your last game”.', tab: null },

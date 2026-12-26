@@ -7,6 +7,7 @@ const { getConfigCached } = require('./config.js');
 const { miembroPuedeModerar } = require('./permisos.js');
 const { t } = require('./i18n.js');
 const { primeraMencion } = require('./mencion.js');
+const { faltaPermiso } = require('./sinPermiso.js');
 
 // Permiso de Discord requerido para cada acción.
 const PERMISO = { ban: 'BanMembers', expulsion: 'KickMembers', timeout: 'ModerateMembers', aviso: 'ModerateMembers' };
@@ -36,7 +37,7 @@ async function aplicarComando(message, client, { accion, duracionMin = 0, borrar
     const cfg = await getConfigCached(message.guild.id);
     const flag = PermissionsBitField.Flags[PERMISO[accion]];
     if (!miembroPuedeModerar(message.member, cfg, flag)) {
-        return message.reply(t(cfg, '❌ No tienes permiso para esta acción.', '❌ You don’t have permission for this action.'));
+        return message.reply(faltaPermiso(cfg, PERMISO[accion], { rolModeracion: true }));
     }
 
     // 2. Usuario objetivo (por mención).

@@ -1882,7 +1882,7 @@ export default {
       cumulative: 'Acumular roles', cumulativeDesc: 'Activado: conserva todos los roles ganados. Desactivado: solo el del nivel más alto.',
       level: 'Nivel', pickRole: 'Elige un rol…',
       exclusions: 'Exclusiones', exclusionsDesc: 'Dónde y a quién NO se da XP.', noXpChannels: 'Canales sin XP', noXpRoles: 'Roles sin XP', nada: 'No hay opciones disponibles.',
-      ranking: 'Ranking', noRanking: 'Aún no hay actividad para el ranking.', lvl: 'Nv {{n}}',
+      ranking: 'Ranking', noRanking: 'Aún no hay actividad para el ranking.', lvl: 'Nv {{n}}', verMasRanking: 'Ver {{n}} más',
       save: 'Guardar', saving: 'Guardando…', saved: 'Guardado',
     },
     expr_v: {
@@ -2515,6 +2515,7 @@ export default {
       dmTitle: 'Avisar por MD al usuario', dmHint: 'Le llega un mensaje privado con el tipo, la duración y el motivo de la sanción.',
     },
     tickets_v: {
+      rapida: 'Respuesta rápida…', rapidaEnviar: 'Enviar', rapidaOk: 'Enviada al ticket.', rapidaError: 'No se ha podido enviar. Prueba otra vez.',
       loteElegir: 'Elegir varios', loteCancelar: 'Cancelar', loteTodos: 'Elegir todos', loteNinguno: 'Quitar todos', loteMarcar: 'Elegir este ticket',
       loteN_one: '{{count}} elegido', loteN_other: '{{count}} elegidos', loteCerrar: 'Cerrar ({{count}})', loteOcultar: 'Ocultar ({{count}})',
       confirmarCerrarVarios_one: '¿Cerrar {{count}} ticket?', confirmarCerrarVarios_other: '¿Cerrar {{count}} tickets?',
@@ -3472,7 +3473,7 @@ export default {
       comoDar: 'Pégala solo en la ventana segura que te salga al pedírtela (cabecera «Authorization: Bearer» para dashboard.sokyo.studio). No la compartas en ningún chat.',
       activa: 'Activa', caducada: 'Caducada', termina: 'Clave que termina en …{{pista}}', creada: 'Creada', caduca: 'Caduca', ultimoUso: 'Último uso', usos: 'Veces usada', quepuede: 'Qué puede hacer',
     },
-    vistazo: { lista_one: '{{count}} en la lista', lista_other: '{{count}} en la lista', nuevo: 'Crear uno nuevo', pendientes_one: '{{count}} por revisar', pendientes_other: '{{count}} por revisar', ninguno: 'Ninguno', titulo: 'En esta sección', ir: 'Abrir y bajar hasta aquí', on: 'Activo', off: 'Apagado', aviso: 'Falta algo' },
+    vistazo: { lista_one: '{{count}} en la lista', lista_other: '{{count}} en la lista', nuevo: 'Crear uno nuevo', pendientes_one: '{{count}} por revisar', pendientes_other: '{{count}} por revisar', ninguno: 'Ninguno', titulo: 'En esta sección', ir: 'Abrir y bajar hasta aquí', on: 'Activo', off: 'Apagado', aviso: 'Falta algo', verTodas: 'Ver las {{count}}', menos: 'Ver menos' },
     plegable: {
       areasSub: 'Opcional: qué roles pueden abrir cada parte del panel.',
       ver: 'Ver', ocultar: 'Ocultar',

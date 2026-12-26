@@ -1,4 +1,5 @@
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 // ¿Puede `miembro` gestionar `rol`? Igual que en Discord: solo roles por debajo
 // del suyo más alto (salvo el dueño del servidor) y por debajo del del bot. Sin
@@ -20,7 +21,7 @@ module.exports = {
     async execute(message, args, client, cfg) {
         // Solo quien pueda gestionar roles en Discord puede usar este comando.
         if (!message.member.permissions.has('ManageRoles')) {
-            return message.reply(t(cfg, '❌ No tienes permiso para gestionar roles.', '❌ You don’t have permission to manage roles.'));
+            return message.reply(faltaPermiso(cfg, 'ManageRoles'));
         }
 
         const subcomando = args[0]?.toLowerCase();

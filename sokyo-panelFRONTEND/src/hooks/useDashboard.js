@@ -2034,7 +2034,7 @@ export function useDashboard() {
     // productividad: macros + etiquetas
     guardarMacros, guardarEtiquetas,
     // tickets
-    ticketsReales, ticketSeleccionado, setTicketSeleccionado,
+    ticketsReales, ticketSeleccionado, setTicketSeleccionado, cargarTickets,
     // chat / notas
     mensajes, nuevoMensaje, setNuevoMensaje, nuevaNota, setNuevaNota,
     // config textos

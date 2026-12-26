@@ -718,7 +718,7 @@ Sin rayas largas, «¡Listo!», «al instante», «sin esfuerzo» ni «a tu gust
 1. ✅ (2.9.5) Fallos A, C, D, E y F: arreglos de pocas líneas. Suben Historial, Mi cuenta, Niveles, Temporadas y parte de Propietario.
 2. ✅ (2.9.5) Fallo B: que el interruptor de salas de voz se guarde al pulsarlo (o barra fija «Guardar» arriba o pegada abajo).
 3. ✅ (2.9.5) Móvil: nombres de canal enteros en «Categorías y canales» (acciones en un menú o en segunda línea).
-4. Plegar por defecto: Inicio («¿Qué quieres hacer?»), Interruptores de funciones, Analítica y Presentaciones.
-5. Botones sueltos: casa y guardería cerradas, añadir detalle tras abrir ticket, respuestas rápidas en la tarjeta.
-6. Una sola frase de «sin permiso».
+4. ✅ (2.9.5 Inicio e Interruptores; 2.9.6 Analítica, Registro y ranking de Niveles; queda Presentaciones) Plegar por defecto: Inicio («¿Qué quieres hacer?»), Interruptores de funciones, Analítica y Presentaciones.
+5. ✅ (2.9.6: casa y guardería cerradas, respuestas rápidas en la tarjeta y «Recoger todo» con expediciones; queda añadir detalle tras abrir ticket) Botones sueltos: casa y guardería cerradas, añadir detalle tras abrir ticket, respuestas rápidas en la tarjeta.
+6. ✅ (2.9.6, `utils/sinPermiso.js`) Una sola frase de «sin permiso».
 7. ✅ (2.9.5) Tono: la frase de «todo el potencial», «De un vistazo» y menos emojis en `/menu` y `/mascotas menu`.

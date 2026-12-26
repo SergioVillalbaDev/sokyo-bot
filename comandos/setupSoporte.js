@@ -1,6 +1,7 @@
 const { PermissionsBitField } = require('discord.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 module.exports = {
     name: 'sokyo', // O el nombre que uses en tu gestor de comandos
@@ -9,7 +10,7 @@ module.exports = {
 
         // 1. Verificación de seguridad básica (Solo administradores)
         if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-            return message.reply(t(cfg, '❌ Necesitas permiso de Administrador para ejecutar este comando.', '❌ You need Administrator permission to run this command.'));
+            return message.reply(faltaPermiso(cfg, 'Administrator'));
         }
 
         try {

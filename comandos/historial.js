@@ -4,6 +4,7 @@ const Sancion = require('../models/Sancion.js');
 const { getConfigCached } = require('../utils/config.js');
 const { miembroPuedeModerar } = require('../utils/permisos.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 const ICONO = { aviso: '⚠️', timeout: '🔇', expulsion: '👢', ban: '🔨' };
 const dur = (m) => (!m ? '' : ` · ${m >= 1440 ? `${Math.round(m / 1440)}d` : m >= 60 ? `${Math.round(m / 60)}h` : `${m}m`}`);
@@ -16,7 +17,7 @@ module.exports = {
     async execute(message, args) {
         const cfg = await getConfigCached(message.guild.id);
         if (!miembroPuedeModerar(message.member, cfg, PermissionsBitField.Flags.ModerateMembers)) {
-            return message.reply(t(cfg, '❌ Necesitas permiso de moderación.', '❌ You need moderation permission.'));
+            return message.reply(faltaPermiso(cfg, 'ModerateMembers', { rolModeracion: true }));
         }
 
         let userId = primeraMencion(message)?.id;

@@ -3,6 +3,7 @@ const referidos = require('../utils/referidos.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
 const { cifra } = require('../utils/numeros.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 
@@ -39,7 +40,7 @@ module.exports = {
         if (sub === 'destination') {
             if (!interaction.guild) return interaction.reply({ content: t(idioma, '❌ Úsalo en el servidor que quieres que reciba los días.', '❌ Use it in the server that should get the days.'), flags: 64 });
             if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
-                return interaction.reply({ content: t(idioma, '❌ Tienes que poder «Gestionar servidor» aquí.', '❌ You need “Manage Server” here.'), flags: 64 });
+                return interaction.reply({ content: faltaPermiso(idioma, 'ManageGuild'), flags: 64 });
             }
             await referidos.fijarDestino(interaction.user.id, interaction.guild.id);
             return interaction.reply({ content: t(idioma, `✅ Tus días de Premium irán a **${interaction.guild.name}**.`, `✅ Your Premium days will go to **${interaction.guild.name}**.`), flags: 64 });

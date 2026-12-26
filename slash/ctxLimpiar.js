@@ -3,6 +3,7 @@ const L = require('../utils/limpiarMensajes.js');
 const { miembroPuedeModerar } = require('../utils/permisos.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
+const { faltaPermiso } = require('../utils/sinPermiso.js');
 
 // Clic derecho en un mensaje → Apps → «Borrar desde aquí hacia abajo» (2.7.25): borra ese mensaje y todos los que
 // vinieron después en el canal (hasta 100). Para limpiar una conversación sin contar cuántos mensajes son.
@@ -17,7 +18,7 @@ module.exports = {
     async execute(interaction, client, cfg) {
         const idioma = await idiomaInteraccion(interaction, cfg);
         if (!miembroPuedeModerar(interaction.member, cfg, PermissionFlagsBits.ManageMessages)) {
-            return interaction.reply({ content: t(idioma, '❌ Necesitas el permiso **Gestionar mensajes** para borrar mensajes.', '❌ You need the **Manage Messages** permission to delete messages.'), flags: 64 });
+            return interaction.reply({ content: faltaPermiso(idioma, 'ManageMessages', { rolModeracion: true }), flags: 64 });
         }
         const canal = interaction.channel;
         if (!canal?.messages || !canal.bulkDelete) {
