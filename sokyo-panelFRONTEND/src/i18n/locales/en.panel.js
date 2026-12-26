@@ -1329,6 +1329,7 @@ export default {
       nota: 'Discord only lets you change the bot’s profile every couple of minutes. Only the bot’s owners can see and use this section.',
       soloPropietarios: 'Only Sokyo’s owners can change the bot’s profile.',
       proHint: 'The bot’s picture, banner and description are part of Sokyo Pro: your community will see your bot, with your brand. The name is free.',
+      errores: { noQuitar: 'The bot’s general picture can’t be removed, only changed.', esperaLarga: 'Discord heavily limits changes to the bot’s picture and banner: try again in a while.', sinServidor: 'The bot isn’t in that server.', pro: 'The bot’s picture, banner and description are part of Sokyo Pro.', espera: 'Discord only lets you change the bot’s profile every so often: wait a couple of minutes.', noImagen: 'The image couldn’t be read. Try a PNG, JPG or GIF.', grande: 'The image is larger than 8 MB.', permiso: 'The bot is missing the “Change Nickname” permission on this server.', propietario: 'Only the bot owners can change its profile.' },
       errorCargar: 'Couldn’t load the bot profile.', errorGuardar: 'Couldn’t save. Try again in a moment.',
       errImagen: { tipo: 'That’s not an image.', grande: 'The image is larger than {{mb}} MB.', leer: 'Couldn’t read the file.', vacio: 'You didn’t pick a file.' },
     },
@@ -2283,6 +2284,7 @@ export default {
       save: 'Save', saving: 'Saving…', saved: 'Saved',
     },
     backup_v: {
+      previa: { boton: 'See what will change', cargando: 'Comparing with what you have…', error: 'Couldn’t compare.', nada: 'Nothing changes: you already have these settings.', titulo_one: '1 setting changes:', titulo_other: '{{count}} settings change:', ajustes_one: '1 setting', ajustes_other: '{{count}} settings', omitidas: 'Won’t be touched (no access): {{lista}}.' },
       partesTitulo: 'Which parts do you want to bring?', partesAyuda: 'Anything you untick stays as it is now.', partesNinguna: 'Tick at least one part to import.',
       autoTitulo: 'Automatic backups', autoDesc: 'Every week we save a copy of your settings on our own (the last 4). If something breaks, go back to one.',
       autoPro: 'Automatic backups with Pro', autoVacioTitulo: 'No backups yet', autoVacio: 'The first one is made on its own in the next few hours, then one every week. Meanwhile, you can download one now.',
@@ -2677,6 +2679,8 @@ export default {
       sendError: 'Could not send.',
     },
     analitica_v: {
+      exportar: 'Export CSV', exportarAyuda: 'Downloads the chosen period, day by day, to open in Excel.',
+      csv: { fecha: 'Date', miembros: 'Members', entradas: 'Joins', salidas: 'Leaves', mensajes: 'Messages', borrados: 'Deleted messages', editados: 'Edited messages', sanciones: 'Sanctions', ticketsCreados: 'Tickets opened', ticketsCerrados: 'Tickets closed' },
       activos: 'Members who write',
       claveTitulo: 'What matters most', claveEntradas: 'New members', claveNeto: 'Growth (joins − leaves)', claveMensajes: 'Messages written',
       cmpVs: 'before: {{n}} in the previous {{dias}} days', cmpSin: 'no data for the previous period yet', cmpIgual: '= same', masCifras: 'More numbers',
@@ -2713,6 +2717,7 @@ export default {
       embudoEmpty: 'No members have joined since you enabled it. Once they do, the A/B split will show here.',
     },
     crec_v: {
+      probar: { boton: 'Test alert', ok: 'Sent to the channel', sinCanal: 'Pick the alert channel first.', error: 'Couldn’t send it.' },
       save: 'Save', saving: 'Saving…', saved: 'Saved', saveError: 'Couldn’t save', loading: 'Loading…',
       enable: 'Enabled', encendido: 'On', apagado: 'Off', pickChannel: 'Choose a channel…', pickRole: 'Choose a role…', noMention: 'No ping',
       inv: {

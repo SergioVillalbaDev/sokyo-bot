@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.1': [
+        { es: '**Probar aviso:** en Bump y en Votos, un botón manda al canal cómo quedará el aviso, sin mencionar a nadie.', en: '**Test alert:** in Bump and Votes, a button sends to the channel how the alert will look, without pinging anyone.', tab: 'crec-bump' },
+        { es: '**Copia de seguridad:** antes de importar, «Ver qué cambiará» te dice cuántos ajustes cambian en cada sección.', en: '**Backup:** before importing, “See what will change” tells you how many settings change in each section.', tab: 'seg-backup' },
+        { es: '**Analítica:** «Exportar CSV» descarga el periodo elegido, día a día, para abrirlo en Excel.', en: '**Analytics:** “Export CSV” downloads the chosen period, day by day, to open in Excel.', tab: 'datos-analitica' },
+        { es: '**Más claro:** los errores del perfil del bot salen en el idioma del panel y los premios del casino ponen «×3,13» en español.', en: '**Clearer:** bot profile errors show in the panel’s language and casino wins use the right decimal mark.', tab: null },
+    ],
     '2.9.0': [
         { es: '**Botones cuando falta oro, de verdad:** cofres, sobres, la liga y el escudo de bromas ya traen «Recompensa diaria» y dicen cuánto te falta.', en: '**Gold buttons, for real:** chests, packs, the league and the prank shield now bring “Daily reward” and say how much you’re missing.', tab: 'com-casino' },
         { es: '**Cartas:** vender desde una carta ya abre el precio de esa carta, e intercambiar sin tener la que escribiste te deja elegir entre las tuyas.', en: '**Cards:** selling from a card now opens the price for that card, and trading without the card you typed lets you pick one of yours.', tab: 'com-compis' },

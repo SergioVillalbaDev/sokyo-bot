@@ -2940,7 +2940,7 @@ app.get('/api/stats/uso', async (req, res) => {
     // Aplica una configuración (de un archivo o copiada de otro servidor) a un
     // servidor, con las mismas reglas que al configurarlo a mano. Devuelve
     // { status, cuerpo } para responder.
-    async function aplicarImportacion(req, guildId, entrante, { soloAreas = null } = {}) {
+    async function aplicarImportacion(req, guildId, entrante, { soloAreas = null, previa = false } = {}) {
         if (!entrante || typeof entrante !== 'object' || Array.isArray(entrante)) return { status: 400, cuerpo: { error: 'Formato no válido' } };
         // Importar solo algunas secciones (2.7.10): lo demás ni se mira (tampoco sus roles), se queda como está.
         if (Array.isArray(soloAreas)) {
@@ -2995,6 +2995,23 @@ app.get('/api/stats/uso', async (req, res) => {
             for (const k of Object.keys(planos)) if (!soloAreas.includes(areaDeCampo(k))) delete planos[k];
         }
         const rolesQuitados = quitarRolesPeligrosos(planos, client.guilds.cache.get(guildId));
+        // 2.9.0: «Ver qué cambiará» antes de importar: cuántos ajustes cambian en cada sección, sin guardar nada.
+        if (previa) {
+            const valorEn = (o, ruta) => ruta.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o);
+            // Con los valores por defecto puestos (lo que no está en la base vale lo de fábrica) y sin
+            // depender del orden de las claves ni de los _id de las listas.
+            const conDefectos = ServidorConfig.hydrate({ ...actualCfg, guildId }).toObject({ depopulate: true });
+            const ordenar = (x) => (Array.isArray(x) ? x.map(ordenar) : x && typeof x === 'object' && !(x instanceof Date)
+                ? Object.fromEntries(Object.keys(x).filter((k) => k !== '_id' && k !== 'id').sort().map((k) => [k, ordenar(x[k])])) : x);
+            const firma = (v) => JSON.stringify(ordenar(v === undefined ? null : JSON.parse(JSON.stringify(v ?? null))));
+            const porArea = {};
+            for (const [k, v] of Object.entries(planos)) {
+                if (firma(valorEn(conDefectos, k)) === firma(v)) continue;
+                const a = areaDeCampo(k) || 'config';
+                porArea[a] = (porArea[a] || 0) + 1;
+            }
+            return { status: 200, cuerpo: { previa: true, porArea, total: Object.values(porArea).reduce((x, n) => x + n, 0), omitidas, rolesQuitados } };
+        }
         let config = await ServidorConfig.findOneAndUpdate(
             { guildId },
             { $set: planos },
@@ -3008,6 +3025,17 @@ app.get('/api/stats/uso', async (req, res) => {
         return { status: 200, cuerpo: { success: true, config, omitidas, rolesQuitados } };
     }
 
+    app.post('/api/config/:guildId/import/previa', exigeArea('config'), async (req, res) => {
+        try {
+            if (!(await exigeProBackup(req, res, req.params.guildId))) return;
+            const soloAreas = Array.isArray(req.body?.soloAreas) ? req.body.soloAreas.map(String).slice(0, 30) : null;
+            const r = await aplicarImportacion(req, req.params.guildId, (req.body && (req.body.config || req.body)) || {}, { soloAreas, previa: true });
+            res.status(r.status).json(r.cuerpo);
+        } catch (error) {
+            console.error('Error al ver la importación:', error);
+            res.status(500).json({ error: 'No se pudo leer la copia (¿JSON válido?)' });
+        }
+    });
     app.post('/api/config/:guildId/import', exigeArea('config'), async (req, res) => {
         try {
             if (!(await exigeProBackup(req, res, req.params.guildId))) return;

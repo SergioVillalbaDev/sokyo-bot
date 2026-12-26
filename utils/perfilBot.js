@@ -139,7 +139,7 @@ async function aplicarGeneral(client, cambios = {}) {
     for (const k of ['avatar', 'banner']) {
         if (cambios[k] === undefined) continue;
         if (cambios[k] === null) {
-            if (k === 'avatar') return { error: 'La foto general del bot no se puede quitar, solo cambiar.', codigo: 'noImagen' };
+            if (k === 'avatar') return { error: 'La foto general del bot no se puede quitar, solo cambiar.', codigo: 'noQuitar' };
             cuerpo.banner = null; continue;
         }
         const img = imagenDeDataUrl(cambios[k]);
@@ -157,7 +157,7 @@ async function aplicarGeneral(client, cambios = {}) {
         ultimoGeneral = 0;
         try { require('./erroresDiscord.js').apuntarError(e, { donde: `perfil-bot-general:${Object.keys(cuerpo).join(',')}` }); } catch (_) { /* nada */ }
         const msg = String(e?.message || e);
-        if (/rate|too (many|fast)|429|demasiado/i.test(msg)) return { error: 'Discord pide esperar antes de volver a cambiar la foto o el banner del bot (lo limita mucho: prueba dentro de un rato).', codigo: 'espera' };
+        if (/rate|too (many|fast)|429|demasiado/i.test(msg)) return { error: 'Discord pide esperar antes de volver a cambiar la foto o el banner del bot (lo limita mucho: prueba dentro de un rato).', codigo: 'esperaLarga' };
         return { error: `Discord no ha aceptado el cambio: ${msg.slice(0, 140)}`, codigo: 'discord' };
     }
     // Así se ve al momento en el bot (la caché de discord.js se pone al día con el evento, pero mejor no esperar).

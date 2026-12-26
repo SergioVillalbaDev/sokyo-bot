@@ -1,7 +1,8 @@
 // Piezas compartidas por las pestañas de Crecimiento (invitaciones, bump, página
 // pública y directos): tarjeta, campos, selectores y el botón de guardar.
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Save, Check, Loader2, AlertTriangle, Info } from 'lucide-react';
+import { Save, Check, Loader2, AlertTriangle, Info, Send } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
 import { seGuardaSolo } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
@@ -100,6 +101,30 @@ export function BotonGuardar({ estado, onClick, disabled, autoguardado }) {
       {estado === 'ok' && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.crec_v.saved')}</span>}
       {estado && estado !== 'ok' && !guardando && <span className="text-sm font-semibold text-danger">{estado}</span>}
       {autoguardado && <EstadoAutoguardado estado={autoguardado} />}
+    </div>
+  );
+}
+
+// 2.9.0: «Probar aviso»: guarda lo que haya pendiente y manda el aviso al canal, marcado como prueba.
+// `onProbar` devuelve la respuesta de la API ({ success } o { error, codigo }).
+export function BotonProbar({ onProbar, disabled, ayuda }) {
+  const { t } = useTranslation();
+  const [estado, setEstado] = useState('');
+  const pulsar = async () => {
+    setEstado('enviando');
+    let r;
+    try { r = await onProbar(); } catch { r = { error: t('dashboard.crec_v.probar.error') }; }
+    setEstado(r?.error ? (r.codigo === 'sinCanal' ? t('dashboard.crec_v.probar.sinCanal') : r.error) : 'ok');
+    if (!r?.error) setTimeout(() => setEstado((e) => (e === 'ok' ? '' : e)), 5000);
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <button type="button" onClick={pulsar} disabled={disabled || estado === 'enviando'} title={disabled ? ayuda : undefined}
+        className="flex items-center gap-2 rounded-2xl border border-line bg-bg px-5 py-2.5 text-sm font-bold text-fg transition-colors hover:border-brand disabled:cursor-not-allowed disabled:opacity-50">
+        {estado === 'enviando' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} {t('dashboard.crec_v.probar.boton')}
+      </button>
+      {estado === 'ok' && <span role="status" className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.crec_v.probar.ok')}</span>}
+      {estado && !['ok', 'enviando'].includes(estado) && <span role="status" className="text-sm font-semibold text-danger">{estado}</span>}
     </div>
   );
 }

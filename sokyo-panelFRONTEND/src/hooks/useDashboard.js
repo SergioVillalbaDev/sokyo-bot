@@ -1030,6 +1030,15 @@ export function useDashboard() {
       return { ok: true };
     } catch (error) { console.error('Error exportando config:', error); return { ok: false }; }
   };
+  // 2.9.0: qué cambiaría al importar (cuántos ajustes por sección), sin guardar nada.
+  const verImportacion = async (objeto) => {
+    if (!gidActivo()) return { error: '' };
+    try {
+      const res = await apiFetch(`/api/config/${gidActivo()}/import/previa`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(objeto) });
+      const data = await res.json().catch(() => ({}));
+      return res.ok ? data : { error: data.error || '' };
+    } catch { return { error: '' }; }
+  };
   const importarConfig = async (objeto) => {
     if (!gidActivo()) return false;
     try {
@@ -1183,6 +1192,8 @@ export function useDashboard() {
   const accionModulo = (ruta, metodo = 'POST', datos) => moduloFetch(ruta, metodo === 'DELETE' ? { method: 'DELETE' } : conJson(metodo, datos));
   const eliminarFuenteDirecto = (id) => crecimientoFetch(`directos/fuentes/${id}`, { method: 'DELETE' });
   const probarFuenteDirecto = (id) => crecimientoFetch(`directos/fuentes/${id}/probar`, { method: 'POST' });
+  // 2.9.0: «Probar aviso» de bump y votos (lo manda al canal, marcado como prueba).
+  const probarAvisoCrecimiento = (seccion) => crecimientoFetch(`${seccion}/probar`, { method: 'POST' });
 
   // --- ANALÍTICA (Pro) ---
   const [analitica, setAnalitica] = useState(null);
@@ -1982,14 +1993,14 @@ export function useDashboard() {
     guardarEmbudo, publicarEmbudo,
     guardarBienvenidas, probarBienvenida,
     reportes, guardarReportes, cargarReportes, actualizarReporte, abrirTicketReporte,
-    exportarConfig, importarConfig,
+    exportarConfig, importarConfig, verImportacion,
     // pagos / suscripción (Stripe)
     billing, cargarEstadoBilling, irACheckout, abrirPortalPago,
     // IA en tickets + transcript + analítica (Pro)
     iaTicket, informeIA, descargarTranscript, analitica, cargarAnalitica,
     guardarResumen, probarResumen,
     // crecimiento
-    cargarCrecimiento, guardarCrecimiento, anadirFuenteDirecto, eliminarFuenteDirecto, probarFuenteDirecto,
+    cargarCrecimiento, guardarCrecimiento, anadirFuenteDirecto, eliminarFuenteDirecto, probarFuenteDirecto, probarAvisoCrecimiento,
     cargarModulo, guardarModulo, accionModulo,
     // comunidad: sorteos, eventos, encuestas, sugerencias, presentaciones
     sorteos, crearSorteo, terminarSorteo, rerollSorteo, eliminarSorteo, cargarSorteos, cargarParticipantesSorteo,

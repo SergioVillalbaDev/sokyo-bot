@@ -1329,6 +1329,7 @@ export default {
       nota: 'Discord solo deja cambiar el perfil del bot cada un par de minutos. Esta sección solo la ven y la usan los propietarios del bot.',
       soloPropietarios: 'El perfil del bot solo lo pueden cambiar los propietarios de Sokyo.',
       proHint: 'La foto, el banner y la descripción del bot son de Sokyo Pro: tu comunidad verá a tu bot, con tu marca. El nombre es gratis.',
+      errores: { noQuitar: 'La foto general del bot no se puede quitar, solo cambiar.', esperaLarga: 'Discord limita mucho los cambios de foto y banner del bot: prueba dentro de un rato.', sinServidor: 'El bot no está en ese servidor.', pro: 'La foto, el banner y la descripción del bot son de Sokyo Pro.', espera: 'Discord solo deja cambiar el perfil del bot cada poco: espera un par de minutos.', noImagen: 'No se ha podido leer la imagen. Prueba con un PNG, JPG o GIF.', grande: 'La imagen pesa más de 8 MB.', permiso: 'Al bot le falta el permiso «Cambiar apodo» en este servidor.', propietario: 'Solo los propietarios del bot pueden cambiar su perfil.' },
       errorCargar: 'No se ha podido cargar el perfil del bot.', errorGuardar: 'No se ha podido guardar. Prueba otra vez en un momento.',
       errImagen: { tipo: 'Eso no es una imagen.', grande: 'La imagen pesa más de {{mb}} MB.', leer: 'No se ha podido leer el archivo.', vacio: 'No has elegido ningún archivo.' },
     },
@@ -2284,6 +2285,7 @@ export default {
       save: 'Guardar', saving: 'Guardando…', saved: 'Guardado',
     },
     backup_v: {
+      previa: { boton: 'Ver qué cambiará', cargando: 'Comparando con lo que tienes…', error: 'No se ha podido comparar.', nada: 'Nada cambia: ya tienes estos ajustes.', titulo_one: 'Cambia 1 ajuste:', titulo_other: 'Cambian {{count}} ajustes:', ajustes_one: '1 ajuste', ajustes_other: '{{count}} ajustes', omitidas: 'No se tocarán (no tienes acceso): {{lista}}.' },
       partesTitulo: '¿Qué partes quieres traer?', partesAyuda: 'Lo que desmarques se queda como está ahora.', partesNinguna: 'Marca al menos una parte para importar.',
       autoTitulo: 'Copias automáticas', autoDesc: 'Cada semana guardamos solos una copia de tus ajustes (las 4 últimas). Si algo se rompe, vuelve a una.',
       autoPro: 'Copias automáticas con Pro', autoVacioTitulo: 'Aún no hay ninguna copia', autoVacio: 'La primera se hace sola en las próximas horas y luego una cada semana. Mientras, puedes descargar una ahora.',
@@ -2683,6 +2685,8 @@ export default {
       sendError: 'No se pudo enviar.',
     },
     analitica_v: {
+      exportar: 'Exportar CSV', exportarAyuda: 'Descarga el periodo elegido, día a día, para abrirlo en Excel.',
+      csv: { fecha: 'Fecha', miembros: 'Miembros', entradas: 'Entradas', salidas: 'Salidas', mensajes: 'Mensajes', borrados: 'Mensajes borrados', editados: 'Mensajes editados', sanciones: 'Sanciones', ticketsCreados: 'Tickets abiertos', ticketsCerrados: 'Tickets cerrados' },
       activos: 'Miembros que escriben',
       claveTitulo: 'Lo más importante', claveEntradas: 'Miembros nuevos', claveNeto: 'Crecimiento (entran − salen)', claveMensajes: 'Mensajes escritos',
       cmpVs: 'antes: {{n}} en los {{dias}} días anteriores', cmpSin: 'aún no hay datos del periodo anterior', cmpIgual: '= igual', masCifras: 'Más cifras',
@@ -2719,6 +2723,7 @@ export default {
       embudoEmpty: 'Aún no han entrado usuarios desde que la activaste. Cuando entren, aquí verás el reparto A/B.',
     },
     crec_v: {
+      probar: { boton: 'Probar aviso', ok: 'Enviado al canal', sinCanal: 'Elige antes el canal del aviso.', error: 'No se ha podido enviar.' },
       save: 'Guardar', saving: 'Guardando…', saved: 'Guardado', saveError: 'No se pudo guardar', loading: 'Cargando…',
       enable: 'Activado', encendido: 'Encendido', apagado: 'Apagado', pickChannel: 'Elige un canal…', pickRole: 'Elige un rol…', noMention: 'Sin mención',
       inv: {

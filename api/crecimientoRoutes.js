@@ -313,6 +313,40 @@ module.exports = function montarRutasCrecimiento(app, client, { exigeArea }) {
             res.json({ success: true });
         } catch (e) { res.status(400).json({ error: e.message || 'No se pudo enviar' }); }
     });
+    // 2.9.0: «Probar aviso» (bump y votos): manda al canal elegido cómo quedará, marcado como prueba y sin mencionar a nadie.
+    const enviarPrueba = async (req, res, canalId, texto) => {
+        const guild = guildDe(req, res); if (!guild) return;
+        const canal = canalId ? guild.channels.cache.get(canalId) : null;
+        if (!canal?.isTextBased?.()) return res.status(400).json({ error: 'Elige antes el canal del aviso.', codigo: 'sinCanal' });
+        const cfg = await cfgDe(guild.id);
+        const marca = require('../utils/i18n.js').t(cfg, '-# Prueba desde el panel: así saldrá el aviso.', '-# Test from the panel: this is how the alert will look.');
+        const msg = await canal.send({ content: `${texto}\n${marca}`.slice(0, 2000), allowedMentions: { parse: [] } }).catch((e) => ({ error: e }));
+        if (msg?.error) return res.status(400).json({ error: require('../utils/erroresDiscord.js').explicarError(msg.error, cfg?.idioma || 'es').texto, codigo: 'discord' });
+        res.json({ success: true, canalId: canal.id });
+    };
+    app.post(ruta('bump/probar'), area, async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            const cfg = await cfgDe(guild.id);
+            const c = cfg.crecimiento.bump;
+            const rol = c.rolId && guild.roles.cache.get(c.rolId);
+            const texto = `${rol ? `@${rol.name} ` : ''}${c.mensajeRecordatorio || require('../utils/i18n.js').t(cfg, '⏰ ¡Ya se puede volver a hacer bump! Usa `/bump` de DISBOARD y gana oro 🪙', '⏰ The server can be bumped again! Use `/bump` from DISBOARD and earn gold 🪙')}`;
+            await enviarPrueba(req, res, c.canalId || c.ultimoCanalId, texto);
+        } catch (e) { console.error('Probar bump:', e.message); res.status(500).json({ error: 'Fallo interno' }); }
+    });
+    app.post(ruta('votos/probar'), area, async (req, res) => {
+        try {
+            const guild = guildDe(req, res); if (!guild) return;
+            const cfg = await cfgDe(guild.id);
+            const v = cfg.crecimiento.votos;
+            const votos = require('../utils/votos.js');
+            const yo = req.staff?.id || '0';
+            const nombre = guild.members.cache.get(yo)?.displayName || req.staff?.username || 'Sokyo';
+            const texto = votos.rellenar(v.mensaje, { userId: yo, nombre, oro: votos.ORO_POR_VOTO(), extra: '', proximo: new Date(Date.now() + votos.HORAS_ENTRE_VOTOS * 3600000), servidor: guild.name });
+            await enviarPrueba(req, res, v.canalId, texto);
+        } catch (e) { console.error('Probar votos:', e.message); res.status(500).json({ error: 'Fallo interno' }); }
+    });
+
     // ============================ VOTOS (top.gg, 1.10.0) ============================
     // El oro del voto es global; aquí se configura lo que da ESTE servidor (rol, XP, gracias).
     app.get(ruta('votos'), area, async (req, res) => {

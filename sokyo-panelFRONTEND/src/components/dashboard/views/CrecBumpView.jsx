@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronsUp, Timer, Trophy, ExternalLink } from 'lucide-react';
 import { Avatar } from '../../ui/primitives';
-import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
+import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar, BotonProbar } from './crecimientoShared';
 import { relativo } from './crecimientoUtils';
 import { useAutoguardado } from '../../../hooks/useAutoguardado';
 import VistaDiscord from '../VistaDiscord';
@@ -19,7 +19,7 @@ const POR_DEFECTO = {
 export default function CrecBumpView({ dash }) {
   const { t, i18n } = useTranslation();
   const idiomaPanel = i18n.language;
-  const { canales, roles, cargarCrecimiento, guardarCrecimiento, configServidor } = dash;
+  const { canales, roles, cargarCrecimiento, guardarCrecimiento, configServidor, probarAvisoCrecimiento } = dash;
   const def = POR_DEFECTO[configServidor?.idioma === 'es' ? 'es' : 'en'];
 
   const [datos, setDatos] = useState(null);
@@ -99,7 +99,11 @@ export default function CrecBumpView({ dash }) {
               variables={{ mention: '@Alex', user: 'Alex', next: def.proximo, server: 'Nébula Gaming' }} />
           </Campo>
         </div>
-        <div className="mt-5"><BotonGuardar estado={estado} onClick={guardar} autoguardado={autoguardado} /></div>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <BotonGuardar estado={estado} onClick={guardar} autoguardado={autoguardado} />
+          <BotonProbar onProbar={async () => ((await guardar()) ? probarAvisoCrecimiento('bump') : { error: t('dashboard.crec_v.probar.error') })}
+            disabled={!form.canalId && !datos.estado?.ultimoCanalId} ayuda={t('dashboard.crec_v.probar.sinCanal')} />
+        </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

@@ -12,7 +12,7 @@ const AREAS = ['tickets', 'moderacion', 'entrada', 'roles', 'comunidad', 'crecim
 
 export default function BackupView({ dash }) {
   const { t, i18n } = useTranslation();
-  const { configServidor, exportarConfig, importarConfig, servidores = [], guildId, esPremium, setActiveTab } = dash;
+  const { configServidor, exportarConfig, importarConfig, verImportacion, servidores = [], guildId, esPremium, setActiveTab } = dash;
   // PRB-0118: en Free los botones no hacen nada en silencio: explican que es de Pro y llevan a «Mi plan».
   const esFree = esPremium === false;
   const [avisoPro, setAvisoPro] = useState(false);
@@ -33,7 +33,18 @@ export default function BackupView({ dash }) {
   // Importar solo algunas secciones: las que trae la copia (`areas`, 2.7.9; los archivos viejos no lo dicen: todas).
   const [elegidas, setElegidas] = useState([]);
   const areasDe = (objeto) => (Array.isArray(objeto?.areas) ? AREAS.filter((a) => objeto.areas.includes(a)) : AREAS);
-  const preguntarImportar = (objeto) => { setElegidas(areasDe(objeto)); setPregunta({ tipo: 'importar', objeto }); };
+  const preguntarImportar = (objeto) => { setElegidas(areasDe(objeto)); olvidarPrevia(); setPregunta({ tipo: 'importar', objeto }); };
+  // 2.9.0: «Ver qué cambiará»: cuántos ajustes cambian en cada sección (null = sin mirar; 'cargando').
+  const [previa, setPrevia] = useState(null);
+  const paraImportar = (objeto) => (elegidas.length === areasDe(objeto).length ? objeto : { ...objeto, soloAreas: elegidas });
+  const turnoPrevia = useRef(0); // una respuesta que llega tarde (si cambias lo elegido mientras) no pisa nada
+  const mirarPrevia = async (objeto) => {
+    const turno = ++turnoPrevia.current;
+    setPrevia('cargando');
+    const r = await verImportacion(paraImportar(objeto));
+    if (turno === turnoPrevia.current) setPrevia(r);
+  };
+  const olvidarPrevia = () => { turnoPrevia.current += 1; setPrevia(null); };
 
   // Copias automáticas (una por semana, las 4 últimas). null = cargando.
   const [copias, setCopias] = useState(null);
@@ -104,7 +115,7 @@ export default function BackupView({ dash }) {
   };
   const importar = async (objeto) => {
     setPregunta(null);
-    const r = await importarConfig(elegidas.length === areasDe(objeto).length ? objeto : { ...objeto, soloAreas: elegidas });
+    const r = await importarConfig(paraImportar(objeto));
     setOmitidas(r?.omitidas || []);
     setRolesQuitados(r?.rolesQuitados || []);
     setError(r?.error || '');
@@ -188,13 +199,38 @@ export default function BackupView({ dash }) {
                   {areasDe(pregunta.objeto).map((a) => (
                     <label key={a} className="flex min-w-0 items-center gap-2 text-xs text-fg">
                       <input type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--accent-color)]" checked={elegidas.includes(a)}
-                        onChange={(e) => setElegidas((l) => (e.target.checked ? [...l, a] : l.filter((x) => x !== a)))} />
+                        onChange={(e) => { olvidarPrevia(); setElegidas((l) => (e.target.checked ? [...l, a] : l.filter((x) => x !== a))); }} />
                       <span className="min-w-0">{t(`dashboard.acceso_v.areaNames.${a}`, { defaultValue: a })}</span>
                     </label>
                   ))}
                 </div>
                 <p className="mt-2 text-[11px] text-muted">{t('dashboard.backup_v.partesAyuda')}</p>
               </fieldset>
+              {elegidas.length > 0 && (
+                <div className="mt-3 rounded-2xl border border-line bg-bg p-3 text-xs">
+                  {previa === null && (
+                    <button type="button" onClick={() => mirarPrevia(pregunta.objeto)} className="rounded-xl border border-line px-3 py-1.5 font-semibold text-fg hover:border-brand">
+                      {t('dashboard.backup_v.previa.boton')}
+                    </button>
+                  )}
+                  {previa === 'cargando' && <p className="flex items-center gap-1.5 text-muted"><Loader2 size={14} className="animate-spin" /> {t('dashboard.backup_v.previa.cargando')}</p>}
+                  {previa && previa !== 'cargando' && (previa.error !== undefined
+                    ? <p className="font-semibold text-danger">{previa.error || t('dashboard.backup_v.previa.error')}</p>
+                    : previa.total === 0
+                      ? <p className="text-muted">{t('dashboard.backup_v.previa.nada')}</p>
+                      : (
+                        <>
+                          <p className="font-semibold text-fg">{t('dashboard.backup_v.previa.titulo', { count: previa.total })}</p>
+                          <ul className="mt-1.5 grid gap-1 sm:grid-cols-2">
+                            {Object.entries(previa.porArea || {}).map(([a, n]) => (
+                              <li key={a} className="flex justify-between gap-2 text-fg"><span>{t(`dashboard.acceso_v.areaNames.${a}`, { defaultValue: a })}</span><span className="text-muted">{t('dashboard.backup_v.previa.ajustes', { count: n })}</span></li>
+                            ))}
+                          </ul>
+                          {(previa.omitidas || []).length > 0 && <p className="mt-1.5 text-warning">{t('dashboard.backup_v.previa.omitidas', { lista: previa.omitidas.map((a) => t(`dashboard.acceso_v.areaNames.${a}`, { defaultValue: a })).join(', ') })}</p>}
+                        </>
+                      ))}
+                </div>
+              )}
               {elegidas.length > 0
                 ? confirmar(t('dashboard.backup_v.confirm'), () => importar(pregunta.objeto))
                 : <p className="mt-2 text-xs font-semibold text-warning">{t('dashboard.backup_v.partesNinguna')}</p>}

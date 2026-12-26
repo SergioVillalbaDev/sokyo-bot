@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Vote, Trophy, ExternalLink } from 'lucide-react';
-import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar } from './crecimientoShared';
+import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, SelectRol, Numero, Aviso, BotonGuardar, BotonProbar } from './crecimientoShared';
 import { Vacio, FilaInterruptor } from './modulosShared';
 import { irA } from '../../../lib/irA';
 import { Avatar, Toggle } from '../../ui/primitives';
@@ -15,7 +15,7 @@ const VARIABLES = ['{mention}', '{user}', '{gold}', '{extra}', '{next}', '{serve
 export default function CrecVotosView({ dash }) {
   const { t, i18n } = useTranslation();
   const idiomaPanel = i18n.language;
-  const { canales, roles, cargarCrecimiento, guardarCrecimiento } = dash;
+  const { canales, roles, cargarCrecimiento, guardarCrecimiento, probarAvisoCrecimiento } = dash;
   const [datos, setDatos] = useState(null);
   const [form, setForm] = useState(null);
   const [estado, setEstado] = useState('');
@@ -89,7 +89,11 @@ export default function CrecVotosView({ dash }) {
           </div>
         </div>
         {!datos.nivelesActivo && form.xp > 0 && <div className="mt-3"><Aviso>{t('dashboard.votos_v.xpNeedsLevels')}</Aviso></div>}
-        <div className="mt-5"><BotonGuardar estado={estado} onClick={guardar} autoguardado={autoguardado} /></div>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <BotonGuardar estado={estado} onClick={guardar} autoguardado={autoguardado} />
+          <BotonProbar onProbar={async () => ((await guardar()) ? probarAvisoCrecimiento('votos') : { error: t('dashboard.crec_v.probar.error') })}
+            disabled={!form.canalId} ayuda={t('dashboard.crec_v.probar.sinCanal')} />
+        </div>
       </div>
 
       <div data-help="votos-top" className={tarjeta}>

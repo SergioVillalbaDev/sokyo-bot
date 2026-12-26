@@ -44,7 +44,7 @@ describe('perfil general del bot', () => {
         assert.ok((await P.aplicarGeneral(c, { banner: null })).ok);
         assert.strictEqual(c.peticiones[0].body.banner, null);
         P._reiniciar();
-        assert.strictEqual((await P.aplicarGeneral(cliente(), { avatar: null })).codigo, 'noImagen');
+        assert.strictEqual((await P.aplicarGeneral(cliente(), { avatar: null })).codigo, 'noQuitar'); // 2.9.0: código propio (antes compartía «noImagen»)
     });
     it('un cambio cada 2 minutos; si Discord pide esperar, se dice y no cuenta', async () => {
         const c = cliente();
@@ -52,7 +52,7 @@ describe('perfil general del bot', () => {
         assert.strictEqual((await P.aplicarGeneral(c, { banner: png1x1 })).codigo, 'espera');
         P._reiniciar();
         const r = await P.aplicarGeneral(cliente({ falla: 'You are changing your avatar too fast' }), { avatar: png1x1 });
-        assert.strictEqual(r.codigo, 'espera');
+        assert.strictEqual(r.codigo, 'esperaLarga'); // 2.9.0: lo limita Discord, no los 2 minutos
         assert.ok((await P.aplicarGeneral(cliente(), { banner: png1x1 })).ok, 'tras un fallo se puede volver a probar');
     });
     it('lo que no es una imagen no se manda', async () => {

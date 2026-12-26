@@ -8,6 +8,9 @@ import { apiFetch, getStaffSession } from '../../../lib/api';
 import { prepararImagen, aDataUrl, textoErrorImagen } from '../../../lib/imagenes';
 import { tarjeta, campo, CabeceraTarjeta, Campo, Aviso, BotonGuardar } from './crecimientoShared';
 
+// 2.9.0: los errores conocidos, en el idioma del panel (la API los da en español con su `codigo`).
+const textoError = (d, t) => (d?.codigo && t(`dashboard.perfilBot_v.errores.${d.codigo}`, { defaultValue: '' })) || d?.error || t('dashboard.perfilBot_v.errorGuardar');
+
 // 4 MB por imagen: la foto y el banner pueden ir en el mismo guardado y la API acepta hasta 12 MB.
 const MAX_MB = 4;
 
@@ -57,7 +60,7 @@ function PerfilGeneral({ t, i18n }) {
     return () => { vivo = false; };
   }, [t, i18n.language]);
   if (!datos) return null;
-  if (datos.error) return <Aviso tipo="alerta">{datos.error}</Aviso>;
+  if (datos.error) return <Aviso tipo="alerta">{textoError(datos, t)}</Aviso>;
   const elegir = (set) => async (e) => {
     const f = e.target.files?.[0]; e.target.value = '';
     if (!f) return;
@@ -71,7 +74,7 @@ function PerfilGeneral({ t, i18n }) {
     try {
       const r = await apiFetch('/api/owner/perfil-bot', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cambios) });
       const d = await r.json();
-      if (!r.ok || d.error) { setEstado(d.error || t('dashboard.perfilBot_v.errorGuardar')); return; }
+      if (!r.ok || d.error) { setEstado(textoError(d, t)); return; }
       setDatos(d); setAvatar(undefined); setBanner(undefined); setEstado('ok');
       if (d.aviso) setAviso(d.aviso);
     } catch { setEstado(t('dashboard.perfilBot_v.errorGuardar')); }
@@ -144,7 +147,7 @@ export default function PerfilBotView({ dash }) {
   // 2.5.3: solo los propietarios del bot (la API también lo exige).
   if (!getStaffSession()?.owner) return <Aviso tipo="alerta">{t('dashboard.perfilBot_v.soloPropietarios')}</Aviso>;
   if (!datos) return <p className="text-sm text-muted">{t('dashboard.loading')}</p>;
-  if (datos.error) return <Aviso tipo="alerta">{datos.error}</Aviso>;
+  if (datos.error) return <Aviso tipo="alerta">{textoError(datos, t)}</Aviso>;
 
   // Lo que dice la API manda; si no lo dice, el plan del panel (y mientras se carga, null, no se trata como Free).
   const pro = typeof datos.pro === 'boolean' ? datos.pro : esPremium !== false;
@@ -168,7 +171,7 @@ export default function PerfilBotView({ dash }) {
       const r = await apiFetch(`/api/config/${guildId}/perfil-bot`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cambios) });
       const d = await r.json();
       if (!r.ok || d.error) {
-        setEstado(d.error || t('dashboard.perfilBot_v.errorGuardar'));
+        setEstado(textoError(d, t));
         return;
       }
       setDatos(d); setApodo(d.apodo || ''); setBio(d.bio || ''); setAvatar(undefined); setBanner(undefined);

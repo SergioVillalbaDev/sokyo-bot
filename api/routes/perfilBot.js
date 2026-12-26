@@ -51,7 +51,7 @@ module.exports = function rutasPerfilBot({ client, exigeArea }) {
             const cambios = {};
             for (const k of ['avatar', 'banner']) if (k in b) cambios[k] = b[k] === '' ? null : b[k];
             const r = await P.aplicarGeneral(client, cambios);
-            if (r.error) return res.status(r.codigo === 'espera' ? 429 : 400).json(r);
+            if (r.error) return res.status(['espera', 'esperaLarga'].includes(r.codigo) ? 429 : 400).json(r);
             res.json(r);
         } catch (e) {
             console.error('Perfil general del bot (guardar):', e.message);

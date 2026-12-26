@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 import {
   Crown, Lock, Users, UserPlus, MessageSquare, Activity, Ticket, Star, Shield,
   TrendingUp, BarChart3, Clock, Lightbulb, AlertTriangle, CheckCircle2, Flag,
-  Mic, Gauge, Trash2, UserCog, Sparkles, Loader2, X, FlaskConical, Trophy,
+  Mic, Gauge, Trash2, UserCog, Sparkles, Loader2, X, FlaskConical, Trophy, Download,
 } from 'lucide-react';
 import { nombrePrioridad } from '../../../lib/prioridad';
 import EnVistazo from '../EnVistazo';
+import { descargarCsv } from '../../../lib/csv';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 
@@ -206,6 +207,18 @@ export default function AnaliticaView({ dash }) {
   const sv = a.servidor || {};
   const v = (n) => (n == null ? '—' : n);
   const cambiarDias = (d) => { setDias(d); cargarAnalitica(d); };
+  // 2.9.0: el periodo elegido, día a día, para abrirlo en Excel.
+  const exportar = () => {
+    const dia = (s) => Object.fromEntries((s || []).map((p) => [p.fecha, p]));
+    const m = dia(a.comunidad?.serieMiembros); const c = dia(a.comunidad?.serie); const ac = dia(a.actividad?.serie);
+    const sa = dia(a.salud?.serie); const mo = dia(a.moderacion?.serie); const tk = dia(a.tickets?.serie);
+    const fechas = (a.comunidad?.serie || a.actividad?.serie || []).map((p) => p.fecha);
+    const k = (x) => t(`dashboard.analitica_v.csv.${x}`);
+    descargarCsv(`analitica-${a.dias}d`, [
+      [k('fecha'), k('miembros'), k('entradas'), k('salidas'), k('mensajes'), k('borrados'), k('editados'), k('sanciones'), k('ticketsCreados'), k('ticketsCerrados')],
+      ...fechas.map((f) => [f, m[f]?.miembros ?? '', c[f]?.entradas ?? 0, c[f]?.salidas ?? 0, ac[f]?.n ?? 0, sa[f]?.borrados ?? 0, sa[f]?.editados ?? 0, mo[f]?.n ?? 0, tk[f]?.creados ?? 0, tk[f]?.cerrados ?? 0]),
+    ]);
+  };
 
   return (
     <div className="space-y-5">
@@ -219,6 +232,10 @@ export default function AnaliticaView({ dash }) {
               {informeCargando ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {t('dashboard.analitica_v.aiReport')}
             </button>
           )}
+          <button type="button" onClick={exportar} title={t('dashboard.analitica_v.exportarAyuda')}
+            className="flex items-center gap-1.5 rounded-2xl border border-line bg-elevated px-3 py-2 text-xs font-semibold text-fg transition-colors hover:border-brand">
+            <Download size={14} /> {t('dashboard.analitica_v.exportar')}
+          </button>
           <div className="flex items-center gap-1 rounded-2xl border border-line bg-elevated p-1">
             {[7, 30, 90].map((d) => (
               <button key={d} type="button" onClick={() => cambiarDias(d)}

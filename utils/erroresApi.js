@@ -236,6 +236,8 @@ const EN = {
     'No se pudo iniciar el pago': 'Couldn’t start the payment',
     'No se pudo importar la playlist.': 'Couldn’t import the playlist.',
     'No se pudo importar (¿JSON válido?)': 'Couldn’t import it (valid JSON?)',
+    'No se pudo leer la copia (¿JSON válido?)': 'Couldn’t read the backup (valid JSON?)',
+    'Elige antes el canal del aviso.': 'Pick the alert channel first.',
     'No se pudo hacer el diagnóstico': 'Couldn’t run the diagnosis',
     'No se pudo guardar tu cumpleaños.': 'Couldn’t save your birthday.',
     'No se pudo guardar la verificación': 'Couldn’t save the verification',
