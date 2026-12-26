@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { MessageSquareHeart, Send, Save, RotateCcw, Loader2 } from 'lucide-react';
 import { Card, Toggle } from '../../ui/primitives';
 import { apiFetch } from '../../../lib/api';
-import { useAutoguardado, avisarGuardado } from '../../../hooks/useAutoguardado';
+import { useAutoguardado, avisarGuardado, seGuardaSolo } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import VistaDiscord from '../VistaDiscord';
 
@@ -96,10 +96,8 @@ export default function OwnerEntradaView({ dash }) {
       ...(form.guiaCompleta ? p.guia : []),
     ],
   };
-  const botones = [
-    { texto: p.botones[0], estilo: 'gris' }, { texto: p.botones[1], estilo: 'gris' },
-    { texto: p.botones[2], estilo: 'azul' }, { texto: p.botones[3], estilo: 'gris' },
-  ];
+  // 2.9.5: los botones que manda el bot (utils/onboarding.js: 3, todos grises); antes se pintaba un 4.º vacío.
+  const botones = (p.botones || []).filter(Boolean).map((texto) => ({ texto, estilo: 'gris' }));
 
   const fila = (titulo, desc, control) => (
     <label className="flex cursor-pointer items-center justify-between gap-3">
@@ -178,9 +176,12 @@ export default function OwnerEntradaView({ dash }) {
         <button type="button" onClick={probar} disabled={!!ocupado} className="inline-flex items-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-fg transition-colors hover:border-brand disabled:opacity-50">
           {ocupado === 'probar' ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />} {t('dashboard.ownerEntrada.test')}
         </button>
-        <button type="button" onClick={guardarYa} disabled={!!ocupado || sinCambios} className="inline-flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
-          {ocupado === 'guardar' ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} {sinCambios ? t('dashboard.ownerEntrada.allSaved') : t('dashboard.ownerEntrada.save')}
-        </button>
+        {/* 2.9.5: con «Se guarda solo», el botón «Todo guardado» sobraba. */}
+        {(!seGuardaSolo(autoguardado) || ocupado === 'guardar') && (
+          <button type="button" onClick={guardarYa} disabled={!!ocupado || sinCambios} className="inline-flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
+            {ocupado === 'guardar' ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} {sinCambios ? t('dashboard.ownerEntrada.allSaved') : t('dashboard.ownerEntrada.save')}
+          </button>
+        )}
       </div>
     </div>
   );

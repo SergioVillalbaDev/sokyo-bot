@@ -10,6 +10,13 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.5': [
+        { es: '**Salas de voz:** el interruptor y el resto de ajustes se guardan solos, como en las demás secciones. Antes había que bajar hasta «Guardar cambios».', en: '**Voice rooms:** the switch and the other settings save on their own, like in the other sections. Before, you had to scroll down to “Save changes”.', tab: 'voz-temporal' },
+        { es: '**/nivel:** si aún no tienes XP ya no dice «puesto #1»; y `/casino stats` con una sola partida dice «Tu última partida».', en: '**/level:** with no XP yet it no longer says “rank #1”; and `/casino stats` after one game says “Your last game”.', tab: null },
+        { es: '**Inicio en el móvil:** «¿Qué quieres hacer?» ocupa mucho menos y el saludo ya no se corta.', en: '**Home on phones:** “What do you want to do?” takes much less space and the greeting is no longer cut off.', tab: 'inicio' },
+        { es: '**Canales en el móvil:** se ve el nombre entero de cada canal.', en: '**Channels on phones:** each channel shows its full name.', tab: 'config-canales' },
+        { es: '**Historial de sanciones:** un aislamiento que ya ha terminado no ofrece «Revocar».', en: '**Sanction history:** a timeout that has already ended no longer offers “Revoke”.', tab: 'mod-registro' },
+    ],
     '2.9.4': [
         { es: '**Clanes:** `/clan invitar` manda una invitación con un botón que solo puede pulsar la persona invitada.', en: '**Clans:** `/clan invite` sends an invite with a button only the invited person can press.', tab: null },
         { es: '**Cumpleaños:** `/cumple lista` trae un botón para guardar o cambiar el tuyo sin escribir el comando.', en: '**Birthdays:** `/birthday list` has a button to save or change yours without typing the command.', tab: null },

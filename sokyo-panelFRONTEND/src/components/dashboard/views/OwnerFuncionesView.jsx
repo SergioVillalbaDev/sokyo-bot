@@ -23,6 +23,17 @@ async function llamar(ruta, opciones) {
 }
 const normal = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+// Un grupo de funciones: plegable normalmente; mientras se busca, abierto y sin plegar (los resultados siempre a la vista).
+function Bloque({ buscando, emoji, titulo, cuenta, children, ...resto }) {
+  if (!buscando) return <Plegable emoji={emoji} titulo={titulo} cuenta={cuenta} {...resto}>{children}</Plegable>;
+  return (
+    <section className="space-y-2">
+      <h3 className="flex items-center gap-2 px-1 text-sm font-bold text-fg"><span aria-hidden>{emoji}</span> {titulo} <span className="text-xs font-semibold text-muted">{cuenta}</span></h3>
+      {children}
+    </section>
+  );
+}
+
 export default function OwnerFuncionesView() {
   const { t, i18n } = useTranslation();
   const en = String(i18n.language || '').startsWith('en');
@@ -117,7 +128,8 @@ export default function OwnerFuncionesView() {
       {grupos.map(({ id, g, funciones }) => {
         const enPausa = funciones.filter((f) => f.estado !== 'activa').length;
         return (
-          <Plegable key={id} id={`owner-funciones-${id}`} abierto emoji={g.emoji} titulo={L(g)} cuenta={funciones.length}
+          // 2.9.5: recogido salvo que tenga algo en pausa (con todo abierto eran 9.300 px); al buscar, todo a la vista.
+          <Bloque key={`${id}-${buscar ? 'b' : 'n'}`} buscando={!!buscar} id={`owner-funciones-${id}`} abierto={enPausa > 0} emoji={g.emoji} titulo={L(g)} cuenta={funciones.length}
             resumen={enPausa ? t('dashboard.ownerFunciones.resumenPausa', { count: enPausa }) : t('dashboard.ownerFunciones.resumenOk')} estado={enPausa ? 'aviso' : 'on'}>
             <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card">
               {funciones.map((f) => {
@@ -191,7 +203,7 @@ export default function OwnerFuncionesView() {
                 );
               })}
             </ul>
-          </Plegable>
+          </Bloque>
         );
       })}
     </div>

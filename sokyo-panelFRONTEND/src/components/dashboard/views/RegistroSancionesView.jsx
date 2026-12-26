@@ -9,7 +9,7 @@ import { coincide } from '../../../lib/busqueda';
 import { inicioPeriodo } from '../../../lib/fechas';
 import { descargarCsv } from '../../../lib/csv';
 import { Avatar, Badge, Toggle } from '../../ui/primitives';
-import { ACCIONES, accionMeta, textoDuracion } from '../../../lib/sanciones';
+import { ACCIONES, accionMeta, textoDuracion, yaTerminada } from '../../../lib/sanciones';
 import { API_URL } from '../../../lib/api';
 import FichaRapida from '../FichaRapida';
 import { OpcionCrear } from '../CrearAlVuelo';
@@ -85,6 +85,7 @@ export default function RegistroSancionesView({ dash }) {
   const [moderador, setModerador] = useState('');
   const [estado, setEstado] = useState('todas');
   const [verMas, setVerMas] = useState(40);
+  const [ahora] = useState(() => Date.now()); // para no ofrecer «Revocar» en lo que ya terminó
   const moderadores = [...new Set(sanciones.map((s) => s.moderadorTag).filter(Boolean))].sort();
   const desde = periodo === 'todo' ? 0 : inicioPeriodo({ hoy: 1, semana: 7, mes: 30 }[periodo]);
 
@@ -194,7 +195,7 @@ export default function RegistroSancionesView({ dash }) {
                     </div>
                   )}
                 </div>
-                {!s.revocada && (s.accion === 'ban' || s.accion === 'timeout') && (
+                {!s.revocada && (s.accion === 'ban' || s.accion === 'timeout') && !yaTerminada(s, ahora) && (
                   <button onClick={async () => { if (await preguntar(t('dashboard.mod_v.confirmRevoke'))) { await revocarSancion(s._id); cargarSanciones(); } }} className="flex h-9 shrink-0 items-center gap-1.5 self-start rounded-xl border border-line px-3 text-xs font-semibold text-muted transition-colors hover:border-brand/40 hover:text-fg" title={t('dashboard.mod_v.revoke')}>
                     <Undo2 size={14} /> {t('dashboard.mod_v.revoke')}
                   </button>

@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.4.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.5.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -83,6 +83,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
   y textos. Todo en `<Plegable>` en orden lógico, con `resumen`/`estado` (`DeUnVistazo.jsx`, `lib/bloques.js`).
 - Autoguardado (`hooks/useAutoguardado.js`): `guardar` debe devolver `false`/`{ok:false}` si falla; secciones nuevas pasan
   `borrador` y `restaurar`; tras algo lento llamar a `marcarInteraccion()`.
+- Ajustes de una sección: se guardan solos (`useAutoguardado` con su `guardar`); `manual: true` solo si guardar toca algo delicado (Acceso, Página pública), y entonces su fila «Guardar» lleva `BARRA_PEGADA` + `data-pegado-movil` con cambios sin guardar.
 - Copiar config del servidor al formulario con `useDesdeServidor` (`hooks/`), NO con `useEffect([configServidor])` (pisa lo escrito).
 - `esPremium` empieza en `null` («cargando») en `useDashboard`: nunca tratarlo como Free.
 - Tailwind v4: CSS propio sin capa gana a las utilidades; clases propias en `@layer components` (`src/dashboard.css`).

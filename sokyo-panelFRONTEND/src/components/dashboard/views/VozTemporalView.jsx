@@ -1,7 +1,7 @@
 // Vista de Canales de Voz Temporales (Join-to-Create) — panel admin.
 // Configura generadores, el panel de control, qué botones se ofrecen y permite
 // ver/cerrar las salas activas en vivo.
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Plegable from '../Plegable';
 import { useTranslation } from 'react-i18next';
 import {
@@ -14,7 +14,8 @@ import { pieMarca } from '../../../lib/pieMarca';
 import EstadoSubida from '../EstadoSubida';
 import { API_URL, apiFetch } from '../../../lib/api';
 import { useSubidaImagen, ACEPTA_IMAGEN } from '../../../hooks/useSubidaImagen';
-import { useAutoguardado, avisarGuardado, marcarInteraccion } from '../../../hooks/useAutoguardado';
+import { useAutoguardado, avisarGuardado, marcarInteraccion, seGuardaSolo } from '../../../hooks/useAutoguardado';
+import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 
 const inputCls = 'rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/50';
@@ -96,8 +97,8 @@ export default function VozTemporalView({ dash }) {
   const sub = useSubidaImagen(); // GIF grandes, WebP animados, vídeos → GIF (lib/imagenes.js)
   const subiendoImg = sub.ocupado;
 
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => {
+  // 2.9.5: se copia con useDesdeServidor (la respuesta de su propio guardado no pisa lo escrito).
+  useDesdeServidor(configServidor, () => {
     const v = configServidor?.vozTemporal || {};
     const c = v.controles || {};
     setF({
@@ -112,13 +113,13 @@ export default function VozTemporalView({ dash }) {
       controles: Object.fromEntries(CONTROLES.map(([k]) => [k, c[k] !== false])),
       maxPorUsuario: v.maxPorUsuario ?? 1,
     });
-  }, [configServidor]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+  });
 
-  // Se guarda con su botón (al guardar puede tocar el panel de Discord): borrador en
-  // este dispositivo y «Cambios sin guardar» mientras tanto (useAutoguardado manual).
-  // (Ctrl + S no: la llamada va antes de la salida temprana y `guardar` aún no existe.)
-  const estadoGuardado = useAutoguardado(f, null, { listo: !!f, borrador: 'voz-temporal', restaurar: setF, manual: true });
+  // 2.9.5: se guarda solo al dejar de tocar algo, como el resto de secciones (antes solo con
+  // «Guardar cambios», muy abajo, y el interruptor parecía encendido sin estarlo). Guardar no
+  // toca Discord: el panel de control se publica con su propio botón.
+  const guardarAuto = async () => (f ? guardarVozTemporal(f) : false);
+  const estadoGuardado = useAutoguardado(f, guardarAuto, { listo: !!f, borrador: 'voz-temporal', restaurar: setF });
   if (!f) return null;
 
   const set = (campo, valor) => { setGuardado(false); setF((s) => ({ ...s, [campo]: valor })); };
@@ -449,11 +450,13 @@ export default function VozTemporalView({ dash }) {
       {/* Guardar */}
       <div className="flex flex-wrap items-center justify-end gap-3">
         <EstadoAutoguardado estado={estadoGuardado} />
-        <button onClick={guardar} disabled={guardando}
-          className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-50">
-          {guardado ? <Check size={16} /> : <Save size={16} />}
-          {guardando ? t('dashboard.voztemporal_v.saving') : guardado ? t('dashboard.voztemporal_v.saved') : t('dashboard.voztemporal_v.saveChanges')}
-        </button>
+        {!seGuardaSolo(estadoGuardado) && (
+          <button onClick={guardar} disabled={guardando}
+            className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:opacity-90 disabled:opacity-50">
+            {guardado ? <Check size={16} /> : <Save size={16} />}
+            {guardando ? t('dashboard.voztemporal_v.saving') : guardado ? t('dashboard.voztemporal_v.saved') : t('dashboard.voztemporal_v.saveChanges')}
+          </button>
+        )}
       </div>
 
       {/* Salas activas en vivo */}

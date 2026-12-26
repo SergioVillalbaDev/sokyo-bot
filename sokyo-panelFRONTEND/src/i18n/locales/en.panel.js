@@ -83,7 +83,7 @@ export default {
       addBot: 'I have a server: add Sokyo',
       tryOther: 'Logged in with a different Discord account? Try again',
     },
-    plan: { premium: 'Pro plan', free: 'Free plan', premiumShort: 'Pro', freeShort: 'Free', owner: 'Owner', ownerBadge: 'Owner Account', upgrade: 'Upgrade to Pro', upgradeSub: 'Everything in Sokyo' },
+    plan: { premium: 'Pro plan', free: 'Free plan', premiumShort: 'Pro', freeShort: 'Free', owner: 'Owner', ownerBadge: 'Owner Account', upgrade: 'Upgrade to Pro', upgradeSub: 'Higher limits and extras' },
     upgrade: {
       title: 'This is a Pro feature',
       genericFeature: "It's part of Sokyo's Pro plan.",
@@ -244,7 +244,7 @@ export default {
     meta: {
       'funciones': { title: 'Feature hub', subtitle: 'Everything Sokyo does: turn on whatever you want.' },
       inicio: { title: 'Home', subtitle: 'Overview of your support system.' },
-      'cuenta-plan': { title: 'Plan & billing', subtitle: 'Upgrade and unlock the full power of Sokyo.' },
+      'cuenta-plan': { title: 'Plan & billing', subtitle: 'Which plan you’re on and what Pro adds.' },
       'config-app': { title: 'Mobile app', subtitle: 'The whole panel on your phone, on Android and iPhone.' },
       'config-perfil-bot': { title: 'Bot profile', subtitle: 'Sokyo’s name, picture, banner and description on your server.' },
       'datos-analitica': { title: 'Analytics', subtitle: 'Ticket metrics: volume, urgencies, reasons and satisfaction.' },
@@ -831,7 +831,7 @@ export default {
         acciones: { title: 'Save and publish', desc: 'Save the configuration and click “Publish” to place the verification panel in the chosen channel.' },
       } },
       'cuenta-plan': { steps: {
-        actual: { title: 'Your current plan', desc: 'At a glance: which plan you’re on and, if you have a subscription, when it renews or expires.' },
+        actual: { title: 'Your current plan', desc: 'Which plan you’re on and, if you have a subscription, when it renews or expires.' },
         intervalo: { title: 'Monthly or yearly', desc: 'Switch between monthly and yearly billing. Yearly is cheaper (you save about two months).' },
         tarjetas: { title: 'Choose your plan', desc: 'Compare Free and Pro with everything each one includes, and upgrade with the button. Payment goes through Stripe, securely.' },
       } },

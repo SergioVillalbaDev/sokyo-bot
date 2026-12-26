@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   CircleUserRound, MousePointerClick, KeyRound, PartyPopper, Send, Loader2, Check, ExternalLink, Copy,
-  SquareSlash, AtSign, Ticket, Globe, AlertTriangle, Eye, Paintbrush, RotateCcw,
+  SquareSlash, AtSign, Ticket, Globe, AlertTriangle, Eye, RotateCcw,
 } from 'lucide-react';
 import { tarjeta, Campo, SelectCanal } from './crecimientoShared';
 import EmbedBuilder from './EmbedBuilder';
@@ -191,22 +191,12 @@ export default function MiCuentaView({ dash }) {
             </div>
           </div>
 
-          {/* Lo que dice el mensaje, en resumen */}
-          <div className={tarjeta}>
-            <h3 className="flex items-center gap-2 font-bold text-fg"><Paintbrush size={18} className="text-brand" /> {t('dashboard.micuenta_v.customTitle')}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{t('dashboard.micuenta_v.customDesc')}</p>
-            {publicado && sinPublicar && (
-              <p className="mt-3 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs font-semibold text-warning">
-                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {t('dashboard.micuenta_v.pendingUpdate')}
-              </p>
-            )}
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={restaurarFabrica} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-muted transition-colors hover:text-fg">
-                <RotateCcw size={13} /> {t('dashboard.micuenta_v.resetMsg')}
-              </button>
-              <EstadoAutoguardado estado={autoguardado} />
-            </div>
-          </div>
+          {/* 2.9.5: solo el aviso de «Actualizar»; lo demás de «Cómo es el mensaje» está en su bloque de abajo (antes salía dos veces). */}
+          {publicado && sinPublicar && (
+            <p className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs font-semibold text-warning">
+              <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {t('dashboard.micuenta_v.pendingUpdate')}
+            </p>
+          )}
         </div>
       </Plegable>
 
@@ -215,6 +205,13 @@ export default function MiCuentaView({ dash }) {
           {/* Editor del mensaje (texto, embed con imágenes/GIF y botones) con la vista previa de Discord */}
             <div className={tarjeta} data-help="micuenta-mensaje">
               <div className="space-y-4">
+                <p className="text-sm leading-relaxed text-muted">{t('dashboard.micuenta_v.customDesc')}</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button type="button" onClick={restaurarFabrica} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-muted transition-colors hover:text-fg">
+                    <RotateCcw size={13} /> {t('dashboard.micuenta_v.resetMsg')}
+                  </button>
+                  <EstadoAutoguardado estado={autoguardado} />
+                </div>
                 <label className="block">
                   <span className="mb-1.5 block text-sm font-semibold text-fg">{t('dashboard.micuenta_v.msgText')}</span>
                   <TextareaCanales canales={canales} value={form.contenido} onChange={(ev) => cambiar({ contenido: ev.target.value })} onValor={(val) => cambiar({ contenido: val })}

@@ -15,7 +15,7 @@ import { preguntar } from '../../../lib/preguntar';
 const MEDALLAS = ['🥇', '🥈', '🥉'];
 
 export default function TemporadasView({ dash }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { canales, roles, accionModulo } = dash;
   const { datos, setDatos, form, set, guardar, estado, autoguardado } = useModulo(dash, 'temporadas');
   const relativo = useRelativo();
@@ -105,7 +105,7 @@ export default function TemporadasView({ dash }) {
                 <span className="w-7 shrink-0 text-center text-sm font-bold text-muted">{MEDALLAS[i] || `${i + 1}.`}</span>
                 <Avatar src={p.avatar} name={p.nombre} size={34} />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">{p.nombre}</span>
-                <span className="shrink-0 rounded-full bg-elevated px-2.5 py-1 text-xs font-bold text-muted">{p.xp.toLocaleString()} XP</span>
+                <span className="shrink-0 rounded-full bg-elevated px-2.5 py-1 text-xs font-bold text-muted">{Number(p.xp || 0).toLocaleString(i18n.language)} XP</span>
               </li>
             ))}
           </ol>

@@ -299,8 +299,9 @@ export default function Header({ dash, onOpenMenu, onBuscar, puedeVolver = false
             {/* 2.9.0: en el móvil, aquí y no junto al título (le quitaba sitio y lo partía: «Automoderad/or»). */}
             {botonVideo(true)}
           </nav>
+          {/* 2.9.5: el saludo de Inicio pasa a dos líneas si no cabe (antes se cortaba: «¡Hola, Nébula Ga…»). */}
           <div className="flex min-w-0 items-center gap-2 sm:mt-0.5">
-            <h1 className={`sk-titulo min-w-0 text-[16px] font-extrabold leading-[1.2] tracking-tight text-fg sm:min-w-[7rem] sm:text-2xl sm:leading-8 ${enInicio ? 'truncate' : ''}`} title={enInicio && typeof titulo === 'string' ? titulo : undefined}>{titulo}</h1>
+            <h1 className={`sk-titulo min-w-0 text-[16px] font-extrabold leading-[1.2] tracking-tight text-fg sm:min-w-[7rem] sm:text-2xl sm:leading-8 ${enInicio ? 'line-clamp-2 break-words' : ''}`} title={enInicio && typeof titulo === 'string' ? titulo : undefined}>{titulo}</h1>
             <span className="hidden sm:block">{ayudaSeccion}</span>
             {botonVideo(false)}
           </div>

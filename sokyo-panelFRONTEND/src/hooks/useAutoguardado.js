@@ -21,6 +21,9 @@ const EVENTO = 'sokyo-autoguardado';
 // 2.9.0: con el guardado automático encendido, el botón «Guardar» sobra (y contradecía a «Se guarda solo»):
 // solo se enseña si está apagado, si ha fallado o si la sección solo guarda borrador.
 export const seGuardaSolo = (estado) => ['al-dia', 'pendiente', 'guardando', 'guardado'].includes(estado);
+// 2.9.5: en las secciones que se guardan con su botón (`manual`), con cambios sin guardar la fila de
+// «Guardar» se queda pegada abajo, para no tener que bajar hasta el final (clases de la barra).
+export const BARRA_PEGADA = 'sk-flotante sticky bottom-3 z-20 flex-wrap rounded-2xl border border-line px-3 py-2.5 shadow-lg';
 export const autoguardadoActivo = () => { try { return localStorage.getItem(CLAVE) !== '0'; } catch { return true; } };
 export function ponerAutoguardado(activo) {
   try { localStorage.setItem(CLAVE, activo ? '1' : '0'); } catch { /* sin almacenamiento */ }
@@ -240,6 +243,8 @@ export function useAutoguardado(valor, guardar, { listo = true, espera = 1500, b
   // Al salir de la sección con algo sin guardar: se guarda antes de irse (y, si sale
   // bien, el borrador sobra).
   useEffect(() => () => {
+    // 2.9.5: lo tocado nada más abrir (antes de mirar si había un borrador) tampoco se pierde al salir.
+    if (clave && cambiadoRef.current && !revisado.current && firmaRef.current !== null) escribirBorrador(clave, firmaRef.current, baseRef.current);
     if (!pendienteRef.current) return;
     Promise.resolve(guardarRef.current?.()).then((r) => { if (clave && !fallo(r)) quitarBorrador(clave); }, () => {});
   }, [clave]);

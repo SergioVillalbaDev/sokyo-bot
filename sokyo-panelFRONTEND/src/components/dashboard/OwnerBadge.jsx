@@ -1,6 +1,6 @@
 // Distintivo dorado para las cuentas de DUEÑO (Discord ID dentro de OWNER_IDS).
 // Se muestra solo si la sesión de staff tiene owner=true. En móvil se compacta
-// al icono de corona; desde sm+ muestra el texto "Cuenta de Dueño".
+// al icono de corona; el texto «Cuenta de Dueño» solo en pantallas muy anchas (2.9.5: a 1440 px cortaba el título).
 import { useTranslation } from 'react-i18next';
 import { Crown } from 'lucide-react';
 import { getStaffSession } from '../../lib/api';
@@ -21,7 +21,7 @@ export default function OwnerBadge({ className = '' }) {
       }
     >
       <Crown size={14} className="shrink-0 drop-shadow-[0_0_4px_rgba(251,191,36,0.7)]" />
-      <span className="hidden whitespace-nowrap sm:inline">{t('dashboard.plan.ownerBadge')}</span>
+      <span className="hidden whitespace-nowrap 2xl:inline">{t('dashboard.plan.ownerBadge')}</span>
     </span>
   );
 }

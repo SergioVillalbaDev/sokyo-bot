@@ -431,7 +431,7 @@ export default function NivelesView({ dash }) {
                 <Avatar src={u.avatar} name={u.nombre} size={32} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-fg">{u.nombre}</p>
-                  <p className="text-[11px] text-muted">{u.xp} XP</p>
+                  <p className="text-[11px] text-muted">{Number(u.xp || 0).toLocaleString(i18n.language)} XP</p>
                 </div>
                 <span className="rounded-full border border-line bg-card px-2.5 py-0.5 text-xs font-bold text-brand">{t('dashboard.niveles_v.lvl', { n: u.nivel })}</span>
               </motion.div>

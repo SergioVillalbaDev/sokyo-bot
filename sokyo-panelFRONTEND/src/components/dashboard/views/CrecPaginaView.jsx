@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Globe2, SlidersHorizontal, Link2, ExternalLink, Copy, Check, X, Eye, LayoutGrid } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
 import { tarjeta, campo, CabeceraTarjeta, Campo, SelectCanal, Aviso, BotonGuardar } from './crecimientoShared';
-import { useAutoguardado, avisarGuardado } from '../../../hooks/useAutoguardado';
+import { useAutoguardado, avisarGuardado, BARRA_PEGADA } from '../../../hooks/useAutoguardado';
 
 const limpiarSlug = (v) => String(v || '').toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 32);
 
@@ -138,7 +138,10 @@ export default function CrecPaginaView({ dash }) {
         </div>
       </div>
 
-      <BotonGuardar estado={estado} onClick={guardar} autoguardado={estadoGuardado} />
+      {/* 2.9.5: con cambios sin guardar (p. ej. «Publicar» arriba), «Guardar» se queda pegado abajo. */}
+      <div data-pegado-movil className={estadoGuardado === 'sin-guardar' ? BARRA_PEGADA : ''}>
+        <BotonGuardar estado={estado} onClick={guardar} autoguardado={estadoGuardado} />
+      </div>
       {aviso && <Aviso tipo="alerta">{aviso}</Aviso>}
 
       <div data-help="pagina-enlace" className={tarjeta}>

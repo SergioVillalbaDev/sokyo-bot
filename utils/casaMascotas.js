@@ -24,7 +24,8 @@ function fila(userId, actual, idioma, { volver = true } = {}) {
     );
 }
 // Una línea para /mascotas menu: qué hay en cada pestaña.
-const resumen = (idioma) => t(idioma, '🏡 **Casa de mascotas:** ', '🏡 **Pet house:** ') + PESTANAS.map(([, emoji, es, en, qes, qen]) => `${emoji} ${t(idioma, es, en)} (${t(idioma, qes, qen)})`).join(' · ');
+// 2.9.5: sin el emoji de cada pestaña en el texto (ya los llevan los botones): uno solo por mensaje.
+const resumen = (idioma) => t(idioma, '🏡 **Casa de mascotas:** ', '🏡 **Pet house:** ') + PESTANAS.map(([, , es, en, qes, qen]) => `${t(idioma, es, en)} (${t(idioma, qes, qen)})`).join(' · ');
 
 const botonesDe = (f) => f?.components || f?.data?.components || [];
 const idDe = (c) => String(c.customId || c.custom_id || c.data?.custom_id || '');

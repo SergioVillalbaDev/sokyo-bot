@@ -27,3 +27,13 @@ export function textoDuracion(min, t) {
   if (min < 1440) return `${Math.round(min / 60)} h`;
   return `${Math.round(min / 1440)} d`;
 }
+
+// 2.9.5: un aislamiento o un ban temporal que ya ha terminado no se puede «Revocar» (no queda nada que quitar).
+// Sin expiraEn (registros viejos) se calcula con la fecha y la duración.
+export function yaTerminada(s, ahora) {
+  const fin = s.expiraEn ? new Date(s.expiraEn).getTime()
+    : s.duracionMin > 0 ? new Date(s.fecha).getTime() + s.duracionMin * 60000 : null;
+  if (fin === null || !Number.isFinite(fin) || fin > ahora) return false;
+  // Un ban temporal vencido sigue puesto si el bot no pudo quitarlo (sigue `activa`): ahí «Revocar» hace falta.
+  return s.accion === 'ban' ? s.activa === false : true;
+}

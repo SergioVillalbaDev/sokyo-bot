@@ -269,7 +269,7 @@ function CategoriaRow({ categoria, index, abierto, onAlternar, onMover, onEditar
         <button onClick={onAlternar} aria-expanded={abierto} className="flex min-w-[10rem] flex-1 items-center gap-3 text-left">
           <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${abierto ? 'rotate-180' : ''}`} />
           <FolderTree size={16} className="shrink-0 text-brand" />
-          <span className="truncate font-bold text-fg">{categoria.nombre}</span>
+          <span className="min-w-0 font-bold text-fg [overflow-wrap:anywhere] sm:truncate" title={categoria.nombre}>{categoria.nombre}</span>
           <span className="ml-1 shrink-0 text-xs text-muted">{categoria.canales.length}</span>
         </button>
         <div className="ml-auto flex shrink-0 gap-2">
@@ -312,10 +312,12 @@ function CanalRow({ canal, onEditar, onEliminar, onDuplicar }) {
   return (
     <div className="flex items-center gap-2.5 rounded-xl border border-line bg-bg px-3.5 py-2.5">
       <Icono size={15} className="shrink-0 text-muted" />
-      <span className="min-w-0 flex-1 truncate text-sm text-fg">{canal.nombre}</span>
+      {/* 2.9.5: en el móvil el nombre entero (puede ocupar dos líneas) y sin la palabra del tipo, que ya dice el icono
+          (antes: «# 📋・regis…»). */}
+      <span className="min-w-0 flex-1 text-sm text-fg [overflow-wrap:anywhere] sm:truncate" title={canal.nombre}>{canal.nombre}</span>
       {canal.nsfw && <span className="shrink-0 rounded-md bg-danger/10 px-1.5 py-0.5 text-[10px] font-bold text-danger">NSFW</span>}
-      <span className="shrink-0 text-xs text-muted">{t(`dashboard.canales_v.types.${canal.tipo}`)}</span>
-      <button onClick={onEditar} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.edit')}>
+      <span className="hidden shrink-0 text-xs text-muted sm:inline">{t(`dashboard.canales_v.types.${canal.tipo}`)}</span>
+      <button onClick={onEditar} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:text-fg" title={t('dashboard.canales_v.edit')} aria-label={t('dashboard.canales_v.edit')}>
         <Pencil size={13} />
       </button>
       {onDuplicar && (
@@ -323,7 +325,7 @@ function CanalRow({ canal, onEditar, onEliminar, onDuplicar }) {
           <Copy size={13} />
         </button>
       )}
-      <button onClick={onEliminar} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:text-danger" title={t('dashboard.canales_v.delete')}>
+      <button onClick={onEliminar} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:text-danger" title={t('dashboard.canales_v.delete')} aria-label={t('dashboard.canales_v.delete')}>
         <X size={14} />
       </button>
     </div>

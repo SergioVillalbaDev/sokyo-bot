@@ -265,7 +265,7 @@ function dibujarTarjeta(ctx, opts, imgs, fase = 0) {
 
     ctx.textAlign = 'right';
     ctx.fillStyle = conSombra ? '#e9ecf5' : SUB; ctx.font = `bold 28px ${FUENTE}`;
-    ctx.fillText(`${t(idioma, 'RANGO', 'RANK')} #${rank}`, W - 50, 75);
+    if (rank) ctx.fillText(`${t(idioma, 'RANGO', 'RANK')} #${rank}`, W - 50, 75); // 2.9.5: sin XP, sin puesto
     ctx.fillStyle = acento; ctx.font = `bold 40px ${FUENTE}`;
     ctx.fillText(`${t(idioma, 'NIVEL', 'LEVEL')} ${nivel}`, W - 50, 120);
     ctx.textAlign = 'left';

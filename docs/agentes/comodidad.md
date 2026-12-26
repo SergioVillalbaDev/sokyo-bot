@@ -684,22 +684,22 @@ por fin. No probados: sonido, Discord real, pagos. Se repuntúan las 34 filas qu
 
 ### Fallos reales nuevos
 
-- **A. «Últimas 1 partidas».** `/casino stats` tras una sola jugada. `utils/casinoExtra.js:582`.
-- **B. Salas de voz: el interruptor parece encendido y no lo está.** Panel → Música y voz → Salas de voz a 390 px, pulsar
+- ✅ (2.9.5) **A. «Últimas 1 partidas».** `/casino stats` tras una sola jugada. `utils/casinoExtra.js:582`.
+- ✅ (2.9.5: se guarda sola; Acceso y Página pública, que siguen con su botón, lo llevan pegado abajo con cambios sin guardar y el borrador se escribe aunque se salga en seguida) **B. Salas de voz: el interruptor parece encendido y no lo está.** Panel → Música y voz → Salas de voz a 390 px, pulsar
   «Activar canales de voz temporales»: no se manda nada, «Cambios sin guardar · pulsa «Guardar»» queda en y≈2.060 (pantalla de
   844) y arriba sigue «está apagada». Si se toca en los 2 primeros segundos y se cambia de sección, el cambio se pierde sin
   borrador (reproducido; esperando 5 s sí se recupera). `VozTemporalView.jsx:121` (`manual: true`) y `useAutoguardado.js`
   (el borrador solo se escribe si ya se ha mirado el anterior).
-- **C. «Revocar» en un aislamiento caducado.** Historial de sanciones: aislamiento de 1 h de hace cuatro días con botón
+- ✅ (2.9.5) **C. «Revocar» en un aislamiento caducado.** Historial de sanciones: aislamiento de 1 h de hace cuatro días con botón
   «Revocar». `RegistroSancionesView.jsx:197` no mira `expiraEn`.
-- **D. Mensaje de entrada (propietario): botón gris vacío** junto a «🌐 English» en la vista previa (se pinta un 4.º botón y
+- ✅ (2.9.5) **D. Mensaje de entrada (propietario): botón gris vacío** junto a «🌐 English» en la vista previa (se pinta un 4.º botón y
   solo hay 3: `OwnerEntradaView.jsx:101`). Debajo, «Se guarda solo» y además el botón apagado «Todo guardado».
-- **E. «Cómo es el mensaje» dos veces.** Mi cuenta de los miembros: tarjeta dentro de «Publicar» y, justo debajo, bloque
+- ✅ (2.9.5) **E. «Cómo es el mensaje» dos veces.** Mi cuenta de los miembros: tarjeta dentro de «Publicar» y, justo debajo, bloque
   plegado con el mismo título. `MiCuentaView.jsx:196` y `:214`.
-- **F. Cifras de XP.** «40069 XP» en Niveles (`NivelesView.jsx:434`) y `p.xp.toLocaleString()` sin idioma en Temporadas
+- ✅ (2.9.5; también Analítica) **F. Cifras de XP.** «40069 XP» en Niveles (`NivelesView.jsx:434`) y `p.xp.toLocaleString()` sin idioma en Temporadas
   (`TemporadasView.jsx:108`): en un navegador en inglés el panel en español pone «5,724».
-- **G. `/nivel` sin XP dice «puesto #1»** mientras `/ranking` dice que no hay nadie. `comandos/nivel.js:35`.
-- **H. Título cortado con la cuenta de propietario** a 1440 px («Interruptores de funci…», por la etiqueta «Cuenta de Dueño»).
+- ✅ (2.9.5; también Mi cuenta) **G. `/nivel` sin XP dice «puesto #1»** mientras `/ranking` dice que no hay nadie. `comandos/nivel.js:35`.
+- ✅ (2.9.5: la etiqueta solo con su corona hasta 1536 px) **H. Título cortado con la cuenta de propietario** a 1440 px («Interruptores de funci…», por la etiqueta «Cuenta de Dueño»).
 - Visto solo en código: a un administrador, «entra en un canal de voz» puede ofrecerle el contador «👥 Miembros» (se salta el
   «Conectar» denegado). `utils/musica.js:262`.
 
@@ -707,18 +707,18 @@ por fin. No probados: sonido, Discord real, pagos. Se repuntúan las 34 filas qu
 
 Sin rayas largas, «¡Listo!», «al instante», «sin esfuerzo» ni «a tu gusto». Queda:
 
-- `es.panel.js:247` «Sube de plan y desbloquea todo el potencial de Sokyo.» y `en.panel.js:247` «unlock the full power of
+- ✅ (2.9.5, y «Desbloquea todo Sokyo» del botón de subir) `es.panel.js:247` «Sube de plan y desbloquea todo el potencial de Sokyo.» y `en.panel.js:247` «unlock the full power of
   Sokyo». Es la frase que más suena a IA.
-- `es.panel.js:834` «De un vistazo: en qué plan estás…» y `en.panel.js:834` «At a glance: …».
-- Varios emojis por mensaje, contra la guía: primeros pasos de `/menu`, «Casa de mascotas» de `/mascotas menu`, las reglas de
+- ✅ (2.9.5) `es.panel.js:834` «De un vistazo: en qué plan estás…» y `en.panel.js:834` «At a glance: …».
+- ✅ (2.9.5 en `/menu` y `/mascotas menu`; quedan Bromas y «Clave de soporte») Varios emojis por mensaje, contra la guía: primeros pasos de `/menu`, «Casa de mascotas» de `/mascotas menu`, las reglas de
   Bromas y la «Clave de soporte» del panel.
 
 ### Lo que falta, por orden (más nota con menos trabajo)
 
-1. Fallos A, C, D, E y F: arreglos de pocas líneas. Suben Historial, Mi cuenta, Niveles, Temporadas y parte de Propietario.
-2. Fallo B: que el interruptor de salas de voz se guarde al pulsarlo (o barra fija «Guardar» arriba o pegada abajo).
-3. Móvil: nombres de canal enteros en «Categorías y canales» (acciones en un menú o en segunda línea).
+1. ✅ (2.9.5) Fallos A, C, D, E y F: arreglos de pocas líneas. Suben Historial, Mi cuenta, Niveles, Temporadas y parte de Propietario.
+2. ✅ (2.9.5) Fallo B: que el interruptor de salas de voz se guarde al pulsarlo (o barra fija «Guardar» arriba o pegada abajo).
+3. ✅ (2.9.5) Móvil: nombres de canal enteros en «Categorías y canales» (acciones en un menú o en segunda línea).
 4. Plegar por defecto: Inicio («¿Qué quieres hacer?»), Interruptores de funciones, Analítica y Presentaciones.
 5. Botones sueltos: casa y guardería cerradas, añadir detalle tras abrir ticket, respuestas rápidas en la tarjeta.
 6. Una sola frase de «sin permiso».
-7. Tono: la frase de «todo el potencial», «De un vistazo» y menos emojis en `/menu` y `/mascotas menu`.
+7. ✅ (2.9.5) Tono: la frase de «todo el potencial», «De un vistazo» y menos emojis en `/menu` y `/mascotas menu`.

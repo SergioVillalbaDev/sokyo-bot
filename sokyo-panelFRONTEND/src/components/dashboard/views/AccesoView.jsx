@@ -7,7 +7,7 @@ import Plegable from '../Plegable';
 import { useTranslation } from 'react-i18next';
 import { navGroups } from '../navConfig';
 import { MonitorSmartphone, ShieldAlert, Save, Check, Info, LayoutList } from 'lucide-react';
-import { useAutoguardado, seGuardaSolo, avisarGuardado } from '../../../hooks/useAutoguardado';
+import { useAutoguardado, seGuardaSolo, avisarGuardado, BARRA_PEGADA } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
@@ -144,7 +144,8 @@ export default function AccesoView({ dash }) {
 
       </Plegable>
 
-      <div data-help="acceso-guardar" className="flex items-center gap-3">
+      {/* 2.9.5: con cambios sin guardar, «Guardar» se queda pegado abajo (se ve sin bajar hasta el final). */}
+      <div data-help="acceso-guardar" data-pegado-movil className={`flex items-center gap-3 ${estadoGuardado === 'sin-guardar' ? BARRA_PEGADA : ''}`}>
         {!seGuardaSolo(estadoGuardado) && (
           <button
             onClick={guardar}

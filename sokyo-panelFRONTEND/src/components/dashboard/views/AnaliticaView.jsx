@@ -166,7 +166,7 @@ function CifraClave({ emoji, label, valor, antes, dias, signo }) {
 }
 
 export default function AnaliticaView({ dash }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { analitica, setActiveTab, cargarAnalitica, informeIA } = dash;
   const [dias, setDias] = useState(30);
   const [informe, setInforme] = useState('');
@@ -383,7 +383,7 @@ export default function AnaliticaView({ dash }) {
               {(a.niveles.top || []).map((u, i) => (
                 <div key={i} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-bg px-3 py-2">
                   <span className="truncate text-xs font-semibold text-fg">{i + 1}. {u.nombre}</span>
-                  <span className="shrink-0 text-xs text-muted">{t('dashboard.analitica_v.lvl')} {u.nivel} · {u.xp} XP</span>
+                  <span className="shrink-0 text-xs text-muted">{t('dashboard.analitica_v.lvl')} {u.nivel} · {Number(u.xp || 0).toLocaleString(i18n.language)} XP</span>
                 </div>
               ))}
             </div>

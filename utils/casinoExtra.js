@@ -579,7 +579,7 @@ async function estadisticas(guildId, userId, idioma) {
     const fav = Object.entries(porJuego).sort((a, b) => b[1].n - a[1].n)[0];
     const e = new EmbedBuilder().setColor(neto >= 0 ? '#16a34a' : '#b91c1c').setTitle(t(idioma, '📈 Tus números en el casino', '📈 Your casino numbers'))
         .setDescription(jugadas.length ? [
-            t(idioma, `Últimas **${jugadas.length}** partidas: **${neto >= 0 ? '+' : '−'}🪙 ${fmt(Math.abs(neto), idioma)}** · ganadas ${Math.round((ganadas / jugadas.length) * 100)} %`, `Last **${jugadas.length}** games: **${neto >= 0 ? '+' : '−'}🪙 ${fmt(Math.abs(neto), idioma)}** · won ${Math.round((ganadas / jugadas.length) * 100)}%`),
+            t(idioma, `${resumenPartidas(jugadas.length, idioma)}: **${neto >= 0 ? '+' : '−'}🪙 ${fmt(Math.abs(neto), idioma)}** · ganadas ${Math.round((ganadas / jugadas.length) * 100)} %`, `${resumenPartidas(jugadas.length, idioma)}: **${neto >= 0 ? '+' : '−'}🪙 ${fmt(Math.abs(neto), idioma)}** · won ${Math.round((ganadas / jugadas.length) * 100)}%`),
             fav ? t(idioma, `❤️ Tu juego favorito: ${J[fav[0]]?.emoji || '🎲'} ${J[fav[0]]?.es || fav[0]} (${fav[1].n})`, `❤️ Your favourite: ${J[fav[0]]?.emoji || '🎲'} ${J[fav[0]]?.en || fav[0]} (${fav[1].n})`) : '',
             '',
             ...Object.entries(porJuego).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([j, p]) => `${J[j]?.emoji || '🎲'} ${t(idioma, J[j]?.es || j, J[j]?.en || j)} · ${p.n} · ${p.neto >= 0 ? '+' : '−'}🪙 ${fmt(Math.abs(p.neto), idioma)}`),
@@ -587,6 +587,11 @@ async function estadisticas(guildId, userId, idioma) {
         .setFooter({ text: t(idioma, 'A la larga el casino siempre se queda un poco. /casino descanso si necesitas un descanso 💛', 'In the long run the casino always keeps a little. /casino pause if you need a break 💛') });
     if (png) e.setImage('attachment://numeros.png');
     return { embeds: [e], files: png ? [new AttachmentBuilder(png, { name: 'numeros.png' })] : [], flags: 64 };
+}
+// 2.9.5: «Tu última partida» con una sola; «Últimas 12 partidas» con más (nunca «Últimas 1 partidas»).
+function resumenPartidas(n, idioma) {
+    if (n === 1) return t(idioma, 'Tu última partida', 'Your last game');
+    return t(idioma, `Últimas ${cuantos(n, 'partida', 'partidas', idioma)}`, `Last ${cuantos(n, 'game', 'games', idioma)}`);
 }
 async function graficaNeto(serie, idioma) {
     if (!A.listo() || serie.length < 3) return null;
@@ -644,4 +649,4 @@ async function manejar(interaction, client) {
     return false;
 }
 
-module.exports = { dados, baccarat, bingo, bingos, jugarBingoCanal, NOMBRES_DADOS, NOMBRES_BACCARAT, cohete, cohetes, despegar, retirarCohete, RIESGOS, APUESTAS_MESA, plinko, rueda, mesa, loteria, comprarBoletos, vistaLoteria, barrerLoteria, estadisticas, graficaNeto, manejar, mesas, girarMesa, loteriaDe };
+module.exports = { dados, baccarat, bingo, bingos, jugarBingoCanal, NOMBRES_DADOS, NOMBRES_BACCARAT, cohete, cohetes, despegar, retirarCohete, RIESGOS, APUESTAS_MESA, plinko, rueda, mesa, loteria, comprarBoletos, vistaLoteria, barrerLoteria, estadisticas, graficaNeto, resumenPartidas, manejar, mesas, girarMesa, loteriaDe };

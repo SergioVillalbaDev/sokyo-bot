@@ -83,7 +83,7 @@ export default {
       addBot: 'Tengo un servidor: añadir Sokyo',
       tryOther: '¿Has entrado con otra cuenta de Discord? Prueba de nuevo',
     },
-    plan: { premium: 'Plan Pro', free: 'Plan Free', premiumShort: 'Pro', freeShort: 'Free', owner: 'Propietario', ownerBadge: 'Cuenta de Dueño', upgrade: 'Subir a Pro', upgradeSub: 'Desbloquea todo Sokyo' },
+    plan: { premium: 'Plan Pro', free: 'Plan Free', premiumShort: 'Pro', freeShort: 'Free', owner: 'Propietario', ownerBadge: 'Cuenta de Dueño', upgrade: 'Subir a Pro', upgradeSub: 'Más límites y extras' },
     upgrade: {
       title: 'Esta función es de Pro',
       genericFeature: 'Forma parte del plan Pro de Sokyo.',
@@ -244,7 +244,7 @@ export default {
     meta: {
       'funciones': { title: 'Centro de funciones', subtitle: 'Todo lo que hace Sokyo: enciende lo que quieras.' },
       inicio: { title: 'Inicio', subtitle: 'Resumen de tu sistema de soporte.' },
-      'cuenta-plan': { title: 'Plan y facturación', subtitle: 'Sube de plan y desbloquea todo el potencial de Sokyo.' },
+      'cuenta-plan': { title: 'Plan y facturación', subtitle: 'En qué plan estás y qué trae Pro.' },
       'config-app': { title: 'App móvil', subtitle: 'Todo el panel en tu teléfono, en Android y en iPhone.' },
       'config-perfil-bot': { title: 'Perfil del bot', subtitle: 'El nombre, la foto, el banner y la descripción de Sokyo en tu servidor.' },
       'datos-analitica': { title: 'Analítica', subtitle: 'Métricas de tus tickets: volumen, urgencias, motivos y satisfacción.' },
@@ -831,7 +831,7 @@ export default {
         acciones: { title: 'Guardar y publicar', desc: 'Guarda la configuración y pulsa «Publicar» para colocar el panel de verificación en el canal elegido.' },
       } },
       'cuenta-plan': { steps: {
-        actual: { title: 'Tu plan actual', desc: 'De un vistazo: en qué plan estás y, si tienes suscripción, cuándo se renueva o caduca.' },
+        actual: { title: 'Tu plan actual', desc: 'En qué plan estás y, si tienes suscripción, cuándo se renueva o caduca.' },
         intervalo: { title: 'Mensual o anual', desc: 'Cambia entre pago mensual y anual. El anual sale más barato (ahorras unos dos meses).' },
         tarjetas: { title: 'Elige tu plan', desc: 'Compara Free y Pro con todo lo que incluye cada uno y sube de plan con el botón. El pago va por Stripe, seguro.' },
       } },

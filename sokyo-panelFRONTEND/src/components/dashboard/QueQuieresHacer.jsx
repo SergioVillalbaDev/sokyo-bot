@@ -23,24 +23,26 @@ export default function QueQuieresHacer({ permisos, irA, onAbrirMenu }) {
   return (
     <section data-tour="objetivos" aria-labelledby="sk-objetivos-tit" className="rounded-3xl border border-line bg-card p-4 shadow-soft sm:p-5">
       <h2 id="sk-objetivos-tit" className="text-lg font-extrabold text-fg">🎯 {t('dashboard.objetivos.titulo')}</h2>
-      <p className="mt-0.5 text-sm text-muted">{t('dashboard.objetivos.sub')}</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <p className="mt-0.5 hidden text-sm text-muted sm:block">{t('dashboard.objetivos.sub')}</p>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         {objetivos.map((o) => {
           const Icono = ubicacion(o.inicio[0])?.item.icon;
           return (
-            <div key={o.id} className="flex min-w-0 flex-col rounded-2xl border border-line bg-bg/40 p-3.5 transition-colors hover:border-brand/40"
+            <div key={o.id} className="flex min-w-0 flex-col rounded-2xl border border-line bg-bg/40 p-3 transition-colors sm:p-3.5 hover:border-brand/40"
               style={{ boxShadow: `inset 3px 0 0 ${o.color}` }}>
               <button type="button" onClick={() => irA(o.inicio[0])} className="sk-foco group flex items-start gap-3 rounded-xl text-left">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xl" style={{ background: `${o.color}22` }} aria-hidden>{o.emoji}</span>
+                <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl text-xl sm:grid" style={{ background: `${o.color}22` }} aria-hidden>{o.emoji}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1 font-extrabold leading-tight text-fg">
-                    {t(`dashboard.objetivos.${o.id}`)}
+                  <span className="flex items-center gap-1 text-[14px] font-extrabold leading-tight text-fg sm:text-base">
+                    <span className="shrink-0 sm:hidden" aria-hidden>{o.emoji}</span>
+                    <span className="min-w-0">{t(`dashboard.objetivos.${o.id}`)}</span>
                     <ChevronRight size={15} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-muted">{t(`dashboard.objetivos.desc.${o.id}`)}</span>
+                  {/* 2.9.5: en el móvil, solo el título (las 8 tarjetas abiertas hacían Inicio larguísimo). */}
+                  <span className="mt-0.5 hidden text-[13px] leading-snug text-muted sm:block">{t(`dashboard.objetivos.desc.${o.id}`)}</span>
                 </span>
               </button>
-              <div className="mt-3 flex flex-wrap gap-1.5">
+              <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
                 {o.inicio.map((tab, i) => {
                   const I = i === 0 ? Icono : ubicacion(tab)?.item.icon;
                   return (

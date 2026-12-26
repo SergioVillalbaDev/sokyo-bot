@@ -85,7 +85,7 @@ async function servidoresDe(userId, client, actividades) {
         const niveles = !!cfg?.nivelesActivo;
         const p = progreso(a.xp || 0, cfg?.dificultad || 1);
         const [puesto, invitaciones] = await Promise.all([
-            niveles ? ActividadUsuario.countDocuments({ guildId: a.guildId, xp: { $gt: a.xp || 0 } }).then((n) => n + 1) : null,
+            niveles && (a.xp || 0) > 0 ? ActividadUsuario.countDocuments({ guildId: a.guildId, xp: { $gt: a.xp || 0 } }).then((n) => n + 1) : null,
             cfg?.crecimiento?.invitaciones?.activo ? contarActivas(a.guildId, userId).catch(() => null) : null,
         ]);
         return {

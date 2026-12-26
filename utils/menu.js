@@ -268,10 +268,11 @@ function vistaInicial(e, userId, nombre, idioma, { resultado = [], pista = null 
     };
     const lineas = [];
     if (resultado.length) lineas.push(...resultado, '');
-    lineas.push(t(idioma, '👋 **¿Empiezas? Solo son estos pasos, de arriba abajo:**', '👋 **Just starting? Only these steps, top to bottom:**'));
+    // 2.9.5: un solo emoji de adorno (el 🏠 del título); los pasos llevan solo su marca (✅ hecho, 👉 toca, ⬜ falta).
+    lineas.push(t(idioma, '**¿Empiezas? Solo son estos pasos, de arriba abajo:**', '**Just starting? Only these steps, top to bottom:**'));
     pasos.forEach((p, i) => {
-        const [emo, es, en] = TXT[p.id];
-        lineas.push(`${p.hecho ? '✅' : p.id === toca ? '👉' : '⬜'} **${i + 1}.** ${emo} ${t(idioma, es, en)}`);
+        const [, es, en] = TXT[p.id];
+        lineas.push(`${p.hecho ? '✅' : p.id === toca ? '👉' : '⬜'} **${i + 1}.** ${t(idioma, es, en)}`);
     });
     lineas.push('', t(idioma, `Tienes **🪙 ${fmt(e.oro, idioma)}** de oro.`, `You have **🪙 ${fmt(e.oro, idioma)}** gold.`));
     if (pista) lineas.push('', pista);
