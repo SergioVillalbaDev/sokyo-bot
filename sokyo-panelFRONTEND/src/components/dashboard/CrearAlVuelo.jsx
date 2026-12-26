@@ -43,7 +43,7 @@ export default function CrearAlVuelo({ dash }) {
       // apuntado al abrir el desplegable o, si no, lo que tenía al pintarse).
       e.stopPropagation();
       s.value = s.dataset.skAntes ?? ([...s.options].find((o) => o.defaultSelected)?.value || '');
-      setNombre(''); setError('');
+      setNombre(s.dataset.crearNombre || ''); setError('');
       setPedido({ tipo, select: s, voz: s.dataset.crear === 'voz' });
     };
     window.addEventListener('focusin', alEnfocar, true);
@@ -75,7 +75,7 @@ export default function CrearAlVuelo({ dash }) {
       if (!res.ok || !datos.success) { setError(datos.error || t('dashboard.crear.error')); setCreando(false); return; }
       const nuevoId = esCanal ? datos.canal?.id : (datos.rol?.id || datos.id);
       // Se recarga la lista y, cuando ya sale en el desplegable, se deja elegido.
-      await (esCanal ? d.cargarCanales?.() : d.cargarRoles?.());
+      await (esCanal ? Promise.all([d.cargarCanales?.(), pedido.voz ? d.cargarCanalesVoz?.() : null]) : d.cargarRoles?.());
       const select = pedido.select;
       const intentar = (n) => {
         if (nuevoId && [...select.options].some((o) => o.value === nuevoId)) elegir(select, nuevoId);

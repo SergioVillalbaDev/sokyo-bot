@@ -36,6 +36,10 @@ module.exports = {
         .addSubcommand((s) => s.setName('ranking')
             .setDescription('This week’s clan standings')
             .setDescriptionLocalizations(ES('La clasificación de clanes de esta semana')))
+        .addSubcommand((s) => s.setName('invite').setNameLocalizations(ES('invitar'))
+            .setDescription('Invite someone to your clan: they get a button to join')
+            .setDescriptionLocalizations(ES('Invita a alguien a tu clan: le sale un botón para unirse'))
+            .addUserOption((o) => o.setName('member').setNameLocalizations(ES('miembro')).setDescription('Who').setDescriptionLocalizations(ES('A quién')).setRequired(true)))
         .addSubcommand((s) => s.setName('kick').setNameLocalizations(ES('expulsar'))
             .setDescription('(Leader) Remove someone from your clan')
             .setDescriptionLocalizations(ES('(Líder) Echa a alguien de tu clan'))
@@ -103,6 +107,12 @@ module.exports = {
             const r = await clanes.salir(gid, uid, idioma);
             if (r.error) return mio ? privado(`❌ ${r.error}`) : interaction.reply(await CB.sinClan(gid, cfg, idioma));
             return privado(CB.textoSalida(r, idioma));
+        }
+        if (sub === 'invite') {
+            // 2.9.4: invitar con un botón que solo puede pulsar el invitado.
+            const v = await CB.invitacion(gid, uid, interaction.options.getUser('member'), cfg, idioma);
+            if (v.error) return privado(`❌ ${v.error}`);
+            return interaction.reply(v);
         }
         if (sub === 'kick') {
             const objetivo = interaction.options.getUser('member');

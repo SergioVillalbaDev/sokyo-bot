@@ -1516,6 +1516,7 @@ export default {
       confirmDisconnect: '¿Desconectar tu cuenta de Spotify?',
     },
     voztemporal_v: {
+      nombreGenerador: '➕ Crear sala',
       prevTitle: 'Así se verá el panel en Discord', prevDefTitle: '🔊 Tu canal de voz', prevDefDesc: 'Entra al canal generador para crear tu sala. Luego usa estos botones para gestionarla.',
       prevBtn: { renombrar: 'Renombrar', limite: 'Límite', bloquear: 'Bloquear/Desbloquear', ocultar: 'Ocultar/Mostrar', bitrate: 'Calidad', invitar: 'Invitar', expulsar: 'Expulsar', reclamar: 'Reclamar', transferir: 'Transferir', eliminar: 'Eliminar' },
       controls: { renombrar: 'Renombrar', limite: 'Límite de usuarios', bloquear: 'Bloquear / Abrir', ocultar: 'Ocultar / Mostrar', bitrate: 'Calidad (bitrate)', invitar: 'Invitar a alguien', expulsar: 'Expulsar y vetar', reclamar: 'Reclamar el canal', transferir: 'Transferir el canal', eliminar: 'Eliminar el canal' },
@@ -1531,7 +1532,7 @@ export default {
       generators: 'Canales generadores', addFromTemplate: 'Añadir desde una plantilla', templatesPro: 'Las plantillas son una función Pro',
       fromTemplate: 'Desde plantilla…', templatesProOpt: 'Plantillas (Pro)', add: 'Añadir',
       maxReached: 'Has llegado al máximo de {{max}} canales generadores. Cada uno puede crear salas ilimitadas.',
-      noGenerators: 'Aún no hay generadores. Crea un canal de voz vacío en Discord (p. ej. «➕ Crear sala») y añádelo aquí.',
+      crearGenerador: 'Crear el canal «➕ Crear sala»', noGenerators: 'Aún no hay generadores. Es el canal de voz al que entra la gente para que se le cree su sala.',
       generator: 'Generador #{{n}}',
       voiceChannelIn: 'Canal de voz al que se entra', pickVoice: 'Elige un canal de voz…',
       categoryCreate: 'Categoría donde crear (opcional)', sameAsGen: 'La del canal generador',

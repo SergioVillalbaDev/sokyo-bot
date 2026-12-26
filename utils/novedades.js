@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.4': [
+        { es: '**Clanes:** `/clan invitar` manda una invitación con un botón que solo puede pulsar la persona invitada.', en: '**Clans:** `/clan invite` sends an invite with a button only the invited person can press.', tab: null },
+        { es: '**Cumpleaños:** `/cumple lista` trae un botón para guardar o cambiar el tuyo sin escribir el comando.', en: '**Birthdays:** `/birthday list` has a button to save or change yours without typing the command.', tab: null },
+        { es: '**Salas de voz:** sin generadores, un botón crea el canal «➕ Crear sala» y lo deja puesto. En el desplegable también sale «Crear canal nuevo».', en: '**Voice rooms:** with no generators, a button creates the “➕ Create room” channel and sets it. The dropdown also offers “Create new channel”.', tab: 'voz-temporal' },
+        { es: '**Historial de sanciones:** sin la etiqueta repetida («Aviso · Aviso») y la hora sin segundos.', en: '**Sanction history:** no repeated label (“Warning · Warning”) and the time without seconds.', tab: 'mod-registro' },
+    ],
     '2.9.3': [
         { es: '**Mi cuenta:** «Publicar las dos» manda la presentación de Sokyo y el botón de Mi cuenta al mismo canal de una vez.', en: '**My account:** “Post both” sends the Sokyo introduction and the My account button to the same channel at once.', tab: 'com-micuenta' },
         { es: '**Directos:** puedes pegar varios enlaces a la vez y cada uno va a su plataforma (Twitch, YouTube, Kick o Reddit).', en: '**Streams:** you can paste several links at once and each goes to its platform (Twitch, YouTube, Kick or Reddit).', tab: 'crec-directos' },

@@ -503,6 +503,14 @@ No quedan rayas largas, «¡Listo!», «sin pelearte», «Ideal para…», «¡A
 - ✅ Cabecera de cada sección: 3 comandos y «+N más» (Guardiana/mascotas/cartas tenía 8 chips antes de lo útil).
 - ✅ Inicio en móvil: 6.050 → 4.680 px (9 funciones, las apagadas primero, «Ver las N»); saludo en una línea y sin emoji.
 
+### Hecho en 2.9.4
+
+- ✅ Clanes: `/clan invitar` (botón `cln_inv:` solo para el invitado; caduca a las 24 h o si quien invitó ya no está).
+- ✅ Cumpleaños: botón «Guardar/Cambiar mi cumpleaños» en `/cumple lista` (ventana `cump_modal`).
+- ✅ Salas de voz: «Crear el canal ➕ Crear sala» sin generadores (ruta `voztemporal/generador`, área música) y
+  «Crear canal nuevo» en el desplegable del generador.
+- ✅ Historial de sanciones: sin «Aviso · Aviso» y hora sin segundos.
+
 ### Lo que falta, por orden (más nota con menos trabajo)
 
 1. ✅ (2.9.0) Fallo A: que la fila «❔» no impida poner los botones de oro (y una prueba con los dos envoltorios). Sube Cartas, Liga, Bromas, Cofres.
@@ -610,12 +618,12 @@ Siguen sin aparecer rayas largas, «¡Listo!» ni eslóganes fuertes en el bot. 
 ### Lo que falta, por orden (más nota con menos trabajo)
 
 1. ✅ (2.9.2) Fallos A, B, C y D: cuatro arreglos de pocas líneas. Suben Liga, Casino en canal, Cartas y Cofres.
-2. Historial de sanciones: quitar la etiqueta «Aviso» repetida y los segundos.
+2. ✅ (2.9.4) Historial de sanciones: quitar la etiqueta «Aviso» repetida y los segundos.
 3. ✅ (2.9.2) `/configurar`: portada corta (solo zonas; las funciones al elegir zona).
 4. ✅ (2.9.2) Guardiana en huevo: un solo aviso que diga qué se puede hacer ya (ver y votar) y listar solo eso.
-5. Botones sueltos: cambiar cumpleaños, añadir detalle tras abrir ticket, comprar/abrir desde casa y guardería bloqueadas.
+5. (2.9.4: cumpleaños ✅) Botones sueltos: cambiar cumpleaños, añadir detalle tras abrir ticket, comprar/abrir desde casa y guardería bloqueadas.
 6. Unificar la frase de «sin permiso» en moderación y roles.
 7. (2.9.3: Inicio y Mi cuenta ✅) Panel largo en móvil: plegar más Inicio, Analítica, Registro, Mi cuenta y Niveles.
 8. ✅ (2.9.2) Tono: repasar «al instante», «de un vistazo» y los emojis de los títulos de las guías.
-9. Más trabajo: invitar al clan, «Probar aviso» de directos, crear el canal generador de voz, respuestas rápidas en la tarjeta
+9. (2.9.4: invitar al clan ✅, canal generador ✅; «Probar» de directos ya existía) Más trabajo: invitar al clan, «Probar aviso» de directos, crear el canal generador de voz, respuestas rápidas en la tarjeta
    del ticket, probar la verificación, recoger todo en la granja.

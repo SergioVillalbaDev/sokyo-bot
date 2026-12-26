@@ -168,4 +168,54 @@ async function barrerCumpleanos(client) {
     }
 }
 
-module.exports = { puedeCambiar, apuntarPremio, guardarCumple, borrarCumple, cumpleDe, proximos, diasHasta, cumplenHoy, felicitarServidor, barrerCumpleanos, fechaValida, textoFecha, rellenar };
+// 2.9.4: la respuesta al guardar (la usan /cumple guardar y la ventana del botón «Cambiar mi cumpleaños»).
+function textoGuardado(r, idioma, servidorSinFelicitar = false) {
+    const { t } = require('./i18n.js');
+    if (!r.ok && r.motivo === 'espera') return t(idioma, `⏳ Ya pusiste tu cumpleaños. Para que nadie se lo cambie cada día para cobrar el regalo, se puede cambiar de nuevo <t:${Math.floor(r.hasta.getTime() / 1000)}:R>. Si te equivocaste, pide al staff que te ayude.`, `⏳ You already set your birthday. So nobody changes it every day to collect the gift, you can change it again <t:${Math.floor(r.hasta.getTime() / 1000)}:R>. If you made a mistake, ask the staff for help.`);
+    if (!r.ok) return t(idioma, '❌ Esa fecha no existe. Revisa el día y el mes.', '❌ That date doesn’t exist. Check the day and month.');
+    const aviso = servidorSinFelicitar
+        ? t(idioma, '\n-# Este servidor aún no tiene las felicitaciones activadas; los que sí, te felicitarán.', '\n-# This server hasn’t turned on birthday wishes yet; the ones that have will congratulate you.')
+        : '';
+    return t(idioma, `🎂 Apuntado: tu cumpleaños es el **${textoFecha(r.dia, r.mes, 'es')}**. Vale en todos los servidores con Sokyo.${aviso}`, `🎂 Saved: your birthday is **${textoFecha(r.dia, r.mes, 'en')}**. It works on every server with Sokyo.${aviso}`);
+}
+
+// Botón «Guardar/Cambiar mi cumpleaños» (cump_poner) y su ventana (cump_modal: día y mes).
+function filaCumple(idioma, tiene) {
+    const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+    const { t } = require('./i18n.js');
+    return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('cump_poner').setStyle(tiene ? ButtonStyle.Secondary : ButtonStyle.Primary).setEmoji('🎂')
+        .setLabel(tiene ? t(idioma, 'Cambiar mi cumpleaños', 'Change my birthday') : t(idioma, 'Guardar mi cumpleaños', 'Save my birthday')));
+}
+async function manejarBoton(interaction) {
+    const { ActionRowBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
+    const { t } = require('./i18n.js');
+    const { getConfigCached } = require('./config.js');
+    const { idiomaInteraccion } = require('./preferencias.js');
+    const cfg = interaction.guildId ? await getConfigCached(interaction.guildId).catch(() => null) : null;
+    const idioma = await idiomaInteraccion(interaction, cfg);
+    if (interaction.isButton() && interaction.customId === 'cump_poner') {
+        const mio = await cumpleDe(interaction.user.id);
+        // Si aún no se puede cambiar, se dice ya (antes de rellenar la ventana para nada).
+        const p = puedeCambiar(mio, 0, 0);
+        if (mio?.dia && !p.ok) { await interaction.reply({ content: textoGuardado(p, idioma), flags: 64 }); return true; }
+        const campo = (id, et, ej, valor) => {
+            const c = new TextInputBuilder().setCustomId(id).setLabel(et).setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(2).setPlaceholder(ej);
+            if (valor) c.setValue(String(valor));
+            return new ActionRowBuilder().addComponents(c);
+        };
+        await interaction.showModal(new ModalBuilder().setCustomId('cump_modal').setTitle(t(idioma, '🎂 Tu cumpleaños', '🎂 Your birthday')).addComponents(
+            campo('dia', t(idioma, 'Día (1-31)', 'Day (1-31)'), '14', mio?.dia),
+            campo('mes', t(idioma, 'Mes (1-12)', 'Month (1-12)'), '3', mio?.mes)));
+        return true;
+    }
+    if (interaction.isModalSubmit() && interaction.customId === 'cump_modal') {
+        const dia = parseInt(interaction.fields.getTextInputValue('dia'), 10);
+        const mes = parseInt(interaction.fields.getTextInputValue('mes'), 10);
+        const r = Number.isInteger(dia) && Number.isInteger(mes) ? await guardarCumple(interaction.user.id, dia, mes) : { ok: false };
+        await interaction.reply({ content: textoGuardado(r, idioma, interaction.guildId && !cfg?.cumpleanos?.activo), flags: 64 });
+        return true;
+    }
+    return false;
+}
+
+module.exports = { textoGuardado, filaCumple, manejarBoton, puedeCambiar, apuntarPremio, guardarCumple, borrarCumple, cumpleDe, proximos, diasHasta, cumplenHoy, felicitarServidor, barrerCumpleanos, fechaValida, textoFecha, rellenar };

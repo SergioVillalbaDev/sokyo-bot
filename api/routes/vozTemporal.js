@@ -104,6 +104,36 @@ module.exports = ({ client }) => {
         }
     });
 
+    // 2.9.4: crea el canal de voz generador («➕ Crear sala») y lo deja apuntado como generador, de una vez. Va por aquí
+    // (área «musica», utils/areasRutas.js) y no por /canales (área «config»), para que lo pueda usar quien lleva la música.
+    router.post('/config/:guildId/voztemporal/generador', async (req, res) => {
+        try {
+            const guild = client.guilds.cache.get(req.params.guildId);
+            if (!guild) return res.status(404).json({ error: 'El bot no está en ese servidor.', codigo: 'sinServidor' });
+            const previo = await ServidorConfig.findOne({ guildId: guild.id }).select('vozTemporal.generadores').lean();
+            if ((previo?.vozTemporal?.generadores || []).length >= 3) return res.status(400).json({ error: 'Ya tienes 3 canales generadores, el máximo.', codigo: 'lleno' });
+            const nombre = String(req.body?.nombre || '➕ Crear sala').trim().slice(0, 100) || '➕ Crear sala';
+            const { ChannelType } = require('discord.js');
+            const canal = await guild.channels.create({ name: nombre, type: ChannelType.GuildVoice, reason: 'Canal generador de salas de voz desde el panel de Sokyo' });
+            const generador = { canalId: canal.id, nombre: '🔊 {user}', categoriaId: null, limite: 0, bitrate: 64, bloqueadoPorDefecto: false, ocultoPorDefecto: false };
+            // Solo si sigue habiendo hueco (otra pestaña puede haber añadido uno a la vez).
+            const config = await ServidorConfig.findOneAndUpdate(
+                { guildId: guild.id, 'vozTemporal.generadores.2': { $exists: false } },
+                { $push: { 'vozTemporal.generadores': generador } },
+                { returnDocument: 'after' },
+            );
+            if (!config) {
+                await canal.delete('Ya había 3 generadores').catch(() => {});
+                return res.status(400).json({ error: 'Ya tienes 3 canales generadores, el máximo.', codigo: 'lleno' });
+            }
+            res.json({ success: true, canal: { id: canal.id, nombre: canal.name }, generador });
+        } catch (e) {
+            console.error('voztemporal generador:', e.message);
+            if (e?.code === 50013) return res.status(403).json({ error: 'Al bot le falta el permiso «Gestionar canales» en Discord.', codigo: 'sin_permiso' });
+            res.status(500).json({ error: 'No se pudo crear el canal.' });
+        }
+    });
+
     // Publicar (o reeditar) el panel de control en el canal configurado.
     router.post('/config/:guildId/voztemporal/panel', async (req, res) => {
         try {

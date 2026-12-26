@@ -178,11 +178,12 @@ export default function RegistroSancionesView({ dash }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <meta.icon size={15} style={{ color: meta.color }} />
                     <span className="font-bold text-fg">{s.tipoNombre || t(`dashboard.mod_v.actions.${s.accion}`)}</span>
-                    <Badge color={meta.color}>{t(`dashboard.mod_v.actions.${s.accion}`)}</Badge>
+                    {/* 2.9.4: la etiqueta solo si el tipo se llama distinto de la acción (antes: «Aviso [Aviso]»). */}
+                    {s.tipoNombre && s.tipoNombre.trim().toLowerCase() !== t(`dashboard.mod_v.actions.${s.accion}`).toLowerCase() && <Badge color={meta.color}>{t(`dashboard.mod_v.actions.${s.accion}`)}</Badge>}
                     {s.duracionMin > 0 && <span className="text-xs text-muted">{textoDuracion(s.duracionMin, t)}</span>}
                     {!s.revocada && s.expiraEn && <CuentaAtras expiraEn={s.expiraEn} />}
                     {s.revocada && <Badge>{t('dashboard.mod_v.revoked')}</Badge>}
-                    <span className="ml-auto text-xs text-muted">{new Date(s.fecha).toLocaleString(i18n.language)}</span>
+                    <span className="ml-auto text-xs text-muted">{new Date(s.fecha).toLocaleString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                   </div>
                   <p className="mt-1 text-sm text-fg"><FichaRapida userId={s.usuarioId} guildId={dash.guildId}><span>{s.usuarioTag}</span></FichaRapida> <span className="font-mono text-[11px] text-muted" title={s.usuarioId}>· …{String(s.usuarioId || '').slice(-4)}</span></p>
                   {s.motivo && <p className="mt-1 text-sm text-muted">{s.motivo}</p>}

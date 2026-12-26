@@ -1516,6 +1516,7 @@ export default {
       confirmDisconnect: 'Disconnect your Spotify account?',
     },
     voztemporal_v: {
+      nombreGenerador: '➕ Create room',
       prevTitle: 'How the panel will look in Discord', prevDefTitle: '🔊 Your voice channel', prevDefDesc: 'Join the generator channel to create your room. Then use these buttons to manage it.',
       prevBtn: { renombrar: 'Rename', limite: 'Limit', bloquear: 'Lock/Unlock', ocultar: 'Hide/Show', bitrate: 'Quality', invitar: 'Invite', expulsar: 'Kick', reclamar: 'Claim', transferir: 'Transfer', eliminar: 'Delete' },
       controls: { renombrar: 'Rename', limite: 'User limit', bloquear: 'Lock / Unlock', ocultar: 'Hide / Show', bitrate: 'Quality (bitrate)', invitar: 'Invite someone', expulsar: 'Kick and ban', reclamar: 'Claim the channel', transferir: 'Transfer the channel', eliminar: 'Delete the channel' },
@@ -1531,7 +1532,7 @@ export default {
       generators: 'Generator channels', addFromTemplate: 'Add from a template', templatesPro: 'Templates are a Pro feature',
       fromTemplate: 'From template…', templatesProOpt: 'Templates (Pro)', add: 'Add',
       maxReached: 'You’ve reached the maximum of {{max}} generator channels. Each one can create unlimited rooms.',
-      noGenerators: 'No generators yet. Create an empty voice channel in Discord (e.g. “➕ Create room”) and add it here.',
+      crearGenerador: 'Create the “➕ Create room” channel', noGenerators: 'No generators yet. It’s the voice channel people join to get their own room.',
       generator: 'Generator #{{n}}',
       voiceChannelIn: 'Voice channel to join', pickVoice: 'Pick a voice channel…',
       categoryCreate: 'Category to create in (optional)', sameAsGen: 'Same as the generator',

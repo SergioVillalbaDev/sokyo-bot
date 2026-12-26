@@ -106,7 +106,7 @@ const FUNCIONES = [
         comandos: ['level', 'ranking', 'xp'], tabs: ['config-niveles'], rutas: [R('niveles')], modulos: ['niveles'] },
     { id: 'cumpleanos', grupo: 'comunidad', emoji: '🎂', es: 'Cumpleaños', en: 'Birthdays',
         frase: { es: 'Felicitar a cada uno el día de su cumpleaños.', en: 'Wish everyone a happy birthday on their day.' },
-        comandos: ['birthday'], tabs: ['com-cumpleanos'], rutas: [M('cumpleanos'), /^\/portal\/cumple(\/|$)/], modulos: ['cumpleanos'] },
+        comandos: ['birthday'], botones: ['cump_'], tabs: ['com-cumpleanos'], rutas: [M('cumpleanos'), /^\/portal\/cumple(\/|$)/], modulos: ['cumpleanos'] },
     { id: 'confesiones', grupo: 'comunidad', emoji: '🤫', es: 'Confesiones', en: 'Confessions',
         frase: { es: 'Mensajes anónimos con revisión del equipo.', en: 'Anonymous messages with staff review.' },
         comandos: ['confess'], botones: ['conf_ok:', 'conf_rep:', 'conf_editar', 'conf_modal'], tabs: ['com-confesiones'], rutas: [M('confesiones')], modulos: ['confesiones'] },

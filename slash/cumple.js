@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
-const { guardarCumple, borrarCumple, cumpleDe, proximos, textoFecha } = require('../utils/cumpleanos.js');
+const { guardarCumple, borrarCumple, cumpleDe, proximos, textoFecha, textoGuardado, filaCumple } = require('../utils/cumpleanos.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
 
@@ -34,12 +34,7 @@ module.exports = {
 
         if (sub === 'set') {
             const r = await guardarCumple(interaction.user.id, interaction.options.getInteger('day'), interaction.options.getInteger('month'));
-            if (!r.ok && r.motivo === 'espera') return interaction.reply({ content: t(idioma, `⏳ Ya pusiste tu cumpleaños. Para que nadie se lo cambie cada día para cobrar el regalo, se puede cambiar de nuevo <t:${Math.floor(r.hasta.getTime() / 1000)}:R>. Si te equivocaste, pide al staff que te ayude.`, `⏳ You already set your birthday. So nobody changes it every day to collect the gift, you can change it again <t:${Math.floor(r.hasta.getTime() / 1000)}:R>. If you made a mistake, ask the staff for help.`), flags: 64 });
-            if (!r.ok) return interaction.reply({ content: t(idioma, '❌ Esa fecha no existe. Revisa el día y el mes.', '❌ That date doesn’t exist. Check the day and month.'), flags: 64 });
-            const aviso = interaction.guildId && !cfg?.cumpleanos?.activo
-                ? t(idioma, '\n-# Este servidor aún no tiene las felicitaciones activadas; los que sí, te felicitarán.', '\n-# This server hasn’t turned on birthday wishes yet; the ones that have will congratulate you.')
-                : '';
-            return interaction.reply({ content: t(idioma, `🎂 ¡Apuntado! Tu cumpleaños es el **${textoFecha(r.dia, r.mes, 'es')}**. Vale en todos los servidores con Sokyo.${aviso}`, `🎂 Saved! Your birthday is **${textoFecha(r.dia, r.mes, 'en')}**. It works on every server with Sokyo.${aviso}`), flags: 64 });
+            return interaction.reply({ content: textoGuardado(r, idioma, interaction.guildId && !cfg?.cumpleanos?.activo), flags: 64 });
         }
 
         if (sub === 'remove') {
@@ -62,6 +57,7 @@ module.exports = {
             .setTitle(t(idioma, '🎂 Próximos cumpleaños', '🎂 Upcoming birthdays'))
             .setDescription(lineas.length ? lineas.join('\n') : t(idioma, 'Nadie ha guardado su cumpleaños todavía. Guarda el tuyo con `/cumple guardar`.', 'Nobody has saved their birthday yet. Save yours with `/birthday set`.'))
             .setFooter({ text: mio?.dia ? t(idioma, `El tuyo: ${textoFecha(mio.dia, mio.mes, 'es')}`, `Yours: ${textoFecha(mio.dia, mio.mes, 'en')}`) : t(idioma, 'Guarda el tuyo con /cumple guardar', 'Save yours with /birthday set') });
-        return interaction.editReply({ embeds: [embed] });
+        // 2.9.4: guardar o cambiar el tuyo sin escribir el comando (abre una ventana con el día y el mes).
+        return interaction.editReply({ embeds: [embed], components: [filaCumple(idioma, !!mio?.dia)] });
     },
 };

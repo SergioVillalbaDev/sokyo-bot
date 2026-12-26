@@ -57,6 +57,7 @@ async function manejar(interaction, client) {
             return true;
         }
         if (id.startsWith('cln_')) return await require('./clanesBotones.js').manejar(interaction, client); // 2.8.3
+        if (id.startsWith('cump_')) return await require('./cumpleanos.js').manejarBoton(interaction); // 2.9.4
         // 1.28.0: granja y álbum de mascotas.
         if (id.startsWith('grj:')) return await require('./granja.js').manejar(interaction, client);
         // 1.29.0: pase de temporada, logros y la guía para empezar.

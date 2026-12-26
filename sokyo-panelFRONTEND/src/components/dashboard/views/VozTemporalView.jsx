@@ -12,9 +12,9 @@ import { OpcionCrear } from '../CrearAlVuelo';
 import VistaDiscord from '../VistaDiscord';
 import { pieMarca } from '../../../lib/pieMarca';
 import EstadoSubida from '../EstadoSubida';
-import { API_URL } from '../../../lib/api';
+import { API_URL, apiFetch } from '../../../lib/api';
 import { useSubidaImagen, ACEPTA_IMAGEN } from '../../../hooks/useSubidaImagen';
-import { useAutoguardado, avisarGuardado } from '../../../hooks/useAutoguardado';
+import { useAutoguardado, avisarGuardado, marcarInteraccion } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 
 const inputCls = 'rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/50';
@@ -82,7 +82,7 @@ export default function VozTemporalView({ dash }) {
   const { t } = useTranslation();
   const {
     configServidor, canales, canalesVoz, categorias, vozActivos, esPremium,
-    guardarVozTemporal, publicarPanelVoz, cerrarSalaVoz, cargarVozActivos, subirImagen,
+    guardarVozTemporal, publicarPanelVoz, cerrarSalaVoz, cargarVozActivos, subirImagen, guildId, cargarCanalesVoz,
   } = dash;
 
   const [f, setF] = useState(null);
@@ -91,6 +91,8 @@ export default function VozTemporalView({ dash }) {
   const [msg, setMsg] = useState(null);
   const [publicando, setPublicando] = useState(false);
   const [pubMsg, setPubMsg] = useState(null);   // resultado de publicar, junto al botón
+  const [creandoGen, setCreandoGen] = useState(false); // 2.9.4: crear el canal generador con un botón
+  const [errorGen, setErrorGen] = useState('');
   const sub = useSubidaImagen(); // GIF grandes, WebP animados, vídeos → GIF (lib/imagenes.js)
   const subiendoImg = sub.ocupado;
 
@@ -128,6 +130,20 @@ export default function VozTemporalView({ dash }) {
   const addGen = () => {
     setGuardado(false);
     setF((s) => (s.generadores.length >= MAX_GENERADORES ? s : { ...s, generadores: [...s.generadores, { ...GEN_DEF }] }));
+  };
+  // 2.9.4: sin generadores, un botón crea el canal de voz «➕ Crear sala» en Discord y lo deja puesto como generador.
+  const crearGenerador = async () => {
+    setCreandoGen(true); setErrorGen('');
+    try {
+      const res = await apiFetch(`/api/config/${guildId}/voztemporal/generador`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: t('dashboard.voztemporal_v.nombreGenerador') }) });
+      const datos = await res.json().catch(() => ({}));
+      if (!res.ok || !datos.success || !datos.canal?.id) { setErrorGen(datos.error || t('dashboard.crear.error')); setCreandoGen(false); return; }
+      await cargarCanalesVoz?.();
+      // El generador ya queda guardado en el servidor; aquí se añade al formulario (tras algo lento: marcarInteraccion).
+      marcarInteraccion();
+      setF((s) => (s.generadores.length >= MAX_GENERADORES || s.generadores.some((g) => g.canalId === datos.canal.id) ? s : { ...s, generadores: [...s.generadores, { ...GEN_DEF, ...datos.generador, categoriaId: '' }] }));
+    } catch { setErrorGen(t('dashboard.crear.error')); }
+    setCreandoGen(false);
   };
   const addGenPlantilla = (id) => {
     const p = PLANTILLAS.find((x) => x.id === id);
@@ -244,7 +260,14 @@ export default function VozTemporalView({ dash }) {
         )}
 
         {f.generadores.length === 0 && (
-          <p className="py-4 text-center text-sm text-muted">{t('dashboard.voztemporal_v.noGenerators')}</p>
+          <div className="flex flex-col items-center gap-3 py-4 text-center">
+            <p className="text-sm text-muted">{t('dashboard.voztemporal_v.noGenerators')}</p>
+            <button type="button" onClick={crearGenerador} disabled={creandoGen}
+              className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft disabled:opacity-60">
+              {creandoGen ? <RefreshCw size={15} className="animate-spin" /> : <Plus size={15} />} {t('dashboard.voztemporal_v.crearGenerador')}
+            </button>
+            {errorGen && <p role="alert" className="text-sm font-semibold text-danger">{errorGen}</p>}
+          </div>
         )}
 
         <div className="space-y-4">
@@ -257,9 +280,11 @@ export default function VozTemporalView({ dash }) {
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="text-muted">{t('dashboard.voztemporal_v.voiceChannelIn')}</span>
-                  <select value={g.canalId} onChange={(e) => setGen(i, 'canalId', e.target.value)} className={inputCls}>
+                  {/* 2.9.4: «➕ Crear canal nuevo…» crea aquí mismo el canal de voz generador (CrearAlVuelo.jsx). */}
+                  <select value={g.canalId} onChange={(e) => setGen(i, 'canalId', e.target.value)} className={inputCls} data-crear="voz" data-crear-nombre={t('dashboard.voztemporal_v.nombreGenerador')}>
                     <option value="">{t('dashboard.voztemporal_v.pickVoice')}</option>
                     {canalesVoz.map((c) => <option key={c.id} value={c.id}>🔊 {c.nombre}</option>)}
+                    <OpcionCrear tipo="canal" />
                   </select>
                 </label>
                 <label className="flex flex-col gap-1 text-sm">
