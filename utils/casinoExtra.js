@@ -30,7 +30,7 @@ async function plinko({ interaction, client, cfg, idioma, cantidad, riesgo = 'ba
     const gif = await A.gifPlinko({ ...tiro, mults: C.PLINKO[riesgo], res: { premio, apuesta: a.jugada.apuesta, idioma, saldo, vuelta } }).catch((e) => { console.warn('GIF plinko:', e.message); return null; });
     const e = new EmbedBuilder().setColor(premio > a.jugada.apuesta ? '#16a34a' : premio ? '#a16207' : '#7f1d1d').setTitle(`🔻 Plinko · ${RIESGOS[riesgo][0]} ${t(idioma, RIESGOS[riesgo][1], RIESGOS[riesgo][2])} · 🪙 ${fmt(a.jugada.apuesta, idioma)}`)
         .setFooter({ text: K.pieSaldo(idioma, saldo, vuelta) });
-    if (gif) e.setImage('attachment://plinko.gif').setDescription(K.oculto(`${por(tiro.mult, idioma)}  ${K.masMenos(premio, a.jugada.apuesta, idioma)}`));
+    if (gif) e.setImage('attachment://plinko.gif').setDescription(K.ocultoSi(`${por(tiro.mult, idioma)}  ${K.masMenos(premio, a.jugada.apuesta, idioma)}`, await K.destapadoPara(interaction.user.id)));
     else e.setDescription(`${por(tiro.mult, idioma)} → ${K.masMenos(premio, a.jugada.apuesta, idioma)}`);
     await interaction.editReply({ embeds: [e], files: gif ? [new AttachmentBuilder(gif, { name: 'plinko.gif' })] : [], components: [K.filaOtraVez('plinko', a.jugada.apuesta, idioma, riesgo)], allowedMentions: { parse: [] } });
     K.anunciarDespues(gif ? 2600 : 0, client, cfg, a.jugada, premio);
@@ -55,7 +55,7 @@ async function rueda({ interaction, client, cfg, idioma, cantidad, numero = 1 })
     const pago = C.RUEDA.find((r) => r.n === numero).paga;
     const e = new EmbedBuilder().setColor(premio ? '#16a34a' : '#7f1d1d').setTitle(t(idioma, `🎡 Rueda · al ${numero} (×${x(pago)}) · 🪙 ${fmt(a.jugada.apuesta, idioma)}`, `🎡 Wheel · on ${numero} (×${pago}) · 🪙 ${fmt(a.jugada.apuesta, idioma)}`))
         .setFooter({ text: K.pieSaldo(idioma, saldo, vuelta) });
-    if (gif) e.setImage('attachment://rueda.gif').setDescription(K.oculto(`${t(idioma, 'Sale', 'It lands on')} **${giro.numero}** · ${K.masMenos(premio, a.jugada.apuesta, idioma)}`));
+    if (gif) e.setImage('attachment://rueda.gif').setDescription(K.ocultoSi(`${t(idioma, 'Sale', 'It lands on')} **${giro.numero}** · ${K.masMenos(premio, a.jugada.apuesta, idioma)}`, await K.destapadoPara(interaction.user.id)));
     else e.setDescription(`${t(idioma, 'Sale', 'It lands on')} **${giro.numero}** · ${K.masMenos(premio, a.jugada.apuesta, idioma)}`);
     await interaction.editReply({ embeds: [e], files: gif ? [new AttachmentBuilder(gif, { name: 'rueda.gif' })] : [], components: [K.filaOtraVez('rueda', a.jugada.apuesta, idioma, String(numero))], allowedMentions: { parse: [] } });
     K.anunciarDespues(gif ? 3600 : 0, client, cfg, a.jugada, premio);
@@ -88,7 +88,7 @@ async function dados({ interaction, client, cfg, idioma, cantidad, apuesta = 'gr
     const linea = `${tirada.map((d) => caras[d - 1]).join(' ')} = **${tirada.reduce((x1, y) => x1 + y, 0)}** · ${K.masMenos(premio, a.jugada.apuesta, idioma)}`;
     const e = new EmbedBuilder().setColor(premio > a.jugada.apuesta ? '#16a34a' : '#7f1d1d').setTitle(`🎲 ${t(idioma, 'Dados', 'Dice')} · ${NOMBRES_DADOS[apuesta][0]} ${nombreDados(apuesta, numero, idioma)} · 🪙 ${fmt(a.jugada.apuesta, idioma)}`)
         .setFooter({ text: K.pieSaldo(idioma, saldo, vuelta) });
-    if (gif) e.setImage('attachment://dados.gif').setDescription(K.oculto(linea)); else e.setDescription(linea);
+    if (gif) e.setImage('attachment://dados.gif').setDescription(K.ocultoSi(linea, await K.destapadoPara(interaction.user.id))); else e.setDescription(linea);
     await interaction.editReply({ embeds: [e], files: gif ? [new AttachmentBuilder(gif, { name: 'dados.gif' })] : [], components: [K.filaOtraVez('dados', a.jugada.apuesta, idioma, apuesta === 'numero' ? `numero-${numero}` : apuesta)], allowedMentions: { parse: [] } });
     K.anunciarDespues(gif ? 2600 : 0, client, cfg, a.jugada, premio);
     return { ok: true, premio };
@@ -114,7 +114,7 @@ async function baccarat({ interaction, client, cfg, idioma, cantidad, apuesta = 
     const n = NOMBRES_BACCARAT[apuesta];
     const e = new EmbedBuilder().setColor('#1e3a8a').setTitle(`🂠 Baccarat · ${n[0]} ${t(idioma, n[1], n[2])} (${idioma === 'en' ? n[3].replace(',', '.') : n[3]}) · 🪙 ${fmt(a.jugada.apuesta, idioma)}`)
         .setFooter({ text: K.pieSaldo(idioma, saldo, vuelta) });
-    if (gif) e.setImage('attachment://baccarat.gif').setDescription(K.oculto(linea)); else e.setDescription(linea);
+    if (gif) e.setImage('attachment://baccarat.gif').setDescription(K.ocultoSi(linea, await K.destapadoPara(interaction.user.id))); else e.setDescription(linea);
     await interaction.editReply({ embeds: [e], files: gif ? [new AttachmentBuilder(gif, { name: 'baccarat.gif' })] : [], components: [K.filaOtraVez('baccarat', a.jugada.apuesta, idioma, apuesta)], allowedMentions: { parse: [] } });
     K.anunciarDespues(gif ? 3500 : 0, client, cfg, a.jugada, premio);
     return { ok: true, premio };

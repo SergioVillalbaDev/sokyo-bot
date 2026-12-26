@@ -125,7 +125,11 @@ async function abrirTicketFormulario(interaction, client, { motivo, asunto, desc
         await registrarLogTicket(client, nuevoTicket, '🎫 Ticket opened', '#2ecc71', interaction.user.username);
 
         const notaBienvenida = (config && config.mensajeBienvenida) || t(config, 'Un miembro del equipo lo revisará en breve.', 'A team member will review it shortly.');
-        const embedBienvenida = new EmbedBuilder().setTitle(`🎫 ${asunto}`).setDescription(t(config, `**Motivo:** ${motivo}\n\n**Descripción del usuario:**\n${descripcion}\n\n*${notaBienvenida}*`, `**Reason:** ${motivo}\n\n**User’s description:**\n${descripcion}\n\n*${notaBienvenida}*`)).setColor(colorHex).addFields({ name: t(config, '🚨 Prioridad', '🚨 Priority'), value: `**${nombreUrgencia(t(config, 'es', 'en'), urgencia)}**`, inline: true });
+        // 2.9.8: cuánto suele tardar el equipo (mediana de los últimos 30 días; sin datos, nada).
+        const TR = require('../utils/tiempoRespuesta.js');
+        const espera = TR.textoEspera(await TR.tipicoDe(interaction.guild.id), config);
+        const pieEspera = espera ? `\n⏱️ ${espera}` : '';
+        const embedBienvenida = new EmbedBuilder().setTitle(`🎫 ${asunto}`).setDescription(t(config, `**Motivo:** ${motivo}\n\n**Descripción del usuario:**\n${descripcion}\n\n*${notaBienvenida}*${pieEspera}`, `**Reason:** ${motivo}\n\n**User’s description:**\n${descripcion}\n\n*${notaBienvenida}*${pieEspera}`)).setColor(colorHex).addFields({ name: t(config, '🚨 Prioridad', '🚨 Priority'), value: `**${nombreUrgencia(t(config, 'es', 'en'), urgencia)}**`, inline: true });
         const rowBotones = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId('reclamar_ticket').setLabel(t(config, '🙋‍♂️ Reclamar ticket', '🙋‍♂️ Claim ticket')).setStyle(ButtonStyle.Primary),
             new ButtonBuilder().setCustomId('add_user_prompt').setLabel(t(config, '➕ Añadir usuario', '➕ Add user')).setStyle(ButtonStyle.Secondary),
@@ -168,7 +172,7 @@ async function abrirTicketFormulario(interaction, client, { motivo, asunto, desc
             } catch (e) { console.error('Error en auto-asignación:', e); }
         }
 
-        await interaction.editReply({ content: t(config, `✅ Tu ticket se ha creado correctamente: <#${canalTicket.id}>`, `✅ Your ticket was created successfully: <#${canalTicket.id}>`) });
+        await interaction.editReply({ content: t(config, `✅ Tu ticket se ha creado correctamente: <#${canalTicket.id}>`, `✅ Your ticket was created successfully: <#${canalTicket.id}>`) + (espera ? ` ${espera}` : '') });
         setTimeout(() => interaction.deleteReply().catch(console.error), 5000);
 
     } catch (error) { console.error(error); await interaction.editReply({ content: t(cfgCrear, '❌ Algo ha ido mal.', '❌ Something went wrong.') }).catch(() => {}); }

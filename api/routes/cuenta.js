@@ -245,8 +245,8 @@ module.exports = ({ portalAuth, client, usuarioEsPremium }) => {
     });
     router.put('/portal/preferencias', portalAuth, async (req, res) => {
         try {
-            const { idioma, dms } = req.body || {};
-            res.json(await require('../../utils/preferencias.js').guardarPreferencias(req.usuario.id, { idioma, dms }));
+            const { idioma, dms, casinoDestapado } = req.body || {};
+            res.json(await require('../../utils/preferencias.js').guardarPreferencias(req.usuario.id, { idioma, dms, casinoDestapado }));
         } catch (e) {
             console.error('portal/preferencias (guardar):', e);
             res.status(500).json({ error: 'No se pudieron guardar tus preferencias.' });

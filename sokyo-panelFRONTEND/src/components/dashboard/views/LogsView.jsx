@@ -70,8 +70,7 @@ function AjustesLogs({ dash }) {
     <Plegable id="logs-ajustes" emoji="⚙️" titulo={b('logsTitle')} sub={b('logsSub')}
       resumen={`${t('dashboard.logs_v.nActivos', { n: nActivos, total: LOG_ROWS.length })}${canalNombre ? ` · #${canalNombre}` : ''}`} estado={nActivos ? 'on' : 'off'}>
     <Card data-help="logs-comportamiento" className="p-6 shadow-soft">
-      <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><ScrollText size={18} className="text-brand" /> {b('logsTitle')}</h3>
-      <p className="mb-2 text-xs text-muted">{b('logsSub')}</p>
+      {/* 2.9.8: el título y la explicación ya están en el plegable de arriba */}
       <div className="divide-y divide-line">
         {LOG_ROWS.map((it) => (
           <div key={it.k} className="flex items-center justify-between gap-4 py-3.5">

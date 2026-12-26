@@ -36,6 +36,9 @@ const TEXTOS = [
     ['cumpleanos.mensaje', '🎂 Happy birthday {mention}! The whole **{server}** wishes you an amazing day', '🎂 ¡Feliz cumpleaños, {mention}! Todo **{server}** te desea un día genial'],
     ['crecimiento.votos.mensaje', '🗳️ Thanks for voting for Sokyo, {mention}! You got **{gold} gold**{extra}. You can vote again {next}.', '🗳️ ¡Gracias por votar por Sokyo, {mention}! Te llevas **{gold} de oro**{extra}. Puedes volver a votar {next}.'],
     ['solicitudes.titulo', '📝 Applications', '📝 Solicitudes'],
+    // 2.9.8: la categoría de tickets cerrados salía en inglés en servidores en español. Va por nombre:
+    // si el servidor ya tiene la otra (la de fábrica en el otro idioma), ticketManager sigue usándola.
+    ['categoriaArchivados', '🗄️ Archived Tickets', '🗄️ Tickets archivados'],
     ['solicitudes.descripcion', 'Want to join the team? Pick a form below and answer a few questions.', '¿Quieres formar parte del equipo? Elige un formulario y responde a unas preguntas.'],
 ];
 

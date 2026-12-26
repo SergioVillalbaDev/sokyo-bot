@@ -23,6 +23,9 @@ async function mensajePreferencias(userId, idioma) {
         .addFields(
             { name: t(idioma, '🌐 Idioma', '🌐 Language'), value: p.idioma === 'es' ? 'Español' : p.idioma === 'en' ? 'English' : t(idioma, 'Automático (el de tu Discord)', 'Automatic (your Discord’s)') },
             { name: t(idioma, '✉️ Mensajes privados', '✉️ Direct messages'), value: TIPOS_DM.map((k) => `${p.dms[k] ? '✅' : '🚫'} **${t(idioma, TIPOS[k][1], TIPOS[k][2])}**: ${t(idioma, TIPOS[k][3], TIPOS[k][4])}`).join('\n') },
+            { name: t(idioma, '🎰 Casino', '🎰 Casino'), value: p.casinoDestapado
+                ? t(idioma, 'El resultado se ve directamente, sin taparlo.', 'You see the result straight away, not hidden.')
+                : t(idioma, 'El resultado sale tapado (un recuadro oscuro) para no destripar la animación. Pulsa encima para verlo.', 'The result is hidden (a dark box) so it doesn’t spoil the animation. Tap it to see it.') },
         )
         .setFooter({ text: t(idioma, 'Pulsa un aviso para encenderlo o apagarlo.', 'Press a notice to turn it on or off.') });
     const menu = new StringSelectMenuBuilder()
@@ -38,7 +41,12 @@ async function mensajePreferencias(userId, idioma) {
         .setStyle(p.dms[k] ? ButtonStyle.Success : ButtonStyle.Secondary)
         .setEmoji(TIPOS[k][0])
         .setLabel(t(idioma, TIPOS[k][1], TIPOS[k][2]))));
-    return { embeds: [embed], components: [new ActionRowBuilder().addComponents(menu), botones] };
+    const casino = new ActionRowBuilder().addComponents(new ButtonBuilder()
+        .setCustomId('pref:casino')
+        .setStyle(p.casinoDestapado ? ButtonStyle.Success : ButtonStyle.Secondary)
+        .setEmoji('🎰')
+        .setLabel(p.casinoDestapado ? t(idioma, 'Casino: resultado sin tapar', 'Casino: result not hidden') : t(idioma, 'Casino: resultado tapado', 'Casino: result hidden')));
+    return { embeds: [embed], components: [new ActionRowBuilder().addComponents(menu), botones, casino] };
 }
 
 async function manejarPreferencias(interaction) {
@@ -53,6 +61,9 @@ async function manejarPreferencias(interaction) {
             const p = await preferenciasDe(uid);
             await guardarPreferencias(uid, { dms: { [k]: !p.dms[k] } });
         }
+    } else if (interaction.isButton() && id === 'pref:casino') {
+        const p = await preferenciasDe(uid);
+        await guardarPreferencias(uid, { casinoDestapado: !p.casinoDestapado });
     } else if (interaction.isButton() && id === 'pref:abrir') {
         const idioma = await idiomaMiembro(uid, { locale: interaction.locale, cfg });
         return interaction.reply({ ...(await mensajePreferencias(uid, idioma)), flags: 64 });

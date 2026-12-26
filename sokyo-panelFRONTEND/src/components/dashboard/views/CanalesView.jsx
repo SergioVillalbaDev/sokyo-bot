@@ -30,7 +30,7 @@ export default function CanalesView({ dash }) {
   const {
     estructuraCanales, permisosCanalCatalogo, roles, guildId, buscarMiembros,
     crearCategoriaCanal, editarCategoriaCanal, eliminarCategoriaCanal,
-    crearCanalServidor, editarCanalServidor, eliminarCanalServidor, reordenarCanales,
+    crearCanalServidor, editarCanalServidor, copiarPermisosCanales, eliminarCanalServidor, reordenarCanales,
   } = dash;
   // Modo "Mover y ordenar" (arrastrar y soltar) y aviso tras guardar algo:
   // { tipo: 'ok' | 'info', texto }.
@@ -242,6 +242,20 @@ export default function CanalesView({ dash }) {
           <CanalModal
             estado={editandoCanal}
             categorias={categorias} roles={roles} catalogo={permisosCanalCatalogo} permisosBot={permisosBot} comunidad={comunidad} guildId={guildId} buscarMiembros={buscarMiembros}
+            sinCategoria={sinCategoria}
+            onCopiarPermisos={copiarPermisosCanales ? async (ids, ows) => {
+              // Se JUNTAN con los de cada canal: los roles de arriba ponen sus permisos y los demás roles del
+              // destino se quedan como estaban (así no se abre un canal privado ni se quita el rol del bot).
+              const todos = [...categorias.flatMap((c) => c.canales || []), ...sinCategoria];
+              const deRol = (lista) => (lista || []).filter((o) => (o.tipo || 'rol') !== 'miembro').map(({ id, allow, deny }) => ({ id, allow, deny, tipo: 'rol' }));
+              const origen = deRol(ows);
+              const ids0 = new Set(origen.map((o) => o.id));
+              const destinos = ids.map((id) => ({ id, overwrites: [...deRol(todos.find((x) => x.id === id)?.overwrites).filter((o) => !ids0.has(o.id)), ...origen] }));
+              const r = await copiarPermisosCanales(destinos);
+              if (!r.fallidos.length) avisar('ok', t('dashboard.canales_v.copiar.ok', { count: r.hechos }));
+              else avisar('info', t('dashboard.canales_v.copiar.parcial', { hechos: r.hechos, count: r.fallidos.length }));
+              return r;
+            } : null}
             onClose={() => setEditandoCanal(null)}
             onGuardar={async (datos) => trasGuardar(
               editandoCanal.canal ? await editarCanalServidor(editandoCanal.canal.id, datos) : await crearCanalServidor(datos),
@@ -602,7 +616,60 @@ function CategoriaModal({ categoria, roles, catalogo, permisosBot, guildId, busc
 }
 
 // --- Modal de crear / editar CANAL ---
-function CanalModal({ estado, categorias, roles, catalogo, permisosBot, comunidad = true, onClose, onGuardar, guildId, buscarMiembros }) {
+// 2.9.8: copiar los permisos de rol del canal que se edita a otros canales, eligiéndolos de la lista.
+function CopiarPermisos({ canalId, categorias, sinCategoria, overwrites, onCopiar }) {
+  const { t } = useTranslation();
+  const [abierto, setAbierto] = useState(false);
+  const [elegidos, setElegidos] = useState(() => new Set());
+  const [copiando, setCopiando] = useState(false);
+  const grupos = [
+    ...categorias.map((c) => ({ id: c.id, nombre: c.nombre, canales: (c.canales || []).filter((x) => x.id !== canalId) })),
+    { id: 'sueltos', nombre: t('dashboard.canales_v.fieldNoCategory'), canales: (sinCategoria || []).filter((x) => x.id !== canalId) },
+  ].filter((g) => g.canales.length);
+  const alternar = (id) => setElegidos((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const copiar = async () => {
+    setCopiando(true);
+    const r = await onCopiar([...elegidos], overwrites);
+    setCopiando(false);
+    setElegidos(new Set(r?.fallidos || []));
+    if (!r?.fallidos?.length) setAbierto(false);
+  };
+  // Sin permisos de rol que copiar no se ofrece (copiar «nada» borraría los de los otros canales).
+  if (!grupos.length || !overwrites.some((o) => (o.tipo || 'rol') !== 'miembro')) return null;
+  return (
+    <div className="mt-3 rounded-2xl border border-line p-3">
+      <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto}
+        className="sk-foco flex w-full items-center justify-between gap-2 text-left text-sm font-semibold text-fg">
+        <span className="flex items-center gap-2"><Copy size={15} className="text-brand" /> {t('dashboard.canales_v.copiar.titulo')}</span>
+        <ChevronDown size={16} className={`shrink-0 text-muted transition-transform ${abierto ? 'rotate-180' : ''}`} />
+      </button>
+      {abierto && (
+        <div className="mt-2">
+          <p className="mb-2 text-xs text-muted">{t('dashboard.canales_v.copiar.sub')}</p>
+          <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+            {grupos.map((g) => (
+              <div key={g.id}>
+                <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-muted">{g.nombre}</p>
+                {g.canales.map((x) => (
+                  <label key={x.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-fg hover:bg-elevated">
+                    <input type="checkbox" checked={elegidos.has(x.id)} onChange={() => alternar(x.id)} className="h-4 w-4 accent-[var(--accent-color)]" />
+                    <span className="min-w-0 truncate">{x.nombre}</span>
+                  </label>
+                ))}
+              </div>
+            ))}
+          </div>
+          <button type="button" onClick={copiar} disabled={!elegidos.size || copiando}
+            className="mt-3 w-full rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-on-brand shadow-soft disabled:cursor-not-allowed disabled:opacity-50">
+            {copiando ? t('dashboard.canales_v.saving') : t('dashboard.canales_v.copiar.boton', { count: elegidos.size })}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CanalModal({ estado, categorias, sinCategoria = [], roles, catalogo, permisosBot, comunidad = true, onClose, onGuardar, onCopiarPermisos, guildId, buscarMiembros }) {
   const [modo, setModo] = useModoPermisos();
   const { t } = useTranslation();
   const canal = estado.canal || null;
@@ -722,6 +789,9 @@ function CanalModal({ estado, categorias, roles, catalogo, permisosBot, comunida
         <div className="mb-2">
           <SelectorModoPermisos modo={modo} setModo={setModo} className="mb-3" />
           <EditorPermisos overwrites={overwrites} setOverwrites={setOverwrites} roles={roles} catalogo={catalogo} permisosBot={permisosBot} modo={modo} guildId={guildId} buscarMiembros={buscarMiembros} />
+          {editando && onCopiarPermisos && (
+            <CopiarPermisos canalId={canal.id} categorias={categorias} sinCategoria={sinCategoria} overwrites={overwrites} onCopiar={onCopiarPermisos} />
+          )}
         </div>
 
         {error && <p role="alert" className="mt-5 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-2.5 text-sm text-danger">{error}</p>}

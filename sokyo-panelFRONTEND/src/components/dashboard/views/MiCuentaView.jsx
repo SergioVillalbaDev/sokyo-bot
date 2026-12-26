@@ -149,11 +149,17 @@ export default function MiCuentaView({ dash }) {
       <Plegable id="micuenta-publicar" emoji="📌" abierto titulo={t('dashboard.micuenta_v.publishTitle')} sub={t('dashboard.micuenta_v.bloquePublicarSub')}
         resumen={publicado ? (sinPublicar ? t('dashboard.micuenta_v.resumenPendiente') : t('dashboard.micuenta_v.resumenPublicado', { canal: nombreCanal(publicado.canalId) || '…' })) : t('dashboard.micuenta_v.resumenSinPublicar')}
         estado={publicado ? (sinPublicar ? 'aviso' : 'on') : 'off'}>
-        <div className="grid gap-5 lg:grid-cols-[1fr_1.05fr]">
+        {/* 2.9.8: el título ya lo pone el plegable (salía dos veces) y la tarjeta ocupa todo el ancho. */}
+        <div className="space-y-3">
+          {/* 2.9.5: solo el aviso de «Actualizar»; lo demás de «Cómo es el mensaje» está en su bloque de abajo (antes salía dos veces). */}
+          {publicado && sinPublicar && (
+            <p className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs font-semibold text-warning">
+              <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {t('dashboard.micuenta_v.pendingUpdate')}
+            </p>
+          )}
           {/* Publicar el mensaje fijo */}
           <div className={tarjeta}>
-            <h3 className="flex items-center gap-2 font-bold text-fg"><MousePointerClick size={18} className="text-brand" /> {t('dashboard.micuenta_v.publishTitle')}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{t('dashboard.micuenta_v.publishDesc')}</p>
+            <p className="text-sm leading-relaxed text-muted">{t('dashboard.micuenta_v.publishDesc')}</p>
 
             {publicado && (
               <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-success/30 bg-success/10 px-3.5 py-2.5 text-sm">
@@ -190,13 +196,6 @@ export default function MiCuentaView({ dash }) {
               <p className="text-xs text-muted">{t('dashboard.micuenta_v.adminCmdPre')} <code className="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-[11px] text-fg">/{t('dashboard.micuenta_v.adminCmd')}</code> {t('dashboard.micuenta_v.adminCmdPost')}</p>
             </div>
           </div>
-
-          {/* 2.9.5: solo el aviso de «Actualizar»; lo demás de «Cómo es el mensaje» está en su bloque de abajo (antes salía dos veces). */}
-          {publicado && sinPublicar && (
-            <p className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs font-semibold text-warning">
-              <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {t('dashboard.micuenta_v.pendingUpdate')}
-            </p>
-          )}
         </div>
       </Plegable>
 

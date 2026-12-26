@@ -813,3 +813,30 @@ Sin «al instante», «todo el potencial» ni «De un vistazo». Queda:
 4. Inicio: juntar las tres tarjetas de «configurar» o plegar las que sobren cuando el servidor ya está en marcha.
 5. F (categoría por idioma solo en servidores nuevos), opción para no tapar el resultado del casino, «entra en voz» que
    recuerde lo pedido y probar la verificación como miembro nuevo.
+
+### Hecho tras la vuelta 6 (2.9.8)
+
+- ✅ A. Subtítulo de Analítica: «Cómo va el servidor: miembros, mensajes, moderación y tickets».
+- ✅ B. Inicio sin iconos repetidos («Configurar Sokyo (1 minuto)», «Todo lo que puede hacer Sokyo») y, con el servidor
+  en marcha (más de 2 funciones encendidas), las dos tarjetas de configurar van juntas en una fila pequeña.
+- ✅ C. Mi cuenta: el bloque «Botón fijo en un canal» ya no repite el título dentro y ocupa todo el ancho.
+- ✅ D. Ajustes de tickets sin `!sokyo` («Así se verá el panel de tickets en Discord»).
+- ✅ E. Niveles: «… y en /nivel».
+- ✅ F. Categoría de tickets cerrados en el idioma del servidor («🗄️ Tickets archivados»). Si el servidor ya tenía la
+  de inglés, el bot sigue usando esa (no crea otra).
+- ✅ G. Granja con todas fuera: «Ahora no produce: tu mascota está de expedición…». Guardería cerrada: sin los dos
+  desplegables y con una sola línea en vez de los 3 pasos.
+- ✅ H. Registro: el bloque de ajustes se llama «Qué se apunta y dónde» y no repite el título dentro.
+- ✅ Casino: «Casino: resultado sin tapar» en `/preferencias` y en Mi cuenta (juegos de una persona; los de varios
+  siguen tapados). La pista del resultado lo dice.
+- ✅ Música: `/play` fuera de la voz se apunta lo pedido y trae «▶️ Ya estoy dentro: poner «…»». Los botones de
+  canales dicen «3 personas» (sin contar bots). Música apagada o sin rol DJ se dice antes que «entra en voz».
+- ✅ Verificación probada como miembro nuevo en el simulador (modo botón: recibe el rol y al repetir «ya estás
+  verificado»; modo captcha: ve el captcha y no recibe el rol).
+- ✅ Tiempo de respuesta al abrir un ticket: «⏱️ El equipo suele responder en unos 20 min» (mediana de 30 días; los
+  abiertos sin respuesta cuentan lo que llevan esperando; con menos de 3 respondidos no se dice nada).
+- ✅ Copiar permisos a varios canales: al editar un canal, «Copiar estos permisos a otros canales» (se juntan con los
+  de cada canal: los demás roles y miembros se quedan).
+- ✅ Tono: «⚡ Deja Sokyo listo en 1 minuto», «⚡ Listo en 1 minuto» (ahora «Primeros pasos (1 minuto)» y el mensaje al
+  dueño con menos emojis) y «enciende lo que quieras» cambiados.
+- Sin ✅: Inicio y Verificación siguen largos en el móvil; sonido sin probar (no se puede desde la nube).

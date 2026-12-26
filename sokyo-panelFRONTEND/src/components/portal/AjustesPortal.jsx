@@ -177,6 +177,14 @@ export default function AjustesPortal({ portalFetch, avisar, sorteos = [], tema 
                 ))}
               </div>
             </div>
+            {/* 2.9.8: lo mismo que «Casino: resultado sin tapar» de /preferencias */}
+            <div className="mt-4 flex items-center justify-between gap-4 border-t border-[rgb(var(--gx-tinta)/.1)] pt-4">
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-fg">{t('portal.ajustes.casino')}</span>
+                <span className="block text-xs text-muted">{t('portal.ajustes.casinoHint')}</span>
+              </span>
+              <Interruptor activo={prefs.casinoDestapado === true} etiqueta={t('portal.ajustes.casino')} onCambiar={(v) => guardar({ casinoDestapado: v })} />
+            </div>
           </>
         )}
       </Tarjeta>

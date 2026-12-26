@@ -5,7 +5,7 @@ const PreferenciasMiembro = require('../models/PreferenciasMiembro.js');
 const { resolverIdioma } = require('./i18n.js');
 
 const TIPOS_DM = ['anuncios', 'tickets', 'niveles', 'sorteos'];
-const POR_DEFECTO = { idioma: 'auto', dms: { anuncios: true, tickets: true, niveles: true, sorteos: true } };
+const POR_DEFECTO = { idioma: 'auto', dms: { anuncios: true, tickets: true, niveles: true, sorteos: true }, casinoDestapado: false };
 const cache = new Map(); // userId -> { t, v }
 const TTL = 60 * 1000;
 
@@ -16,7 +16,7 @@ async function preferenciasDe(userId) {
     let v = POR_DEFECTO;
     try {
         const doc = await PreferenciasMiembro.findOne({ userId }).lean();
-        if (doc) v = { idioma: doc.idioma || 'auto', dms: { ...POR_DEFECTO.dms, ...(doc.dms || {}) } };
+        if (doc) v = { idioma: doc.idioma || 'auto', dms: { ...POR_DEFECTO.dms, ...(doc.dms || {}) }, casinoDestapado: doc.casinoDestapado === true };
     } catch { /* sin BD: por defecto */ }
     if (cache.size > 5000) cache.clear();
     cache.set(userId, { t: Date.now(), v });
@@ -26,6 +26,7 @@ async function preferenciasDe(userId) {
 async function guardarPreferencias(userId, cambios = {}) {
     const set = {};
     if (['auto', 'es', 'en'].includes(cambios.idioma)) set.idioma = cambios.idioma;
+    if (typeof cambios.casinoDestapado === 'boolean') set.casinoDestapado = cambios.casinoDestapado;
     for (const k of TIPOS_DM) if (cambios.dms && typeof cambios.dms[k] === 'boolean') set[`dms.${k}`] = cambios.dms[k];
     await PreferenciasMiembro.updateOne({ userId }, { $set: set, $setOnInsert: { userId } }, { upsert: true });
     cache.delete(userId);

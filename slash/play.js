@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
-const { gateMusica, formatDuration, COLOR_MUSICA, buscarMusica, fuenteDe, nodoMusica, limitarEncolado } = require('../utils/musica.js');
+const { gateMusica, formatDuration, COLOR_MUSICA, buscarMusica, fuenteDe, nodoMusica, limitarEncolado, recordarPedido, botonPedido } = require('../utils/musica.js');
 const { t } = require('../utils/i18n.js');
 const { sugerenciasCanciones } = require('../utils/musicaExtra.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
@@ -28,9 +28,18 @@ module.exports = {
     async execute(interaction, client, cfg) {
         // 1. Validar voz + música activa + rol DJ.
         const voz = await gateMusica(interaction);
-        if (!voz.ok) return interaction.reply({ content: voz.error, components: voz.components || [], flags: 64 });
-
         const query = interaction.options.getString('search');
+        if (!voz.ok) {
+            // 2.9.8: fuera de la voz, se recuerda lo pedido y un botón lo pone al entrar.
+            const conPedido = voz.sinVoz && query && query.trim();
+            if (conPedido) recordarPedido(interaction.guildId, interaction.user.id, query.trim());
+            const aMano = voz.components?.length;
+            const content = conPedido ? t(cfg,
+                `🔇 Entra en un canal de voz${aMano ? ' (abajo tienes los que están a mano)' : ''}. Me apunto lo que has pedido: cuando estés dentro, pulsa **«Ya estoy dentro»** y lo pongo.`,
+                `🔇 Join a voice channel${aMano ? ' (the ones close at hand are below)' : ''}. I’ve noted what you asked for: once you’re in, press **“I’m in”** and I’ll play it.`) : voz.error;
+            return interaction.reply({ content, components: [...(conPedido ? [botonPedido(cfg, query.trim())] : []), ...(voz.components || [])], flags: 64 });
+        }
+
         if (!query || !query.trim()) {
             // Discord no debería permitir esto (la opción es obligatoria), pero si
             // el comando registrado en Discord está desactualizado respecto al
@@ -128,6 +137,7 @@ module.exports = {
             if (track.info.artworkUrl) embed.setThumbnail(track.info.artworkUrl);
         }
 
+        interaction.sokyoPuesto = true; // «Ya estoy dentro» (utils/musica.js) olvida lo pedido solo si ha llegado aquí
         return interaction.editReply({ embeds: [embed] });
     },
 };

@@ -46,7 +46,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.7.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.8.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -127,3 +127,4 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Automod: las reglas de texto están en `primeraRegla()` (`utils/automod.js`), que usan el bot y «Probar un mensaje» (`POST /config/:g/automod/probar`); regla nueva de texto → ahí. `/api/servidor/canales` quita los canales de tickets (`?todos=1` los da).
 - Plurales con contador que puede valer 1: `cuantos(n, 'jugada', 'jugadas', idioma)` de `utils/numeros.js`. Los ids de carta llevan «:» (`a:127691`): en un customId, léelos con `split(':').slice(n).join(':')`.
 - Botón «Guardar» en secciones con autoguardado: solo si `!seGuardaSolo(estado)` (`hooks/useAutoguardado.js`; `BotonGuardar` acepta `autoguardado`). Botones de oro tras la fila «❔»: `conBotonesOro` ignora las filas `menu:`.
+- Casino (2.9.8): el resultado tapado va con `ocultoSi(texto, await destapadoPara(userId))` (`utils/casino.js`), no con `oculto()` (eso solo en juegos de varios); preferencia `casinoDestapado` (`/preferencias`, Mi cuenta). `/play` sin voz recuerda lo pedido (`recordarPedido`, botón `music_pend`).

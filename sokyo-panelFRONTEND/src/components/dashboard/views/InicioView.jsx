@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import Plegable from '../Plegable';
 import { useTranslation } from 'react-i18next';
 import {
-  Ticket, Inbox, Activity, Users2, HardDrive, ScrollText, Smile, ChevronRight, Wifi, Power, Search, Map as MapIcon, Crown, Stethoscope, Flag,
+  Ticket, Inbox, Activity, Users2, HardDrive, ScrollText, Smile, ChevronRight, Wifi, Power, Search, Map as MapIcon, Crown, Stethoscope, Flag, Zap,
 } from 'lucide-react';
 import { Avatar, Badge } from '../../ui/primitives';
 import { CircularGauge } from '../../ui/CircularGauge';
@@ -122,6 +122,8 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
   // Las apagadas primero: son las que se pulsan para ponerlas en marcha (2.9.3).
   const modulosOrden = [...modulos].sort((x, y) => Number(x.on) - Number(y.on));
   const encendidos = modulos.filter((m) => m.on).length;
+  const enMarcha = encendidos > 2;
+  const abrirSetup = () => { dash.cargarCanales?.(); dash.cargarRoles?.(); setSetupAbierto(true); };
   const pctModulos = modulos.length ? Math.round((encendidos / modulos.length) * 100) : 0;
   const ir = (it) => {
     // Igual que en el menú: lo de pago abre la ventana que explica el plan.
@@ -171,19 +173,40 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
       {/* 2.7.7: lo primero, por objetivos («moderar», «dar la bienvenida»…), no por nombres de sección */}
       <QueQuieresHacer permisos={misPermisos} irA={setActiveTab} onAbrirMenu={onAbrirMenu} />
 
-      {/* Setup rápido (1.11.0): deja el bot funcionando con unas preguntas */}
-      {/* Solo administradores (la API lo exige): antes quien no lo era hacía los 7 pasos para fallar al final. */}
-      {dash.esAdmin !== false && <TarjetaInstalacion onAbrir={() => { dash.cargarCanales?.(); dash.cargarRoles?.(); setSetupAbierto(true); }} />}
-      {/* Centro de funciones (1.26.0): todo lo que hace Sokyo, en tarjetas */}
-      <button type="button" onClick={() => setActiveTab('funciones')}
-        className="sk-foco group flex w-full items-center gap-4 rounded-3xl border border-line bg-card p-4 text-left shadow-soft transition-colors hover:border-brand/50">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand/15 text-2xl" aria-hidden>🧩</span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-base font-extrabold text-fg">{t('dashboard.funciones.titulo')}</span>
-          <span className="block text-sm text-muted">{t('dashboard.meta.funciones.subtitle')}</span>
-        </span>
-        <span className="shrink-0 rounded-xl border border-line px-3 py-2 text-sm font-bold text-fg group-hover:border-brand">{t('dashboard.funciones.abrir')} →</span>
-      </button>
+      {/* Setup rápido (1.11.0) y Centro de funciones (1.26.0). Solo administradores ven el setup (la API lo exige).
+          2.9.8: con el servidor ya en marcha (más de 2 funciones encendidas) van juntos en una fila pequeña:
+          antes eran dos tarjetas grandes seguidas y el Inicio parecía pedir configurar todo otra vez. */}
+      {enMarcha ? (
+        <div className="grid gap-2 sm:grid-cols-2">
+          {dash.esAdmin !== false && (
+            <button type="button" onClick={abrirSetup}
+              className="sk-foco flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-left shadow-soft transition-colors hover:border-brand/50">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/15 text-brand" aria-hidden><Zap size={17} /></span>
+              <span className="min-w-0 flex-1 text-sm font-bold text-fg">{t('dashboard.guia.tarjeta')}</span>
+              <ChevronRight size={16} className="shrink-0 text-muted" />
+            </button>
+          )}
+          <button type="button" onClick={() => setActiveTab('funciones')}
+            className="sk-foco flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-left shadow-soft transition-colors hover:border-brand/50">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/15 text-lg" aria-hidden>🧩</span>
+            <span className="min-w-0 flex-1 text-sm font-bold text-fg">{t('dashboard.funciones.titulo')}</span>
+            <ChevronRight size={16} className="shrink-0 text-muted" />
+          </button>
+        </div>
+      ) : (
+        <>
+          {dash.esAdmin !== false && <TarjetaInstalacion onAbrir={abrirSetup} />}
+          <button type="button" onClick={() => setActiveTab('funciones')}
+            className="sk-foco group flex w-full items-center gap-4 rounded-3xl border border-line bg-card p-4 text-left shadow-soft transition-colors hover:border-brand/50">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand/15 text-2xl" aria-hidden>🧩</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-base font-extrabold text-fg">{t('dashboard.funciones.titulo')}</span>
+              <span className="block text-sm text-muted">{t('dashboard.meta.funciones.subtitle')}</span>
+            </span>
+            <span className="shrink-0 rounded-xl border border-line px-3 py-2 text-sm font-bold text-fg group-hover:border-brand">{t('dashboard.funciones.abrir')} →</span>
+          </button>
+        </>
+      )}
       {setupAbierto && (
         <InstalacionGuiada guildId={guildId} canales={dash.canales} roles={dash.roles} irA={setActiveTab}
           onCerrar={() => setSetupAbierto(false)} onHecho={() => dash.recargarSeccion?.({ soloDatos: true })} />

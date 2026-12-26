@@ -120,6 +120,11 @@ async function vistaGranja(guildId, userId, idioma, mensajes = [], ahora = Date.
     const lineas = a.equipo.map(({ m, oroH }) => `${K.def(m.id).emoji} **${nombre(m, idioma)}** ${'★'.repeat(m.estrellas || 1)} · 🪙 ${dec(oroH, idioma)}/h${G.factorCuidado(m, ahora) < 0.8 ? t(idioma, ' · 😢 cuídala y producirá más', ' · 😢 look after it to produce more') : ''}`);
     for (let i = a.equipo.length; i < huecos; i++) lineas.push(t(idioma, '▫️ *Hueco libre: consigue otra mascota*', '▫️ *Free slot: get another pet*'));
     const fuera = (col.mascotas || []).filter((m) => P.expedicionActiva(m, ahora)).length;
+    // 2.9.8: con todas fuera salía «producen 🪙 0/h» sin decir por qué.
+    const paradaPorExpedicion = !a.equipo.length && fuera > 0;
+    const textoParada = t(idioma,
+        `🧭 Ahora no produce: ${fuera === 1 ? 'tu mascota está' : `tus ${fuera} mascotas están`} de expedición. Cuando ${fuera === 1 ? 'vuelva' : 'vuelvan'}, la granja sigue sola.`,
+        `🧭 Not producing right now: ${fuera === 1 ? 'your pet is' : `your ${fuera} pets are`} on an expedition. When ${fuera === 1 ? 'it comes' : 'they come'} back, the farm carries on by itself.`);
     const sig = G.siguienteHito(col);
     const n = G.distintas(col);
     // 1.31.0: todo en una imagen; el mensaje solo lleva lo que acaba de pasar (hitos, lo recogido…).
@@ -130,7 +135,7 @@ async function vistaGranja(guildId, userId, idioma, mensajes = [], ahora = Date.
             a.nueva ? t(idioma, '**Aún no está en marcha.** Pulsa «Empezar a producir» y tus mascotas empezarán a producir oro solas.', '**Not running yet.** Press “Start producing” and your pets will start making gold on their own.')
                 : a.lleno ? t(idioma, `**🪙 ${fmt(a.oro, idioma)} listos** · ¡el granero está lleno! Recógelo para que siga produciendo.`, `**🪙 ${fmt(a.oro, idioma)} ready** · the barn is full! Collect it so it keeps producing.`)
                     : t(idioma, `**🪙 ${fmt(a.oro, idioma)} para recoger** · se llena en ${tiempo(a.llenoEn, idioma)} (guarda ${G.TOPE_H} h).`, `**🪙 ${fmt(a.oro, idioma)} to collect** · full in ${tiempo(a.llenoEn, idioma)} (holds ${G.TOPE_H} h).`),
-            t(idioma, `Producen **🪙 ${dec(a.porHora, idioma)} por hora** entre todas.`, `They make **🪙 ${dec(a.porHora, idioma)} per hour** together.`),
+            paradaPorExpedicion ? textoParada : t(idioma, `Producen **🪙 ${dec(a.porHora, idioma)} por hora** entre todas.`, `They make **🪙 ${dec(a.porHora, idioma)} per hour** together.`),
         ].filter(Boolean).join('\n'))
         .addFields(
             { name: t(idioma, `👷 Trabajando (${a.equipo.length}/${huecos} huecos)`, `👷 Working (${a.equipo.length}/${huecos} slots)`), value: lineas.join('\n').slice(0, 1024) || '—' },
@@ -149,6 +154,7 @@ async function vistaGranja(guildId, userId, idioma, mensajes = [], ahora = Date.
                 ...textoHitos(hitos, idioma), ...mensajes,
                 // 3A: qué es y qué hacer, en una línea, aunque la imagen lo pinte.
                 a.nueva ? t(idioma, '🧺 **La granja:** tus mascotas producen oro solas, aunque no estés. Pulsa **«Empezar a producir»** y vuelve cuando quieras a **«Recoger»**.', '🧺 **The farm:** your pets make gold on their own, even when you’re away. Press **“Start producing”** and come back any time to **“Collect”**.')
+                    : paradaPorExpedicion ? textoParada
                     : t(idioma, `🧺 Tus mascotas producen **🪙 ${dec(a.porHora, idioma)}/h** solas. Pulsa **«Recoger»** cuando quieras; el granero guarda ${G.TOPE_H} h.`, `🧺 Your pets make **🪙 ${dec(a.porHora, idioma)}/h** on their own. Press **“Collect”** any time; the barn holds ${G.TOPE_H} h.`),
             ].join('\n'));
     }

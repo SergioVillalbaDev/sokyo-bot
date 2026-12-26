@@ -405,6 +405,25 @@ export function useDashboard() {
 
   const crearCanalServidor = (datos) => guardarCanales('', 'POST', datos, 'creando canal');
   const editarCanalServidor = (canalId, cambios) => guardarCanales(`/${canalId}`, 'PATCH', cambios, 'editando canal');
+  // 2.9.8: permisos copiados de un canal a otros (uno a uno, con las mismas comprobaciones que al editar).
+  // `destinos`: [{ id, overwrites }] con los permisos de rol ya juntados (CanalesView); los de miembro de cada
+  // destino se quedan como estaban. Se recarga una vez al final. Devuelve { hechos, fallidos: [ids] }.
+  const copiarPermisosCanales = async (destinos) => {
+    if (!gidActivo()) return { hechos: 0, fallidos: destinos.map((d) => d.id) };
+    let hechos = 0; const fallidos = [];
+    for (const { id, overwrites } of destinos) {
+      try {
+        const res = await apiFetch(`/api/config/${gidActivo()}/canales/${id}`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ overwrites }),
+          signal: AbortSignal.timeout?.(30000),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data.success) hechos++; else fallidos.push(id);
+      } catch { fallidos.push(id); }
+    }
+    await cargarEstructuraCanales();
+    return { hechos, fallidos };
+  };
 
   // Guarda de una vez el orden hecho arrastrando: categorías y, en orden, cada
   // canal con su categoría. Devuelve { ok, aviso, ignorados } o { ok: false, codigo,
@@ -1980,7 +1999,7 @@ export function useDashboard() {
     // gestión de categorías y canales (texto/voz/anuncios/foro/escenario, con permisos)
     estructuraCanales, permisosCanalCatalogo,
     crearCategoriaCanal, editarCategoriaCanal, eliminarCategoriaCanal,
-    crearCanalServidor, editarCanalServidor, eliminarCanalServidor, reordenarCanales, publicarPanelCuenta, cargarPresentacionSokyo, publicarPresentacionSokyo,
+    crearCanalServidor, editarCanalServidor, copiarPermisosCanales, eliminarCanalServidor, reordenarCanales, publicarPanelCuenta, cargarPresentacionSokyo, publicarPresentacionSokyo,
     // sistema de roles: autorol + paneles
     guardarAutoRoles,
     paneles, canales, emojisServidor, crearPanel, editarPanel, publicarPanel, eliminarPanel, subirImagenPanel,

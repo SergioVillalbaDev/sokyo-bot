@@ -34,8 +34,8 @@ async function vista(guildId, userId, idioma, aviso = '') {
             aviso,
             bloqueo,
             pista,
-            // 3A: en 3 pasos (antes, un muro de texto).
-            [
+            // 3A: en 3 pasos (antes, un muro de texto). 2.9.8: cerrada, una sola línea con lo que viene después.
+            bloqueo ? t(idioma, `Cuando tengas dos, aquí las eliges y pulsas **💞 Criar** (cuesta oro). El huevo se abre a las **${P.CRIA.incubarH} h**.`, `Once you have two, pick them here and press **💞 Breed** (costs gold). The egg hatches in **${P.CRIA.incubarH} h**.`) : [
                 t(idioma, `1️⃣ Sube **dos mascotas a nivel ${P.CRIA.nivel}** cuidándolas cada día (\`/mascotas ver\`).`, `1️⃣ Get **two pets to level ${P.CRIA.nivel}** by caring for them daily (\`/pets view\`).`),
                 t(idioma, '2️⃣ Elígelas en los desplegables de abajo y pulsa **💞 Criar** (cuesta oro).', '2️⃣ Pick them in the menus below and press **💞 Breed** (costs gold).'),
                 t(idioma, `3️⃣ El huevo se abre a las **${P.CRIA.incubarH} h**: a veces sale una mascota más rara o ✨ brillante. Los padres descansan ${P.CRIA.descansoH / 24} días.`, `3️⃣ The egg hatches in **${P.CRIA.incubarH} h**: sometimes a rarer or ✨ shiny pet. Parents rest ${P.CRIA.descansoH / 24} days.`),
@@ -61,8 +61,9 @@ async function vista(guildId, userId, idioma, aviso = '') {
         });
     const opsA = opciones(sel.b).map((o) => ({ ...o, default: o.value === sel.a }));
     const opsB = opciones(sel.a).map((o) => ({ ...o, default: o.value === sel.b }));
-    if (opsA.length) filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`grd_a:${userId}`).setPlaceholder(t(idioma, '1.º padre…', '1st parent…')).addOptions(opsA)));
-    if (opsB.length) filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`grd_b:${userId}`).setPlaceholder(t(idioma, '2.º padre…', '2nd parent…')).addOptions(opsB)));
+    // 2.9.8: cerrada, sin los desplegables (no se podía criar con ninguna).
+    if (opsA.length && !bloqueo) filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`grd_a:${userId}`).setPlaceholder(t(idioma, '1.º padre…', '1st parent…')).addOptions(opsA)));
+    if (opsB.length && !bloqueo) filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`grd_b:${userId}`).setPlaceholder(t(idioma, '2.º padre…', '2nd parent…')).addOptions(opsB)));
     const botones = [];
     if (a && b) {
         const coste = P.costeCria(a, b);

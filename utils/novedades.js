@@ -10,6 +10,14 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.8': [
+        { es: '**Casino:** si prefieres ver el resultado sin el recuadro oscuro que lo tapa, actívalo en `/preferencias` o en «Mi cuenta».', en: '**Casino:** if you’d rather see the result without the dark box hiding it, turn it on in `/preferences` or in “My account”.', tab: 'com-casino' },
+        { es: '**Música:** si pides una canción con `/play` sin estar en voz, el bot se la apunta. Al entrar, pulsa «Ya estoy dentro» y la pone.', en: '**Music:** if you ask for a song with `/play` while not in voice, the bot notes it down. Once you’re in, press “I’m in” and it plays it.', tab: 'musica' },
+        { es: '**Tickets:** al abrir uno, el bot dice cuánto suele tardar el equipo en responder (si ya hay datos del último mes).', en: '**Tickets:** when one opens, the bot says how long the team usually takes to reply (if there’s data from the last month).', tab: 'tickets-config' },
+        { es: '**Canales:** al editar un canal puedes copiar sus permisos a varios canales a la vez.', en: '**Channels:** when editing a channel you can copy its permissions to several channels at once.', tab: 'config-canales' },
+        { es: '**Granja y guardería:** la granja dice cuándo no produce porque tus mascotas están de expedición, y la guardería cerrada ya no enseña desplegables que aún no sirven.', en: '**Farm and nursery:** the farm says when it isn’t producing because your pets are on an expedition, and the closed nursery no longer shows menus you can’t use yet.', tab: 'com-compis' },
+        { es: '**Panel:** el Inicio de un servidor ya en marcha es más corto, y Mi cuenta, Registro, Niveles y Analítica tienen títulos más claros.', en: '**Panel:** Home for a server that’s already running is shorter, and My account, Log, Levels and Analytics have clearer titles.', tab: 'inicio' },
+    ],
     '2.9.7': [
         { es: '**Mercado:** `/mercado vender` ya no pide el precio a ciegas: sin carta te deja elegirla de una lista y sin precio te sugiere uno.', en: '**Market:** `/market sell` no longer asks for a price blindly: with no card you pick it from a list, and with no price it suggests one.', tab: null },
         { es: '**Tickets:** al abrir uno, el bot explica que escribas debajo lo que pasa (y que puedes adjuntar capturas).', en: '**Tickets:** when one opens, the bot tells you to write what’s going on below (and that you can attach screenshots).', tab: null },

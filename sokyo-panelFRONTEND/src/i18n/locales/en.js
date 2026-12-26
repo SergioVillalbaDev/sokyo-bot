@@ -402,6 +402,7 @@ export default {
       guardado: 'Saved', dmsTitle: 'Direct message notices', dmsDesc: 'They apply on every server with Sokyo (same as /preferences in Discord).',
       dms: { anuncios: 'Bot announcements', tickets: 'Replies in my tickets', niveles: 'Level ups', sorteos: 'Giveaways I win' },
       dmsHint: { anuncios: 'Bot news and server notices.', tickets: 'When the staff replies to you from the panel.', niveles: 'If the server sends level ups by DM.', sorteos: 'A DM if you win a prize.' },
+      casino: 'See casino results unhidden', casinoHint: 'If it’s off, the result is hidden (a dark box) so it doesn’t spoil the animation.',
       idioma: 'Bot language with you', idiomas: { auto: 'My Discord’s', es: 'Español', en: 'English' },
       sorteosTitle: 'Giveaways you won', sorteoComo: 'Talk to that server’s staff to get the prize.', verEnDiscord: 'View in Discord',
       sancionesTitle: 'My sanctions', sancionesDesc: 'Warnings, timeouts, kicks and bans you got on servers with Sokyo.',

@@ -13,6 +13,8 @@ const PreferenciasMiembroSchema = new mongoose.Schema({
         niveles: { type: Boolean, default: true },    // subidas de nivel por privado
         sorteos: { type: Boolean, default: true },    // ha ganado un sorteo
     },
+    // 2.9.8: el resultado del casino sin el recuadro oscuro (spoiler) que lo tapa hasta pulsar.
+    casinoDestapado: { type: Boolean, default: false },
 }, { timestamps: true });
 
 module.exports = mongoose.model('PreferenciasMiembro', PreferenciasMiembroSchema);

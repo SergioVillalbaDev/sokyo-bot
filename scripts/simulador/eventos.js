@@ -80,6 +80,39 @@ module.exports = async function eventos(ctx) {
         await evento('guildMemberAdd').execute(nuevo, client);
         if (!respuestas(desde)) return 'no se manda bienvenida ni aviso alguno (¿la bienvenida del setup rápido no se activa?)';
     });
+    // 2.9.8: la verificación como la ve un miembro nuevo: pulsa «Verificarme» y debe quedarse con el rol;
+    // en modo captcha, ver el captcha en privado. Se deja la configuración como estaba.
+    await prueba('Eventos', 'verificación: un miembro nuevo pulsa «Verificarme» (botón y captcha)', async () => {
+        const antes = (await ServidorConfig.findOne({ guildId: GA.id }).lean())?.verificacion || null;
+        const rol = [...GA.roles.cache.values()].find((r) => r.id !== GA.id && r.editable !== false);
+        if (!rol) return 'no hay un rol que dar en el servidor del simulador';
+        const pulsarVerif = async (u) => {
+            const i = interaccionBase(sim, { usuario: u, canal: casino, tipo: 3 });
+            i.customId = 'verif_inicio'; i.componentType = 2; i.isButton = () => true; i.isMessageComponent = () => true;
+            i.member = gm(u);
+            await ejecutar(i, 'verif_inicio (miembro nuevo)');
+            return i;
+        };
+        try {
+            await ServidorConfig.updateOne({ guildId: GA.id }, { $set: { 'verificacion.activo': true, 'verificacion.modo': 'boton', 'verificacion.rolVerificadoId': rol.id } });
+            const u1 = usuario(client, nuevoId(), 'reciénllegado'); client.users.cache.set(u1.id, u1);
+            const m1 = miembro(GA, u1, F.ViewChannel | F.SendMessages); GA.members.cache.set(u1.id, m1);
+            const i1 = await pulsarVerif(u1);
+            const txt1 = i1._salidas.map((m) => m.content || '').join(' ');
+            if (!m1.roles.cache.has(rol.id)) return `modo botón: no le da el rol (responde «${txt1.slice(0, 100)}»)`;
+            const i2 = await pulsarVerif(u1);
+            if (!/ya est|already/i.test(i2._salidas.map((m) => m.content || '').join(' '))) return 'al pulsar otra vez no dice que ya está verificado';
+            await ServidorConfig.updateOne({ guildId: GA.id }, { $set: { 'verificacion.modo': 'captcha' } });
+            const u2 = usuario(client, nuevoId(), 'otronuevo'); client.users.cache.set(u2.id, u2);
+            const m2 = miembro(GA, u2, F.ViewChannel | F.SendMessages); GA.members.cache.set(u2.id, m2);
+            const i3 = await pulsarVerif(u2);
+            if (!i3._salidas.length) return 'modo captcha: no enseña nada al pulsar';
+            if (m2.roles.cache.has(rol.id)) return 'modo captcha: da el rol sin resolver el captcha';
+        } finally {
+            await ServidorConfig.updateOne({ guildId: GA.id }, antes ? { $set: { verificacion: antes } } : { $unset: { verificacion: 1 } });
+            try { require(path.join(RAIZ, 'utils', 'config.js')).invalidateConfig(GA.id); } catch { /* sin caché */ }
+        }
+    });
     await prueba('Eventos', 'guildMemberAdd con cuenta recién creada (anti-raid)', async () => {
         const u = usuario(client, nuevoId(), 'cuentanueva', { createdTimestamp: Date.now() - 1000, createdAt: new Date() }); client.users.cache.set(u.id, u);
         const m = miembro(GA, u, F.ViewChannel); GA.members.cache.set(u.id, m);

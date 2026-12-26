@@ -178,13 +178,18 @@ const saldoDe = async (guildId, userId) => (await require('./economia.js').en(gu
 // 1.31.1: el resultado también en texto, oculto como spoiler (‖…‖): no destripa la animación y lo ve
 // quien tiene los GIF en pausa en Discord (ahí solo se ve el primer fotograma) pulsando encima.
 const oculto = (s) => `||${s}||`;
+// 2.9.8: quien lo pide en /preferencias («Casino: resultado sin tapar») lo ve sin el recuadro oscuro.
+const destapadoPara = async (userId) => !!(await require('./preferencias.js').preferenciasDe(userId).catch(() => null))?.casinoDestapado;
+const ocultoSi = (s, destapado) => (destapado ? s : oculto(s));
 // 2.7.9: frase clara de cómo ha ido (dentro del spoiler, para no destripar la animación) + una línea visible que
 // dice qué hacer: antes quien juega por primera vez veía solo emojis ocultos y no sabía si había ganado.
 const veredicto = (premio, apuesta, idioma) => (premio > apuesta ? t(idioma, `¡Has ganado 🪙 ${fmt(premio - apuesta, idioma)}!`, `You won 🪙 ${fmt(premio - apuesta, idioma)}!`)
     : premio > 0 && premio === apuesta ? t(idioma, '😅 Recuperas lo apostado: ni ganas ni pierdes.', '😅 You get your bet back: no win, no loss.')
         : premio > 0 ? t(idioma, `😅 Recuperas 🪙 ${fmt(premio, idioma)} de lo apostado.`, `😅 You get 🪙 ${fmt(premio, idioma)} of your bet back.`)
             : apuesta ? t(idioma, '💨 Esta vez no ha habido suerte.', '💨 No luck this time.') : t(idioma, '💨 Esta vez no ha habido premio, pero no has gastado nada.', '💨 No prize this time, but it cost you nothing.'));
-const pistaResultado = (idioma, gratis = false) => t(idioma, `👆 Toca el recuadro oscuro para ver cómo te ha ido. Para seguir: **«${gratis ? 'Seguir jugando' : 'Otra vez'}»**, o \`/menu\` para volver al inicio.`, `👆 Tap the dark box to see how it went. To keep going: **“${gratis ? 'Keep playing' : 'Again'}”**, or \`/menu\` to go back.`);
+const pistaResultado = (idioma, gratis = false, destapado = false) => (destapado
+    ? t(idioma, `Para seguir: **«${gratis ? 'Seguir jugando' : 'Otra vez'}»**, o \`/menu\` para volver al inicio.`, `To keep going: **“${gratis ? 'Keep playing' : 'Again'}”**, or \`/menu\` to go back.`)
+    : t(idioma, `👆 Toca el recuadro oscuro para ver cómo te ha ido (para verlo sin tapar: \`/preferencias\`). Para seguir: **«${gratis ? 'Seguir jugando' : 'Otra vez'}»**, o \`/menu\` para volver al inicio.`, `👆 Tap the dark box to see how it went (to see it unhidden: \`/preferences\`). To keep going: **“${gratis ? 'Keep playing' : 'Again'}”**, or \`/menu\` to go back.`));
 const masMenos = (premio, apuesta, idioma) => (premio > apuesta ? `+🪙 ${fmt(premio, idioma)}` : premio > 0 ? `↩ 🪙 ${fmt(premio, idioma)}` : apuesta ? `−🪙 ${fmt(apuesta, idioma)}` : '💨');
 
 // 1.31.1: los premios gordos se anuncian cuando la animación ya ha acabado (si no, el canal de
@@ -227,13 +232,14 @@ async function tragaperras({ interaction, client, cfg, idioma, cantidad, gratis 
     }
     const { vuelta } = await cobrarJugada(null, cfg, jugada, premio, { rodillos: r.rodillos, bote: boteGanado });
     const saldo = await saldoDe(guildId, userId);
+    const destapado = await destapadoPara(userId);
     const gif = await A.gifTragaperras(r.rodillos, { mult: r.mult, bote: r.bote, resultado: { premio, apuesta: gratis ? 0 : base, idioma, saldo, vuelta } }).catch(() => null);
     const e = new EmbedBuilder().setColor('#b91c1c')
         .setTitle(t(idioma, `🎰 Tragaperras · 🪙 ${fmt(base, idioma)}${gratis ? ' · 🎁 gratis' : ''}`, `🎰 Slots · 🪙 ${fmt(base, idioma)}${gratis ? ' · 🎁 free' : ''}`));
     if (gif) {
         const boteAhora = r.bote ? BOTE_INICIAL : bote.bote; // si lo acaba de ganar, vuelve a empezar
         e.setImage('attachment://tragaperras.gif')
-            .setDescription(oculto(`${r.rodillos.map((id) => C.simbolo(id).emoji).join(' ')}  ${r.bote ? `💎 ${t(idioma, 'BOTE', 'JACKPOT')} +🪙 ${fmt(premio, idioma)}` : masMenos(premio, gratis ? 0 : base, idioma)} · 🪙 ${fmt(saldo, idioma)}\n${veredicto(premio, gratis ? 0 : base, idioma)}`) + `\n${pistaResultado(idioma, gratis)}`)
+            .setDescription(ocultoSi(`${r.rodillos.map((id) => C.simbolo(id).emoji).join(' ')}  ${r.bote ? `💎 ${t(idioma, 'BOTE', 'JACKPOT')} +🪙 ${fmt(premio, idioma)}` : masMenos(premio, gratis ? 0 : base, idioma)} · 🪙 ${fmt(saldo, idioma)}\n${veredicto(premio, gratis ? 0 : base, idioma)}`, destapado) + `\n${pistaResultado(idioma, gratis, destapado)}`)
             .setFooter({ text: t(idioma, `💎 Bote 🪙 ${fmt(boteAhora, idioma)} · /casino descanso`, `💎 Jackpot 🪙 ${fmt(boteAhora, idioma)} · /casino pause`) });
     } else {
         const simb = r.rodillos.map((id) => C.simbolo(id).emoji).join(' │ ');
@@ -272,7 +278,7 @@ async function ruleta({ interaction, client, cfg, idioma, cantidad, apuesta, num
     const e = new EmbedBuilder().setColor('#166534').setTitle(`🎡 ${nombre} · 🪙 ${fmt(cantidad, idioma)}`);
     if (gif) {
         const colorS = { verde: '🟢', rojo: '🔴', negro: '⚫' }[C.colorNumero(sale)];
-        e.setImage('attachment://ruleta.gif').setDescription(oculto(`${colorS} ${sale}  ${masMenos(premio, cantidad, idioma)} · 🪙 ${fmt(saldo, idioma)}`))
+        e.setImage('attachment://ruleta.gif').setDescription(ocultoSi(`${colorS} ${sale}  ${masMenos(premio, cantidad, idioma)} · 🪙 ${fmt(saldo, idioma)}`, await destapadoPara(interaction.user.id)))
             .setFooter({ text: t(idioma, '/casino descanso si necesitas un descanso', '/casino pause if you need a break') });
     }
     else {
@@ -300,7 +306,7 @@ async function moneda({ interaction, client, cfg, idioma, cantidad, lado }) {
     const gif = await A.gifMoneda(sale, { res: { premio, apuesta: cantidad, idioma, saldo, vuelta }, textos: { cara: t(idioma, '👑 CARA', '👑 HEADS'), cruz: t(idioma, '⭐ CRUZ', '⭐ TAILS') } }).catch(() => null);
     const nom = (x) => (x === 'cara' ? t(idioma, '👑 Cara', '👑 Heads') : t(idioma, '⭐ Cruz', '⭐ Tails'));
     const e = new EmbedBuilder().setColor('#a16207').setTitle(`${nom(lado)} · 🪙 ${fmt(cantidad, idioma)}`);
-    if (gif) e.setImage('attachment://moneda.gif').setDescription(oculto(`${nom(sale)}  ${masMenos(premio, cantidad, idioma)} · 🪙 ${fmt(saldo, idioma)}`));
+    if (gif) e.setImage('attachment://moneda.gif').setDescription(ocultoSi(`${nom(sale)}  ${masMenos(premio, cantidad, idioma)} · 🪙 ${fmt(saldo, idioma)}`, await destapadoPara(interaction.user.id)));
     else {
         e.setColor(premio ? '#16a34a' : '#7f1d1d').setFooter({ text: pieSaldo(idioma, saldo, vuelta) })
             .setDescription(`${t(idioma, 'Ha salido', 'It’s')} **${nom(sale)}**\n\n${premio ? t(idioma, `¡Ganas **🪙 ${fmt(premio, idioma)}**!`, `You win **🪙 ${fmt(premio, idioma)}**!`) : t(idioma, '💨 ¡Mala suerte!', '💨 Bad luck!')}`);
@@ -434,7 +440,7 @@ async function terminarBlackjack(interaction, client, p, yaEditado = false) {
     if (gif) {
         // Color neutro: si cambiara ya, se sabría el resultado antes de que la banca destape.
         v.embeds[0].setImage('attachment://mesa.gif').setColor('#14532d')
-            .setDescription(oculto(`${p.manos ? detalleManos : titulos[r.res]} (${C.puntos(p.banca).total}-${manosDe(p).map((m) => C.puntos(m).total).join('/')})  ${masMenos(premio, apuesta, idioma)} · 🪙 ${fmt(saldo, idioma)}${detalleSeguro ? `\n${detalleSeguro}` : ''}`));
+            .setDescription(ocultoSi(`${p.manos ? detalleManos : titulos[r.res]} (${C.puntos(p.banca).total}-${manosDe(p).map((m) => C.puntos(m).total).join('/')})  ${masMenos(premio, apuesta, idioma)} · 🪙 ${fmt(saldo, idioma)}${detalleSeguro ? `\n${detalleSeguro}` : ''}`, await destapadoPara(p.userId)));
         v.files = [new AttachmentBuilder(gif, { name: 'mesa.gif' })];
     } else {
         v.embeds[0].setFooter({ text: pieSaldo(idioma, saldo, vuelta) });
@@ -1170,7 +1176,7 @@ async function resumenServidor(client, guildId) {
 }
 
 module.exports = {
-    filaOtraVez, pieSaldo, saldoDe, esPrivado, canalJuego, fueraDelCasino, JUEGOS_GRUPO, oculto, masMenos, anunciarDespues, editarEnFila, fmt,
+    filaOtraVez, pieSaldo, saldoDe, esPrivado, canalJuego, fueraDelCasino, JUEGOS_GRUPO, oculto, ocultoSi, destapadoPara, masMenos, anunciarDespues, editarEnFila, fmt,
     JUEGOS, BOTE_INICIAL, apostar, cobrarJugada, devolverJugada, sumarApuesta, devolverPendientes, textoFallo, barrerPartidas, esFaltaOro, filaSinOro, respuestaError,
     tragaperras, ruleta, moneda, blackjack, crash, minas, hilo, rasca, duelo, carrera, diaria, embedBote, pausa, manejar, resumenServidor, jugarRepetir,
     _partidas: partidas, _carreras: carreras, _duelos: duelos, _correr: correr, retirarCrash, _editarEnFila: editarEnFila,

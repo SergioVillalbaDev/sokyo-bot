@@ -16,6 +16,7 @@ const { t } = require('./i18n.js');
 const { nombreUrgencia } = require('./textosPorDefecto.js');
 
 const CATEGORIA_ARCHIVO = '🗄️ Archived Tickets';
+const ARCHIVO_FABRICA = [CATEGORIA_ARCHIVO, '🗄️ Tickets archivados']; // nombres de fábrica (inglés y español)
 
 // Acciones del ciclo de vida del ticket en español (los llamadores las pasan en inglés).
 const ACCIONES_ES = {
@@ -265,7 +266,14 @@ async function categoriaAbiertos(guild, cfg, canalId = null) {
 async function categoriaCerrados(guild, cfg, canalId) {
     const elegida = cfg && cfg.categoriaArchivadosId && guild.channels.cache.get(cfg.categoriaArchivadosId);
     if (elegida && cabe(elegida, canalId)) return elegida;
-    return categoriaArchivoLibre(guild, elegida ? elegida.name : ((cfg && cfg.categoriaArchivados) || CATEGORIA_ARCHIVO), canalId);
+    let nombre = elegida ? elegida.name : ((cfg && cfg.categoriaArchivados) || CATEGORIA_ARCHIVO);
+    // 2.9.8: el nombre de fábrica ya va por idioma. Si el servidor aún no tiene la del suyo pero sí la del
+    // otro idioma (la que se creó antes), se sigue usando esa: así no aparece una segunda categoría.
+    if (!elegida && ARCHIVO_FABRICA.includes(nombre)) {
+        const esCat = (n) => guild.channels.cache.some(c => c.type === ChannelType.GuildCategory && c.name === n);
+        if (!esCat(nombre)) nombre = ARCHIVO_FABRICA.find(esCat) || nombre;
+    }
+    return categoriaArchivoLibre(guild, nombre, canalId);
 }
 
 // Cambia el nombre sin esperar: Discord solo deja renombrar un canal 2 veces

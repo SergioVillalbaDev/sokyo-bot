@@ -402,6 +402,7 @@ export default {
       guardado: 'Guardado', dmsTitle: 'Avisos por mensaje privado', dmsDesc: 'Valen en todos los servidores donde está Sokyo (es lo mismo que /preferencias en Discord).',
       dms: { anuncios: 'Anuncios del bot', tickets: 'Respuestas en mis tickets', niveles: 'Subidas de nivel', sorteos: 'Sorteos que gano' },
       dmsHint: { anuncios: 'Novedades del bot y avisos de los servidores.', tickets: 'Cuando el staff te responde desde el panel.', niveles: 'Si el servidor avisa de las subidas por privado.', sorteos: 'Un privado si te toca un premio.' },
+      casino: 'Ver el resultado del casino sin tapar', casinoHint: 'Si lo apagas, sale tapado (un recuadro oscuro) para no destripar la animación.',
       idioma: 'Idioma del bot contigo', idiomas: { auto: 'El de mi Discord', es: 'Español', en: 'English' },
       sorteosTitle: 'Sorteos que has ganado', sorteoComo: 'Habla con el staff de ese servidor para recibir el premio.', verEnDiscord: 'Ver en Discord',
       sancionesTitle: 'Mis sanciones', sancionesDesc: 'Avisos, aislamientos, expulsiones y bans que te han puesto en los servidores con Sokyo.',

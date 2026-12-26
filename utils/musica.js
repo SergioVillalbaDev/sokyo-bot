@@ -262,9 +262,12 @@ async function ensureVoice(interaction) {
             .filter((c) => (c.type === ChannelType.GuildVoice || c.type === ChannelType.GuildStageVoice) && !c.full && c.permissionsFor?.(interaction.member)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect]))
             .sort((a, b) => (b.id === botEn) - (a.id === botEn) || (b.members?.size || 0) - (a.members?.size || 0) || (a.rawPosition || 0) - (b.rawPosition || 0))
             .slice(0, 3);
+        // 2.9.8: el número es la gente que hay dentro (sin contar bots), dicho con palabras.
+        const gente = (c) => (c.members?.filter ? c.members.filter((m) => !m.user?.bot).size : 0);
+        const etiqueta = (c) => { const n = gente(c); return n ? `${c.name} · ${t(cfg, n === 1 ? '1 persona' : `${n} personas`, n === 1 ? '1 person' : `${n} people`)}` : c.name; };
         const components = voces.length ? [new ActionRowBuilder().addComponents(voces.map((c) => new ButtonBuilder().setStyle(ButtonStyle.Link).setEmoji('🔊')
-            .setURL(`https://discord.com/channels/${interaction.guildId}/${c.id}`).setLabel(`${c.name}${c.members?.size ? ` (${c.members.size})` : ''}`.slice(0, 80))))] : [];
-        return { ok: false, components, error: voces.length
+            .setURL(`https://discord.com/channels/${interaction.guildId}/${c.id}`).setLabel(etiqueta(c).slice(0, 80))))] : [];
+        return { ok: false, sinVoz: true, components, error: voces.length
             ? t(cfg, '🔇 Entra en un canal de voz y vuelve a usar el comando. Tienes estos a mano:', '🔇 Join a voice channel and use the command again. These are close at hand:')
             : t(cfg, '🔇 Entra en un canal de voz y vuelve a usar el comando.', '🔇 Join a voice channel and use the command again.') };
     }
@@ -389,7 +392,38 @@ async function enviarPanel(client, player, cfg) {
 }
 
 // Maneja los botones del panel (⏯️ ⏭️ ⏹️ 🔀 🔉 🔊).
+// 2.9.8: lo que alguien pidió con /play sin estar en voz. Al entrar, «Ya estoy dentro» lo pone sin volver a escribirlo.
+const pedidosSinVoz = new Map(); // `${guildId}:${userId}` -> { query, ts }
+const PEDIDO_MS = 15 * 60 * 1000;
+function recordarPedido(guildId, userId, query) {
+    if (pedidosSinVoz.size > 2000) pedidosSinVoz.clear();
+    pedidosSinVoz.set(`${guildId}:${userId}`, { query: String(query).slice(0, 500), ts: Date.now() });
+}
+function pedidoPendiente(guildId, userId) {
+    const p = pedidosSinVoz.get(`${guildId}:${userId}`);
+    if (!p || Date.now() - p.ts > PEDIDO_MS) { pedidosSinVoz.delete(`${guildId}:${userId}`); return null; }
+    return p.query;
+}
+// Botón para poner debajo del «Entra en un canal de voz».
+function botonPedido(cfg, query) {
+    const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+    return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('music_pend').setStyle(ButtonStyle.Success).setEmoji('▶️')
+        .setLabel(t(cfg, `Ya estoy dentro: poner «${query}»`, `I’m in: play “${query}”`).slice(0, 80)));
+}
+async function ponerPedido(interaction, client) {
+    const cfg = await getConfigCached(interaction.guildId).catch(() => null);
+    const query = pedidoPendiente(interaction.guildId, interaction.user.id);
+    if (!query) return interaction.reply({ content: t(cfg, 'Ya no recuerdo qué habías pedido. Usa `/play` otra vez con el nombre de la canción.', 'I no longer remember what you asked for. Use `/play` again with the song name.'), flags: 64 });
+    // Se olvida solo cuando ya suena o está en la cola (si algo falla, el botón sigue sirviendo).
+    // Si sigue fuera de la voz, /play responde otra vez con este mismo botón.
+    Object.defineProperty(interaction, 'options', { configurable: true, value: { getString: (n) => (n === 'search' ? query : null) } });
+    const r = await require('../slash/play.js').execute(interaction, client, cfg);
+    if (interaction.sokyoPuesto) pedidosSinVoz.delete(`${interaction.guildId}:${interaction.user.id}`);
+    return r;
+}
+
 async function manejarBotonMusica(interaction, client) {
+    if (interaction.customId === 'music_pend') return ponerPedido(interaction, client);
     const idioma = await getConfigCached(interaction.guildId).catch(() => null);
     const player = client.lavalink.getPlayer(interaction.guildId);
     if (!player || !player.queue.current) {
@@ -476,13 +510,15 @@ async function manejarBotonMusica(interaction, client) {
 // Devuelve { ok, channel, cfg } o { ok:false, error }.
 async function gateMusica(interaction) {
     const idioma = await getConfigCached(interaction.guildId).catch(() => null);
-    const voz = await ensureVoice(interaction);
-    if (!voz.ok) return voz;
+    // 2.9.8: primero si se puede (música encendida y rol DJ) y después la voz: así «entra en voz» solo sale
+    // cuando de verdad sonará al entrar (y /play solo se apunta lo pedido en ese caso).
     const cfg = await getMusicaConfig(interaction.guildId);
     if (!cfg.activo) return { ok: false, error: t(idioma, '🚫 La música está desactivada en este servidor.', '🚫 Music is disabled on this server.') };
     if (!puedeControlar(interaction.member, cfg)) {
         return { ok: false, error: t(idioma, '🎧 Necesitas el rol de **DJ** para controlar la música.', '🎧 You need the **DJ** role to control the music.') };
     }
+    const voz = await ensureVoice(interaction);
+    if (!voz.ok) return voz;
     return { ok: true, channel: voz.channel, cfg };
 }
 
@@ -732,7 +768,7 @@ async function buscarMusica(buscador, query, requester) {
 }
 
 module.exports = {
-    initMusica, formatDuration, ensureVoice, gateMusica, COLOR_MUSICA,
+    initMusica, formatDuration, ensureVoice, gateMusica, COLOR_MUSICA, recordarPedido, botonPedido, pedidoPendiente,
     getMusicaConfig, encontrarContextoVoz, puedeControlar, serializarEstado, trackJSON,
     manejarBotonMusica, MUSICA_DEFAULTS, buscarMusica, es247, estadoServidorMusica,
     motivoFallo, tituloParaBuscar, fuenteDe, hayNodoMusica, nodoMusica, limitarEncolado,
