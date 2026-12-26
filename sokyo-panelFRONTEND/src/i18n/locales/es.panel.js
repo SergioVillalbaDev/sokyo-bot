@@ -2816,6 +2816,7 @@ export default {
       },
     },
     sorteos_v: {
+      masOpciones: 'Más opciones (multiplicadores por rol e invitaciones)',
       borrar: 'Borrar sorteo',
       plantillas: 'Empieza con una plantilla',
       plantillasAyuda: 'Rellena todo de golpe. Cambia lo que quieras y mira abajo cómo quedará en Discord.',
@@ -3465,7 +3466,7 @@ export default {
     },
     owner_soporte: {
       titulo: 'Clave de soporte', intro: 'Con esta clave, el soporte de Sokyo puede ver cómo está configurado cada servidor, decirte qué falla y arreglarlo cuando se lo pidas.',
-      p1: '👀 Ve la configuración, canales, roles y los problemas que detecta el diagnóstico.', p2: '✏️ Con «Mirar y cambiar» puede cambiar ajustes. Nunca planes, cobros ni datos internos.', p3: '↩️ Cada cambio sale en el «Historial de cambios» del servidor como «Equipo de Sokyo», con «Deshacer».',
+      p1: 'Ve la configuración, canales, roles y los problemas que detecta el diagnóstico.', p2: 'Con «Mirar y cambiar» puede cambiar ajustes. Nunca planes, cobros ni datos internos.', p3: 'Cada cambio sale en el «Historial de cambios» del servidor como «Equipo de Sokyo», con «Deshacer».',
       err: 'No se ha podido hacer.', sinClave: 'Todavía no hay ninguna clave.', crear: 'Crear la clave', otra: 'Crear otra (anula esta)', revocar: 'Quitar el acceso',
       confirmRevocar: '¿Quitar el acceso de soporte? La clave dejará de funcionar.', duracion: 'Que funcione durante:', dias_one: '{{count}} día', dias_other: '{{count}} días', nunca: 'Siempre',
       modo: { lectura: { t: 'Solo mirar', d: 'Puede ver y comprobar, pero no cambiar nada. Lo más seguro.' }, completo: { t: 'Mirar y cambiar', d: 'También puede cambiar ajustes de los servidores.' } },

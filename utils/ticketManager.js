@@ -344,11 +344,19 @@ async function crearTicket(client, { guildId, creador, motivo = 'Support', titul
     if (darAccesoCreador && creador && creador.id) {
         row.addComponents(require('./cuenta.js').botonWeb(cfg, 'tickets', t(cfg, 'Seguir en la web', 'Follow on the web'), canal.id));
     }
-    let saludo = (darAccesoCreador && creador && creador.id) ? t(cfg, `¡Hola <@${creador.id}>! Aquí tienes tu ticket. 👇`, `Hi <@${creador.id}>! Here’s your ticket. 👇`) : t(cfg, 'Nuevo ticket 👇', 'New ticket 👇');
+    let saludo = (darAccesoCreador && creador && creador.id) ? saludoTicket(cfg, creador.id, { porPrivado }) : t(cfg, 'Nuevo ticket 👇', 'New ticket 👇');
     if (porPrivado) saludo += t(cfg, '\n✉️ Abierto por privado: lo que escribáis aquí le llega por privado, y lo que escriba al bot aparece aquí.', '\n✉️ Opened via DM: whatever you write here reaches them by DM, and what they write to the bot shows up here.');
     await canal.send({ content: saludo, embeds: [embed], components: [row] });
 
     return { ok: true, ticket, canal };
+}
+
+// 2.9.7: lo primero que lee quien abre un ticket (aquí y en events/interactionCreate.js): qué hacer ahora.
+// Por privado no se le dice «en este canal» (escribe al bot y el bot lo trae aquí).
+function saludoTicket(cfg, userId, { porPrivado = false } = {}) {
+    if (porPrivado) return t(cfg, `¡Hola <@${userId}>! Aquí tienes tu ticket. 👇`, `Hi <@${userId}>! Here’s your ticket. 👇`);
+    return t(cfg, `¡Hola <@${userId}>! Aquí tienes tu ticket. Escribe debajo todo lo que pase (puedes adjuntar capturas): el equipo te contesta en este canal.`,
+        `Hi <@${userId}>! Here’s your ticket. Write everything that’s going on below (you can attach screenshots): the team will answer in this channel.`);
 }
 
 // Cierra un ticket: transcript + encuesta CSAT por DM + log + archivado del canal.
@@ -472,4 +480,4 @@ async function ordenarTickets(client, guildId) {
     return resumen;
 }
 
-module.exports = { ordenarTickets, categoriaAbiertos, categoriaCerrados, crearTicket, cerrarTicket, reabrirTicket, permisosCanalTicket, generarTranscript, construirTranscriptHTML, generarTranscriptHTML, generarTranscriptPDF, registrarLogTicket };
+module.exports = { saludoTicket, ordenarTickets, categoriaAbiertos, categoriaCerrados, crearTicket, cerrarTicket, reabrirTicket, permisosCanalTicket, generarTranscript, construirTranscriptHTML, generarTranscriptHTML, generarTranscriptPDF, registrarLogTicket };

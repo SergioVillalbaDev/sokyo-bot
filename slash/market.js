@@ -18,8 +18,8 @@ module.exports = {
         .addSubcommand((s) => s.setName('browse').setNameLocalizations(ES('ver')).setDescription('What’s for sale').setDescriptionLocalizations(ES('Lo que hay a la venta'))
             .addStringOption((o) => o.setName('search').setNameLocalizations(ES('buscar')).setDescription('Card or series name').setDescriptionLocalizations(ES('Nombre de la carta o de la serie'))))
         .addSubcommand((s) => s.setName('sell').setNameLocalizations(ES('vender')).setDescription('Put a copy of one of your cards up for sale').setDescriptionLocalizations(ES('Pon a la venta una copia de una de tus cartas'))
-            .addStringOption((o) => o.setName('card').setNameLocalizations(ES('carta')).setDescription('Which card').setDescriptionLocalizations(ES('Qué carta')).setRequired(true).setAutocomplete(true))
-            .addIntegerOption((o) => o.setName('price').setNameLocalizations(ES('precio')).setDescription('Price in gold').setDescriptionLocalizations(ES('Precio en oro')).setRequired(true).setMinValue(10).setMaxValue(200000)))
+            .addStringOption((o) => o.setName('card').setNameLocalizations(ES('carta')).setDescription('Which card (leave empty to pick from a list)').setDescriptionLocalizations(ES('Qué carta (vacío: la eliges de una lista)')).setRequired(false).setAutocomplete(true))
+            .addIntegerOption((o) => o.setName('price').setNameLocalizations(ES('precio')).setDescription('Price in gold (empty: the bot suggests one)').setDescriptionLocalizations(ES('Precio en oro (vacío: el bot te sugiere uno)')).setRequired(false).setMinValue(10).setMaxValue(200000)))
         .addSubcommand((s) => s.setName('mine').setNameLocalizations(ES('mias')).setDescription('Your cards for sale (and remove them)').setDescriptionLocalizations(ES('Tus cartas a la venta (y quitarlas)'))),
 
     async autocomplete(interaction) {
@@ -36,9 +36,19 @@ module.exports = {
         const sub = interaction.options.getSubcommand();
         if (sub === 'browse') return interaction.reply(await mercado.vista(interaction.guildId, interaction.user.id, idioma, { buscar: interaction.options.getString('search') }));
         if (sub === 'mine') return interaction.reply(await mercado.mias(interaction.guildId, interaction.user.id, idioma));
-        const r = await mercado.vender(interaction.guildId, interaction.user.id, interaction.options.getString('card'), interaction.options.getInteger('price'), idioma);
+        // 2.9.7: carta y precio son opcionales. Sin carta, el desplegable con las tuyas; sin precio, el botón que abre la
+        // ventana con el precio sugerido (antes había que poner un precio a ciegas).
+        const carta = interaction.options.getString('card'); const precio = interaction.options.getInteger('price');
+        if (!carta) return interaction.reply(await mercado.elegirParaVender(interaction.guildId, interaction.user.id, idioma));
+        if (!precio) {
+            // Solo con una carta que tienes (lo escrito a mano puede ser cualquier cosa, y va dentro del botón).
+            const col = await ColeccionMascotas.findOne({ guildId: interaction.guildId, userId: interaction.user.id }).select('cartas').lean();
+            if (!(col?.cartas || []).some((c) => c.id === carta)) return interaction.reply(await mercado.elegirParaVender(interaction.guildId, interaction.user.id, idioma, t(idioma, 'No tienes esa carta.', 'You don’t have that card.')));
+        }
+        if (!precio) return interaction.reply({ content: t(idioma, '🏷️ Pulsa para ponerle precio (te sugiero uno según el mercado).', '🏷️ Press to set a price (I’ll suggest one based on the market).'), components: [new ActionRowBuilder().addComponents(mercado.botonVender(idioma, carta))], flags: 64 });
+        const r = await mercado.vender(interaction.guildId, interaction.user.id, carta, precio, idioma);
         // 2.8.7: sin esa carta, un desplegable con las tuyas; con precio fuera de margen, botón para ponerlo con el sugerido.
-        if (r.elegir) return interaction.reply(await mercado.elegirParaVender(interaction.guildId, interaction.user.id, idioma, `❌ ${r.error}`));
+        if (r.elegir) return interaction.reply(await mercado.elegirParaVender(interaction.guildId, interaction.user.id, idioma, r.error));
         if (r.error && r.carta) return interaction.reply({ content: `❌ ${r.error}`, components: [new ActionRowBuilder().addComponents(mercado.botonVender(idioma, r.carta))], flags: 64 });
         return interaction.reply({ content: r.error ? `❌ ${r.error}` : r.texto, allowedMentions: { parse: [] }, ...(r.error ? { flags: 64 } : {}) });
     },

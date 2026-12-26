@@ -68,6 +68,11 @@ export default function SorteosView({ dash }) {
   const [estado, setEstado] = useState('');
   const [plUsada, setPlUsada] = useState(null); // plantilla elegida: se marca y se confirma debajo
 
+  const [masOpciones, setMasOpciones] = useState(false);
+  const conExtras = multiplicadores.length > 0 || Number(invitacionesMin) > 0 || Number(entradasPorInvitacion) > 0;
+  // Una vez abierto (a mano o porque traía algo), se queda abierto aunque se vacíen los campos al escribir.
+  if (conExtras && !masOpciones) setMasOpciones(true);
+  const verExtras = masOpciones;
   const addMulti = () => setMultiplicadores((p) => [...p, { rolId: '', multiplicador: 2 }]);
   const setMulti = (i, k, v) => setMultiplicadores((p) => p.map((m, idx) => (idx === i ? { ...m, [k]: v } : m)));
   const delMulti = (i) => setMultiplicadores((p) => p.filter((_, idx) => idx !== i));
@@ -87,7 +92,7 @@ export default function SorteosView({ dash }) {
 
   const vaciar = () => {
     setNombre(''); setPremio(''); setCanalId(''); setFechaFin('');
-    setGanadores(1); setNivelMin(0); setRolRequerido(''); setImagen(''); setMultiplicadores([]);
+    setGanadores(1); setNivelMin(0); setRolRequerido(''); setImagen(''); setMultiplicadores([]); setMasOpciones(false);
     setInvitacionesMin(0); setEntradasPorInvitacion(0); setMaxEntradasExtra(10); setEditando(null); setPlUsada(null);
   };
   // «Editar» un sorteo en marcha: vuelve al formulario (su mensaje se actualiza al guardar).
@@ -399,6 +404,15 @@ export default function SorteosView({ dash }) {
             <SubirImagen value={imagen} onChange={setImagen} subirImagen={subirImagen} titulo={t('dashboard.sorteos_v.imageTitle')} />
           </div>
 
+          {/* 2.9.7: multiplicadores e invitaciones bajo «Más opciones» (casi nunca hacen falta y alargaban mucho el formulario).
+              Se abren solos si ya tienen algo (al duplicar o al recuperar un borrador). */}
+          {!verExtras && (
+            <button type="button" onClick={() => setMasOpciones(true)} aria-expanded={false}
+              className="sk-foco flex items-center gap-1.5 justify-self-start rounded-xl border border-line px-3 py-2 text-left text-sm font-semibold text-muted hover:text-fg sm:col-span-2">
+              <Plus size={14} /> {t('dashboard.sorteos_v.masOpciones')}
+            </button>
+          )}
+          {verExtras && <>
           {/* Multiplicadores de roles */}
           <div className="block sm:col-span-2">
             <span className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-fg">
@@ -459,6 +473,7 @@ export default function SorteosView({ dash }) {
               </label>
             </div>
           </div>
+          </>}
         </div>
 
         {/* Cómo se publica en el canal (utils/comunidad.js: construirEmbedSorteo y filaSorteo) */}

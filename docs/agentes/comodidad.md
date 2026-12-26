@@ -722,3 +722,14 @@ Sin rayas largas, «¡Listo!», «al instante», «sin esfuerzo» ni «a tu gust
 5. ✅ (2.9.6: casa y guardería cerradas, respuestas rápidas en la tarjeta y «Recoger todo» con expediciones; queda añadir detalle tras abrir ticket) Botones sueltos: casa y guardería cerradas, añadir detalle tras abrir ticket, respuestas rápidas en la tarjeta.
 6. ✅ (2.9.6, `utils/sinPermiso.js`) Una sola frase de «sin permiso».
 7. ✅ (2.9.5) Tono: la frase de «todo el potencial», «De un vistazo» y menos emojis en `/menu` y `/mascotas menu`.
+
+### Hecho tras la vuelta 5 (arreglador, 2.9.5 a 2.9.7)
+
+- ✅ Inicio (móvil: «¿Qué quieres hacer?» compacto, saludo en dos líneas), Categorías y canales (nombre entero en el móvil),
+  Propietario (Funciones recogidas salvo lo pausado, Mensaje de entrada sin botón vacío ni «Todo guardado», título entero).
+- ✅ Analítica (gráficas recogidas en el móvil), Registro (de 15 en 15), Niveles (ranking de 10 en 10), Presentaciones
+  (aprobación recogida), «En esta sección» corto en el móvil.
+- ✅ Mercado: `vender` sin carta ni precio a ciegas. Tickets en Discord: el saludo dice qué hacer. Sorteos: «Más opciones».
+- ✅ Tono: Bromas y «Clave de soporte» sin emojis en cada línea; portada de `/ayuda` más corta.
+- Sin ✅: probar la verificación como miembro nuevo, tiempo de respuesta al abrir ticket, copiar permisos a varios canales,
+  spoiler del casino, música («entra en voz» recuerda lo pedido) y el contador «👥 Miembros» de `utils/musica.js:262`.

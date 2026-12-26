@@ -54,12 +54,12 @@ export default function BromasView({ dash }) {
         {/* Las reglas, con los números de ahora: que se vea de un vistazo que no se puede abusar */}
         <div className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-400/5 p-4">
           <p className="text-sm font-bold text-fg">🛟 {t('dashboard.bromas_v.reglasTitulo')}</p>
-          <ul className="mt-2 space-y-1 text-xs text-muted">
-            <li>⏳ {t('dashboard.bromas_v.reglaDura', { n: form.duracionMin ?? 60 })}</li>
-            <li>🕒 {t('dashboard.bromas_v.reglaEspera', { n: form.esperaMin ?? 10 })}</li>
-            <li>🛡️ {t('dashboard.bromas_v.reglaEscudo', { n: form.escudoHoras ?? 12, precio: form.escudoPrecio ?? 400 })}</li>
-            <li>🚫 {(form.inmunes || []).length ? t('dashboard.bromas_v.reglaInmunes', { lista: roles.filter((r) => (form.inmunes || []).includes(r.id)).map((r) => `@${r.nombre}`).join(', ') }) : t('dashboard.bromas_v.reglaSinInmunes')}</li>
-            <li>🙋 {t('dashboard.bromas_v.optOut')}</li>
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-muted">
+            <li>{t('dashboard.bromas_v.reglaDura', { n: form.duracionMin ?? 60 })}</li>
+            <li>{t('dashboard.bromas_v.reglaEspera', { n: form.esperaMin ?? 10 })}</li>
+            <li>{t('dashboard.bromas_v.reglaEscudo', { n: form.escudoHoras ?? 12, precio: form.escudoPrecio ?? 400 })}</li>
+            <li>{(form.inmunes || []).length ? t('dashboard.bromas_v.reglaInmunes', { lista: roles.filter((r) => (form.inmunes || []).includes(r.id)).map((r) => `@${r.nombre}`).join(', ') }) : t('dashboard.bromas_v.reglaSinInmunes')}</li>
+            <li>{t('dashboard.bromas_v.optOut')}</li>
           </ul>
         </div>
 

@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.7': [
+        { es: '**Mercado:** `/mercado vender` ya no pide el precio a ciegas: sin carta te deja elegirla de una lista y sin precio te sugiere uno.', en: '**Market:** `/market sell` no longer asks for a price blindly: with no card you pick it from a list, and with no price it suggests one.', tab: null },
+        { es: '**Tickets:** al abrir uno, el bot explica que escribas debajo lo que pasa (y que puedes adjuntar capturas).', en: '**Tickets:** when one opens, the bot tells you to write what’s going on below (and that you can attach screenshots).', tab: null },
+        { es: '**Sorteos:** los multiplicadores por rol y las invitaciones van en «Más opciones», y el formulario es mucho más corto.', en: '**Giveaways:** role multipliers and invites are under “More options”, so the form is much shorter.', tab: 'com-sorteos' },
+        { es: '**Presentaciones:** la aprobación del staff sale recogida, con su estado en la cabecera.', en: '**Introductions:** staff approval starts collapsed, with its status in the header.', tab: 'com-presentaciones' },
+    ],
     '2.9.6': [
         { es: '**Mascotas:** en `/mascotas menu`, «Recoger todo» junta el oro de la granja y lo que traen las que vuelven de expedición. «Recoger todo» de `/menu` también recoge las expediciones.', en: '**Pets:** in `/pets menu`, “Collect all” takes the farm gold and what the pets back from an expedition bring. “Collect all” in `/menu` also collects expeditions.', tab: null },
         { es: '**Casa y guardería cerradas:** traen un botón para avanzar (abrir un cofre o cuidar a la mascota que está más cerca del nivel 10).', en: '**Closed house and nursery:** they come with a button to move on (open a chest or care for the pet closest to level 10).', tab: null },

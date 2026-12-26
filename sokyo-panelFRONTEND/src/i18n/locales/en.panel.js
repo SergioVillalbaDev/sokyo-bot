@@ -2810,6 +2810,7 @@ export default {
       },
     },
     sorteos_v: {
+      masOpciones: 'More options (role multipliers and invites)',
       borrar: 'Delete giveaway',
       plantillas: 'Start from a template',
       plantillasAyuda: 'It fills everything in at once. Change what you like and see below how it will look in Discord.',
@@ -3459,7 +3460,7 @@ export default {
     },
     owner_soporte: {
       titulo: 'Support key', intro: 'With this key, Sokyo support can see how each server is set up, tell you what’s wrong and fix it when you ask.',
-      p1: '👀 Sees the configuration, channels, roles and the problems the diagnosis finds.', p2: '✏️ With “View and change” it can change settings. Never plans, billing or internal data.', p3: '↩️ Every change shows in the server’s “Change history” as “Equipo de Sokyo”, with “Undo”.',
+      p1: 'Sees the configuration, channels, roles and the problems the diagnosis finds.', p2: 'With “View and change” it can change settings. Never plans, billing or internal data.', p3: 'Every change shows in the server’s “Change history” as “Equipo de Sokyo”, with “Undo”.',
       err: 'Couldn’t do it.', sinClave: 'There’s no key yet.', crear: 'Create the key', otra: 'Create another (cancels this one)', revocar: 'Remove access',
       confirmRevocar: 'Remove support access? The key will stop working.', duracion: 'Valid for:', dias_one: '{{count}} day', dias_other: '{{count}} days', nunca: 'Forever',
       modo: { lectura: { t: 'View only', d: 'Can look and check, but not change anything. The safest.' }, completo: { t: 'View and change', d: 'Can also change server settings.' } },

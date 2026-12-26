@@ -134,7 +134,7 @@ async function abrirTicketFormulario(interaction, client, { motivo, asunto, desc
             botonWeb(config, 'tickets', t(config, 'Seguir en la web', 'Follow on the web'), canalTicket.id),
         );
 
-        await canalTicket.send({ content: t(config, `¡Hola <@${interaction.user.id}>! Aquí tienes tu ticket. 👇`, `Hi <@${interaction.user.id}>! Here’s your ticket. 👇`), embeds: [embedBienvenida], components: [rowBotones] });
+        await canalTicket.send({ content: require('../utils/ticketManager.js').saludoTicket(config, interaction.user.id), embeds: [embedBienvenida], components: [rowBotones] });
 
         // Aviso opcional al rol de soporte (configurable desde el panel).
         if (config && config.pingSoporte && config.rolSoporteId) {

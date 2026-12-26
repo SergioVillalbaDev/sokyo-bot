@@ -491,7 +491,8 @@ export default function PresentacionesView({ dash }) {
       </div>
 
       {/* Aprobación del staff (utils/comunidad.js: revisarPresentacion) */}
-      <Plegable id="presentaciones-aprobacion" emoji="🕵️" titulo={t('dashboard.presentaciones_v.approval')} abierto={aprobacion}
+      {/* 2.9.7: recogido aunque esté encendida (abierto ocupaba 1.100 px); la cabecera ya dice «Encendida». */}
+      <Plegable id="presentaciones-aprobacion" emoji="🕵️" titulo={t('dashboard.presentaciones_v.approval')}
         resumen={aprobacion ? t('dashboard.presentaciones_v.aprobOn') : t('dashboard.presentaciones_v.aprobOff')} estado={configServidor?.presentaciones?.aprobacion ? 'on' : 'off'}>
       <div data-help="presentaciones-aprobacion" className={card}>
         <div className="flex items-start justify-between gap-3">
