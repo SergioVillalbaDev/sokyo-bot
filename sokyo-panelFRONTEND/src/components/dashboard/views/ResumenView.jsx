@@ -8,7 +8,7 @@ import { Mail, Send, Save, Check, AlertTriangle, Loader2, Info } from 'lucide-re
 import Plegable from '../Plegable';
 import { apiFetch, procesarRespuesta } from '../../../lib/api';
 import { Toggle } from '../../ui/primitives';
-import { useAutoguardado } from '../../../hooks/useAutoguardado';
+import { useAutoguardado, seGuardaSolo } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { OpcionCrear } from '../CrearAlVuelo';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
@@ -136,10 +136,12 @@ export default function ResumenView({ dash }) {
 
       {/* 3. Guardar y probar */}
       <div data-help="resumen-acciones" className="flex flex-wrap items-center gap-2.5">
-        <button type="button" onClick={guardar}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90">
-          <Save size={16} /> {t('dashboard.resumen_v.save')}
-        </button>
+        {!seGuardaSolo(autoguardado) && (
+          <button type="button" onClick={guardar}
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90">
+            <Save size={16} /> {t('dashboard.resumen_v.save')}
+          </button>
+        )}
         <EstadoAutoguardado estado={autoguardado} />
         <button type="button" onClick={probar} disabled={enviando}
           className="flex items-center gap-2 rounded-2xl border border-line bg-bg px-5 py-2.5 text-sm font-bold text-fg transition-colors hover:border-brand disabled:opacity-50">

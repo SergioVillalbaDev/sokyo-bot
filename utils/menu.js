@@ -318,7 +318,7 @@ async function vistaMenu(interaction, cfg, idioma, { resultado = [], completo = 
     if (resultado.length) lineas.push(...resultado, '');
     // 🔓 Lo que se acaba de abrir (una vez).
     if (e.nuevas.length) {
-        lineas.push(`🔓 ${t(idioma, 'Nuevo para ti:', 'New for you:')} ${e.nuevas.map((x) => t(idioma, x.es, x.en)).join(', ')}`, ''); // 2.8.7: en una línea (antes, un 🔓 por cada una)
+        lineas.push(lineaNuevo(e.nuevas, idioma), ''); // 2.9.0: solo los nombres, en una frase (antes, frases enteras unidas con «.,»)
         await ColeccionMascotas.updateOne({ guildId, userId }, { $addToSet: { etapasVistas: { $each: e.nuevas.map((x) => x.id) } } }).catch(() => {});
     }
     // 4A: arriba, solo lo que ya conoces (el pase no sale hasta que se abre).
@@ -634,4 +634,14 @@ async function manejar(interaction, client) {
     return false;
 }
 
-module.exports = { esInicial, pasosInicio, vistaInicial, juegoFacil, sinRepetidos, ACCIONES, estadoJugador, avisos, lineasHoy, botonesHoy, hacerHoy, recogibles, vistaMenu, vistaZona, vistaMascotas, vistaAyuda, simular, lanzar, manejar };
+// «🔓 Nuevo para ti: el casino y los cofres, tu granja y las expediciones.» Solo el nombre de cada cosa (lo que va en negrita).
+function lineaNuevo(nuevas, idioma) {
+    const nombres = nuevas.map((x) => {
+        const txt = t(idioma, x.es, x.en);
+        const n = (/\*\*(.+?)\*\*/.exec(txt)?.[1] || txt).replace(/[.:]+$/, '').trim();
+        return n.charAt(0).toLocaleLowerCase(idioma) + n.slice(1);
+    });
+    // Con comas: los nombres ya llevan «y» («el casino y los cofres»).
+    return `🔓 ${t(idioma, 'Nuevo para ti:', 'New for you:')} ${nombres.join(', ')}.`;
+}
+module.exports = { lineaNuevo, esInicial, pasosInicio, vistaInicial, juegoFacil, sinRepetidos, ACCIONES, estadoJugador, avisos, lineasHoy, botonesHoy, hacerHoy, recogibles, vistaMenu, vistaZona, vistaMascotas, vistaAyuda, simular, lanzar, manejar };

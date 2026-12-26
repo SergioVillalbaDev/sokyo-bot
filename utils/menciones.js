@@ -114,6 +114,8 @@ function transformar(payload, mapas) {
 
 // 2.8.8: un aviso suelto de «no tienes oro» (cofres, cartas, bromas, liga…) lleva los botones para conseguirlo
 // ahí mismo, como el casino y la tienda. Solo en respuestas nuevas sin botones propios, y dentro de un servidor.
+const idsFila = (f) => (f?.components || f?.data?.components || []).map((c) => String(c?.data?.custom_id || c?.custom_id || ''));
+const esFilaNav = (f) => { const ids = idsFila(f); return ids.length > 0 && ids.every((id) => id.startsWith('menu:')); };
 const FALTA_ORO = /^(❌ )?(No tienes 🪙|You don’t have 🪙|You don't have 🪙)/;
 function conBotonesOro(p, metodo, interaction) {
     // editReply solo justo después de un deferReply (la primera respuesta de verdad): luego podría pisar un menú.
@@ -121,10 +123,13 @@ function conBotonesOro(p, metodo, interaction) {
     const primeraTrasEspera = metodo === 'editReply' && interaction.deferred && !interaction.replied && interaction.isChatInputCommand?.() === true;
     if (!interaction.guildId || !(['reply', 'followUp'].includes(metodo) || primeraTrasEspera) || !p || typeof p !== 'object') return p;
     if (typeof p.content !== 'string' || p.content.length > 600 || !FALTA_ORO.test(p.content)) return p;
-    if (Array.isArray(p.components) && p.components.length) return p;
+    // 2.9.0: la fila «🏠/❔» de utils/navegacion.js (se pone antes) no cuenta como botones propios.
+    const comps = Array.isArray(p.components) ? p.components : [];
+    const nav = comps.filter(esFilaNav);
+    if (comps.length > nav.length || comps.length >= 5) return p;
     if (Array.isArray(p.embeds) && p.embeds.length) return p;
     const idioma = /^(❌ )?No tienes/.test(p.content) ? 'es' : 'en';
-    return { ...p, components: [require('./casino.js').filaSinOro(idioma)] };
+    return { ...p, components: [require('./casino.js').filaSinOro(idioma), ...nav] };
 }
 function preparar(interaction) {
     if (!interaction || interaction.__menciones) return;

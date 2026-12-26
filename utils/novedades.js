@@ -10,6 +10,13 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.0': [
+        { es: '**Botones cuando falta oro, de verdad:** cofres, sobres, la liga y el escudo de bromas ya traen «Recompensa diaria» y dicen cuánto te falta.', en: '**Gold buttons, for real:** chests, packs, the league and the prank shield now bring “Daily reward” and say how much you’re missing.', tab: 'com-casino' },
+        { es: '**Cartas:** vender desde una carta ya abre el precio de esa carta, e intercambiar sin tener la que escribiste te deja elegir entre las tuyas.', en: '**Cards:** selling from a card now opens the price for that card, and trading without the card you typed lets you pick one of yours.', tab: 'com-compis' },
+        { es: '**`/diario` ya cogido:** dice a qué hora vuelve y trae «Recordármelo».', en: '**`/daily` already claimed:** it says what time it’s back and brings “Remind me”.', tab: null },
+        { es: '**Panel:** donde todo se guarda solo ya no sale el botón «Guardar» (vuelve si apagas el guardado automático), y los títulos no se parten en el móvil.', en: '**Panel:** where everything saves on its own, the “Save” button is gone (it comes back if you turn autosave off), and titles no longer break on mobile.', tab: null },
+        { es: '**Textos más claros:** «1 jugada» en vez de «1 jugadas», la expedición en grupo dice cuándo vuelve tu mascota y «Nuevo para ti» se lee de un tirón.', en: '**Clearer texts:** “1 play” instead of “1 plays”, group expeditions say when your pet is back and “New for you” reads in one go.', tab: null },
+    ],
     '2.8.9': [
         { es: '**Probar el automoderador:** en el panel escribes un mensaje y te dice si lo bloquearía y por qué, sin castigar a nadie.', en: '**Test the automoderator:** in the panel, type a message and it tells you whether it would block it and why, without punishing anyone.', tab: 'mod-automod' },
         { es: '**Sancionar desde Discord:** si aún no hay tipos de sanción, `/sancionar` trae un botón para crear los 4 habituales.', en: '**Sanctions from Discord:** if there are no sanction types yet, `/sanction` brings a button to create the usual 4.', tab: 'mod-tipos' },

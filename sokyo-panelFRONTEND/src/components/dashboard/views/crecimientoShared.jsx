@@ -3,6 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import { Save, Check, Loader2, AlertTriangle, Info } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
+import { seGuardaSolo } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { OpcionCrear } from '../CrearAlVuelo';
 import EnVistazo from '../EnVistazo';
@@ -88,13 +89,14 @@ export function Aviso({ tipo = 'info', children, accion }) {
 export function BotonGuardar({ estado, onClick, disabled, autoguardado }) {
   const { t } = useTranslation();
   const guardando = estado === 'guardando';
+  const sobra = !!autoguardado && seGuardaSolo(autoguardado) && !guardando;
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button type="button" onClick={onClick} disabled={guardando || disabled}
+      {!sobra && <button type="button" onClick={onClick} disabled={guardando || disabled}
         className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
         {guardando ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         {guardando ? t('dashboard.crec_v.saving') : t('dashboard.crec_v.save')}
-      </button>
+      </button>}
       {estado === 'ok' && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.crec_v.saved')}</span>}
       {estado && estado !== 'ok' && !guardando && <span className="text-sm font-semibold text-danger">{estado}</span>}
       {autoguardado && <EstadoAutoguardado estado={autoguardado} />}

@@ -95,7 +95,7 @@ function textoError(codigo, idioma, extra = {}) {
         escudo: [`🛡️ Esa persona tiene un escudo hasta ${extra.hasta || 'dentro de un rato'}.`, `🛡️ That person has a shield until ${extra.hasta || 'a while from now'}.`],
         yaTiene: ['Ya le están gastando una broma. Espera a que acabe.', 'They’re already being pranked. Wait until it ends.'],
         espera: [`Espera ${extra.min || 'un poco'} antes de gastar otra broma.`, `Wait ${extra.min || 'a bit'} before your next prank.`],
-        oro: [`No tienes 🪙 ${extra.precio}: cuesta eso${extra.falta ? ` y te faltan 🪙 ${extra.falta}` : ''}. Consigue oro con /diario.`, `You don’t have 🪙 ${extra.precio}: that’s the price${extra.falta ? ` and you need 🪙 ${extra.falta} more` : ''}. Get gold with /daily.`],
+        oro: [`No tienes 🪙 ${extra.precio}${extra.falta ? ` (te faltan 🪙 ${extra.falta})` : ''}. Consigue oro con /diario.`, `You don’t have 🪙 ${extra.precio}${extra.falta ? ` (you need 🪙 ${extra.falta} more)` : ''}. Get gold with /daily.`],
         apodo: ['Ese apodo no vale: hasta 32 letras, sin menciones, enlaces ni palabras prohibidas.', 'That nickname isn’t allowed: up to 32 characters, no mentions, links or banned words.'],
         noApodo: ['No puedo cambiarle el apodo: está por encima del bot o es el dueño del servidor.', 'I can’t change their nickname: they’re above the bot or own the server.'],
         permApodo: ['El bot necesita el permiso «Gestionar apodos».', 'The bot needs the “Manage Nicknames” permission.'],

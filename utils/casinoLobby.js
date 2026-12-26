@@ -9,6 +9,7 @@
 // y se pone al día solo cada pocos minutos (bote, premios). Botones: cas_lob, cas_lb:*,
 // cas_lx:*, cas_lm:*, cas_ldu:*, cas_lp:*; las fichas reutilizan cas_rep (utils/casino.js).
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, UserSelectMenuBuilder, AttachmentBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
+const { cuantos } = require('./numeros.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 const C = require('./casinoNucleo.js');
 const K = require('./cofresNucleo.js');
@@ -287,7 +288,7 @@ async function miOro(interaction, cfg, idioma) {
         .addFields(
             { name: t(idioma, 'Ahora tienes', 'You have'), value: `**🪙 ${fmt(saldo, idioma)}**`, inline: true },
             { name: t(idioma, 'Perdido hoy', 'Lost today'), value: `🪙 ${fmt(Math.max(0, perdido), idioma)}${c.limiteDiario ? ` / ${fmt(c.limiteDiario, idioma)}` : ''}`, inline: true },
-            { name: t(idioma, 'Tus números aquí', 'Your stats here'), value: t(idioma, `${fmt(p.jugadas, idioma)} jugadas · apostado 🪙 ${fmt(p.apostado, idioma)} · cobrado 🪙 ${fmt(p.ganado, idioma)}\nMayor premio: 🪙 ${fmt(p.mayorPremio, idioma)}`, `${fmt(p.jugadas, idioma)} plays · wagered 🪙 ${fmt(p.apostado, idioma)} · won 🪙 ${fmt(p.ganado, idioma)}\nBiggest win: 🪙 ${fmt(p.mayorPremio, idioma)}`) },
+            { name: t(idioma, 'Tus números aquí', 'Your stats here'), value: t(idioma, `${cuantos(p.jugadas, 'jugada', 'jugadas', 'es')} · apostado 🪙 ${fmt(p.apostado, idioma)} · cobrado 🪙 ${fmt(p.ganado, idioma)}\nMayor premio: 🪙 ${fmt(p.mayorPremio, idioma)}`, `${cuantos(p.jugadas, 'play', 'plays', 'en')} · wagered 🪙 ${fmt(p.apostado, idioma)} · won 🪙 ${fmt(p.ganado, idioma)}\nBiggest win: 🪙 ${fmt(p.mayorPremio, idioma)}`) },
             ...(v?.vuelta ? [{ name: t(idioma, '🐾 Tu mascota', '🐾 Your pet'), value: (() => { const pc = (Math.round(Math.min(v.vuelta, require('./casinoNucleo.js').VUELTA_MAX) * 1000) / 10).toLocaleString(t(idioma, 'es-ES', 'en-US')); return t(idioma, `Te devuelve hasta un ${pc} % de lo que pierdes (según el juego; nunca en duelos ni juegos de grupo).`, `Gives you back up to ${pc}% of what you lose (depends on the game; never in duels or group games).`); })() }] : []),
             ...(p.pausaHasta && new Date(p.pausaHasta) > new Date() ? [{ name: '🧘', value: t(idioma, `Estás en pausa hasta <t:${Math.floor(new Date(p.pausaHasta) / 1000)}:f>.`, `You’re on a break until <t:${Math.floor(new Date(p.pausaHasta) / 1000)}:f>.`) }] : []),
         )

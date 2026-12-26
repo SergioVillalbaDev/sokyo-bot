@@ -16,4 +16,10 @@ function cifra(n, quien = 'es') {
     return formato(t(quien, 'es-ES', 'en-US')).format(x);
 }
 
-module.exports = { cifra };
+// 2.9.0: cantidad con su palabra en singular o plural: cuantos(1, 'jugada', 'jugadas', idioma) → «1 jugada».
+// Nunca «1 jugadas» ni «tus 1 mascotas». El plural va en el idioma ya elegido (t() antes de llamar).
+function cuantos(n, singular, plural, quien = 'es') {
+    return `${cifra(n, quien)} ${Number(n) === 1 ? singular : plural}`;
+}
+
+module.exports = { cifra, cuantos };

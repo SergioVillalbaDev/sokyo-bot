@@ -136,7 +136,7 @@ export default function TicketsAjustesView({ dash }) {
             <h2 className="flex items-center gap-2 text-xl font-bold text-fg"><Pencil size={18} className="text-brand" /> {t('dashboard.tickets_set.panelTitle')}</h2>
             <p className="mt-1 text-sm text-muted">{t('dashboard.tickets_set.panelDesc')}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3"><EstadoAutoguardado estado={estadoTextos} /><BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar></div>
+          <div className="flex flex-wrap items-center gap-3"><EstadoAutoguardado estado={estadoTextos} /><BotonGuardar onGuardar={guardarTextosConfig} autoguardado={estadoTextos}>{t('dashboard.texts_v.save')}</BotonGuardar></div>
         </Card>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -339,7 +339,7 @@ export default function TicketsAjustesView({ dash }) {
             <h2 className="flex items-center gap-2 text-xl font-bold text-fg"><Gauge size={18} className="text-brand" /> {t('dashboard.incidents_v.title')}</h2>
             <p className="mt-1 text-sm text-muted">{t('dashboard.incidents_v.subtitle')}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3"><EstadoAutoguardado estado={estadoMotivos} /><BotonGuardar onGuardar={guardarCambiosConfig}>{t('dashboard.incidents_v.save')}</BotonGuardar></div>
+          <div className="flex flex-wrap items-center gap-3"><EstadoAutoguardado estado={estadoMotivos} /><BotonGuardar onGuardar={guardarCambiosConfig} autoguardado={estadoMotivos}>{t('dashboard.incidents_v.save')}</BotonGuardar></div>
         </Card>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card data-help="incidents-urgencias" className="flex flex-col p-6">

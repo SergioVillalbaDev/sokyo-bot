@@ -242,7 +242,7 @@ async function vistaAjustes(interaction, idioma) {
         t(idioma, `-# Se puede una vez cada 30 días y se puede deshacer durante 7 días.`, '-# You can do it once every 30 days and undo it for 7 days.')];
     if (!tieneAlgo(col)) lineas.push('', t(idioma, '🐾 Ahora mismo no tienes mascotas: no hay nada que borrar.', '🐾 You don’t have any pets right now: there’s nothing to delete.'));
     else if (!puede) lineas.push('', t(idioma, `⏳ Ya empezaste de cero hace poco. Podrás volver a hacerlo el ${fecha(prox)}.`, `⏳ You started over recently. You can do it again on ${fecha(prox)}.`));
-    if (propia) lineas.push('', t(idioma, `↩️ **¿Te arrepientes?** Puedes recuperar las ${propia.mascotas} mascotas que tenías hasta el ${fecha(new Date(propia.creada).getTime() + DESHACER_MS)}.`, `↩️ **Changed your mind?** You can get back the ${propia.mascotas} pets you had until ${fecha(new Date(propia.creada).getTime() + DESHACER_MS)}.`));
+    if (propia) lineas.push('', t(idioma, `↩️ **¿Te arrepientes?** Puedes recuperar ${propia.mascotas === 1 ? 'la mascota que tenías' : `las ${propia.mascotas} mascotas que tenías`} hasta el ${fecha(new Date(propia.creada).getTime() + DESHACER_MS)}.`, `↩️ **Changed your mind?** You can get back ${propia.mascotas === 1 ? 'the pet you had' : `the ${propia.mascotas} pets you had`} until ${fecha(new Date(propia.creada).getTime() + DESHACER_MS)}.`));
     const emb = new EmbedBuilder().setColor(COLOR).setTitle(t(idioma, '⚙️ Ajustes de tus mascotas', '⚙️ Your pet settings')).setDescription(lineas.join('\n'));
     const fila = new ActionRowBuilder();
     if (tieneAlgo(col) && puede) fila.addComponents(boton(`rmc:p1:${userId}`, '🔄', 'Empezar de cero…', 'Start over…', idioma, ButtonStyle.Danger));
@@ -318,7 +318,7 @@ async function manejar(interaction, client) {
         if (!r.ok) { await interaction.editReply({ content: textoFallo(r, idioma), embeds: [], components: [new ActionRowBuilder().addComponents(volver(dueno, idioma))] }); return true; }
         await apuntar(client, interaction.guildId, { accion: '🔄 Mascotas reiniciadas', usuario: quien, detalles: t(cfg, `<@${dueno}> ha empezado de cero con sus mascotas (${r.mascotas}). Se puede deshacer durante 7 días.`, `<@${dueno}> started over with their pets (${r.mascotas}). It can be undone for 7 days.`) });
         const emb = new EmbedBuilder().setColor('#22c55e').setTitle(t(idioma, '🌱 Empiezas de cero', '🌱 You’re starting over'))
-            .setDescription([t(idioma, `Se han guardado tus ${r.mascotas} mascotas por si cambias de idea: puedes recuperarlas durante 7 días con el botón de abajo o en ⚙️ Ajustes.`, `Your ${r.mascotas} pets have been saved in case you change your mind: you can get them back for 7 days with the button below or in ⚙️ Settings.`),
+            .setDescription([t(idioma, `${r.mascotas === 1 ? 'Se ha guardado tu mascota' : `Se han guardado tus ${r.mascotas} mascotas`} por si cambias de idea: puedes recuperarlas durante 7 días con el botón de abajo o en ⚙️ Ajustes.`, `${r.mascotas === 1 ? 'Your pet has' : `Your ${r.mascotas} pets have`} been saved in case you change your mind: you can get them back for 7 days with the button below or in ⚙️ Settings.`),
                 '', t(idioma, '📦 Tu próxima mascota sale de un **cofre**: ábrelo desde 🐾 Mis mascotas.', '📦 Your next pet comes from a **chest**: open it from 🐾 My pets.')].join('\n'));
         await interaction.editReply({ content: '', embeds: [emb], components: [new ActionRowBuilder().addComponents(boton(`rmc:des:${r.copia._id}:${dueno}`, '↩️', 'Deshacer', 'Undo', idioma, ButtonStyle.Success), volver(dueno, idioma))] });
         return true;
@@ -328,7 +328,7 @@ async function manejar(interaction, client) {
         const r = await deshacer(interaction.guildId, partes[2], { porNombre: quien, soloDe: dueno });
         if (!r.ok) { await interaction.editReply({ content: textoFallo(r, idioma), embeds: [], components: [new ActionRowBuilder().addComponents(volver(dueno, idioma))] }); return true; }
         await apuntar(client, interaction.guildId, { accion: '↩️ Reinicio de mascotas deshecho', usuario: quien, detalles: t(cfg, `<@${dueno}> ha recuperado sus mascotas (${r.copia.mascotas}).`, `<@${dueno}> got their pets back (${r.copia.mascotas}).`), color: '#22c55e' });
-        await interaction.editReply({ content: '', embeds: [new EmbedBuilder().setColor('#22c55e').setTitle(t(idioma, '↩️ ¡Recuperadas!', '↩️ Back again!')).setDescription(t(idioma, `Tus ${r.copia.mascotas} mascotas han vuelto, con todo lo suyo.`, `Your ${r.copia.mascotas} pets are back, with everything they had.`))], components: [new ActionRowBuilder().addComponents(volver(dueno, idioma))] });
+        await interaction.editReply({ content: '', embeds: [new EmbedBuilder().setColor('#22c55e').setTitle(t(idioma, '↩️ ¡Recuperadas!', '↩️ Back again!')).setDescription(t(idioma, r.copia.mascotas === 1 ? 'Tu mascota ha vuelto, con todo lo suyo.' : `Tus ${r.copia.mascotas} mascotas han vuelto, con todo lo suyo.`, r.copia.mascotas === 1 ? 'Your pet is back, with everything it had.' : `Your ${r.copia.mascotas} pets are back, with everything they had.`))], components: [new ActionRowBuilder().addComponents(volver(dueno, idioma))] });
         return true;
     }
     // Staff: rmc:adm:<objetivo>:<admin> (abre la ventana) · rmc:admv:<objetivo>:<admin> (ventana) · rmc:admd:<copia>:<admin> (deshacer).
@@ -364,7 +364,7 @@ async function manejar(interaction, client) {
         const r = await deshacer(interaction.guildId, partes[2], { porNombre: quien });
         if (!r.ok) { await interaction.editReply({ content: textoFallo(r, idioma), components: [] }); return true; }
         await apuntar(client, interaction.guildId, { accion: '↩️ Reinicio de mascotas deshecho', usuario: quien, detalles: t(cfg, `${quien} ha devuelto a <@${r.copia.userId}> sus mascotas (${r.copia.mascotas}).`, `${quien} gave <@${r.copia.userId}> their pets back (${r.copia.mascotas}).`), color: '#22c55e' });
-        await interaction.editReply({ content: t(idioma, `↩️ Hecho: <@${r.copia.userId}> vuelve a tener sus ${r.copia.mascotas} mascotas.`, `↩️ Done: <@${r.copia.userId}> has their ${r.copia.mascotas} pets back.`), components: [] });
+        await interaction.editReply({ content: t(idioma, `↩️ Hecho: <@${r.copia.userId}> vuelve a tener ${r.copia.mascotas === 1 ? 'su mascota' : `sus ${r.copia.mascotas} mascotas`}.`, `↩️ Done: <@${r.copia.userId}> has ${r.copia.mascotas === 1 ? 'their pet' : `their ${r.copia.mascotas} pets`} back.`), components: [] });
         return true;
     }
     return false;

@@ -232,7 +232,7 @@ async function manejar(interaction) {
     // Vender y buscar, solo con las cartas encendidas (quitar y ver lo tuyo siguen: tus cartas no se quedan atrapadas).
     if (/^mkt_(vender|elegir|precio|buscar)/.test(id) && !cfg?.compis?.anime) { await interaction.reply({ content: t(idioma, '🃏 Las cartas de anime no están activadas en este servidor.', '🃏 Anime cards aren’t turned on on this server.'), flags: 64 }); return true; }
     if (interaction.isButton() && (id === 'mkt_vender' || id.startsWith('mkt_vender:'))) {
-        const carta = id.split(':')[1];
+        const carta = id.split(':').slice(1).join(':'); // 2.9.0: los ids de carta llevan «:» (a:127691); antes se cortaba en «a»
         const modal = carta ? await ventanaPrecio(g, u, carta, idioma) : null;
         if (modal) { await interaction.showModal(modal); return true; }
         await interaction.reply(await elegirParaVender(g, u, idioma));
@@ -245,7 +245,7 @@ async function manejar(interaction) {
         return true;
     }
     if (interaction.isModalSubmit() && id.startsWith('mkt_precio:')) {
-        const carta = id.split(':')[1];
+        const carta = id.split(':').slice(1).join(':');
         const precio = parseInt(String(interaction.fields.getTextInputValue('precio') || '').replace(/[^\d]/g, ''), 10);
         const r = await vender(g, u, carta, precio, idioma);
         const otra = new ActionRowBuilder().addComponents(r.error && r.carta ? botonVender(idioma, carta) : botonVender(idioma),

@@ -2,6 +2,7 @@
 // de cada persona, equipar un compañero y sus ventajas (más XP, más oro en /diario y
 // un poco de vuelta de lo que se pierde en el casino). Las reglas, en utils/cofresNucleo.js.
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, StringSelectMenuBuilder } = require('discord.js');
+const { cuantos } = require('./numeros.js');
 const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const AperturaCofre = require('../models/AperturaCofre.js');
 const K = require('./cofresNucleo.js');
@@ -203,7 +204,7 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
         ? t(idioma, '🆕 ¡Nuevo en tu colección!', '🆕 New in your collection!')
         : r.devuelto ? t(idioma, `Ya lo tenías con 5 ★: te devolvemos 🪙 ${fmt(r.devuelto, idioma)}.`, `You already had it at 5 ★: you get 🪙 ${fmt(r.devuelto, idioma)} back.`)
             : t(idioma, `Repetido: sube a **${'★'.repeat(r.estrellas)}**`, `Duplicate: now **${'★'.repeat(r.estrellas)}**`);
-    const pie = { text: `${t(idioma, `Te quedan 🪙 ${fmt(saldo + (r.devuelto || 0), idioma)} · ${col.abiertos + 1} cofres abiertos`, `You have 🪙 ${fmt(saldo + (r.devuelto || 0), idioma)} left · ${col.abiertos + 1} chests opened`)} · ${textoPiedad(r.sinEpica, idioma)}` };
+    const pie = { text: `${t(idioma, `Te quedan 🪙 ${fmt(saldo + (r.devuelto || 0), idioma)} · ${cuantos(col.abiertos + 1, 'cofre abierto', 'cofres abiertos', 'es')}`, `You have 🪙 ${fmt(saldo + (r.devuelto || 0), idioma)} left · ${cuantos(col.abiertos + 1, 'chest opened', 'chests opened', 'en')}`)} · ${textoPiedad(r.sinEpica, idioma)}` };
     const fila = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`cof_otro:${cofre}`).setEmoji(def.emoji).setStyle(ButtonStyle.Primary).setLabel(t(idioma, `Abrir otro (🪙 ${fmt(def.precio, idioma)})`, `Open another (🪙 ${fmt(def.precio, idioma)})`)),
         new ButtonBuilder().setCustomId(`cof_eq:${r.id}`).setEmoji('✅').setStyle(ButtonStyle.Secondary).setLabel(t(idioma, 'Llevar conmigo', 'Take with me')),
@@ -281,7 +282,7 @@ async function verColeccion(interaction, idioma, usuario = null) {
         .setDescription([
             eq ? t(idioma, `Va contigo: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`, `With you: ${K.def(eq.id).emoji} **${nombre(eq.id, idioma)}** ${'★'.repeat(eq.estrellas)}\n${textoVentajas(K.ventajas(eq.id, eq.estrellas), idioma)}`) : t(idioma, 'Aún no llevas ninguna mascota contigo. Abre un cofre con `/jugar cofre abrir`.', 'You don’t have a pet with you yet. Open a chest with `/games chest open`.'),
             eq && K.def(eq.id).titulo ? `**${t(idioma, K.def(eq.id).titulo.es, K.def(eq.id).titulo.en)}**` : '',
-            t(idioma, `📦 ${col.abiertos} cofres abiertos`, `📦 ${col.abiertos} chests opened`),
+            t(idioma, `📦 ${cuantos(col.abiertos || 0, 'cofre abierto', 'cofres abiertos', 'es')}`, `📦 ${cuantos(col.abiertos || 0, 'chest opened', 'chests opened', 'en')}`),
         ].filter(Boolean).join('\n'));
     if (png) e.setImage('attachment://coleccion.png');
     const comps = [];

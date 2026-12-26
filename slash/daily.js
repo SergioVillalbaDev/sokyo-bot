@@ -22,7 +22,12 @@ module.exports = {
             const totalMin = Math.max(1, Math.ceil(r.esperaHoras * 60));
             const h = Math.floor(totalMin / 60);
             const m = totalMin % 60;
-            return interaction.reply({ content: t(cfg, `⏳ Ya reclamaste tu recompensa hace poco. Vuelve en **${h}h ${m}m**.`, `⏳ You already claimed recently. Come back in **${h}h ${m}m**.`), flags: 64 });
+            // 2.9.0: con la hora de Discord (cada uno la ve en la suya) y el botón para que te avise.
+            const listo = Date.now() + totalMin * 60000;
+            const cogido = Math.floor((listo - economia.HORAS_DAILY * 3600000) / 1000);
+            const fila = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`rec_diario:${interaction.user.id}:${cogido}`).setEmoji('⏰').setStyle(ButtonStyle.Secondary).setLabel(t(cfg, 'Recordármelo', 'Remind me')));
+            const cuando = `<t:${Math.floor(listo / 1000)}:t>`;
+            return interaction.reply({ content: t(cfg, `⏳ Ya reclamaste tu recompensa hace poco. Vuelve en **${h}h ${m}m** (a las ${cuando}).`, `⏳ You already claimed recently. Come back in **${h}h ${m}m** (at ${cuando}).`), components: [fila], flags: 64 });
         }
 
         const embed = new EmbedBuilder()

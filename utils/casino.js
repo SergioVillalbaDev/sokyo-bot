@@ -12,7 +12,7 @@ const CasinoBote = require('../models/CasinoBote.js');
 const C = require('./casinoNucleo.js');
 const A = require('./casinoArte.js');
 const { t } = require('./i18n.js');
-const { cifra } = require('./numeros.js');
+const { cifra, cuantos } = require('./numeros.js');
 
 const BOTE_PARTE = 0.02;   // de cada tirada de la tragaperras, al bote
 const BOTE_INICIAL = 1000;
@@ -1039,7 +1039,7 @@ async function embedBote(guild, idioma, userId) {
         .addFields(
             { name: t(idioma, '💎 Bote de la tragaperras', '💎 Slots jackpot'), value: `**🪙 ${fmt(bote.bote, idioma)}**${bote.ultimoGanadorId ? t(idioma, `\nÚltimo: <@${bote.ultimoGanadorId}> (🪙 ${fmt(bote.ultimoPremio, idioma)})`, `\nLast: <@${bote.ultimoGanadorId}> (🪙 ${fmt(bote.ultimoPremio, idioma)})`) : ''}` },
             { name: t(idioma, '🏆 Los que más han ganado', '🏆 Biggest winners'), value: top.map((p, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} <@${p.userId}> +🪙 ${fmt(p.neto, idioma)}`).join('\n') || t(idioma, 'Nadie va ganando todavía.', 'Nobody is ahead yet.') },
-            { name: t(idioma, '📊 Tú', '📊 You'), value: t(idioma, `${fmt(yo.jugadas, idioma)} jugadas · apostado 🪙 ${fmt(yo.apostado, idioma)} · cobrado 🪙 ${fmt(yo.ganado, idioma)} · mayor premio 🪙 ${fmt(yo.mayorPremio, idioma)}`, `${fmt(yo.jugadas, idioma)} plays · wagered 🪙 ${fmt(yo.apostado, idioma)} · won 🪙 ${fmt(yo.ganado, idioma)} · biggest win 🪙 ${fmt(yo.mayorPremio, idioma)}`) },
+            { name: t(idioma, '📊 Tú', '📊 You'), value: t(idioma, `${cuantos(yo.jugadas, 'jugada', 'jugadas', 'es')} · apostado 🪙 ${fmt(yo.apostado, idioma)} · cobrado 🪙 ${fmt(yo.ganado, idioma)} · mayor premio 🪙 ${fmt(yo.mayorPremio, idioma)}`, `${cuantos(yo.jugadas, 'play', 'plays', 'en')} · wagered 🪙 ${fmt(yo.apostado, idioma)} · won 🪙 ${fmt(yo.ganado, idioma)} · biggest win 🪙 ${fmt(yo.mayorPremio, idioma)}`) },
         )
         .setFooter({ text: t(idioma, 'El oro es virtual: no se compra ni se cambia por dinero. Juega con cabeza 💛', 'Gold is virtual: it can’t be bought or exchanged for money. Play smart 💛') });
 }

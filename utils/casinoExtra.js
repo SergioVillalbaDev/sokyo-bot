@@ -611,7 +611,7 @@ async function graficaNeto(serie, idioma) {
     const { FUENTE } = require('./fonts.js');
     ctx.fillStyle = '#cbd5e1'; ctx.font = `bold 13px ${FUENTE}`; ctx.textAlign = 'right';
     ctx.fillText(`+${fmt(max, idioma)}`, P - 6, Y(max) + 4); if (min < 0) ctx.fillText(`−${fmt(-min, idioma)}`, P - 6, Y(min) + 4);
-    ctx.textAlign = 'left'; ctx.fillText(t(idioma, `Tu oro en las últimas ${serie.length - 1} partidas`, `Your gold over the last ${serie.length - 1} games`), P, 26);
+    ctx.textAlign = 'left'; ctx.fillText(t(idioma, serie.length === 2 ? 'Tu oro en la última partida' : `Tu oro en las últimas ${serie.length - 1} partidas`, serie.length === 2 ? 'Your gold over the last game' : `Your gold over the last ${serie.length - 1} games`), P, 26);
     const ult = serie[serie.length - 1];
     ctx.beginPath(); ctx.arc(X(serie.length - 1), Y(ult), 6, 0, Math.PI * 2); ctx.fillStyle = ult >= 0 ? '#22c55e' : '#ef4444'; ctx.fill();
     return c.toBuffer('image/png');

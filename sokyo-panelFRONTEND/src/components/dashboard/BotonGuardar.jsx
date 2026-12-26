@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Save, Loader2 } from 'lucide-react';
+import { seGuardaSolo } from '../../hooks/useAutoguardado';
 
 const BOTON = 'flex items-center gap-2 rounded-xl bg-gradient-brand px-6 py-3 text-sm font-semibold text-on-brand glow-brand transition-transform hover:scale-[1.03] disabled:opacity-60';
 
-export default function BotonGuardar({ onGuardar, children }) {
+// `autoguardado` (opcional): estado de useAutoguardado; si se guarda solo, el botón no sale.
+export default function BotonGuardar({ onGuardar, children, autoguardado }) {
   const { t } = useTranslation();
   const [estado, setEstado] = useState(null); // null | 'guardando' | 'ok' | 'error'
   const [motivo, setMotivo] = useState(''); // el error que da la API, si lo da (onGuardar → { ok: false, error })
@@ -23,6 +25,7 @@ export default function BotonGuardar({ onGuardar, children }) {
     setEstado(ok ? 'ok' : 'error');
     if (ok) setTimeout(() => setEstado((e) => (e === 'ok' ? null : e)), 4000);
   };
+  if (autoguardado && seGuardaSolo(autoguardado) && estado !== 'guardando' && estado !== 'error') return null;
   return (
     <div className="flex flex-col items-start gap-1.5 sm:items-end">
       <button type="button" disabled={estado === 'guardando'} onClick={pulsar} className={BOTON}>

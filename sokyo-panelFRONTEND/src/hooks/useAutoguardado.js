@@ -18,6 +18,9 @@ import { ARRANQUE, SIN_INTERACCION, esCambioDelServidor, marcarAhora, registrarE
 const CLAVE = 'sokyoAutoguardado';
 const EVENTO = 'sokyo-autoguardado';
 
+// 2.9.0: con el guardado automático encendido, el botón «Guardar» sobra (y contradecía a «Se guarda solo»):
+// solo se enseña si está apagado, si ha fallado o si la sección solo guarda borrador.
+export const seGuardaSolo = (estado) => ['al-dia', 'pendiente', 'guardando', 'guardado'].includes(estado);
 export const autoguardadoActivo = () => { try { return localStorage.getItem(CLAVE) !== '0'; } catch { return true; } };
 export function ponerAutoguardado(activo) {
   try { localStorage.setItem(CLAVE, activo ? '1' : '0'); } catch { /* sin almacenamiento */ }

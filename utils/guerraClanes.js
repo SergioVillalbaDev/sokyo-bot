@@ -4,6 +4,7 @@
 // clan rival suma PUNTOS_COMBATE (solo los que cuentan para el ELO). El ganador suma una copa y cada miembro se lleva
 // `clanes.premioGuerra` de oro. Un clan nuevo a media semana se empareja al mirar `/clan guerra` si hay otro libre.
 const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
+const { cuantos } = require('./numeros.js');
 const Clan = require('../models/Clan.js');
 const { t } = require('./i18n.js');
 
@@ -105,7 +106,7 @@ async function dibujo(a, b, idioma, fin) {
         ctx.font = `64px ${FUENTE}`; ctx.fillText(cl.emoji || '🛡️', x, 96);
         ctx.fillStyle = '#fff'; ctx.font = `900 24px ${FUENTE}`; ctx.fillText(cl.nombre.slice(0, 18), x, 140);
         ctx.fillStyle = color; ctx.font = `900 34px ${FUENTE}`; ctx.fillText(fmt(cl.puntosSemana, idioma), x, 182);
-        ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = `bold 14px ${FUENTE}`; ctx.fillText(t(idioma, `${cl.miembros.length} miembros · 🏆 ${cl.copas || 0} copas`, `${cl.miembros.length} members · 🏆 ${cl.copas || 0} cups`), x, 206);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = `bold 14px ${FUENTE}`; ctx.fillText(t(idioma, `${cuantos(cl.miembros.length, 'miembro', 'miembros', 'es')} · 🏆 ${cl.copas || 0} copas`, `${cuantos(cl.miembros.length, 'member', 'members', 'en')} · 🏆 ${cl.copas || 0} cups`), x, 206);
     };
     lado(a, W / 4, '#93c5fd'); ctx.fillStyle = '#fff'; lado(b, (3 * W) / 4, '#fca5a5');
     const total = (a.puntosSemana || 0) + (b.puntosSemana || 0);

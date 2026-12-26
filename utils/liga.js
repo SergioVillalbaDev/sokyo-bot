@@ -82,7 +82,14 @@ async function impulsar(guildId, userId, cfg, oro, idioma) {
     const saldo = await require('./economia.js').en(guildId).cobrar(userId, cantidad);
     if (saldo === null) {
         await ImpulsoLiga.updateOne({ userId, dia }, { $inc: { oro: -cantidad } });
-        return { error: t(idioma, `No tienes 🪙 ${cifra(cantidad, idioma)}.`, `You don’t have 🪙 ${cifra(cantidad, idioma)}.`) };
+        // 2.9.0: cuánto te falta y cómo conseguirlo (con eso salen también los botones de oro, utils/menciones.js).
+        const tienes = (await require('./economia.js').en(guildId).obtenerUsuario(userId).catch(() => null))?.balance || 0;
+        const falta = Math.max(0, cantidad - tienes);
+        const usado = (await ImpulsoLiga.findOne({ userId, dia }).lean().catch(() => null))?.oro || 0;
+        const max = Math.floor(Math.min(tienes, Math.max(0, TOPE_ORO_DIA - usado)) / ORO_POR_PUNTO) * ORO_POR_PUNTO; // lo que llega y cabe en el tope de hoy
+        return { error: t(idioma,
+            `No tienes 🪙 ${cifra(cantidad, idioma)}${falta ? ` (te faltan 🪙 ${cifra(falta, idioma)})` : ''}.${max >= ORO_POR_PUNTO ? ` Ahora puedes impulsar hasta 🪙 ${cifra(max, idioma)}.` : ''} Consigue oro con /diario.`,
+            `You don’t have 🪙 ${cifra(cantidad, idioma)}${falta ? ` (you need 🪙 ${cifra(falta, idioma)} more)` : ''}.${max >= ORO_POR_PUNTO ? ` Right now you can boost up to 🪙 ${cifra(max, idioma)}.` : ''} Get gold with /daily.`) };
     }
     // Compañero equipado (1.21.0): sus puntos extra (redondeando hacia abajo).
     const v = await require('./cofres.js').ventajasUsuario(guildId, userId).catch(() => null);

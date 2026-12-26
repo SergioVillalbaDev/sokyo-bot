@@ -120,7 +120,14 @@ module.exports = {
         }
         if (sub === 'trade') {
             const yo = await ColeccionMascotas.findOne({ guildId: interaction.guildId, userId: interaction.user.id }).select('cartas').lean();
-            if (!(yo?.cartas || []).some((c) => c.id === interaction.options.getString('card'))) return interaction.reply({ content: t(idioma, '❌ No tienes esa carta.', '❌ You don’t have that card.'), flags: 64 });
+            // 2.9.0: si no tienes la que has escrito, desplegable con las tuyas (y se propone al elegir).
+            if (!(yo?.cartas || []).some((c) => c.id === interaction.options.getString('card'))) {
+                const otro = interaction.options.getUser('member');
+                const suya = interaction.options.getString('theirs') || '';
+                if (!otro || otro.bot || otro.id === interaction.user.id) return interaction.reply({ content: t(idioma, '❌ Elige a otra persona (no un bot).', '❌ Pick someone else (not a bot).'), flags: 64 });
+                if (!K.ANIME.has(suya)) return interaction.reply({ content: t(idioma, '❌ No encuentro su carta. Escribe parte del nombre y elígela en la lista.', '❌ I can’t find their card. Type part of its name and pick it from the list.'), flags: 64 });
+                return interaction.reply(await cartas.elegirCarta(interaction.guildId, interaction.user.id, 'intercambiar', idioma, `${otro.id}:${suya}`));
+            }
             const r = cartas.proponerIntercambio(interaction, idioma, interaction.options.getUser('member'), interaction.options.getString('card'), interaction.options.getString('theirs'));
             if (r.error) return interaction.reply({ content: `❌ ${r.error}`, flags: 64 });
             return interaction.reply(r.msg);

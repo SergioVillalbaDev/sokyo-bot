@@ -12,7 +12,8 @@ module.exports = {
         if (!cfg?.nivelesActivo) return message.reply(t(cfg, 'ℹ️ El sistema de niveles no está activado en este servidor.', 'ℹ️ The leveling system isn’t enabled on this server.'));
 
         const top = await ActividadUsuario.find({ guildId: message.guild.id, xp: { $gt: 0 } }).sort({ xp: -1 }).limit(10);
-        if (top.length === 0) return message.reply(t(cfg, 'Todavía no hay actividad registrada para el ranking.', 'No activity recorded for the leaderboard yet.'));
+        // 2.9.0: si está vacío, cómo se entra.
+        if (top.length === 0) return message.reply(t(cfg, `Todavía no hay nadie en el ranking. Se entra hablando en el servidor: cada mensaje da XP${cfg.xpVozActivo ? ' (y también estar en un canal de voz)' : ''}. Tu nivel, con \`/nivel\`.`, `Nobody is on the leaderboard yet. You get in by chatting on the server: every message gives XP${cfg.xpVozActivo ? ' (and so does being in a voice channel)' : ''}. Your level: \`/level\`.`));
 
         const medallas = ['🥇', '🥈', '🥉'];
         const lineas = top.map((u, i) => {

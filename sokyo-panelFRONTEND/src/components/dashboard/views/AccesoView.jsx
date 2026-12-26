@@ -7,7 +7,7 @@ import Plegable from '../Plegable';
 import { useTranslation } from 'react-i18next';
 import { navGroups } from '../navConfig';
 import { MonitorSmartphone, ShieldAlert, Save, Check, Info, LayoutList } from 'lucide-react';
-import { useAutoguardado, avisarGuardado } from '../../../hooks/useAutoguardado';
+import { useAutoguardado, seGuardaSolo, avisarGuardado } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
@@ -145,13 +145,15 @@ export default function AccesoView({ dash }) {
       </Plegable>
 
       <div data-help="acceso-guardar" className="flex items-center gap-3">
-        <button
-          onClick={guardar}
-          disabled={guardando || !configServidor}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Save size={16} /> {guardando ? t('dashboard.acceso_v.saving') : t('dashboard.acceso_v.save')}
-        </button>
+        {!seGuardaSolo(estadoGuardado) && (
+          <button
+            onClick={guardar}
+            disabled={guardando || !configServidor}
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Save size={16} /> {guardando ? t('dashboard.acceso_v.saving') : t('dashboard.acceso_v.save')}
+          </button>
+        )}
         {guardado && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.acceso_v.saved')}</span>}
         {!guardado && <EstadoAutoguardado estado={estadoGuardado} />}
       </div>

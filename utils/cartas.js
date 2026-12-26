@@ -8,7 +8,7 @@ const K = require('./cofresNucleo.js');
 const P = require('./compisNucleo.js');
 const S = require('./cartasNucleo.js');
 const { t, tapado } = require('./i18n.js');
-const { cifra } = require('./numeros.js');
+const { cifra, cuantos } = require('./numeros.js');
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // 2.2.0: «solo si el álbum sigue igual» (también para documentos viejos sin el campo `cartas`).
@@ -80,7 +80,7 @@ async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
         // 1.31.1: UN mensaje. La animación ya enseña las cartas (nombre, rareza, ¡NUEVA! o ★); no se edita
         // después (la imagen saltaba). Las colecciones completas y los niveles del pase, en un mensaje aparte.
         e.setImage('attachment://sobre.gif')
-            .setFooter({ text: `${t(idioma, `Te quedan 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} · ${(col.sobresAbiertos || 0) + 1} sobres abiertos`, `You have 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} left · ${(col.sobresAbiertos || 0) + 1} packs opened`)} · ${textoPiedad(r.sinEpica, idioma)}` });
+            .setFooter({ text: `${t(idioma, `Te quedan 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} · ${cuantos((col.sobresAbiertos || 0) + 1, 'sobre abierto', 'sobres abiertos', 'es')}`, `You have 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} left · ${cuantos((col.sobresAbiertos || 0) + 1, 'pack opened', 'packs opened', 'en')}`)} · ${textoPiedad(r.sinEpica, idioma)}` });
         // Lo que sale, también en texto oculto (‖…‖): sin destripar la animación y para quien tiene los GIF en pausa.
         const resumen = tapado(idioma, r.cartas.map((c) => (c.quitada ? `🪙 +${c.devuelto}` : `${c.holo ? '🌈 ' : ''}${K.def(c.id).es} ${c.nuevo ? '🆕' : '★'.repeat(c.estrellas)}`)).join(' · '));
         e.setDescription([ticket ? t(idioma, '🎫 Abierto con un ticket del pase: ¡gratis!', '🎫 Opened with a pass ticket: free!') : '', resumen, textoDestacada(idioma)].filter(Boolean).join('\n'));
@@ -107,7 +107,7 @@ async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
                 ticket ? t(idioma, '🎫 Abierto con un ticket del pase: ¡gratis!', '🎫 Opened with a pass ticket: free!') : '',
                 ...delPase,
             ].filter(Boolean).join('\n'))
-            .setFooter({ text: t(idioma, `Te quedan 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} · ${(col.sobresAbiertos || 0) + 1} sobres abiertos`, `You have 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} left · ${(col.sobresAbiertos || 0) + 1} packs opened`) });
+            .setFooter({ text: t(idioma, `Te quedan 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} · ${cuantos((col.sobresAbiertos || 0) + 1, 'sobre abierto', 'sobres abiertos', 'es')}`, `You have 🪙 ${fmt(saldo + (r.devuelto || 0) + oroSeries, idioma)} left · ${cuantos((col.sobresAbiertos || 0) + 1, 'pack opened', 'packs opened', 'en')}`) });
         await interaction.editReply({ embeds: [fin], components: [fila], allowedMentions: { parse: [] } });
     }
     // Las legendarias o mejores se anuncian; la divina, a lo grande.
@@ -235,7 +235,7 @@ async function verAlbum(interaction, idioma, usuario = null) {
     const png = await require('./cartasArte.js').album(cartas, { titulo: t(idioma, `Álbum de ${quien.username} · ${cartas.length}/${K.ANIME.size}`, `${quien.username}’s album · ${cartas.length}/${K.ANIME.size}`), idioma }).catch(() => null);
     const e = new EmbedBuilder().setColor('#8b5cf6').setTitle(t(idioma, `🃏 Álbum de ${quien.username}`, `🃏 ${quien.username}’s album`))
         .setDescription([
-            t(idioma, `**${cartas.length}** de ${K.ANIME.size} cartas · ${col.sobresAbiertos || 0} sobres abiertos`, `**${cartas.length}** of ${K.ANIME.size} cards · ${col.sobresAbiertos || 0} packs opened`),
+            t(idioma, `**${cartas.length}** de ${K.ANIME.size} cartas · ${cuantos(col.sobresAbiertos || 0, 'sobre abierto', 'sobres abiertos', 'es')}`, `**${cartas.length}** of ${K.ANIME.size} cards · ${cuantos(col.sobresAbiertos || 0, 'pack opened', 'packs opened', 'en')}`),
             Object.keys(K.RAREZAS).filter((r) => porRareza[r]).map((r) => `${rz(r, idioma)} ${porRareza[r]}`).join(' · '),
             cartas.length ? t(idioma, `-# Rareza, de menos a más: ${require('./glosario.js').leyendaRarezas(idioma)} · ★ = estrellas (más ★, carta más fuerte; suben con las repetidas)`, `-# Rarity, lowest to highest: ${require('./glosario.js').leyendaRarezas(idioma)} · ★ = stars (more ★, stronger card; duplicates add them)`) : '',
             !usuario && cartas.length ? await require('./glosario.js').pistaDe(interaction.guildId, quien.id, ['carta', 'serie', 'estrella'], idioma) : '',
@@ -430,7 +430,7 @@ function embedProbabilidades(idioma) {
 
 // 2.8.3: «No tienes esa carta» ya no manda a repetir el comando: sale un desplegable con tus cartas (las mejores primero)
 // y al elegir una se hace lo que pedías (ver, usar, regalar a <destino> o desencantar). customId crt_elegir:<accion>[:<destino>].
-const ACCIONES_ELEGIR = ['ver', 'usar', 'regalar', 'desencantar', 'mostrar'];
+const ACCIONES_ELEGIR = ['ver', 'usar', 'regalar', 'desencantar', 'mostrar', 'intercambiar']; // 2.9.0: intercambiar → crt_elegir:intercambiar:<destino>:<suya>
 async function elegirCarta(guildId, userId, accion, idioma, destino = '') {
     const col = await ColeccionMascotas.findOne({ guildId, userId }).select('cartas').lean();
     const cartas = col?.cartas || [];
@@ -444,6 +444,7 @@ async function elegirCarta(guildId, userId, accion, idioma, destino = '') {
         regalar: t(idioma, '🎁 ¿Qué carta quieres regalar?', '🎁 Which card do you want to gift?'),
         desencantar: t(idioma, '¿Qué carta quieres desencantar?', 'Which card do you want to disenchant?'),
         mostrar: t(idioma, '¿Qué carta quieres enseñar?', 'Which card do you want to show?'),
+        intercambiar: t(idioma, '🔁 ¿Qué carta das a cambio?', '🔁 Which card do you give in exchange?'),
     }[accion];
     return {
         content: t(idioma, `No tienes esa carta. Elige una de las tuyas${cartas.length > 25 ? ' (salen las 25 mejores; para otra, escribe su nombre en el comando)' : ''}:`, `You don’t have that card. Pick one of yours${cartas.length > 25 ? ' (the best 25 are shown; for another one, type its name in the command)' : ''}:`),
@@ -517,6 +518,15 @@ async function manejar(interaction) {
             const r = await desencantar(interaction.guildId, interaction.user.id, carta, idioma);
             if (r.confirmar) { await interaction.update({ content: r.confirmar.content, components: r.confirmar.components }); return true; }
             await interaction.update({ content: r.error ? `❌ ${r.error}` : r.texto, components: [] });
+            return true;
+        }
+        if (accion === 'intercambiar') {
+            const suya = id.split(':').slice(3).join(':'); // los ids de carta llevan «:» (a:127691)
+            const destino = destinoId ? await interaction.client.users.fetch(destinoId).catch(() => null) : null;
+            const r = proponerIntercambio(interaction, idioma, destino, carta, suya);
+            if (r.error) { await interaction.update({ content: `❌ ${r.error}`, components: [] }); return true; }
+            await interaction.update({ content: t(idioma, '🔁 Propuesta enviada en el canal.', '🔁 Offer sent in the channel.'), components: [] });
+            await interaction.followUp({ ...r.msg, allowedMentions: { users: [destino.id] } }).catch(() => {});
             return true;
         }
         if (accion === 'regalar') {

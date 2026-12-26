@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Info, Filter, Check, AlertTriangle, Bell, ChevronDown, ChevronUp, ShieldCheck, X } from 'lucide-react';
 import { Toggle } from '../../ui/primitives';
-import { useAutoguardado } from '../../../hooks/useAutoguardado';
+import { useAutoguardado, seGuardaSolo } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { OpcionCrear } from '../CrearAlVuelo';
 import { useDesdeServidor } from '../../../hooks/useDesdeServidor';
@@ -547,15 +547,17 @@ export default function PresentacionesView({ dash }) {
 
       {/* Botón guardar */}
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={guardar}
-          disabled={guardando}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          <Check size={16} />
-          {guardando ? t('dashboard.presentaciones_v.saving') : t('dashboard.presentaciones_v.save')}
-        </button>
+        {!seGuardaSolo(autoguardado) && (
+          <button
+            type="button"
+            onClick={guardar}
+            disabled={guardando}
+            className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            <Check size={16} />
+            {guardando ? t('dashboard.presentaciones_v.saving') : t('dashboard.presentaciones_v.save')}
+          </button>
+        )}
         <EstadoAutoguardado estado={autoguardado} />
         {guardadoOk && <span className="text-sm font-semibold text-success">{t('dashboard.presentaciones_v.savedOk')}</span>}
       </div>

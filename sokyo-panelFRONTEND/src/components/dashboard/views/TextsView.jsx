@@ -103,7 +103,7 @@ export default function TextsView({ dash }) {
         </details>
         {/* PRB-0120: el botón va debajo de lo que guarda (prefijo e idioma). */}
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-          <BotonGuardar onGuardar={guardarTextosConfig}>{t('dashboard.texts_v.save')}</BotonGuardar>
+          <BotonGuardar onGuardar={guardarTextosConfig} autoguardado={estadoGuardado}>{t('dashboard.texts_v.save')}</BotonGuardar>
           <EstadoAutoguardado estado={estadoGuardado} />
         </div>
       </Card>

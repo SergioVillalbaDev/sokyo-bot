@@ -180,7 +180,9 @@ html[data-theme='light'], html[data-theme='lavanda'], html[data-theme='cereza'] 
 @media (max-width: 639px) { .sk-boton-icono { width: 36px; height: 36px; } }
 /* Título de la sección: en el móvil hasta dos líneas antes de cortarse (sin guiones: partía «Automodera-dor»); en
    pantallas mayores, una sola con puntos suspensivos. */
-.sk-titulo { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: break-word; -webkit-hyphens: manual; hyphens: manual; }
+/* 2.9.0: en el móvil se parte solo entre palabras; si una palabra no cabe, se achica la letra (antes «Automoderad/or»). */
+.sk-titulo { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: normal; word-break: normal; -webkit-hyphens: manual; hyphens: manual; }
+@media (max-width: 399px) { .sk-titulo { font-size: 15px; letter-spacing: -0.02em; } }
 @media (min-width: 640px) { .sk-titulo { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; } }
 .sk-boton-icono:hover { background: color-mix(in srgb, var(--solido-elevated) 80%, transparent); border-color: color-mix(in srgb, var(--accent-color) 45%, transparent); box-shadow: 0 0 18px -6px color-mix(in srgb, var(--accent-color) 70%, transparent); }
 .sk-boton-icono:focus-visible, .sk-foco:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

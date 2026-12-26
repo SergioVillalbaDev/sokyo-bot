@@ -7,7 +7,7 @@ import { TrendingUp, Trophy, Save, Check, Plus, X, Mic, Gauge, Megaphone, Ban, I
 import { Avatar, Toggle } from '../../ui/primitives';
 import EnVistazo from '../EnVistazo';
 import { PRESETS_TARJETA } from '../../../presetsTarjeta';
-import { useAutoguardado } from '../../../hooks/useAutoguardado';
+import { useAutoguardado, seGuardaSolo } from '../../../hooks/useAutoguardado';
 import EstadoAutoguardado from '../EstadoAutoguardado';
 import { OpcionCrear } from '../CrearAlVuelo';
 import FondoDiseno from '../FondoDiseno';
@@ -337,9 +337,11 @@ export default function NivelesView({ dash }) {
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={guardar} disabled={guardando} className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
-            <Save size={16} /> {guardando ? t('dashboard.niveles_v.saving') : t('dashboard.niveles_v.save')}
-          </button>
+          {!seGuardaSolo(autoguardado) && (
+            <button onClick={guardar} disabled={guardando} className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft transition-opacity hover:opacity-90 disabled:opacity-50">
+              <Save size={16} /> {guardando ? t('dashboard.niveles_v.saving') : t('dashboard.niveles_v.save')}
+            </button>
+          )}
           <EstadoAutoguardado estado={autoguardado} />
           {guardado && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} /> {t('dashboard.niveles_v.saved')}</span>}
         </div>

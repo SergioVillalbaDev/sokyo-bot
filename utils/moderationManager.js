@@ -34,7 +34,8 @@ function duracionTexto(min, cfg) {
     if (!min || min <= 0) return t(cfg, 'permanente', 'permanent');
     if (min < 60) return `${min} min`;
     if (min < 1440) return t(cfg, `${Math.round(min / 60)} h`, `${Math.round(min / 60)} h`);
-    return t(cfg, `${Math.round(min / 1440)} días`, `${Math.round(min / 1440)} days`);
+    const d = Math.round(min / 1440);
+    return t(cfg, d === 1 ? '1 día' : `${d} días`, d === 1 ? '1 day' : `${d} days`);
 }
 
 // Aplica una sanción completa. `tipo` puede ser un TipoSancion o un objeto suelto.

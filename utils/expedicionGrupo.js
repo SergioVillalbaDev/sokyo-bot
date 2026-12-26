@@ -81,6 +81,9 @@ function pintar(g, opc = {}) {
     return g.cola;
 }
 
+// 2.9.0: «vuelve en 2 h 10 min» en vez de «vuelve cuando termine» (fallo C de la vuelta 3).
+const minutosFuera = (m, fallo) => (fallo === 'fuera' && m?.exp?.hasta ? Math.max(1, Math.ceil((new Date(m.exp.hasta).getTime() - Date.now()) / 60000)) : 0);
+
 // ¿Puede ir? Devuelve { compId, nombre, … } o { error }.
 async function comprobar(guildId, userId, destino, idioma) {
     const col = await ColeccionMascotas.findOne({ guildId, userId }).lean();
@@ -88,7 +91,7 @@ async function comprobar(guildId, userId, destino, idioma) {
     if (!m) return { error: t(idioma, 'Aún no tienes mascota: consigue una con `/jugar cofre`.', 'You don’t have a pet yet: get one with `/games chest`.') };
     const dia = P.diaDe();
     const r = P.salir(m, destino, col.expHoy, dia);
-    if (r.fallo) return { error: require('./compis.js').textoFallo(r.fallo, idioma) };
+    if (r.fallo) return { error: require('./compis.js').textoFallo(r.fallo, idioma, minutosFuera(m, r.fallo)) };
     return { compId: m.id, nombre: nombreComp(m, idioma), variante: m.variante, acc: m.acc };
 }
 
@@ -123,7 +126,7 @@ async function salir(g, texto = '') {
     const compis = require('./compis.js');
     for (const [u, mi] of [...g.miembros]) {
         const r = await compis.accion(g.guildId, u, mi.compId, `exp:${g.destino}`, { idioma, expGrupo: { bonus, grupo: g.id } }).catch((e) => ({ fallo: 'accion', e }));
-        if (r.fallo) { fallan.push(`<@${u}>: ${compis.textoFallo(r.fallo, idioma)}`); g.miembros.delete(u); }
+        if (r.fallo) { fallan.push(`<@${u}>: ${compis.textoFallo(r.fallo, idioma, r.falloMin)}`); g.miembros.delete(u); }
     }
     g.estado = 'fuera';
     g.vuelve = Date.now() + P.EXPEDICIONES[g.destino].horas * 3600000;

@@ -2,6 +2,7 @@
 // las mascotas, la granja, las cartas, el casino y el pase, y sobre todo dice «¿Qué hago ahora?»:
 // mira cómo va la persona y le da UN paso concreto con su botón. Botones emp:<qué>.
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require('discord.js');
+const { cuantos } = require('./numeros.js');
 const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const K = require('./cofresNucleo.js');
 const P = require('./compisNucleo.js');
@@ -286,7 +287,7 @@ async function vistaInicio(guildId, userId, idioma, cfg, mensajes = []) {
             t(idioma, '**👉 Lo siguiente que te toca:**', '**👉 Your next step:**'),
             ui.texto,
             '',
-            t(idioma, `Tienes **🪙 ${fmt(usuario.balance, idioma)}** · ${(col?.mascotas || []).length} mascotas · ${(col?.cartas || []).length} cartas`, `You have **🪙 ${fmt(usuario.balance, idioma)}** · ${(col?.mascotas || []).length} pets · ${(col?.cartas || []).length} cards`),
+            t(idioma, `Tienes **🪙 ${fmt(usuario.balance, idioma)}** · ${cuantos((col?.mascotas || []).length, 'mascota', 'mascotas', 'es')} · ${cuantos((col?.cartas || []).length, 'carta', 'cartas', 'es')}`, `You have **🪙 ${fmt(usuario.balance, idioma)}** · ${cuantos((col?.mascotas || []).length, 'pet', 'pets', 'en')} · ${cuantos((col?.cartas || []).length, 'card', 'cards', 'en')}`),
             t(idioma, '¿Dudas? Elige un tema abajo: te lo explico paso a paso.', 'Questions? Pick a topic below: I’ll explain it step by step.'),
         ].join('\n'));
     const fila = new ActionRowBuilder().addComponents(

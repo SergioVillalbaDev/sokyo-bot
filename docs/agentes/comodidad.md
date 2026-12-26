@@ -454,42 +454,42 @@ sesión de propietario), sonido, Discord real, pagos. Solo se repuntúan las 49 
 
 ### Fallos reales nuevos
 
-- **A. «No tienes 🪙…» sin botones en cofres, sobres, liga y escudo** (se dio por hecho en 2.8.8 y sale en sus novedades).
+- ✅ (2.9.0) **A. «No tienes 🪙…» sin botones en cofres, sobres, liga y escudo** (se dio por hecho en 2.8.8 y sale en sus novedades).
   Reproducir: sin oro, `/jugar cofre abrir`, `/jugar carta abrir`, `/comunidad liga impulsar` o `/comunidad broma escudo`:
   solo sale «❔ ¿Cómo funciona?». Causa: `utils/navegacion.js` (línea 52) añade esa fila a los errores ❌ antes de que
   `utils/menciones.js` (línea 124) mire si el mensaje ya tiene botones, y entonces no pone «Recompensa diaria».
   `test/botonesOro.test.js` pasa porque prueba la función suelta.
-- **B. «Nuevo para ti» con «.,»**: «…tu primera mascota., 🧺 Tu granja…». Reproducir: abrir `/menu` con dos o más cosas
+- ✅ (2.9.0) **B. «Nuevo para ti» con «.,»**: «…tu primera mascota., 🧺 Tu granja…». Reproducir: abrir `/menu` con dos o más cosas
   recién desbloqueadas. `utils/menu.js:321` une con `', '` frases que ya acaban en punto (`utils/progreso.js`). Además
   queda un párrafo muy largo y ofrece «conseguir tu primera mascota» a quien ya la tiene.
-- **C. `/mascotas expedicion` con la mascota fuera no dice cuándo vuelve** (también se dio por hecho en 2.8.8):
+- ✅ (2.9.0) **C. `/mascotas expedicion` con la mascota fuera no dice cuándo vuelve** (también se dio por hecho en 2.8.8):
   «❌ Está de expedición. Vuelve cuando termine.» `utils/expedicionGrupo.js:91` (y 126) llama a `textoFallo` sin minutos.
-- **D. Título partido en móvil**: «Automoderad / or» a 390 px (botón de vídeo en la cabecera, `Header.jsx`). A 360 px
+- ✅ (2.9.0) **D. Título partido en móvil**: «Automoderad / or» a 390 px (botón de vídeo en la cabecera, `Header.jsx`). A 360 px
   también Bienvenida, Sugerencias, Solicitudes, Presentaciones, Confesiones y Categorías. Era el fallo 3 de la vuelta 1.
-- **E. Comandos y prefijo se contradice**: «Se aplica al pulsar «Guardar cambios»» (`es.panel.js`, `botLanguageHint`) y al
+- ✅ (2.9.0, el botón «Guardar» solo sale si el guardado automático está apagado o falla) **E. Comandos y prefijo se contradice**: «Se aplica al pulsar «Guardar cambios»» (`es.panel.js`, `botLanguageHint`) y al
   lado «Se guarda solo». El botón sigue en `TextsView.jsx` y en `TicketsAjustesView.jsx` (líneas 139 y 342), aunque 2.8.7
   anunció que ya no hacía falta.
-- **F. Plurales con 1**: «1 jugadas» (`utils/casino.js:1042`), «1 sobres abiertos» (`utils/cartas.js:238`), «1 cofres
+- ✅ (2.9.0, `cuantos()` en `utils/numeros.js`) **F. Plurales con 1**: «1 jugadas» (`utils/casino.js:1042`), «1 sobres abiertos» (`utils/cartas.js:238`), «1 cofres
   abiertos» (`utils/cofres.js:284`), «tus 1 mascotas» (`utils/reinicioMascotas.js:321` y `331`).
 
 ### Tono
 
 No quedan rayas largas, «¡Listo!», «sin pelearte», «Ideal para…», «¡Así da gusto!» ni «¡Sé el primero!». Queda:
 
-- `es.panel.js:801` «El pulso rápido de tu soporte»; `:2691` «una radiografía completa»; `:1269` «más actividad sin esfuerzo».
-- «a tu gusto» repetido unas doce veces (`es.panel.js:510, 648, 894, 1990, 2063, 2185, 2461, 2862, 2938, 3736`).
-- `en.panel.js:293` «Real-time voting with live result bars».
-- «Guardar como preset» (anglicismo, en Anuncios).
-- `utils/bromas.js:98` «No tienes 🪙 300: cuesta eso y te faltan 🪙 300» → «Cuesta 🪙 300 y te faltan 🪙 300».
-- `utils/menu.js:321`: el bloque «Nuevo para ti» (tres emojis y tres negritas en un párrafo).
+- ✅ (2.9.0) `es.panel.js:801` «El pulso rápido de tu soporte»; `:2691` «una radiografía completa»; `:1269` «más actividad sin esfuerzo».
+- ✅ (2.9.0) «a tu gusto» repetido unas doce veces (`es.panel.js:510, 648, 894, 1990, 2063, 2185, 2461, 2862, 2938, 3736`).
+- ✅ (2.9.0) `en.panel.js:293` «Real-time voting with live result bars».
+- ✅ (2.9.0, «plantilla») «Guardar como preset» (anglicismo, en Anuncios).
+- ✅ (2.9.0) `utils/bromas.js:98` «No tienes 🪙 300: cuesta eso y te faltan 🪙 300» → «Cuesta 🪙 300 y te faltan 🪙 300».
+- ✅ (2.9.0) `utils/menu.js:321`: el bloque «Nuevo para ti» (tres emojis y tres negritas en un párrafo).
 - Varios emojis por mensaje todavía en los primeros pasos de `/menu` y en la «Casa de mascotas» de `/mascotas menu`.
 
 ### Lo que falta, por orden (más nota con menos trabajo)
 
-1. Fallo A: que la fila «❔» no impida poner los botones de oro (y una prueba con los dos envoltorios). Sube Cartas, Liga, Bromas, Cofres.
-2. Fallos B, C y F: tres arreglos de texto de pocas líneas.
-3. Fallo E: quitar los «Guardar» donde ya se guarda solo (también Música, Presentaciones, Casino…) o cambiar la pista del idioma. Sube ~5 filas.
-4. Fallo D: que el título no se parta (esconder el botón de vídeo en móvil o bajarlo de la barra).
-5. Botones sueltos: «Recordármelo» cuando `/diario` ya está cogido, desplegable en `intercambiar`, `mercado vender` sin «No tienes esa carta», `/ranking` vacío con «cómo se gana XP».
+1. ✅ (2.9.0) Fallo A: que la fila «❔» no impida poner los botones de oro (y una prueba con los dos envoltorios). Sube Cartas, Liga, Bromas, Cofres.
+2. ✅ (2.9.0) Fallos B, C y F: tres arreglos de texto de pocas líneas.
+3. ✅ (2.9.0) Fallo E: quitar los «Guardar» donde ya se guarda solo (también Música, Presentaciones, Casino…) o cambiar la pista del idioma. Sube ~5 filas.
+4. ✅ (2.9.0) Fallo D: que el título no se parta (esconder el botón de vídeo en móvil o bajarlo de la barra).
+5. ✅ (2.9.0; además el botón «Vender en el mercado» de una carta cortaba su id en «a» y acababa en «No tienes esa carta») Botones sueltos: «Recordármelo» cuando `/diario` ya está cogido, desplegable en `intercambiar`, `mercado vender` sin «No tienes esa carta», `/ranking` vacío con «cómo se gana XP».
 6. Móvil largo: Inicio, Mi cuenta, Analítica, Registro y Niveles (5.400 a 6.600 px): plegar más.
 7. Funciones que faltan (más trabajo): invitar al clan, dar o quitar oro, «Probar aviso» (bump, votos, directos), ver cambios antes de importar, probar la verificación.
