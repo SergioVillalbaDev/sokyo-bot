@@ -48,7 +48,9 @@ export default function NivelesView({ dash }) {
   const esPropietario = !!getStaffSession()?.owner;
 
   const [f, setF] = useState(null); // formulario
-  const [verRanking, setVerRanking] = useState(10);
+  // 2.9.9: en el móvil, 5 del ranking a la vista (antes 10: la ficha medía más de 4.000 px)
+  const [verRanking, setVerRanking] = useState(() => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches ? 5 : 10));
+  const [verExclusiones, setVerExclusiones] = useState(false);
   const [lote, setLote] = useState(null); // null | { cada, desde, roles: [] }
   const [recompensas, setRecompensas] = useState([]);
   const [multiplicadores, setMultiplicadores] = useState([]);
@@ -176,7 +178,7 @@ export default function NivelesView({ dash }) {
               <ul className="mt-1.5 grid gap-1 text-xs text-muted sm:grid-cols-2">
                 {[5, 10, 20, 50].map((nv) => {
                   const c = costeNivel(nv, f);
-                  return <li key={nv}>{t('dashboard.niveles_v.coste.linea', { nivel: nv, mensajes: cifraPanel(c.mensajes, i18n.language), tiempo: tiempoLegible(c.minutos) })}</li>;
+                  return <li key={nv} className={nv === 5 || nv === 20 ? 'hidden sm:list-item' : undefined}>{t('dashboard.niveles_v.coste.linea', { nivel: nv, mensajes: cifraPanel(c.mensajes, i18n.language), tiempo: tiempoLegible(c.minutos) })}</li>;
                 })}
               </ul>
             ) : <p className="mt-1 text-xs text-warning">{t('dashboard.niveles_v.coste.sinXp')}</p>}
@@ -233,10 +235,18 @@ export default function NivelesView({ dash }) {
           <EnVistazo titulo={t('dashboard.niveles_v.exclusions')} icono={Ban} />
 <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Ban size={18} className="text-brand" /> {t('dashboard.niveles_v.exclusions')}</h3>
           <p className="mb-3 text-xs text-muted">{t('dashboard.niveles_v.exclusionsDesc')}</p>
+          {/* 2.9.9: en el móvil, todos los canales y roles en chips ocupaban media pantalla: van tras un botón */}
+          <button type="button" onClick={() => setVerExclusiones((v) => !v)} aria-expanded={verExclusiones}
+            className="sk-foco mb-3 flex w-full items-center justify-between gap-2 rounded-2xl border border-line bg-bg px-3 py-2.5 text-left text-sm sm:hidden">
+            <span className="min-w-0 text-fg">{t('dashboard.niveles_v.exclResumen', { canales: f.canalesSinXp.length, roles: f.rolesSinXp.length })}</span>
+            <span className="shrink-0 font-semibold text-brand">{verExclusiones ? t('dashboard.niveles_v.exclOcultar') : t('dashboard.niveles_v.exclCambiar')}</span>
+          </button>
+          <div className={verExclusiones ? '' : 'hidden sm:block'}>
           <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.niveles_v.noXpChannels')}</p>
           <Chips items={canales} seleccion={f.canalesSinXp} onToggle={(id) => toggleEnLista('canalesSinXp', id)} prefijo="#" />
           <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.niveles_v.noXpRoles')}</p>
           <Chips items={roles} seleccion={f.rolesSinXp} onToggle={(id) => toggleEnLista('rolesSinXp', id)} />
+          </div>
         </div>
 
         {/* Recompensas */}

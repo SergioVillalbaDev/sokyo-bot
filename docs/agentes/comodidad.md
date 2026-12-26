@@ -878,29 +878,49 @@ Filas 9/9 tocadas en 2.9.8 (tickets en Discord, canales, casino, música y masco
 
 ### Fallos nuevos
 
-- **A. Claves internas en Analítica.** Panel → Analítica → «Por tipo» (moderación): las barras ponen «aviso», «timeout»,
+- ✅ (2.9.9) **A. Claves internas en Analítica.** Panel → Analítica → «Por tipo» (moderación): las barras ponen «aviso», «timeout»,
   «expulsion», «ban». Deberían ser «Aviso», «Aislamiento», «Expulsión», «Ban». `utils/analitica.js:142` y `:259`,
   `AnaliticaView.jsx:422`.
-- **B. El tiempo de respuesta cuenta el ticket recién abierto.** `events/interactionCreate.js:109` crea el ticket antes de
+- ✅ (2.9.9, con test) **B. El tiempo de respuesta cuenta el ticket recién abierto.** `events/interactionCreate.js:109` crea el ticket antes de
   llamar a `tipicoDe` (`:130`), y entra como «abierto sin respuesta» con 0 minutos. Con 3 tickets respondidos a los 10, 20 y
   30 min sale 15 en vez de 20 (probado con `medianaPrimeraRespuesta`), y con la caché de 30 min se queda así un rato. Basta
   con no contar el ticket que se está abriendo.
-- **C. Menores en Ajustes de tickets.** La pista de la categoría manda a «Reglas y control», que es el título de una tarjeta
+- ✅ (2.9.9) **C. Menores en Ajustes de tickets.** La pista de la categoría manda a «Reglas y control», que es el título de una tarjeta
   escondida dentro del bloque «Quién atiende y cómo se abren» (`es.panel.js:2577`). La vista previa solo enseña «Abrir un
   ticket» y debajo se dice que el mensaje lleva también «Ver mis tickets».
 
 ### Tono
 
-- `es.panel.js:318`: «Supervisa el funcionamiento interno y eventos clave del servidor.» y `:660` «Supervisa el funcionamiento
+- ✅ (2.9.9) `es.panel.js:318`: «Supervisa el funcionamiento interno y eventos clave del servidor.» y `:660` «Supervisa el funcionamiento
   interno… toda la actividad clave». Mejor «Lo que va pasando en tu servidor».
-- `es.panel.js:374` (`en.panel.js:374`): «Tu bot todo en uno para Discord», en la primera ventana del tutorial.
-- `utils/textosPorDefecto.js:11`: pie de fábrica «Sistema de gestión Sokyo» (al cambiarlo, apuntar el viejo en `ANTERIORES`).
-- `utils/onboarding.js:40` (en: `:25`): «3️⃣ (¡todo listo!)».
+- ✅ (2.9.9) `es.panel.js:374` (`en.panel.js:374`): «Tu bot todo en uno para Discord», en la primera ventana del tutorial.
+- ✅ (2.9.9) `utils/textosPorDefecto.js:11`: pie de fábrica «Sistema de gestión Sokyo» (al cambiarlo, apuntar el viejo en `ANTERIORES`).
+- ✅ (2.9.9) `utils/onboarding.js:40` (en: `:25`): «3️⃣ (¡todo listo!)».
 
 ### Lo que falta, por orden (más nota con menos trabajo)
 
-1. Fallo A: traducir los tipos en «Por tipo». Sube Analítica.
-2. Verificación: `QueFalta` bajo «Publicar panel» y acortar las descripciones de los bloques a una línea. Sube Verificación.
-3. Inicio: quitar «En esta sección» en Inicio (o bajarlo) y el «Mapa del panel», y en móvil juntar los cuatro contadores de
+1. ✅ (2.9.9) Fallo A: traducir los tipos en «Por tipo». Sube Analítica.
+2. ✅ (2.9.9) Verificación: `QueFalta` bajo «Publicar panel» y acortar las descripciones de los bloques a una línea. Sube Verificación.
+3. ✅ (2.9.9) Inicio: quitar «En esta sección» en Inicio (o bajarlo) y el «Mapa del panel», y en móvil juntar los cuatro contadores de
    tickets en una fila. Sube Inicio.
-4. Tono (cuatro textos) y fallo B (una línea). Fallo C si sobra tiempo.
+4. ✅ (2.9.9) Tono (cuatro textos) y fallo B (una línea). Fallo C si sobra tiempo.
+
+### Hecho en 2.9.9 (arreglador, vuelta 7)
+
+- ✅ Inicio en el móvil (390 px): **3.260 → 1.565 px**. Sin «En esta sección» en Inicio; las cuatro cifras en una fila;
+  «Estado de tu servidor» enseña 3 apagadas (9 en escritorio); 3 tickets recientes; «Mapa del panel» solo en escritorio
+  (repite «¿Qué quieres hacer?» y el menú); estado del bot, actividad, «Invita» y equipo tras «Ver más». Escritorio igual.
+- ✅ Verificación en el móvil: **3.700 → 2.979 px**. Los tres modos en una fila (la explicación del elegido debajo),
+  subtítulos de los bloques en una línea (la explicación larga va dentro del bloque), nota más corta y «Qué hace el nuevo»
+  solo en escritorio. «Publicar panel» gris dice debajo qué falta (`QueFalta`: el canal del panel).
+- ✅ Niveles en el móvil: **3.693 → 2.861 px** (5 del ranking a la vista, exclusiones tras «Cambiar», 2 líneas de
+  «cuánto se tarda»).
+- ✅ Tono: el pie de fábrica pasa a «Hecho con Sokyo» / «Made with Sokyo» (no solo va en tickets; el viejo en `ANTERIORES`);
+  el `/user` de tickets también lo tenía. «(¡todo listo!)» no se usaba: borrado.
+- ✅ El «raro» del simulador no eran los comandos `!` (se cargan en `eventos.js` y salen 50 pruebas OK): era la
+  auto-respuesta, que no se probaba con una real. Ahora se crea una («horario»), se comprueba que contesta y que no salta
+  sin la palabra, y se quita. Simulador: 0 fallos, 0 raros.
+
+- ✅ Pasada final: `npm test` (1.455 bien), lint y build, simulador (1.584 interacciones, 0 fallos, 0 raros), 24/24 por API
+  y Playwright con sesión de propietario en las 72 secciones del menú a 390 y 1440 px: sin errores de consola ni textos
+  cortados nuevos; un desborde arreglado (filtros de la bandeja de Reportes a 390 px, ahora bajan de línea).

@@ -44,7 +44,7 @@ module.exports = {
                     { name: t(cfg, '🔒 Cerrados', '🔒 Closed'), value: `${ticketsCerrados}`, inline: true },
                     { name: t(cfg, '🕒 Último ticket abierto', '🕒 Last ticket opened'), value: t(cfg, `**Motivo:** ${ultimoTicket.motivo || 'No especificado'}\n**Estado:** ${estadoLabelVisible(ultimoTicket.estado)}`, `**Reason:** ${ultimoTicket.motivo || 'Not specified'}\n**Status:** ${estadoLabelVisible(ultimoTicket.estado)}`), inline: false }
                 )
-                .setFooter({ text: t(cfg, 'Sistema de gestión Sokyo', 'Sokyo management system') });
+                .setFooter({ text: t(cfg, 'Tickets de este miembro', 'This member’s tickets') });
 
             // 6. Lo enviamos al canal
             await message.reply({ embeds: [embedUser] });

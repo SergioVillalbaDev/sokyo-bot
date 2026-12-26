@@ -10,6 +10,13 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.9': [
+        { es: '**Tickets:** el aviso de cuánto suele tardar el equipo en responder ya no cuenta el ticket que acabas de abrir, así que sale la cifra de verdad.', en: '**Tickets:** the note on how long the team usually takes to reply no longer counts the ticket you just opened, so it shows the real figure.', tab: 'tickets-config' },
+        { es: '**Panel en el móvil:** el Inicio es la mitad de largo (lo menos usado va en «Ver más»), y Verificación y Niveles se leen más rápido.', en: '**Panel on mobile:** Home is half as long (the less used parts are under “See more”), and Verification and Levels are quicker to read.', tab: 'inicio' },
+        { es: '**Verificación:** si «Publicar panel» sale gris, debajo te dice qué falta.', en: '**Verification:** if “Publish panel” is greyed out, it tells you below what’s missing.', tab: 'seg-verificacion' },
+        { es: '**Analítica:** en «Por tipo» las sanciones salen con su nombre (Aislamiento, Expulsión…).', en: '**Analytics:** under “By type” sanctions show their proper name (Timeout, Kick…).', tab: 'datos-analitica' },
+        { es: '**Ajustes de tickets:** la vista previa enseña también el botón «Ver mis tickets».', en: '**Ticket settings:** the preview also shows the “See my tickets” button.', tab: 'tickets-config' },
+    ],
     '2.9.8': [
         { es: '**Casino:** si prefieres ver el resultado sin el recuadro oscuro que lo tapa, actívalo en `/preferencias` o en «Mi cuenta».', en: '**Casino:** if you’d rather see the result without the dark box hiding it, turn it on in `/preferences` or in “My account”.', tab: 'com-casino' },
         { es: '**Música:** si pides una canción con `/play` sin estar en voz, el bot se la apunta. Al entrar, pulsa «Ya estoy dentro» y la pone.', en: '**Music:** if you ask for a song with `/play` while not in voice, the bot notes it down. Once you’re in, press “I’m in” and it plays it.', tab: 'musica' },

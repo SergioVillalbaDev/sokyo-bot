@@ -186,8 +186,13 @@ export default function TicketsAjustesView({ dash }) {
               <div className="mb-3 whitespace-pre-wrap text-sm text-[#b9bbbe]">{descripcionMensaje || t('dashboard.texts_v.previewDesc')}</div>
               <div className="text-xs text-[#72767d]">{footerMensaje || t('dashboard.texts_v.previewFooter')}</div>
             </div>
-            <div className="mt-4 w-fit select-none rounded px-4 py-2.5 text-sm font-semibold text-white shadow-md" style={{ backgroundColor: colorEmbed || '#5865F2' }}>
-              {textoBoton || '📩 Open a ticket'}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <div className="w-fit select-none rounded px-4 py-2.5 text-sm font-semibold text-white shadow-md" style={{ backgroundColor: colorEmbed || '#5865F2' }}>
+                {textoBoton || '📩 Open a ticket'}
+              </div>
+              <div className="w-fit select-none rounded bg-[#4e5058] px-4 py-2.5 text-sm font-semibold text-white shadow-md">
+                {t('dashboard.texts_v.previewMine')}
+              </div>
             </div>
             <p className="mt-4 text-xs italic text-muted">{t('dashboard.texts_v.previewNote', { prefix: prefijo || '!' })}</p>
           </Card>

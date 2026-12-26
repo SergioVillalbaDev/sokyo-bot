@@ -148,7 +148,7 @@ export default function ReportesView({ dash }) {
         <EnVistazo titulo={t('dashboard.reportes_v.inbox')} emoji="📥" estado={pendientes ? 'aviso' : null} resumen={t('dashboard.vistazo.pendientes', { count: pendientes })} />
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-bold text-fg">{t('dashboard.reportes_v.inbox')}</h3>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {['pendiente', 'resuelto', 'descartado', 'todos'].map((f) => (
               <button
                 key={f}

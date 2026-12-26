@@ -31,7 +31,7 @@ const ServidorConfigSchema = new mongoose.Schema({
 
     mensajeSoporteTitulo: { type: String, default: '🎫 Support is open' },
     mensajeSoporteDescripcion: { type: String, default: 'Click the button below to open a support ticket.' },
-    footerPersonalizado: { type: String, default: 'Sokyo management system' },
+    footerPersonalizado: { type: String, default: 'Made with Sokyo' },
 
     // --- PERSONALIZACIÓN / MARCA (Fase 2) ---
     colorEmbed: { type: String, default: '#5865F2' },                                  // color del panel !sokyo

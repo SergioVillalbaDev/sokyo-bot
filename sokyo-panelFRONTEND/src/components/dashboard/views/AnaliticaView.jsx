@@ -419,7 +419,7 @@ export default function AnaliticaView({ dash }) {
           </Seccion>
         </div>
         <Seccion icon={Shield} titulo={t('dashboard.analitica_v.byType')}>
-          <Barras data={a.moderacion.porTipo} />
+          <Barras data={(a.moderacion.porTipo || []).map((x) => ({ ...x, nombre: t(`dashboard.ficha.accion.${x.nombre}`, { defaultValue: x.nombre === 'otro' ? t('dashboard.analitica_v.otroTipo') : x.nombre }) }))} />
           {(a.moderacion.topSancionados || []).length > 0 && (
             <div className="mt-4 border-t border-line pt-3">
               <p className="mb-2 text-xs font-semibold text-muted">{t('dashboard.analitica_v.topSanctioned')}</p>

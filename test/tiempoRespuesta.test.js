@@ -38,3 +38,12 @@ test('frases: minutos redondeados, horas y nada si pasa de 2 días', () => {
     assert.match(textoEspera(300, 'es'), /unas 5 horas/);
     assert.strictEqual(textoEspera(3000, 'es'), null);
 });
+
+test('2.9.9: el ticket que se acaba de abrir no cuenta (no baja la cifra)', () => {
+    const ahora = base + 30 * 60000;
+    const tickets = [ticket(1), ticket(2), ticket(3), { ...ticket(4), fechaCreacion: new Date(ahora) }];
+    const mensajes = [msg(1, ID(5), 10), msg(2, ID(5), 20), msg(3, ID(5), 30)];
+    // Contándolo (0 min esperando) saldría 15; sin él, 20.
+    assert.strictEqual(medianaPrimeraRespuesta(tickets, mensajes, ahora), 15);
+    assert.strictEqual(medianaPrimeraRespuesta(tickets, mensajes, ahora, 'c4'), 20);
+});

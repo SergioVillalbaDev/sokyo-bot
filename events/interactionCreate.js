@@ -127,7 +127,7 @@ async function abrirTicketFormulario(interaction, client, { motivo, asunto, desc
         const notaBienvenida = (config && config.mensajeBienvenida) || t(config, 'Un miembro del equipo lo revisará en breve.', 'A team member will review it shortly.');
         // 2.9.8: cuánto suele tardar el equipo (mediana de los últimos 30 días; sin datos, nada).
         const TR = require('../utils/tiempoRespuesta.js');
-        const espera = TR.textoEspera(await TR.tipicoDe(interaction.guild.id), config);
+        const espera = TR.textoEspera(await TR.tipicoDe(interaction.guild.id, Date.now(), canalTicket.id), config);
         const pieEspera = espera ? `\n⏱️ ${espera}` : '';
         const embedBienvenida = new EmbedBuilder().setTitle(`🎫 ${asunto}`).setDescription(t(config, `**Motivo:** ${motivo}\n\n**Descripción del usuario:**\n${descripcion}\n\n*${notaBienvenida}*${pieEspera}`, `**Reason:** ${motivo}\n\n**User’s description:**\n${descripcion}\n\n*${notaBienvenida}*${pieEspera}`)).setColor(colorHex).addFields({ name: t(config, '🚨 Prioridad', '🚨 Priority'), value: `**${nombreUrgencia(t(config, 'es', 'en'), urgencia)}**`, inline: true });
         const rowBotones = new ActionRowBuilder().addComponents(

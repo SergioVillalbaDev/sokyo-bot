@@ -6,6 +6,7 @@
 // El mensaje del panel es totalmente personalizable en los tres modos: embed
 // (color, imagen, GIF, campos…) y el botón (texto y color); en la doble
 // bienvenida, además, un texto encima (`embudoAB.panel`). «#canal» sale como enlace.
+import QueFalta from '../QueFalta';
 import {useState, useRef } from 'react';
 import Plegable from '../Plegable';
 import { useTranslation } from 'react-i18next';
@@ -62,9 +63,11 @@ const PLANTILLAS_VERIF = [
 function ModoCard({ activo, onClick, icon: Icon, titulo, desc, premium, bloqueado }) {
   return (
     <button type="button" onClick={onClick}
-      className={`relative flex items-start gap-2 rounded-2xl border p-3 text-left transition-colors ${activo ? 'border-brand bg-brand/10' : 'border-line bg-bg hover:border-brand/50'}`}>
-      <Icon size={18} className="mt-0.5 text-brand" />
-      <span><span className="block font-semibold text-fg">{titulo}</span><span className="text-xs text-muted">{desc}</span></span>
+      aria-pressed={activo}
+      className={`relative flex min-w-0 flex-col items-start gap-1 rounded-2xl border p-2.5 text-left transition-colors sm:flex-row sm:gap-2 sm:p-3 ${activo ? 'border-brand bg-brand/10' : 'border-line bg-bg hover:border-brand/50'}`}>
+      <Icon size={18} className="mt-0.5 shrink-0 text-brand" />
+      {/* 2.9.9: en el móvil, los tres modos en una fila y solo con el nombre (la explicación del elegido va debajo) */}
+      <span className="min-w-0"><span className="block text-sm font-semibold leading-tight text-fg sm:text-base">{titulo}</span><span className="hidden text-xs text-muted sm:inline">{desc}</span></span>
       {premium && <Crown size={14} className={`absolute right-2 top-2 ${bloqueado ? 'text-amber-400' : 'text-amber-400/70'}`} />}
     </button>
   );
@@ -189,7 +192,7 @@ export default function VerificacionView({ dash }) {
       {/* Modo */}
       <div data-help="verif-modo" className={card}>
         <p className="mb-2 text-sm font-semibold text-fg">{t('dashboard.verif_v.mode')}</p>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           <ModoCard activo={modo === 'boton'} onClick={() => elegirModo('boton')} icon={MousePointerClick}
             titulo={t('dashboard.verif_v.modeButton')} desc={t('dashboard.verif_v.modeButtonDesc')} />
           <ModoCard activo={modo === 'captcha'} onClick={() => elegirModo('captcha')} icon={Puzzle}
@@ -197,6 +200,7 @@ export default function VerificacionView({ dash }) {
           <ModoCard activo={modo === 'ab'} onClick={() => elegirModo('ab')} icon={Users}
             titulo={t('dashboard.verif_v.modeAb')} desc={t('dashboard.verif_v.modeAbDesc')} premium bloqueado={abBloqueado} />
         </div>
+        <p className="mt-2 text-xs text-muted sm:hidden">{t(modo === 'ab' ? 'dashboard.verif_v.modeAbDesc' : modo === 'captcha' ? 'dashboard.verif_v.modeCaptchaDesc' : 'dashboard.verif_v.modeButtonDesc')}</p>
         <p className="mt-3 flex items-start gap-2 text-xs text-muted"><Info size={14} className="mt-0.5 shrink-0 text-brand" /> <span>{esAB ? t('dashboard.dobleBienv.note') : t('dashboard.verif_v.note')} {t('dashboard.verif_v.modeExclusive')}</span></p>
 
         {/* 2.7.7: lo que verá quien entre, sin abrir nada, y plantillas del mensaje de un clic */}
@@ -212,6 +216,7 @@ export default function VerificacionView({ dash }) {
                   </button>
                 ))}
               </div>
+              <div className="hidden sm:block">
               <p className="mt-3 text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.verif_v.pl.despues')}</p>
               <ol className="mt-1.5 space-y-1 text-sm text-fg">
                 <li>1. {t('dashboard.verif_v.pl.paso1')}</li>
@@ -219,6 +224,7 @@ export default function VerificacionView({ dash }) {
                 <li>{modo === 'captcha' ? 3 : 2}. {t('dashboard.verif_v.pl.pasoFin')}</li>
               </ol>
               <p className="mt-2 text-xs text-muted">{t('dashboard.verif_v.pl.ayuda')}</p>
+              </div>
             </div>
             <div className="min-w-0">
               <p className="mb-1.5 text-sm font-semibold text-fg">👀 {t('dashboard.verif_v.pl.previa')}</p>
@@ -414,12 +420,14 @@ export default function VerificacionView({ dash }) {
           )}
 
           {/* 4. Preguntas y aprobación del staff */}
-          <Plegable id="verif-preguntas" emoji="❓" titulo={t('dashboard.verif_v.q.title')} sub={t('dashboard.verif_v.q.desc')}
+          <Plegable id="verif-preguntas" emoji="❓" titulo={t('dashboard.verif_v.q.title')} sub={t('dashboard.verif_v.q.sub')}
             resumen={pe.activo ? t('dashboard.verif_v.b.preguntasN', { count: nPreguntas }) : t('dashboard.verif_v.op.off')} estado={pe.activo ? 'on' : 'off'}>
+            <p className="mb-3 px-1 text-xs leading-snug text-muted">{t('dashboard.verif_v.q.desc')}</p>
             <PreguntasEntrada dash={dash} rolAccesoId={rolAcceso} sinTitulo />
           </Plegable>
-          <Plegable id="verif-aprobacion" emoji="🕵️" titulo={t('dashboard.verif_v.ap.title')} sub={t('dashboard.verif_v.ap.desc')}
+          <Plegable id="verif-aprobacion" emoji="🕵️" titulo={t('dashboard.verif_v.ap.title')} sub={t('dashboard.verif_v.ap.sub')}
             resumen={t(`dashboard.verif_v.ap.mode${modoAprob[0].toUpperCase()}${modoAprob.slice(1)}`)} estado={modoAprob === 'nunca' ? 'off' : 'on'}>
+            <p className="mb-3 px-1 text-xs leading-snug text-muted">{t('dashboard.verif_v.ap.desc')}</p>
             <AprobacionEntrada dash={dash} rolAccesoId={rolAcceso} sinTitulo />
           </Plegable>
 
@@ -432,10 +440,11 @@ export default function VerificacionView({ dash }) {
           </Plegable>
 
           {/* 6. Cerrar el servidor y registro */}
-          <Plegable id="verif-cierre" emoji="🔒" titulo={t('dashboard.verif_v.lock.title')} sub={t('dashboard.verif_v.lock.desc')}>
+          <Plegable id="verif-cierre" emoji="🔒" titulo={t('dashboard.verif_v.lock.title')} sub={t('dashboard.verif_v.lock.sub')}>
+            <p className="mb-3 px-1 text-xs leading-snug text-muted">{t('dashboard.verif_v.lock.desc')}</p>
             <CierreServidor dash={dash} sinTitulo />
           </Plegable>
-          <Plegable id="verif-registro" emoji="📒" titulo={t('dashboard.verif_v.reg.title')} sub={t('dashboard.verif_v.reg.desc')} {...r.registro}>
+          <Plegable id="verif-registro" emoji="📒" titulo={t('dashboard.verif_v.reg.title')} sub={t('dashboard.verif_v.reg.sub')} {...r.registro}>
             {tarjeta(<>
               <p className="text-sm font-semibold text-fg">{t('dashboard.verif_v.op.logTitle')}</p>
               <p className="mb-3 mt-0.5 text-xs text-muted">{t('dashboard.verif_v.op.logDesc')}</p>
@@ -471,6 +480,8 @@ export default function VerificacionView({ dash }) {
             className="flex items-center gap-2 rounded-2xl border border-line bg-bg px-5 py-2.5 text-sm font-bold text-fg transition-colors hover:border-brand disabled:cursor-not-allowed disabled:opacity-50">
             <Send size={16} /> {t('dashboard.verif_v.publish')}
           </button>
+          {/* 2.9.9: el botón gris dice qué falta (antes no decía nada) */}
+          {configServidor && <QueFalta campos={[[esAB ? (entregaConPanel && !e.canalId) : !v.canalId, t('dashboard.verif_v.faltaCanal')]]} />}
           {esAB && (
             <button type="button" onClick={() => setActiveTab('datos-analitica')}
               className="flex items-center gap-2 rounded-2xl border border-line bg-bg px-5 py-2.5 text-sm font-bold text-fg transition-colors hover:border-brand">

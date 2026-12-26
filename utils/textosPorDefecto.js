@@ -8,7 +8,7 @@ const ServidorConfig = require('../models/ServidorConfig.js');
 const TEXTOS = [
     ['mensajeSoporteTitulo', '🎫 Support is open', '🎫 El soporte está abierto'],
     ['mensajeSoporteDescripcion', 'Click the button below to open a support ticket.', 'Pulsa el botón de abajo para abrir un ticket de soporte.'],
-    ['footerPersonalizado', 'Sokyo management system', 'Sistema de gestión Sokyo'],
+    ['footerPersonalizado', 'Made with Sokyo', 'Hecho con Sokyo'],
     ['textoBoton', '📩 Open a ticket', '📩 Abrir un ticket'],
     ['mensajeBienvenida', 'A team member will review it shortly.', 'Un miembro del equipo lo revisará en breve.'],
     ['mensajeSubida', '{mention} reached **level {level}**!', '¡{mention} ha llegado al **nivel {level}**!'],
@@ -45,6 +45,7 @@ const TEXTOS = [
 // Redacciones de fábrica anteriores (mismo orden: inglés, español). Un servidor que
 // aún tenga una no la ha personalizado: al cambiar de idioma también se traduce.
 const ANTERIORES = [
+    ['footerPersonalizado', 'Sokyo management system', 'Sistema de gestión Sokyo'], // 2.9.9: sonaba a folleto
     ['mensajeSubida', '🎉 {mention} reached **level {level}**!', '🎉 ¡{mention} ha llegado al **nivel {level}**!'],
     ['embudoAB.varianteA.titulo', '📋 Welcome — Read the rules', '📋 Bienvenida — Lee las normas'],
     ['bienvenida.contenido', 'Welcome {mention} to **{server}**! 🎉 We are now {members} members.', '¡Te damos la bienvenida a **{server}**, {mention}! 🎉 Ya somos {members} miembros.'],

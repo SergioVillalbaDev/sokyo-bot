@@ -69,6 +69,9 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
   const [fallos, setFallos] = useState(0);
   const [setupAbierto, setSetupAbierto] = useState(false);
   const [todosModulos, setTodosModulos] = useState(false); // 2.9.3: 9 funciones a la vista; «Ver las N» enseña el resto
+  // 2.9.9: en el móvil, lo secundario (estado del bot, actividad, invitar, equipo) va detrás de «Ver más».
+  const [masMovil, setMasMovil] = useState(false);
+  const soloAncho = masMovil ? '' : 'hidden sm:block';
   useEffect(() => {
     if (!guildId) return undefined;
     let vivo = true;
@@ -219,7 +222,8 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
       />
 
       {/* 1 · Cifras */}
-      <div data-tour="stats" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {/* 2.9.9: en el móvil, las cuatro cifras en una fila (antes 2×2 de 230 px) */}
+      <div data-tour="stats" className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {quickStats.map((s, i) => (
           <motion.button
             key={s.id}
@@ -227,31 +231,16 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
             disabled={!puedeTickets}
             onClick={() => setActiveTab(s.tab)}
             initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: i * 0.04 }}
-            className="sk-pulsable rounded-3xl border border-line bg-card p-4 text-left shadow-soft disabled:pointer-events-none sm:p-5"
+            className="sk-pulsable min-w-0 rounded-2xl border border-line bg-card p-2.5 text-left shadow-soft disabled:pointer-events-none sm:rounded-3xl sm:p-5"
             style={{ '--grupo': s.color }}
           >
-            <span className="sk-icono-grupo h-10 w-10"><s.icon size={18} /></span>
-            <p className="mt-3 text-[28px] font-extrabold leading-none tracking-tight text-fg">{s.value}</p>
-            <p className="mt-1 text-xs font-medium text-muted">{s.label}</p>
+            <span className="sk-icono-grupo hidden h-10 w-10 sm:grid"><s.icon size={18} /></span>
+            <p className="text-xl font-extrabold leading-none tracking-tight text-fg sm:mt-3 sm:text-[28px]">{s.value}</p>
+            <p className="mt-1 truncate text-[11px] font-medium text-muted sm:text-xs">{s.label}</p>
           </motion.button>
         ))}
       </div>
 
-      <Plegable id="inicio-bot" emoji="📡" titulo={t('dashboard.plegable.botTit')} sub={t('dashboard.plegable.botSub')}>
-      {/* 2 · Datos rápidos del bot: latencia, memoria, registros y satisfacción */}
-      <div data-help="inicio-rail" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <MiniDato icono={Wifi} color="var(--accent-color)" titulo={t('dashboard.inicio_v.latency')} valor={ping !== null && ping !== undefined ? `${ping} ms` : '–'}
-          nota={ping == null ? t('dashboard.inicio_v.latencyUnknown') : ping < 200 ? t('dashboard.inicio_v.latencyGood') : t('dashboard.inicio_v.latencySlow')} />
-        <MiniDato icono={HardDrive} color="#a78bfa" titulo={t('dashboard.inicio_v.memory')} valor={`${memoria.porcentaje}%`} barra={memoria.porcentaje}
-          nota={t('dashboard.inicio_v.memoryOf', { used: memoria.usadoMB, quota: memoria.cuotaMB })}
-          extra={esPremium === null ? null : <span className="hidden sm:inline-flex"><Badge color={esPremium ? 'var(--warning)' : undefined}>{esPremium ? t('dashboard.plan.premiumShort') : t('dashboard.plan.freeShort')}</Badge></span>} />
-        <MiniDato icono={ScrollText} color="#34d399" titulo={t('dashboard.inicio_v.logsCap')} valor={logsRegistrados.length} barra={logsPct}
-          nota={`${t('dashboard.inicio_v.of', { limit: limiteLogs })} · ${t('dashboard.inicio_v.logsStored')}`} />
-        <MiniDato icono={Smile} color="#fbbf24" titulo={t('dashboard.inicio_v.satisfaction')} valor={csatMedio ? `${csatMedio.toFixed(1)} / 5` : '–'} barra={csatPct}
-          nota={valorados.length === 0 ? t('dashboard.inicio_v.noRatings') : t('dashboard.inicio_v.ratings', { count: valorados.length })} />
-      </div>
-
-      </Plegable>
 
       {/* 3 · Módulos */}
         {modulos.length > 0 && (
@@ -270,11 +259,11 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
               </div>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {(todosModulos ? modulosOrden : modulosOrden.slice(0, 9)).map((m) => (
+              {(todosModulos ? modulosOrden : modulosOrden.slice(0, 9)).map((m, i) => (
                 <button
                   key={m.tab}
                   onClick={() => ir(m)}
-                  className="sk-foco group flex items-center gap-3 rounded-2xl border border-line bg-bg px-3 py-2.5 text-left transition-colors hover:border-brand/40"
+                  className={cn('sk-foco group items-center gap-3 rounded-2xl border border-line bg-bg px-3 py-2.5 text-left transition-colors hover:border-brand/40', !todosModulos && i >= 3 ? 'hidden sm:flex' : 'flex')}
                   style={{ '--grupo': m.color }}
                 >
                   <span className="sk-icono-grupo h-8 w-8"><m.icon size={15} /></span>
@@ -287,9 +276,9 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
                 </button>
               ))}
             </div>
-            {modulos.length > 9 && (
+            {modulos.length > 3 && (
               <button type="button" onClick={() => setTodosModulos((v) => !v)} aria-expanded={todosModulos}
-                className="sk-foco mt-3 w-full rounded-2xl border border-line bg-bg px-3 py-2.5 text-sm font-semibold text-brand hover:border-brand/40">
+                className={cn('sk-foco mt-3 w-full rounded-2xl border border-line bg-bg px-3 py-2.5 text-sm font-semibold text-brand hover:border-brand/40', modulos.length <= 9 && !todosModulos && 'sm:hidden')}>
                 {todosModulos ? t('dashboard.inicio_v.modulosMenos') : t('dashboard.inicio_v.modulosTodos', { n: modulos.length })}
               </button>
             )}
@@ -297,6 +286,8 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
         )}
 
 
+      {/* 2.9.9: en el móvil no: repite «¿Qué quieres hacer?» y el menú */}
+      <div className="hidden sm:block">
       <Plegable id="inicio-mapa" emoji="🗺️" titulo={t('dashboard.plegable.mapaTit')} sub={t('dashboard.plegable.mapaSub')}>
       {/* 4 · Mapa de todo el panel */}
       <section data-help="inicio-mapa">
@@ -347,6 +338,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
       </section>
 
       </Plegable>
+      </div>
 
       {/* 5 · Tickets y actividad recientes */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
@@ -363,7 +355,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
                     <button
                       key={tk.canalId || i}
                       onClick={() => abrirTicket(tk)}
-                      className="sk-foco flex w-full items-center gap-3 rounded-2xl border border-line bg-bg p-2.5 text-left transition-colors hover:border-brand/40"
+                      className={cn('sk-foco w-full items-center gap-3 rounded-2xl border border-line bg-bg p-2.5 text-left transition-colors hover:border-brand/40', i >= 3 && !masMovil ? 'hidden sm:flex' : 'flex')}
                     >
                       <span className="h-9 w-1 shrink-0 rounded-full" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />
                       <Avatar src={tk.creadorAvatar} name={tk.creadorNombre} size={34} />
@@ -380,7 +372,13 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
           </div>
         )}
 
-        <div className={card}>
+        {/* 2.9.9: «Ver más» del móvil, justo debajo de los tickets */}
+        <button type="button" onClick={() => setMasMovil((v) => !v)} aria-expanded={masMovil}
+          className="sk-foco w-full rounded-2xl border border-line bg-card px-3 py-3 text-sm font-semibold text-brand shadow-soft hover:border-brand/40 sm:hidden">
+          {masMovil ? t('dashboard.inicio_v.verMenos') : t('dashboard.inicio_v.verMas')}
+        </button>
+
+        <div className={cn(card, soloAncho)}>
           <CabeceraTarjeta icono={Activity} titulo={t('dashboard.inicio_v.activity')} accion={porId.datos?.items.some((it) => it.tab === 'logs-todos') ? t('dashboard.inicio_v.seeLogs') : null} onAccion={() => setActiveTab('logs-todos')} />
           {actividad.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted">{t('dashboard.inicio_v.noActivity')}</p>
@@ -398,13 +396,31 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
         </div>
       </div>
 
+      <div className={soloAncho}>
+      <Plegable id="inicio-bot" emoji="📡" titulo={t('dashboard.plegable.botTit')} sub={t('dashboard.plegable.botSub')}>
+      {/* 2 · Datos rápidos del bot: latencia, memoria, registros y satisfacción */}
+      <div data-help="inicio-rail" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <MiniDato icono={Wifi} color="var(--accent-color)" titulo={t('dashboard.inicio_v.latency')} valor={ping !== null && ping !== undefined ? `${ping} ms` : '–'}
+          nota={ping == null ? t('dashboard.inicio_v.latencyUnknown') : ping < 200 ? t('dashboard.inicio_v.latencyGood') : t('dashboard.inicio_v.latencySlow')} />
+        <MiniDato icono={HardDrive} color="#a78bfa" titulo={t('dashboard.inicio_v.memory')} valor={`${memoria.porcentaje}%`} barra={memoria.porcentaje}
+          nota={t('dashboard.inicio_v.memoryOf', { used: memoria.usadoMB, quota: memoria.cuotaMB })}
+          extra={esPremium === null ? null : <span className="hidden sm:inline-flex"><Badge color={esPremium ? 'var(--warning)' : undefined}>{esPremium ? t('dashboard.plan.premiumShort') : t('dashboard.plan.freeShort')}</Badge></span>} />
+        <MiniDato icono={ScrollText} color="#34d399" titulo={t('dashboard.inicio_v.logsCap')} valor={logsRegistrados.length} barra={logsPct}
+          nota={`${t('dashboard.inicio_v.of', { limit: limiteLogs })} · ${t('dashboard.inicio_v.logsStored')}`} />
+        <MiniDato icono={Smile} color="#fbbf24" titulo={t('dashboard.inicio_v.satisfaction')} valor={csatMedio ? `${csatMedio.toFixed(1)} / 5` : '–'} barra={csatPct}
+          nota={valorados.length === 0 ? t('dashboard.inicio_v.noRatings') : t('dashboard.inicio_v.ratings', { count: valorados.length })} />
+      </div>
+
+      </Plegable>
+      </div>
+
       {/* Invita y gana Pro: antes solo se encontraba dentro de «Plan y facturación» */}
       {(() => { const u = ubicacion('cuenta-plan'); return u && itemVisible(u.item, misPermisos); })() && (
         <button type="button" onClick={() => {
           setActiveTab('cuenta-plan');
           let n = 0; const buscar = () => { const el = document.getElementById('invita-titulo'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); else if (n++ < 20) setTimeout(buscar, 150); };
           setTimeout(buscar, 150);
-        }} className="flex w-full items-center gap-3 rounded-3xl border border-brand/40 bg-brand/5 px-5 py-4 text-left shadow-soft transition-colors hover:border-brand">
+        }} className={cn('w-full items-center gap-3 rounded-3xl border border-brand/40 bg-brand/5 px-5 py-4 text-left shadow-soft transition-colors hover:border-brand', masMovil ? 'flex' : 'hidden sm:flex')}>
           <span className="text-2xl" aria-hidden="true">🎁</span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-bold text-fg">{t('dashboard.inicio_v.invitaTitulo')}</span>
@@ -414,6 +430,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
         </button>
       )}
 
+      <div className={soloAncho}>
       <Plegable id="inicio-equipo" emoji="👥" titulo={t('dashboard.inicio_v.team')} sub={t('dashboard.plegable.equipoSub')}>
       {/* 6 · Equipo de soporte */}
       <div data-help="inicio-team" className={card}>
@@ -435,6 +452,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
         )}
       </div>
       </Plegable>
+      </div>
 
     </div>
   );

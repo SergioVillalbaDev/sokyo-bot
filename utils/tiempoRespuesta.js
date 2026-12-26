@@ -14,8 +14,10 @@ const cache = new Map(); // guildId -> { ts, min }
 // Pura (la prueban los tests): minutos de la mediana de la primera respuesta, o null.
 // `tickets`: [{ canalId, creadorId, estado, fechaCreacion, participantes }]; `mensajes`: [{ ticketId, usuarioId, fecha }] por fecha.
 // Los abiertos que aún esperan cuentan con lo que llevan esperando (si no, la cifra saldría más baja de lo real);
-// los cerrados sin respuesta no cuentan (los suele cerrar quien lo abrió).
-function medianaPrimeraRespuesta(tickets = [], mensajes = [], ahora = Date.now()) {
+// los cerrados sin respuesta no cuentan (los suele cerrar quien lo abrió). `excluir`: canal del ticket que se está
+// abriendo ahora (contaría como «0 min esperando» y bajaría la cifra).
+function medianaPrimeraRespuesta(tickets = [], mensajes = [], ahora = Date.now(), excluir = null) {
+    if (excluir) tickets = tickets.filter((x) => x.canalId !== excluir);
     const porCanal = new Map(tickets.map((x) => [x.canalId, x]));
     const delUsuario = (tk, id) => id === tk.creadorId || (tk.participantes || []).some((p) => p && p.id === id && p.rol === 'Invitado');
     const vistos = new Set();
@@ -46,13 +48,15 @@ function textoEspera(min, idioma) {
     return t(idioma, h === 1 ? 'El equipo suele responder en 1 hora más o menos.' : `El equipo suele responder en unas ${h} horas.`, h === 1 ? 'The team usually replies in about 1 hour.' : `The team usually replies in about ${h} hours.`);
 }
 
-async function tipicoDe(guildId, ahora = Date.now()) {
+// `excluir`: canal del ticket recién abierto, que no debe contar.
+async function tipicoDe(guildId, ahora = Date.now(), excluir = null) {
     const c = cache.get(guildId);
     if (c && ahora - c.ts < CACHE_MS) return c.min;
     let min = null;
     try {
-        const tickets = await Ticket.find({ guildId, fechaCreacion: { $gte: new Date(ahora - DIAS * 86400000) } })
-            .sort({ fechaCreacion: -1 }).limit(60).select('canalId creadorId estado fechaCreacion participantes').lean();
+        const tickets = (await Ticket.find({ guildId, fechaCreacion: { $gte: new Date(ahora - DIAS * 86400000) } })
+            .sort({ fechaCreacion: -1 }).limit(61).select('canalId creadorId estado fechaCreacion participantes').lean())
+            .filter((x) => x.canalId !== excluir).slice(0, 60);
         if (tickets.length >= MINIMO) {
             // La primera respuesta de cada ticket (de alguien que no sea quien lo abrió ni sus invitados), una a una
             // con el índice ticketId + fecha: así no se queda fuera ninguna por un tope de mensajes.
@@ -60,7 +64,7 @@ async function tipicoDe(guildId, ahora = Date.now()) {
                 ticketId: tk.canalId,
                 usuarioId: { $nin: [tk.creadorId, ...(tk.participantes || []).filter((p) => p && p.rol === 'Invitado').map((p) => p.id)], $regex: SNOWFLAKE },
             }).sort({ fecha: 1 }).select('ticketId usuarioId fecha').lean().catch(() => null)));
-            min = medianaPrimeraRespuesta(tickets, primeras.filter(Boolean).sort((a, b) => new Date(a.fecha) - new Date(b.fecha)), ahora);
+            min = medianaPrimeraRespuesta(tickets, primeras.filter(Boolean).sort((a, b) => new Date(a.fecha) - new Date(b.fecha)), ahora, excluir);
         }
     } catch { /* sin base de datos: no se dice nada */ }
     if (cache.size > 5000) cache.clear();

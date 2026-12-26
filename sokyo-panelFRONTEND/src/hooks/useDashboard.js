@@ -1665,7 +1665,7 @@ export function useDashboard() {
       if (datos && datos.length > 0) {
         setConfigServidor(datos[0]); setMotivos(datos[0].motivos || []);
         setUrgencias(datos[0].urgencias || [{ nombre: 'Urgent', color: '#e74c3c', nivel: 4 }, { nombre: 'High', color: '#e67e22', nivel: 3 }, { nombre: 'Normal', color: '#3498db', nivel: 2 }, { nombre: 'Low', color: '#95a5a6', nivel: 1 }]);
-        setTituloMensaje(datos[0].mensajeSoporteTitulo || '🎫 Support is open'); setDescripcionMensaje(datos[0].mensajeSoporteDescripcion || 'Click the button below to open a support ticket.'); setFooterMensaje(datos[0].footerPersonalizado || 'Sokyo management system');
+        setTituloMensaje(datos[0].mensajeSoporteTitulo || '🎫 Support is open'); setDescripcionMensaje(datos[0].mensajeSoporteDescripcion || 'Click the button below to open a support ticket.'); setFooterMensaje(datos[0].footerPersonalizado || 'Made with Sokyo');
         setColorEmbed(datos[0].colorEmbed || '#5865F2');
         setTextoBoton(datos[0].textoBoton || '📩 Open a ticket');
         setMensajeBienvenida(datos[0].mensajeBienvenida || 'A team member will review it shortly.');

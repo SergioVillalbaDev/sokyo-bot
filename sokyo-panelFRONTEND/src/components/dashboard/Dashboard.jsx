@@ -495,7 +495,8 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
           <AvisoPausa tab={activeTab} guildId={guildId} />
           <AvisoApagado key={`${guildId}:${activeTab}`} tab={activeTab} dash={dash} />
           {/* Todas las partes de la sección, de un vistazo (2.6.0, sale de los <Plegable>) */}
-          <DeUnVistazo key={activeTab} />
+          {/* 2.9.9: en Inicio no: eran tres atajos a bloques secundarios por encima de lo pendiente */}
+          {activeTab !== 'inicio' && <DeUnVistazo key={activeTab} />}
           <AnimatePresence mode="wait">
             <motion.div
               data-vista-seccion

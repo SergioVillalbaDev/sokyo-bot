@@ -180,10 +180,24 @@ module.exports = async function eventos(ctx) {
         await decir(leo, 'ya he vuelto');
     });
     await prueba('Mensajes', 'auto-respuesta (palabra clave)', async () => {
-        const cfg = (await ServidorConfig.findOne({ guildId: GA.id }).lean());
-        const ar = cfg?.autoRespuestas?.length || 0;
         await decir(leo, 'hola'); await decir(leo, 'ayuda'); await decir(leo, 'reglas');
-        if (!ar) return 'el setup rápido no deja ninguna auto-respuesta (normal), no se ha probado una real';
+        // 2.9.9: el setup rápido no deja ninguna (normal), así que se prueba con una de verdad y se quita después
+        // (antes salía como «raro»: no se probaba ninguna real).
+        const antes = (await ServidorConfig.findOne({ guildId: GA.id }).lean())?.autoRespuestas || [];
+        await ServidorConfig.updateOne({ guildId: GA.id }, { $set: { autoRespuestas: [...antes, { activo: true, nombre: 'Horario', patron: 'horario', tipo: 'contiene', respuesta: 'Abrimos de 10 a 22.' }] } });
+        cargar('utils/config.js').invalidateConfig?.(GA.id);
+        try {
+            const desde = client.eventos.length;
+            await decir(leo, '¿Cuál es el horario del server?');
+            const dichas = client.eventos.slice(desde).filter((e) => e.tipo === 'send').map((e) => JSON.stringify(e.payload || ''));
+            if (!dichas.some((x) => x.includes('Abrimos de 10 a 22.'))) return 'una auto-respuesta real («horario») no contesta';
+            const desde2 = client.eventos.length;
+            await decir(leo, 'nada que ver con eso');
+            if (client.eventos.slice(desde2).some((e) => e.tipo === 'send' && JSON.stringify(e.payload || '').includes('Abrimos de 10 a 22.'))) return 'la auto-respuesta salta sin la palabra clave';
+        } finally {
+            await ServidorConfig.updateOne({ guildId: GA.id }, { $set: { autoRespuestas: antes } });
+            cargar('utils/config.js').invalidateConfig?.(GA.id);
+        }
     });
     await prueba('Mensajes', 'canal de sugerencias', async () => {
         const c = GA.channels.cache.find((x) => x.name === 'tickets'); await ServidorConfig.updateOne({ guildId: GA.id }, { $set: { canalSugerencias: c.id } }); cargar('utils/config.js').invalidateConfig?.(GA.id);
