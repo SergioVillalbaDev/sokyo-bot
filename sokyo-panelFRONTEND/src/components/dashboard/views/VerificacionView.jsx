@@ -171,9 +171,11 @@ export default function VerificacionView({ dash }) {
   const conPanel = !esAB || entregaConPanel;
   const canalPanel = conPanel ? (esAB ? e.canalId : v.canalId) : null;
   const encendida = esAB ? e.activo : v.activo;
-  const faltaBasico = !rolAcceso || (conPanel && !canalPanel);
+  // Un rol borrado en Discord cuenta como sin elegir (el desplegable ya sale vacío).
+  const sinRol = !rolAcceso || (roles.length > 0 && !nombreDe(roles, rolAcceso));
+  const faltaBasico = sinRol || (conPanel && !canalPanel);
   const resumenBasico = [encendida ? t('dashboard.verif_v.op.on') : t('dashboard.verif_v.op.off'),
-    rolAcceso ? `@${nombreDe(roles, rolAcceso) || '?'}` : t('dashboard.verif_v.b.sinRol'),
+    !sinRol ? `@${nombreDe(roles, rolAcceso) || '?'}` : t('dashboard.verif_v.b.sinRol'),
     conPanel && (canalPanel ? `#${nombreDe(canales, canalPanel) || '?'}` : t('dashboard.verif_v.b.sinCanal'))].filter(Boolean).join(' · ');
   const pe = configServidor?.preguntasEntrada || {};
   const nPreguntas = (pe.preguntas || []).length;
@@ -475,13 +477,13 @@ export default function VerificacionView({ dash }) {
             </button>
           )}
           <EstadoAutoguardado estado={autoguardado} />
-          <button type="button" onClick={publicar}
-            disabled={!configServidor || (esAB ? (entregaConPanel && !e.canalId) : !v.canalId)}
+          {conPanel && <button type="button" onClick={publicar}
+            disabled={!configServidor || !encendida || sinRol || !canalPanel}
             className="flex items-center gap-2 rounded-2xl border border-line bg-bg px-5 py-2.5 text-sm font-bold text-fg transition-colors hover:border-brand disabled:cursor-not-allowed disabled:opacity-50">
             <Send size={16} /> {t('dashboard.verif_v.publish')}
-          </button>
+          </button>}
           {/* 2.9.9: el botón gris dice qué falta (antes no decía nada) */}
-          {configServidor && <QueFalta campos={[[esAB ? (entregaConPanel && !e.canalId) : !v.canalId, t('dashboard.verif_v.faltaCanal')]]} />}
+          {configServidor && conPanel && <QueFalta campos={[[!encendida, t('dashboard.verif_v.faltaEncender')], [sinRol, t('dashboard.verif_v.faltaRol')], [!canalPanel, t('dashboard.verif_v.faltaCanal')]]} />}
           {esAB && (
             <button type="button" onClick={() => setActiveTab('datos-analitica')}
               className="flex items-center gap-2 rounded-2xl border border-line bg-bg px-5 py-2.5 text-sm font-bold text-fg transition-colors hover:border-brand">

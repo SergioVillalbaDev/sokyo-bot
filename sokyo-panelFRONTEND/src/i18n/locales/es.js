@@ -29,7 +29,7 @@ export default {
       updated: 'Última actualización: 25 de junio de 2026',
       intro: 'Estos términos regulan el uso de Sokyo (el bot de Discord y su panel web). Al añadir el bot o usar el panel, aceptas estas condiciones.',
       sections: [
-        { h: '1. El servicio', p: 'Sokyo es un bot todo en uno para Discord (moderación, tickets, niveles, economía, música y más) con un panel web de gestión. Se ofrece en un plan gratuito y en el plan de pago Pro.' },
+        { h: '1. El servicio', p: 'Sokyo es un bot para Discord (moderación, tickets, niveles, economía, música y más) con un panel web de gestión. Se ofrece en un plan gratuito y en el plan de pago Pro.' },
         { h: '2. Uso aceptable', p: 'Te comprometes a no usar Sokyo para actividades ilegales, abusivas, de spam o que infrinjan las normas de Discord. Eres responsable de cómo configuras y usas el bot en tu servidor.' },
         { h: '3. Cuentas y acceso', p: 'El acceso al panel se realiza con tu cuenta de Discord. Eres responsable de mantener la seguridad de tu cuenta y de las acciones que se realicen con ella.' },
         { h: '4. Planes y pagos', p: 'Los planes de pago se gestionan a través de Stripe. Los precios y características son los indicados en la web en el momento de la contratación. Salvo los pagos de pago único, las suscripciones se renuevan automáticamente hasta que las canceles.' },
@@ -50,7 +50,7 @@ export default {
     },
     hero: {
       kicker: 'Bot de Discord con panel web',
-      badge: 'Bot · todo en uno',
+      badge: 'Bot · tickets, moderación y juegos',
       title1: 'Tu servidor de Discord,',
       titleMark: 'desde una web',
       title2: ', sin comandos.',

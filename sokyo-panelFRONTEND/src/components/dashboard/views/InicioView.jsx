@@ -223,23 +223,27 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
 
       {/* 1 · Cifras */}
       {/* 2.9.9: en el móvil, las cuatro cifras en una fila (antes 2×2 de 230 px) */}
-      <div data-tour="stats" className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-        {quickStats.map((s, i) => (
-          <motion.button
-            key={s.id}
-            type="button"
-            disabled={!puedeTickets}
-            onClick={() => setActiveTab(s.tab)}
-            initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: i * 0.04 }}
-            className="sk-pulsable min-w-0 rounded-2xl border border-line bg-card p-2.5 text-left shadow-soft disabled:pointer-events-none sm:rounded-3xl sm:p-5"
-            style={{ '--grupo': s.color }}
-          >
-            <span className="sk-icono-grupo hidden h-10 w-10 sm:grid"><s.icon size={18} /></span>
-            <p className="text-xl font-extrabold leading-none tracking-tight text-fg sm:mt-3 sm:text-[28px]">{s.value}</p>
-            <p className="mt-1 truncate text-[11px] font-medium text-muted sm:text-xs">{s.label}</p>
-          </motion.button>
-        ))}
-      </div>
+      {/* Las cuatro son de tickets: lo dice el título, que en el móvil no cabe en cada una */}
+      <section data-tour="stats" aria-labelledby="inicio-cifras">
+        <h2 id="inicio-cifras" className="mb-2 flex items-center gap-2 text-sm font-bold text-fg"><Ticket size={16} className="text-brand" /> {t('dashboard.inicio_v.stTitulo')}</h2>
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          {quickStats.map((s, i) => (
+            <motion.button
+              key={s.id}
+              type="button"
+              disabled={!puedeTickets}
+              onClick={() => setActiveTab(s.tab)}
+              initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: i * 0.04 }}
+              className="sk-pulsable min-w-0 rounded-2xl border border-line bg-card p-2.5 text-left shadow-soft disabled:pointer-events-none sm:rounded-3xl sm:p-5"
+              style={{ '--grupo': s.color }}
+            >
+              <span className="sk-icono-grupo hidden h-10 w-10 sm:grid"><s.icon size={18} /></span>
+              <p className="text-xl font-extrabold leading-none tracking-tight text-fg sm:mt-3 sm:text-[28px]">{s.value}</p>
+              <p className="mt-1 truncate text-[11px] font-medium text-muted sm:text-xs">{s.label}</p>
+            </motion.button>
+          ))}
+        </div>
+      </section>
 
 
       {/* 3 · Módulos */}

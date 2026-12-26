@@ -1,4 +1,4 @@
-# https://dashboard.sokyo.studio — Sokyo, bot de Discord todo en uno
+# https://dashboard.sokyo.studio — Sokyo, bot de Discord con panel web
 User-agent: *
 Allow: /
 Disallow: /api/

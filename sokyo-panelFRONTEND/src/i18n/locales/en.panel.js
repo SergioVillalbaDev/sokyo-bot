@@ -1408,6 +1408,7 @@ export default {
       team: 'Support team', seeUsers: 'See users', noTeam: 'No agents assigned to tickets yet.', agent: 'Agent',
       recentTickets: 'Recent tickets', seeAll: 'See all', noTickets: 'No tickets yet.',
       activity: 'Recent activity', seeLogs: 'See logs', noActivity: 'No events recorded.',
+      stTitulo: 'Tickets',
       stTotal: 'Total', stOpen: 'Open', stClosed: 'Closed', stAgents: 'Agents',
       memory: 'Plan memory', used: 'used', memoryOf: '{{used}} MB of {{quota}} MB',
       logsCap: 'Log capacity', of: 'of {{limit}}', logsStored: 'Audit records stored',
@@ -2048,6 +2049,8 @@ export default {
     },
     verif_v: {
       faltaCanal: 'the panel channel (in “The basics”)',
+      faltaRol: 'the verified role (in “The basics”)',
+      faltaEncender: 'turning verification on (in “The basics”)',
       pl: {
         titulo: 'Pick how the message looks', previa: 'This is what newcomers will see',
         despues: 'What the newcomer does', paso1: 'Clicks the button on the message.', pasoCaptcha: 'Types the code shown in an image (bots can’t).',

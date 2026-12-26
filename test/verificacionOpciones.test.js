@@ -255,3 +255,42 @@ describe('arreglos de la revisión (1.9.15)', () => {
     });
 });
 
+
+describe('verificación sin terminar de configurar (2.9.10)', () => {
+    const ServidorConfig = require('../models/ServidorConfig.js');
+    const verificacion = require('../utils/verificacion.js');
+    const original = ServidorConfig.findOne;
+    afterEach(() => { ServidorConfig.findOne = original; });
+    const casos = [
+        { activo: false, canalId: 'C1', rolVerificadoId: '100000001' },
+        { activo: true, canalId: 'C1', rolVerificadoId: null },
+        { activo: true, canalId: 'C1', rolVerificadoId: '999999999' },
+        { activo: true, canalId: 'C1', rolVerificadoId: '100000005' }, // por encima del bot
+    ];
+    const guild = () => ({ ...servidor(), channels: { cache: new Map([['C1', { id: 'C1' }]]) } });
+
+    it('no deja publicar el panel y dice por qué, en el idioma del servidor', async () => {
+        const g = guild();
+        const client = { guilds: { cache: new Map([['G1', g]]) } };
+        for (const [idioma, textos] of [['es', [/Enciende/, /Elige el rol/, /ya no existe/, /sube el rol del bot/]], ['en', [/Turn verification on/, /Pick the verified role/, /no longer exists/, /move the bot/]]]) {
+            for (let i = 0; i < casos.length; i++) {
+                ServidorConfig.findOne = async () => ({ idioma, verificacion: casos[i] });
+                await assert.rejects(verificacion.publicarPanel(client, 'G1'), textos[i]);
+            }
+        }
+    });
+
+    it('«Verificarme» responde solo a quien pulsa, sin dar ningún rol', async () => {
+        for (const caso of casos) {
+            ServidorConfig.findOne = async () => ({ idioma: 'es', verificacion: caso });
+            const g = guild();
+            const { m, reg } = miembro(g);
+            const respuestas = [];
+            await verificacion.manejarInicio({ guildId: 'G1', guild: g, member: m, user: m.user, reply: async (p) => respuestas.push(p) });
+            assert.strictEqual(respuestas.length, 1);
+            assert.strictEqual(respuestas[0].flags, 64);
+            assert.match(respuestas[0].content, caso.activo ? /no está terminada de configurar/ : /no está activa/);
+            assert.deepStrictEqual(reg.dados, []);
+        }
+    });
+});

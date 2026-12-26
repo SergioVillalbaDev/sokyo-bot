@@ -23,8 +23,8 @@ Lo que nos diferencia (usar siempre en este orden):
 Music, Games, Anime, Spanish, Dashboard
 
 **Descripción corta (máx. 300):**
-> Bot todo en uno en español: tickets, moderación, bienvenidas y roles, y además mascotas,
-> cartas de anime, combates, casino y niveles para que tu comunidad no pare. Panel web y listo en 1 minuto.
+> Bot en español con panel web: tickets, moderación, bienvenidas y roles, y además mascotas,
+> cartas de anime, combates, casino y niveles para tu comunidad. Se añade en 1 minuto.
 
 **Descripción larga (markdown):**
 

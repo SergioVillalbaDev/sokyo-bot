@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.10': [
+        { es: '**Verificación:** ya no se puede publicar el panel sin el rol o con la verificación apagada, y quien pulse «Verificarme» en uno sin terminar recibe una explicación.', en: '**Verification:** the panel can no longer be published without the role or with verification off, and anyone pressing “Verify me” on an unfinished one gets an explanation.', tab: 'seg-verificacion' },
+        { es: '**Inicio:** las cuatro cifras llevan el título «Tickets», para saber de qué son.', en: '**Home:** the four figures are now titled “Tickets”, so you know what they count.', tab: 'inicio' },
+        { es: '**Portada:** la portada y el perfil del bot dicen en concreto qué hace.', en: '**Front page:** the front page and the bot profile now say plainly what it does.', tab: null },
+    ],
     '2.9.9': [
         { es: '**Tickets:** el aviso de cuánto suele tardar el equipo en responder ya no cuenta el ticket que acabas de abrir, así que sale la cifra de verdad.', en: '**Tickets:** the note on how long the team usually takes to reply no longer counts the ticket you just opened, so it shows the real figure.', tab: 'tickets-config' },
         { es: '**Panel en el móvil:** el Inicio es la mitad de largo (lo menos usado va en «Ver más»), y Verificación y Niveles se leen más rápido.', en: '**Panel on mobile:** Home is half as long (the less used parts are under “See more”), and Verification and Levels are quicker to read.', tab: 'inicio' },

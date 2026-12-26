@@ -137,10 +137,13 @@ async function resolverContexto(interaction, client) {
     if (!gid) return { error: t(null, '❌ No se pudo identificar el servidor.', '❌ Couldn’t identify the server.') };
     const cfg = await ServidorConfig.findOne({ guildId: gid });
     const e = cfg && cfg.embudoAB;
-    if (!e || !e.activo) return { error: t(cfg, '❌ El embudo de bienvenida no está activo.', '❌ The welcome funnel is not active.') };
+    const { sinTerminar } = require('./verificacion.js');
+    if (!e || !e.activo) return { error: sinTerminar(cfg, 'apagada') };
     if (!esPro(cfg)) return { error: t(cfg, '❌ El embudo de bienvenida no está disponible ahora mismo.', '❌ The welcome funnel isn’t available right now.') };
     const guild = client.guilds.cache.get(gid);
     if (!guild) return { error: t(cfg, '❌ Servidor no encontrado.', '❌ Server not found.') };
+    const motivo = require('./verificacion.js').queImpide(e, guild);
+    if (motivo) return { error: sinTerminar(cfg, motivo) };
     const member = await guild.members.fetch(interaction.user.id).catch(() => null);
     if (!member) return { error: t(cfg, '❌ Ya no estás en ese servidor.', '❌ You’re no longer in that server.') };
     return { gid, cfg, e, guild, member };
@@ -242,11 +245,15 @@ function contenidoPanel(gid, e, cfg, guild) {
 async function publicarPanel(client, guildId) {
     const cfg = await ServidorConfig.findOne({ guildId });
     const e = cfg && cfg.embudoAB;
-    if (!e || !e.canalId) throw new Error('Configura primero el canal del embudo.');
+    if (!e || !e.canalId) throw new Error(t(cfg, 'Configura primero el canal del panel.', 'Set up the panel channel first.'));
     const guild = client.guilds.cache.get(guildId);
     if (!guild) throw new Error('Servidor no encontrado.');
     const canal = guild.channels.cache.get(e.canalId);
-    if (!canal) throw new Error('El canal del embudo no existe.');
+    if (!canal) throw new Error(t(cfg, 'El canal del panel no existe.', 'The panel channel doesn’t exist.'));
+    // Sin encender o sin rol, el botón del panel no daría acceso a nadie.
+    const verificacion = require('./verificacion.js');
+    const motivo = verificacion.queImpide(e, guild);
+    if (motivo) throw new Error(verificacion.avisoAlPublicar(cfg, motivo));
 
     const contenido = contenidoPanel(guildId, e, cfg, guild);
     let mensaje = null;

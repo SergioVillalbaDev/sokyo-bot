@@ -38,6 +38,30 @@ async function conceder(interaction, v, cfg) {
     return tras.fallo ? t(cfg, '✅ ¡Verificado! ⚠️ Algún rol de más no se ha podido dar (el rol del bot tiene que estar por encima). Avisa al equipo del servidor.', '✅ Verified! ⚠️ Some extra role couldn’t be given (the bot’s role must be higher). Let the staff know.') : null;
 }
 
+// Lo que impide dar acceso: 'apagada', 'rol' (sin elegir), 'rolBorrado',
+// 'rolAlto' (el bot no puede darlo) o null si está todo.
+function queImpide(v, guild) {
+    if (!v || !v.activo) return 'apagada';
+    if (!v.rolVerificadoId) return 'rol';
+    const rol = guild.roles.cache.get(v.rolVerificadoId);
+    if (!rol) return 'rolBorrado';
+    return rol.editable === false ? 'rolAlto' : null;
+}
+
+// Lo mismo, dicho a quien va a publicar el panel.
+function avisoAlPublicar(cfg, motivo) {
+    if (motivo === 'apagada') return t(cfg, 'Enciende la verificación antes de publicar el panel.', 'Turn verification on before publishing the panel.');
+    if (motivo === 'rol') return t(cfg, 'Elige el rol verificado antes de publicar el panel.', 'Pick the verified role before publishing the panel.');
+    if (motivo === 'rolAlto') return t(cfg, 'No puedo dar ese rol: en Discord, sube el rol del bot por encima de él.', 'I can’t give that role: in Discord, move the bot’s role above it.');
+    return t(cfg, 'El rol verificado ya no existe. Elige otro antes de publicar el panel.', 'The verified role no longer exists. Pick another one before publishing the panel.');
+}
+
+// Y a quien pulsa el botón en Discord (solo lo ve él). Apagada no es lo mismo que a medias
+// (puede ser el panel antiguo del otro modo).
+const sinTerminar = (cfg, motivo) => (motivo === 'apagada'
+    ? t(cfg, 'La verificación con este botón no está activa ahora mismo. Si no puedes entrar, avisa a un administrador.', 'Verification with this button isn’t active right now. If you can’t get in, let an administrator know.')
+    : t(cfg, 'La verificación de este servidor no está terminada de configurar, así que todavía no puedo darte acceso. Avisa a un administrador.', 'Verification on this server isn’t fully set up, so I can’t give you access yet. Let an administrator know.'));
+
 // Construye el contenido del panel (embed + botón). Si hay un embed personalizado
 // con contenido, se usa ese (color, imagen, GIF, campos…); si no, se cae al
 // título/descripción básicos. El botón siempre se añade al final.
@@ -70,6 +94,8 @@ async function publicarPanel(client, guildId) {
     if (!guild) throw new Error(t(cfg, 'Servidor no encontrado.', 'Server not found.'));
     const canal = guild.channels.cache.get(v.canalId);
     if (!canal) throw new Error(t(cfg, 'El canal de verificación no existe.', 'The verification channel doesn’t exist.'));
+    const motivo = queImpide(v, guild);
+    if (motivo) throw new Error(avisoAlPublicar(cfg, motivo));
 
     const contenido = contenidoPanel(v, cfg, guild);
     let mensaje = null;
@@ -92,7 +118,8 @@ const responder = (interaction, payload) => ((interaction.deferred || interactio
 async function manejarInicio(interaction) {
     const cfg = await ServidorConfig.findOne({ guildId: interaction.guildId });
     const v = cfg && cfg.verificacion;
-    if (!v || !v.activo) return interaction.reply({ content: t(cfg, '❌ La verificación no está activa.', '❌ Verification is not active.'), flags: 64 });
+    const motivo = queImpide(v, interaction.guild);
+    if (motivo) return interaction.reply({ content: sinTerminar(cfg, motivo), flags: 64 });
 
     if (v.rolVerificadoId && interaction.member.roles.cache.has(v.rolVerificadoId)) {
         return interaction.reply({ content: t(cfg, '✅ Ya estás verificado.', '✅ You’re already verified.'), flags: 64 });
@@ -114,7 +141,8 @@ async function manejarInicio(interaction) {
 async function manejarNormas(interaction) {
     const cfg = await ServidorConfig.findOne({ guildId: interaction.guildId });
     const v = cfg && cfg.verificacion;
-    if (!v || !v.activo) return interaction.update({ content: t(cfg, '❌ La verificación no está activa.', '❌ Verification is not active.'), embeds: [], components: [] });
+    const motivo = queImpide(v, interaction.guild);
+    if (motivo) return interaction.update({ content: sinTerminar(cfg, motivo), embeds: [], components: [] });
     puerta.aceptarNormas(interaction.guildId, interaction.user.id);
     await interaction.update({ content: t(cfg, '✅ Normas aceptadas.', '✅ Rules accepted.'), embeds: [], components: [] });
     return seguir(interaction, cfg, v);
@@ -175,7 +203,8 @@ async function manejarIntroducir(interaction) {
 async function manejarModal(interaction) {
     const cfg = await ServidorConfig.findOne({ guildId: interaction.guildId });
     const v = cfg && cfg.verificacion;
-    if (!v || !v.activo) return interaction.reply({ content: t(cfg, '❌ La verificación no está activa.', '❌ Verification is not active.'), flags: 64 });
+    const motivo = queImpide(v, interaction.guild);
+    if (motivo) return interaction.reply({ content: sinTerminar(cfg, motivo), flags: 64 });
 
     const clave = `${interaction.guildId}:${interaction.user.id}`;
     const reto = pendientes.get(clave);
@@ -209,4 +238,4 @@ async function manejarModal(interaction) {
     return interaction.reply({ content: err || mensajeVerificado(cfg, interaction), flags: 64 });
 }
 
-module.exports = { publicarPanel, contenidoPanel, manejarInicio, manejarNormas, manejarIntroducir, manejarModal, _pendientes: pendientes };
+module.exports = { publicarPanel, queImpide, avisoAlPublicar, sinTerminar, contenidoPanel, manejarInicio, manejarNormas, manejarIntroducir, manejarModal, _pendientes: pendientes };

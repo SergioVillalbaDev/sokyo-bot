@@ -1408,6 +1408,7 @@ export default {
       team: 'Equipo de soporte', seeUsers: 'Ver usuarios', noTeam: 'Aún no hay agentes asignados a tickets.', agent: 'Agente',
       recentTickets: 'Tickets recientes', seeAll: 'Ver todos', noTickets: 'No hay tickets todavía.',
       activity: 'Actividad reciente', seeLogs: 'Ver logs', noActivity: 'Sin eventos registrados.',
+      stTitulo: 'Tickets',
       stTotal: 'En total', stOpen: 'Abiertos', stClosed: 'Cerrados', stAgents: 'Agentes',
       memory: 'Memoria del plan', used: 'usado', memoryOf: '{{used}} MB de {{quota}} MB',
       logsCap: 'Capacidad de Logs', of: 'de {{limit}}', logsStored: 'Registros de auditoría almacenados',
@@ -2049,6 +2050,8 @@ export default {
     },
     verif_v: {
       faltaCanal: 'el canal del panel (en «Lo básico»)',
+      faltaRol: 'el rol verificado (en «Lo básico»)',
+      faltaEncender: 'encender la verificación (en «Lo básico»)',
       pl: {
         titulo: 'Elige cómo se ve el mensaje', previa: 'Así lo verá quien entre',
         despues: 'Qué hace el nuevo', paso1: 'Pulsa el botón del mensaje.', pasoCaptcha: 'Escribe el código que sale en una imagen (los bots no saben).',

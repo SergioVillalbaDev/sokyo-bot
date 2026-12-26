@@ -1,6 +1,6 @@
 # 🤖 Sokyo Bot
 
-Bot de Discord **todo en uno** (tickets, moderación, niveles, verificación, anuncios y más)
+Bot de Discord con panel web (tickets, moderación, niveles, verificación, anuncios y más)
 con un **panel web** de administración (React + Vite) y un **portal de cliente** con login de
 Discord. El bot expone una **API REST** (Express) que el panel consume, guarda todo en
 **MongoDB** e integra **Stripe** para los planes
