@@ -506,7 +506,7 @@ del bot (el enlace de propietario de la demo enseña «solo para el propietario�
 | /ayuda | 9/8 | 9 | 8 | Portada apretada: mucha negrita y texto antes del desplegable. |
 | Oro: /diario, /votar, /ricos | 9/8 | 9 | 9 | Nada importante. |
 | Casino (juegos en mesa) | 9/8 | 9 | 8 | El resultado sigue tapado en spoiler sin poder destaparlo siempre. |
-| Casino en canal | 9/8 | 8 | 8 | Carrera con «×3.13» (punto) en botones y apuestas vacías como «—». |
+| Casino en canal | 9/8 | 9 | 8 | Carrera con «×3.13» (punto) en botones y apuestas vacías como «—». |
 | Cartas de anime | 8/7 | 9 | 8 | Sin oro para sobre no dice cuánto te falta (fallo C). |
 | Mercado de cartas | 8/8 | 9 | 8 | `/jugar mercado vender` pide precio a ciegas y, si la carta no casa, empieza con «❌». |
 | Combates | 9/8 | 9 | 9 | Nada importante. |
@@ -559,9 +559,9 @@ del bot (el enlace de propietario de la demo enseña «solo para el propietario�
 
 ### Resumen de la vuelta 4
 
-- 72 filas. **Comodidad 8.79** (antes 8.68). **Calidad 8.61** (antes 8.36). Sin contar «Tono».
-- Comodidad < 9: **15** filas (antes 23). Calidad < 9: **28** (antes 43). Con alguna de las dos: **34** (antes 45).
-- Las peores (8/8): Casino en canal, Guardiana del servidor, Configurar desde Discord, Centro de mando, Mi cuenta de los
+- 72 filas. **Comodidad 8.81** (antes 8.68). **Calidad 8.61** (antes 8.36). Sin contar «Tono».
+- Comodidad < 9: **14** filas (antes 23). Calidad < 9: **28** (antes 43). Con alguna de las dos: **34** (antes 45).
+- Las peores (8/8): Guardiana del servidor, Configurar desde Discord, Centro de mando, Mi cuenta de los
   miembros, Guardiana/mascotas/cartas (panel), Directos y contadores, Perfil del bot y Propietario. Ya no queda ningún 7.
 
 ### Fallos reales nuevos (o que quedan)
