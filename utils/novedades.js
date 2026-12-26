@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.13': [
+        { es: '**Panel en el móvil:** deslizar para abrir el menú ya no te devuelve a la sección anterior. Ahora se desliza a la derecha empezando un poco hacia dentro de la pantalla, no desde el mismo borde. El botón ☰ sigue abriéndolo siempre.', en: '**Panel on mobile:** swiping to open the menu no longer takes you back to the previous section. Now you swipe right starting a little inside the screen, not from the very edge. The ☰ button still always opens it.', tab: 'inicio' },
+    ],
     '2.9.12': [
         { es: '**Para los dueños:** reciben por privado la lista de pruebas pendientes.', en: '**For the owners:** they get the list of pending tests in a DM.', tab: 'inicio' },
     ],

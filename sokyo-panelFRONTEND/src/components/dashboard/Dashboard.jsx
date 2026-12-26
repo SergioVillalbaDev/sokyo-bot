@@ -152,7 +152,8 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
 
   // Menú lateral como "drawer" en móvil (en escritorio es fijo).
   const [mobileOpen, setMobileOpen] = useState(false);
-  // Móvil: deslizar desde el borde izquierdo abre el menú y hacia la izquierda lo cierra (hooks/useGestoMenu.js).
+  // Móvil: deslizar a la derecha (desde dentro, no desde el filo: ahí está el «atrás» del sistema) abre el menú y hacia la
+  // izquierda lo cierra (hooks/useGestoMenu.js).
   useGestoMenu(mobileOpen, setMobileOpen);
 
   // Buscador de todo el panel: Ctrl/⌘ + K desde cualquier sitio, o "/" si no se
@@ -296,6 +297,7 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
     const alVolver = () => {
       const m = window.location.hash.match(/^#dashboard(?:\/([\w-]+))?(?:\/t\/([\w-]+))?/);
       if (!m) return; // ha salido del panel: de eso se encarga App
+      setMobileOpen(false); // «atrás» con el menú abierto: se cierra y se ve la sección anterior, sin nada a medias
       const d = dashRef.current;
       let tab = m[1] || 'inicio';
       if (!tabConocida(tab)) { tab = 'inicio'; window.history.replaceState(window.history.state, '', '#dashboard'); }

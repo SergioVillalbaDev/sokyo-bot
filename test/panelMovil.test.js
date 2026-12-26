@@ -14,9 +14,26 @@ describe('Gestos del menú lateral', () => {
         G = await import(pathToFileURL(path.join(RAIZ, 'sokyo-panelFRONTEND', 'src', 'hooks', 'useGestoMenu.js')).href);
     });
 
-    it('abrir empieza en una franja junto al borde, sin el filo (gesto «atrás» del sistema)', () => {
-        assert.ok(G.FRANJA.desde >= 8, 'el filo de la pantalla es del sistema');
-        assert.ok(G.FRANJA.hasta <= 60, 'la franja no se mete en el contenido');
+    it('abrir nunca empieza en el filo izquierdo (gesto «atrás» de Safari y Android) sino desde dentro (2.9.13)', () => {
+        assert.ok(G.FILO >= 40, 'el filo de la pantalla es del sistema');
+        for (const x of [0, 5, 12, 20, 32, 39]) assert.strictEqual(G.puedeEmpezarAbrir(x, 390), false, `x=${x}`);
+        for (const x of [40, 60, 100, 130]) assert.strictEqual(G.puedeEmpezarAbrir(x, 390), true, `x=${x}`);
+        assert.strictEqual(G.puedeEmpezarAbrir(140, 390), false, 'más allá de un tercio no');
+        assert.strictEqual(G.zonaAbrir(300).hasta, 110, 'pantallas estrechas: al menos 110 px');
+        assert.strictEqual(G.zonaAbrir(900).hasta, 300);
+    });
+    it('dirección: solo lo claramente horizontal es del menú', () => {
+        assert.strictEqual(G.direccion({ modo: 'abrir', dx: 4, dy: 3 }), 'esperar');
+        assert.strictEqual(G.direccion({ modo: 'abrir', dx: 30, dy: 5 }), 'si');
+        assert.strictEqual(G.direccion({ modo: 'abrir', dx: 30, dy: 25 }), 'no', 'diagonal: es desplazar');
+        assert.strictEqual(G.direccion({ modo: 'abrir', dx: 5, dy: 40 }), 'no', 'vertical');
+        assert.strictEqual(G.direccion({ modo: 'abrir', dx: -30, dy: 0 }), 'no', 'hacia la izquierda no abre');
+        assert.strictEqual(G.direccion({ modo: 'cerrar', dx: -30, dy: 10 }), 'si');
+        assert.strictEqual(G.direccion({ modo: 'cerrar', dx: 30, dy: 0 }), 'no');
+    });
+    it('«atrás» del navegador cierra el menú y olvida el gesto a medias', () => {
+        assert.match(leer('components/dashboard/Dashboard.jsx'), /setMobileOpen\(false\); \/\/ «atrás» con el menú abierto/);
+        assert.match(leer('hooks/useGestoMenu.js'), /addEventListener\('popstate', alVolver\)/);
     });
     it('al soltar: un tercio del menú o un gesto rápido', () => {
         assert.strictEqual(G.decidir({ modo: 'abrir', dx: 120, ancho: 284, ms: 600 }), true);

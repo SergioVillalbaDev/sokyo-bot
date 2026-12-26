@@ -6,7 +6,7 @@ const { OWNER_IDS } = require('./propietarios.js');
 const { esperarMongo } = require('./config.js');
 const { quiereDM } = require('./preferencias.js');
 
-const ID_AVISO = 'pruebas-2.9.12';
+const ID_AVISO = 'pruebas-2.9.13';
 
 const PARTES = [
     `**Lista de pruebas de Sokyo**
@@ -27,7 +27,7 @@ Publica la presentación en #presentación desde el panel o con /ayuda publicar.
 En el panel, Juegos y economía, «Dar o quitar oro»: dale oro a alguien y comprueba que le llega el aviso por privado y que sale en el canal de registros.
 
 **6. Panel en el móvil**
-Deja el panel abierto un rato: no debe cerrarse la sesión. Desliza desde el borde izquierdo para abrir el menú.
+Deja el panel abierto un rato: no debe cerrarse la sesión. Para abrir el menú, desliza a la derecha empezando un poco hacia dentro de la pantalla (no desde el mismo borde), o pulsa ☰.
 
 **7. Canales**
 Mueve varios canales a la vez y guarda: tienen que quedarse donde los pusiste. Prueba también copiar permisos de un canal a varios.
