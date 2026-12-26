@@ -359,3 +359,7 @@ html[data-cuenta][data-theme='light'] .text-amber-300, html[data-cuenta][data-th
 html[data-cuenta][data-theme='light'] .text-amber-400, html[data-cuenta][data-theme='lavanda'] .text-amber-400, html[data-cuenta][data-theme='cereza'] .text-amber-400 { color: #b45309; }
 html[data-cuenta][data-theme='light'] .text-pink-300, html[data-cuenta][data-theme='lavanda'] .text-pink-300, html[data-cuenta][data-theme='cereza'] .text-pink-300,
 html[data-cuenta][data-theme='light'] .text-pink-400, html[data-cuenta][data-theme='lavanda'] .text-pink-400, html[data-cuenta][data-theme='cereza'] .text-pink-400 { color: #be185d; }
+
+/* 2.9.14: como en el panel (dashboard.css), los textos largos sin espacios de la gente se parten dentro de su caja. */
+.gx-marco main { overflow-wrap: anywhere; }
+.gx-marco main table { overflow-wrap: break-word; }

@@ -311,3 +311,21 @@ html.sk-compacto .sk-dash nav .py-2 { padding-top: .3rem; padding-bottom: .3rem;
   .sk-dash .flex-wrap:has(> .sk-toque) { gap: .5rem; }
   .sk-dash .sk-toque::after { content: ''; position: absolute; inset: -4px; }
 }
+
+/* ------------------------------------------- 2.9.14: textos largos que no se salen por los lados */
+/* Lo que escribe el servidor o la gente (plantillas, presentaciones, sugerencias, registros, reportes…) trae
+   cosas que no se pueden partir: «F I C H A», filas de «****» o «»»»», emojis seguidos, enlaces largos. Sin
+   esto, una de esas filas ensanchaba su caja (y la tarjeta, y la página) y en el móvil se podía arrastrar
+   de lado. Sin capa y para todo <main> a la vez: cualquier texto se parte dentro de su caja si no cabe
+   (las palabras normales no se cortan si caben). `anywhere` y no `break-word` porque también encoge el
+   ancho mínimo de las cajas flex y grid (sin `min-w-0` sección a sección).
+   Igual en las ventanas (role="dialog"), que a veces se pintan fuera de <main>. */
+.sk-dash main, [role="dialog"] { overflow-wrap: anywhere; }
+/* Las tablas guardan el ancho de sus columnas (las que no caben ya se desplazan dentro de su caja). */
+:is(.sk-dash main, [role="dialog"]) table { overflow-wrap: break-word; }
+:is(.sk-dash main, [role="dialog"]) pre { white-space: pre-wrap; }
+/* Red de seguridad: aunque algo se saliera, <main> no se desplaza de lado. `hidden` (con overflow-y: auto
+   `clip` valdría lo mismo): <main> ya es la caja que se desplaza, así que las barras pegajosas siguen
+   funcionando, las tablas y pestañas con scroll propio también, y el gesto del menú no cuenta <main>. */
+.sk-dash main { overflow-x: hidden; }
+html:has(.sk-dash) { overflow-x: clip; }

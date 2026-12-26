@@ -167,6 +167,22 @@ async function sembrar(sim) {
         await Sugerencia.create({ guildId: GA.id, autorId: gente[i].id, autor: gente[i].user.username, texto, votos_pos: azar(1, 20), votos_neg: azar(0, 5),
             estado: ['pendiente', 'revision', 'aceptada', 'rechazada'][i] });
     }
+
+    // 2.9.14: textos largos sin espacios, como los que escriben los servidores de verdad (letras sueltas, filas de
+    // «****», emojis y markdown). Sirven para comprobar que el panel no se sale de los lados en el móvil
+    // (scripts/demo-panel/anchoMovil.js).
+    const LARGO = '╭─── F I C H A  D E  P R E S E N T A C I Ó N ───╮\n**************************************************************\n'
+        + '»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»»\n✨🌸✨🌸✨🌸✨🌸✨🌸✨🌸✨🌸✨🌸✨🌸✨🌸✨🌸✨🌸✨🌸\n'
+        + '**Nombre:** __~~ejemplo~~__ https://ejemplo.com/una/direccion/muy/larga/sin/espacios/para/probar/que/no/se/sale\n'
+        + 'Edad:\nDe dónde eres:\n══════════════════════════════════════════════════════════';
+    await ServidorConfig.updateOne({ guildId: GA.id }, { $set: { 'presentaciones.activo': true, 'presentaciones.modo': 'plantilla', 'presentaciones.plantilla': LARGO } });
+    require(path.join(RAIZ, 'utils', 'config.js')).invalidateConfig?.(GA.id);
+    await R('Presentacion').create({ guildId: GA.id, autorId: gente[5].id, autor: gente[5].user.username, respuestas: [{ pregunta: 'Preséntate', respuesta: LARGO }] });
+    await R('Confesion').create({ guildId: GA.id, autorId: gente[6].id, texto: LARGO });
+    await Sugerencia.create({ guildId: GA.id, autorId: gente[7].id, autor: gente[7].user.username, texto: LARGO, estado: 'pendiente' });
+    await Log.create({ guildId: GA.id, categoria: 'Mensajes', accion: 'Mensaje borrado', usuario: gente[8].user.username, detalles: LARGO, color: '#e74c3c', fecha: new Date() });
+    await Reporte.create({ guildId: GA.id, reportanteId: gente[3].id, reportanteTag: gente[3].user.username, reportadoId: gente[9].id, reportadoTag: gente[9].user.username,
+        canalId: GA.systemChannelId, mensajeContenido: LARGO, motivo: LARGO });
 }
 
 function enlaces() {
