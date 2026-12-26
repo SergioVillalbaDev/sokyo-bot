@@ -8,6 +8,7 @@ const { otorgarXpVoz } = require('../utils/niveles.js');
 const { getConfigCached } = require('../utils/config.js');
 const { barrerCanales: barrerCanalesVoz } = require('../utils/vozTemporal.js');
 const { anunciarActualizacion } = require('../utils/anuncioActualizacion.js');
+const { enviarAvisoPruebas } = require('../utils/avisoPruebas.js');
 const { adaptarTodos } = require('../utils/textosPorDefecto.js');
 const { esperarMongo } = require('../utils/config.js');
 const { cargarTodas: cargarInvitaciones } = require('../utils/invitaciones.js');
@@ -84,7 +85,9 @@ module.exports = {
         esperarMongo().then(() => cargarInvitaciones(client)).catch((e) => console.error('Cargar invitaciones:', e.message));
 
         // Primera vez con una versión nueva: avisar de "Bot actualizado" (ANUNCIO_SERVIDOR).
-        anunciarActualizacion(client).catch((e) => console.error('Aviso de actualización:', e.message));
+        anunciarActualizacion(client).catch((e) => console.error('Aviso de actualización:', e.message))
+            // Después (para que no se mezclen en el privado): la lista de pruebas, solo a los propietarios.
+            .then(() => enviarAvisoPruebas(client)).catch((e) => console.error('Lista de pruebas:', e.message));
 
         // Verificación (1.9.15): recordar y expulsar a quien no se verifica a tiempo.
         esperarMongo().then(() => require('../utils/puertaEntrada.js').iniciarBarrido(client)).catch((e) => console.error('Barrido de verificación:', e.message));

@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.12': [
+        { es: '**Para los dueños:** reciben por privado la lista de pruebas pendientes.', en: '**For the owners:** they get the list of pending tests in a DM.', tab: 'inicio' },
+    ],
     '2.9.11': [
         { es: '**Juegos y economía:** el staff puede dar o quitar oro a un miembro desde el panel, hasta 10.000 cada vez. Antes de confirmar se ve cómo quedará su saldo, queda apuntado en Registros y se le puede avisar por privado.', en: '**Games and economy:** staff can give or take gold from a member in the dashboard, up to 10,000 each time. Before confirming you see their new balance, it is saved in Logs and they can get a DM about it.', tab: 'com-economia' },
     ],
