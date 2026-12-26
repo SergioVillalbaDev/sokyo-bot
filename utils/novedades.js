@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.15': [
+        { es: '**Para los dueños:** con cada versión les llega por privado lo que ha cambiado y qué hay que probar.', en: '**For the owners:** with each version they get a DM with what changed and what to test.', tab: 'inicio' },
+    ],
     '2.9.14': [
         { es: '**Panel en el móvil:** los textos largos (plantillas, presentaciones, sugerencias, registros…) ya no hacen que la página se salga por los lados. Ahora se parten dentro de su caja.', en: '**Panel on mobile:** long texts (templates, introductions, suggestions, logs…) no longer make the page spill over the sides. They now wrap inside their box.', tab: 'com-presentaciones' },
     ],
@@ -794,6 +797,16 @@ const NOVEDADES = {
     ],
 };
 
+// «Qué probar» de cada versión: solo lo leen los propietarios, en el privado de utils/avisoPruebas.js.
+// Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
+// para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
+const PROBAR = {
+    '2.9.15': [
+        'Comprobad que os ha llegado este mensaje privado a los dos, una sola vez a cada uno.',
+        'En el móvil, abre el panel, pulsa ☰, entra en Presentaciones e intenta arrastrar la página hacia los lados: la página no se tiene que mover (si al deslizar a la derecha se abre el menú, es normal).',
+    ],
+};
+
 const textoDe = (n, idioma = 'es') => (typeof n === 'string' ? n : (n[idioma] || n.es));
 
 // Mensaje del aviso para una versión (null si no tiene novedades apuntadas).
@@ -828,9 +841,28 @@ function partesNovedades(version) {
     return partes;
 }
 
+// El privado de los propietarios: versión, novedades (las del aviso) y «Qué probar», en partes de menos de 2000 letras.
+function partesPrivado(version) {
+    const bloques = [`**Versión ${version} de Sokyo**`];
+    const novedades = NOVEDADES[version] || [];
+    if (novedades.length) bloques.push('', '**Lo que ha cambiado:**', ...novedades.map((n) => `• ${textoDe(n)}`));
+    const pasos = PROBAR[version] || [];
+    if (pasos.length) {
+        bloques.push('', '**Qué probar:**', ...pasos.map((p, i) => `${i + 1}. ${p}`), '', 'Si algo falla o no se entiende, haz una captura y mándala.');
+    }
+    const partes = [];
+    let actual = '';
+    for (const linea of bloques.map((l) => l.slice(0, 1900))) {
+        if (actual && actual.length + linea.length + 1 > 1900) { partes.push(actual.trim()); actual = ''; }
+        actual += actual ? `\n${linea}` : linea;
+    }
+    partes.push(actual.trim());
+    return partes;
+}
+
 // Para el panel y la página pública /novedades: [{ texto, tab }] en el idioma pedido, sin las internas.
 function novedadesDe(version, idioma = 'es') {
     return (NOVEDADES[version] || []).filter((n) => typeof n === 'string' || !n.interna).map((n) => ({ texto: textoDe(n, idioma), tab: typeof n === 'string' ? null : n.tab || null }));
 }
 
-module.exports = { NOVEDADES, mensajeNovedades, partesNovedades, novedadesDe };
+module.exports = { NOVEDADES, PROBAR, mensajeNovedades, partesNovedades, partesPrivado, novedadesDe };

@@ -10,6 +10,7 @@ const { enviarLogADiscord } = require('./logsManager.js');
 const { esperarMongo } = require('./config.js');
 const { mensajeNovedades } = require('./novedades.js');
 const { quiereDM } = require('./preferencias.js');
+const { OWNER_IDS } = require('./propietarios.js');
 
 // Servidor al que avisar (nombre o ID). Vacío = aviso desactivado.
 const SERVIDOR = process.env.ANUNCIO_SERVIDOR ?? 'Tokyto';
@@ -109,6 +110,8 @@ async function anunciarEnServidor(client, guild, pausaMs) {
         const fila = new ActionRowBuilder().addComponents(botonPreferencias('es'));
         for (const miembro of humanos) {
             if (!(await quiereDM(miembro.id, 'anuncios'))) { noQuieren++; continue; }
+            // Los propietarios ya reciben su privado, más completo (utils/avisoPruebas.js).
+            if (OWNER_IDS.has(miembro.id)) continue;
             try {
                 for (const [i, parte] of MENSAJES.entries()) await miembro.send({ content: parte, ...(i === MENSAJES.length - 1 ? { components: [fila] } : {}) });
                 enviados++;
@@ -172,4 +175,4 @@ async function anunciarActualizacion(client, { pausaMs = 1200 } = {}) {
     return resultados;
 }
 
-module.exports = { anunciarActualizacion, servidoresObjetivo, canalGeneral, normalizar, distancia, version };
+module.exports = { anunciarActualizacion, anunciarEnServidor, servidoresObjetivo, canalGeneral, normalizar, distancia, version };

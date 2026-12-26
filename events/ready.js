@@ -85,9 +85,9 @@ module.exports = {
         esperarMongo().then(() => cargarInvitaciones(client)).catch((e) => console.error('Cargar invitaciones:', e.message));
 
         // Primera vez con una versión nueva: avisar de "Bot actualizado" (ANUNCIO_SERVIDOR).
-        anunciarActualizacion(client).catch((e) => console.error('Aviso de actualización:', e.message))
-            // Después (para que no se mezclen en el privado): la lista de pruebas, solo a los propietarios.
-            .then(() => enviarAvisoPruebas(client)).catch((e) => console.error('Lista de pruebas:', e.message));
+        anunciarActualizacion(client).catch((e) => console.error('Aviso de actualización:', e.message));
+        // Y a los propietarios, por privado, lo mismo más «Qué probar» (no esperan a que acabe el otro).
+        enviarAvisoPruebas(client).catch((e) => console.error('Privado de la versión:', e.message));
 
         // Verificación (1.9.15): recordar y expulsar a quien no se verifica a tiempo.
         esperarMongo().then(() => require('../utils/puertaEntrada.js').iniciarBarrido(client)).catch((e) => console.error('Barrido de verificación:', e.message));

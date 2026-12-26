@@ -1,6 +1,6 @@
 {
   "name": "sokyo-bot",
-  "version": "2.9.14",
+  "version": "2.9.15",
   "description": "",
   "main": "index.js",
   "engines": {
