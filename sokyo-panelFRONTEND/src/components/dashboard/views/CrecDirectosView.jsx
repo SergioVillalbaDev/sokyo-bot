@@ -15,6 +15,21 @@ import { preguntar } from '../../../lib/preguntar';
 const COLOR = { twitch: '#9146FF', youtube: '#FF0000', kick: '#53FC18', reddit: '#FF4500', rss: '#F59E0B' };
 const NOMBRE = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', reddit: 'Reddit', rss: 'RSS' };
 const TIPOS = Object.keys(NOMBRE);
+// 2.9.3: varios enlaces pegados a la vez (uno por línea, o separados por espacios o comas). Cada enlace va a su
+// plataforma por la dirección; lo que no es un enlace conocido usa la pestaña elegida.
+const tipoDeEnlace = (txt, porDefecto) => {
+  const x = txt.toLowerCase();
+  // En la pestaña RSS todo es un feed (los de YouTube y Reddit también llevan su dirección).
+  if (porDefecto === 'rss' || /\.(rss|xml)\b|\/feeds?\//.test(x)) return 'rss';
+  if (/twitch\.tv\//.test(x)) return 'twitch';
+  if (/(youtube\.com|youtu\.be)\//.test(x)) return 'youtube';
+  if (/kick\.com\//.test(x)) return 'kick';
+  if (/reddit\.com\/r\//.test(x)) return 'reddit';
+  return porDefecto;
+};
+const trozosEntrada = (txt) => txt.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
+// ¿Parece un enlace? Con «https://» o con el dominio de una plataforma conocida (twitch.tv/ana).
+const pareceEnlace = (x) => /^https?:\/\//i.test(x) || /^(www\.)?(twitch\.tv|youtube\.com|youtu\.be|kick\.com|reddit\.com)\//i.test(x);
 const EN_DIRECTO = new Set(['twitch', 'kick']); // los que tienen «en directo / desconectado»
 const PLACEHOLDER = { twitch: 'placeholderTwitch', youtube: 'placeholderYoutube', kick: 'placeholderKick', reddit: 'placeholderReddit', rss: 'placeholderRss' };
 
@@ -84,13 +99,23 @@ export default function CrecDirectosView({ dash }) {
   const set = (k) => (v) => { setForm((f) => ({ ...f, [k]: v })); setEstado(''); setAviso(''); };
 
   const anadir = async () => {
-    if (!entrada.trim()) return;
+    if (!entrada.trim() || anadiendo) return; // Enter dos veces no lanza dos tandas
     setAnadiendo(true); setErrorAlta('');
-    const r = await anadirFuenteDirecto(tipo, entrada.trim());
+    // Un nombre de RSS o de Reddit puede llevar espacios: solo se trocea si hay más de un enlace.
+    const trozos = trozosEntrada(entrada);
+    const varios = trozos.filter(pareceEnlace).length > 1 ? trozos : [entrada.trim()];
+    const libres = Math.max(0, (datos.max || 10) - datos.fuentes.length);
+    const nuevas = []; const fallidos = [];
+    for (const x of varios.slice(0, libres)) {
+      const r = await anadirFuenteDirecto(varios.length > 1 ? tipoDeEnlace(x, tipo) : tipo, x);
+      if (r.error) fallidos.push(varios.length > 1 ? `${x}: ${r.error}` : r.error); else nuevas.push(r.fuente);
+    }
+    if (varios.length > libres) fallidos.push(t('dashboard.crec_v.directos.sinHueco', { n: varios.length - libres }));
     setAnadiendo(false);
-    if (r.error) { setErrorAlta(r.error); return; }
-    setEntrada('');
-    setDatos((d) => ({ ...d, fuentes: [...d.fuentes, r.fuente] }));
+    if (nuevas.length) setDatos((d) => ({ ...d, fuentes: [...d.fuentes, ...nuevas] }));
+    // Lo que falló se queda escrito para corregirlo; lo que entró se quita.
+    setEntrada(varios.length > 1 ? [...varios.slice(0, libres).filter((x) => fallidos.some((f) => f.startsWith(`${x}:`))), ...varios.slice(libres)].join(' ') : (fallidos.length ? entrada : ''));
+    if (fallidos.length) setErrorAlta(fallidos.join(' · '));
   };
   const quitar = async (f) => {
     if (!await preguntar(t('dashboard.crec_v.directos.confirmRemove', { n: f.nombre }))) return;
@@ -155,6 +180,14 @@ export default function CrecDirectosView({ dash }) {
             <p role="status" className="text-xs font-semibold text-success">✓ {t('dashboard.crec_v.directos.eligeTipo', { tipo: NOMBRE[tipo] })}</p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input value={entrada} onChange={(e) => setEntrada(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') anadir(); }}
+                onPaste={(e) => {
+                  // Una caja de una línea borra los saltos al pegar y juntaría los enlaces: se cambian por espacios.
+                  const txt = e.clipboardData?.getData('text') || '';
+                  if (!/[\r\n]/.test(txt)) return;
+                  e.preventDefault();
+                  const { selectionStart: ini = entrada.length, selectionEnd: fin = entrada.length } = e.target;
+                  setEntrada(`${entrada.slice(0, ini)} ${txt.replace(/[\r\n]+/g, ' ')} ${entrada.slice(fin)}`.replace(/\s+/g, ' ').trim());
+                }}
                 placeholder={t(`dashboard.crec_v.directos.${PLACEHOLDER[tipo]}`)}
                 className={`${campo} sm:flex-1`} />
               <button type="button" onClick={anadir} disabled={anadiendo || !entrada.trim()}
@@ -163,6 +196,7 @@ export default function CrecDirectosView({ dash }) {
                 {anadiendo ? t('dashboard.crec_v.directos.adding') : t('dashboard.crec_v.directos.add')}
               </button>
             </div>
+            <p className="text-xs text-muted">{t('dashboard.crec_v.directos.variosHint')}</p>
             {tipo === 'rss' && <p className="text-xs text-muted">{t('dashboard.crec_v.directos.rssHint')}</p>}
             {errorAlta && <p className="flex items-center gap-1.5 text-sm font-semibold text-danger"><AlertTriangle size={14} /> {errorAlta}</p>}
           </div>

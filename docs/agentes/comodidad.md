@@ -493,6 +493,16 @@ No quedan rayas largas, «¡Listo!», «sin pelearte», «Ideal para…», «¡A
 - ✅ La demo ya abre la sesión de propietario (el token lleva `owner`) y «Perfil del bot» carga (el Discord simulado tiene
   `client.rest`). Vistos a 390 y 1440 px: Propietario (4 pantallas) y Perfil del bot.
 
+### Hecho en 2.9.3
+
+- ✅ Centro de mando: sin persona elegida, «Sancionados hace poco» (abre su ficha); «0 tipos» resaltado con «Crear los 4 habituales».
+- ✅ Mi cuenta: «Publicar las dos» (presentación + botón en el mismo canal); el bloque «Cómo es el mensaje» empieza cerrado;
+  tras publicar, el bloque ya no sigue en «Sin publicar» (`useDashboard` leía `panelTickets`).
+- ✅ Directos: pegar varios enlaces a la vez (cada uno a su plataforma; los que fallan o no caben se quedan en la caja).
+  «Probar» de cada fuente ya existía.
+- ✅ Cabecera de cada sección: 3 comandos y «+N más» (Guardiana/mascotas/cartas tenía 8 chips antes de lo útil).
+- ✅ Inicio en móvil: 6.050 → 4.680 px (9 funciones, las apagadas primero, «Ver las N»); saludo en una línea y sin emoji.
+
 ### Lo que falta, por orden (más nota con menos trabajo)
 
 1. ✅ (2.9.0) Fallo A: que la fila «❔» no impida poner los botones de oro (y una prueba con los dos envoltorios). Sube Cartas, Liga, Bromas, Cofres.
@@ -605,7 +615,7 @@ Siguen sin aparecer rayas largas, «¡Listo!» ni eslóganes fuertes en el bot. 
 4. ✅ (2.9.2) Guardiana en huevo: un solo aviso que diga qué se puede hacer ya (ver y votar) y listar solo eso.
 5. Botones sueltos: cambiar cumpleaños, añadir detalle tras abrir ticket, comprar/abrir desde casa y guardería bloqueadas.
 6. Unificar la frase de «sin permiso» en moderación y roles.
-7. Panel largo en móvil: plegar más Inicio, Analítica, Registro, Mi cuenta y Niveles.
+7. (2.9.3: Inicio y Mi cuenta ✅) Panel largo en móvil: plegar más Inicio, Analítica, Registro, Mi cuenta y Niveles.
 8. ✅ (2.9.2) Tono: repasar «al instante», «de un vistazo» y los emojis de los títulos de las guías.
 9. Más trabajo: invitar al clan, «Probar aviso» de directos, crear el canal generador de voz, respuestas rápidas en la tarjeta
    del ticket, probar la verificación, recoger todo en la granja.

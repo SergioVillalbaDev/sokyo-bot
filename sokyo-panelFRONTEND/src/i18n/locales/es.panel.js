@@ -105,7 +105,7 @@ export default {
     loading: 'Cargando configuración del servidor...',
     soloPropietario: { titulo: 'Esta sección es solo para el propietario del bot', texto: 'La has abierto con un enlace, pero tu cuenta no tiene acceso. Vuelve al inicio para seguir configurando tu servidor.', volver: 'Volver al inicio' },
     cabecera: {
-      enDiscord: 'En Discord', copiar: 'Copiar', guia: 'Guía', verProblemas_one: 'Ver {{count}} problema', verProblemas_other: 'Ver {{count}} problemas',
+      masComandos: '+{{n}} más', enDiscord: 'En Discord', copiar: 'Copiar', guia: 'Guía', verProblemas_one: 'Ver {{count}} problema', verProblemas_other: 'Ver {{count}} problemas',
       estado: { bien: 'Funcionando', aviso: 'Con avisos', error: 'Con problemas', apagada: 'Apagado', pausa: 'En pausa por mantenimiento' },
     },
     economia_v: {
@@ -337,7 +337,7 @@ export default {
     header: {
       breadcrumb: 'Dónde estás', prefs: 'Ayuda, idioma y tema', language: 'Idioma',
       back: 'Atrás', backHint: 'Volver a lo anterior (también con el botón atrás del navegador o Alt + ←)',
-      greeting: '¡Hola, {{name}}! 👋', greetingSinNombre: '¡Hola! 👋',
+      greeting: '¡Hola, {{name}}!', greetingSinNombre: '¡Hola!',
       greetingSub: 'Así está tu servidor hoy.',
       search: 'Búsqueda...',
       searchEmpty: 'Sin resultados',
@@ -1398,7 +1398,7 @@ export default {
     inicio_v: {
       pendiente: 'Pendiente', pendTickets_one: '{{count}} ticket abierto', pendTickets_other: '{{count}} tickets abiertos', pendReportes_one: '{{count}} reporte sin revisar', pendReportes_other: '{{count}} reportes sin revisar',
       invitaTitulo: 'Invita a otro servidor y gana Pro gratis', invitaSub: 'Pasa tu código a quien tenga otro servidor: si se queda con Sokyo, tu servidor gana días de Pro.', invitaBtn: 'Ver mi código',
-      modulesTitle: 'Estado de tu servidor', modulesSub: '{{on}} de {{total}} funciones activadas. Pulsa una apagada para ponerla en marcha.',
+      modulosTodos: 'Ver las {{n}} funciones', modulosMenos: 'Ver menos', modulesTitle: 'Estado de tu servidor', modulesSub: '{{on}} de {{total}} funciones activadas. Pulsa una apagada para ponerla en marcha.',
       modulesAllOn: '¡Todas las funciones están activadas!',
       latency: 'Latencia del bot', latencyUnknown: 'Sin datos todavía', latencyGood: 'El bot responde rápido', latencySlow: 'El bot va algo lento ahora mismo',
       mapTitle: 'Mapa del panel', mapSub: 'Cada grupo con sus secciones. Pulsa cualquiera para ir directo.',
@@ -1712,6 +1712,7 @@ export default {
       comandoTexto: '/ayuda publicar:Sí canal:#tu-canal',
     },
     micuenta_v: {
+      dos: { titulo: 'Publicar las dos cosas', sub: 'La presentación de Sokyo y el botón de Mi cuenta, en el mismo canal y de una vez. Si ya están en ese canal, se actualizan.', boton: 'Publicar las dos', ok: 'Publicadas las dos en #{{canal}}.', solaUna: 'Solo se ha publicado una.', ninguna: 'No se ha publicado ninguna.', ver: 'Ver en Discord' }, 
       bloquePublicarSub: 'El mensaje con el botón «Abrir mi cuenta» en un canal', bloqueMensajeSub: 'Texto, embed y botones (lo que ven los miembros)', bloqueComoSub: 'Los tres pasos que da un miembro para entrar', bloqueOtrasSub: 'Comandos y enlaces que funcionan sin configurar nada',
       resumenPublicado: 'En #{{canal}}', resumenPendiente: 'Hay cambios sin publicar', resumenSinPublicar: 'Sin publicar',
       customTitle: 'Cómo es el mensaje', customDesc: 'Todo se puede cambiar: el texto de encima, el embed (título, descripción, imágenes o GIF, campos, color…), el botón principal y los de las secciones. Se guarda solo; para que se vea en Discord, pulsa «Actualizar».',
@@ -2484,7 +2485,7 @@ export default {
       // tarjetas
       statTotal: 'Sanciones totales', statActiveBans: 'Bans activos', statLast7: 'Últimos 7 días', statTypes: 'Tipos disponibles',
       // buscador / ficha
-      searchUser: 'Buscar usuario', searchPlaceholder: 'Escribe un nombre…', selectUserHint: 'Busca y selecciona un usuario para empezar.',
+      recientesTitulo: 'Sancionados hace poco', recientesSub: 'Pulsa a alguien para abrir su ficha, o búscalo arriba.', crearHabitualesCorto: 'Crear los 4 habituales', searchUser: 'Buscar usuario', searchPlaceholder: 'Escribe un nombre…', selectUserHint: 'Busca y selecciona un usuario para empezar.',
       owner: 'Dueño del servidor', banned: 'Baneado', inServer: 'En el servidor', notInServer: 'Fuera del servidor',
       joined: 'Entró', created: 'Cuenta creada',
       // historial
@@ -2789,7 +2790,7 @@ export default {
         role: 'Rol a mencionar',
         message: 'Mensaje de directo', messageVideo: 'Mensaje de vídeo nuevo (YouTube)', messageHint: 'Puedes usar {streamer}, {title}, {url} y {platform}.',
         shorts: 'Avisar también de los Shorts de YouTube',
-        eligeTipo: 'Vas a añadir un canal de {{tipo}}. Escribe abajo su nombre o enlace y pulsa Añadir.',
+        variosHint: 'Puedes pegar varios enlaces a la vez (uno por línea o separados por espacios): cada uno va a su plataforma.', sinHueco: 'No caben {{n}} más (has llegado al máximo)', eligeTipo: 'Vas a añadir un canal de {{tipo}}. Escribe abajo su nombre o enlace y pulsa Añadir.',
         sourcesTitle: 'Canales que sigues ({{n}}/{{max}})', add: 'Añadir', adding: 'Buscando…', placeholderTwitch: 'Nombre o enlace del canal (p. ej. ibai)', placeholderYoutube: 'Enlace, @usuario o ID del canal',
         live: 'En directo', offline: 'Desconectado', lastAlert: 'Último aviso: {{fecha}}', neverAlerted: 'Aún sin avisos',
         scheduled_one: '{{count}} directo programado a la espera', scheduled_other: '{{count}} directos programados a la espera', error: 'Error: {{e}}',

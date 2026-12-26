@@ -26,6 +26,7 @@ export default function CabeceraSeccion({ tab, dash }) {
   const [diag, setDiag] = useState(null);
   const [copiado, setCopiado] = useState('');
   const [explica, setExplica] = useState(null); // comando 🖱️ que se está explicando
+  const [todos, setTodos] = useState(false); // 2.9.3: se ven 3 comandos; «+N más» enseña el resto (hasta 8)
   useEffect(() => {
     let vivo = true;
     if (guildId) diagnostico(guildId).then((d) => { if (vivo) setDiag(d); });
@@ -33,6 +34,7 @@ export default function CabeceraSeccion({ tab, dash }) {
   }, [guildId]);
   const mods = modulosDeTab(catalogo, tab);
   if (!mods.length) return null;
+  const comandos = [...new Set(mods.flatMap((m) => m.comandos))];
   const problemas = (diag?.problemas || []).filter((p) => p.tab === tab);
   const errores = problemas.filter((p) => p.nivel === 'error').length;
   const encendida = estadoModulos[tab] ?? mods.some((m) => m.activo);
@@ -56,7 +58,7 @@ export default function CabeceraSeccion({ tab, dash }) {
         <span className="hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
         <span className="text-xs font-bold uppercase tracking-wide text-muted">{t('dashboard.cabecera.enDiscord')}</span>
         <span className="flex min-w-0 flex-wrap gap-1.5">
-          {[...new Set(mods.flatMap((m) => m.comandos))].slice(0, 8).map((c) => esMenuClic(c) ? (
+          {comandos.slice(0, todos ? 8 : 3).map((c) => esMenuClic(c) ? (
             <button key={c} type="button" data-sin-minimo aria-expanded={explica === c} onClick={() => setExplica(explica === c ? null : c)}
               className={`sk-foco sk-toque inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[12px] font-semibold text-fg hover:border-brand/50 ${explica === c ? 'border-brand bg-brand/10' : 'border-line bg-elevated/60'}`}>
               {c}
@@ -67,6 +69,11 @@ export default function CabeceraSeccion({ tab, dash }) {
               {copiado === c ? <Check size={12} className="text-success" /> : <Copy size={11} className="opacity-50" />} {c}
             </button>
           ))}
+          {!todos && comandos.length > 3 && (
+            <button type="button" data-sin-minimo onClick={() => setTodos(true)} className="sk-foco sk-toque inline-flex items-center rounded-lg px-2 py-0.5 text-[12px] font-semibold text-brand hover:bg-elevated">
+              {t('dashboard.cabecera.masComandos', { n: Math.min(8, comandos.length) - 3 })}
+            </button>
+          )}
         </span>
         <a href={mods[0].guia} target="_blank" rel="noopener noreferrer" className="sk-foco ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold text-brand hover:bg-elevated">
           <BookOpen size={13} /> {t('dashboard.cabecera.guia')}

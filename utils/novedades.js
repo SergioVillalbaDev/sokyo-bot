@@ -10,6 +10,12 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.3': [
+        { es: '**Mi cuenta:** «Publicar las dos» manda la presentación de Sokyo y el botón de Mi cuenta al mismo canal de una vez.', en: '**My account:** “Post both” sends the Sokyo introduction and the My account button to the same channel at once.', tab: 'com-micuenta' },
+        { es: '**Directos:** puedes pegar varios enlaces a la vez y cada uno va a su plataforma (Twitch, YouTube, Kick o Reddit).', en: '**Streams:** you can paste several links at once and each goes to its platform (Twitch, YouTube, Kick or Reddit).', tab: 'crec-directos' },
+        { es: '**Centro de mando:** sin nadie elegido enseña a quién se ha sancionado hace poco, y si no tienes tipos de sanción te deja crear los habituales desde la tarjeta.', en: '**Command center:** with nobody picked it shows who was sanctioned recently, and with no sanction types you can create the usual ones from the card.', tab: 'mod-centro' },
+        { es: '**Panel más corto en el móvil:** Inicio enseña primero las funciones apagadas (y el resto con «Ver las…»), y cada sección muestra tres comandos con «+N más».', en: '**Shorter panel on phones:** Home shows the features that are off first (the rest with “See all…”), and each section shows three commands with “+N more”.', tab: 'inicio' },
+    ],
     '2.9.2': [
         { es: '**Sin oro para un cofre o un sobre:** ahora dice cuánto tienes y cuánto te falta.', en: '**Not enough gold for a chest or pack:** it now says how much you have and how much you need.', tab: null },
         { es: '**Casino con coma:** la carrera, Minas y el cohete ponen «×3,13» en español en botones, cuotas y premios.', en: '**Casino numbers:** the race, Mines and the rocket use the right decimal mark in buttons, odds and wins.', tab: null },

@@ -28,7 +28,7 @@ const fechaHora = (ts) => (ts ? new Date(ts).toLocaleString(i18n.language, { day
 export default function CentroMandoView({ dash }) {
   const { t } = useTranslation();
   const {
-    tiposSancion, statsSancion, sanciones, buscarMiembros, cargarMiembro,
+    tiposSancion, tiposSancionCargados, statsSancion, sanciones, buscarMiembros, cargarMiembro,
     cargarActividad, cargarMensajesUsuario, revocarSancion, cargarSanciones, cargarStatsSancion, setActiveTab,
     objetivoMod, setObjetivoMod,
   } = dash;
@@ -87,6 +87,13 @@ export default function CentroMandoView({ dash }) {
     if (usuario) await cargarTodo(usuario.id);
   };
 
+  // Últimas 5 personas sancionadas (una vez cada una), para el hueco de «sin nadie elegido».
+  const recientes = [];
+  for (const s of [...sanciones].sort((x, y) => new Date(y.fecha) - new Date(x.fecha))) {
+    if (recientes.length >= 5) break;
+    if (s.usuarioId && !recientes.some((r) => r.usuarioId === s.usuarioId)) recientes.push(s);
+  }
+
   const stats = statsSancion || { total: 0, bansActivos: 0, recientes7d: 0, porAccion: {} };
   const tarjetas = [
     { id: 'total', label: t('dashboard.mod_v.statTotal'), value: stats.total, icon: ShieldAlert, color: 'var(--accent-color)' },
@@ -106,13 +113,22 @@ export default function CentroMandoView({ dash }) {
       </div>
       {/* Tarjetas de estado */}
       <div data-help="modcentro-stats" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {tarjetas.map((s, i) => (
-          <motion.div key={s.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="rounded-3xl border border-line bg-card p-4 shadow-soft">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: `${s.color}1f`, color: s.color }}><s.icon size={18} /></span>
-            <p className="mt-3 text-2xl font-extrabold text-fg">{s.value}</p>
-            <p className="text-xs text-muted">{s.label}</p>
-          </motion.div>
-        ))}
+        {tarjetas.map((s, i) => {
+          // 2.9.3: «0 tipos» ya no es un número suelto: dice qué hacer y lo hace con un toque.
+          const sinTipos = s.id === 'tipos' && !s.value && tiposSancionCargados;
+          return (
+            <motion.div key={s.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className={`rounded-3xl border bg-card p-4 shadow-soft ${sinTipos ? 'border-amber-400/50' : 'border-line'}`}>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: `${s.color}1f`, color: s.color }}><s.icon size={18} /></span>
+              <p className="mt-3 text-2xl font-extrabold text-fg">{s.value}</p>
+              <p className="text-xs text-muted">{s.label}</p>
+              {sinTipos && (
+                <button type="button" onClick={habituales.crear} disabled={habituales.creando} className="sk-foco mt-2 text-left text-xs font-semibold text-amber-400 hover:underline disabled:opacity-60">
+                  {t('dashboard.mod_v.crearHabitualesCorto')}
+                </button>
+              )}
+            </motion.div>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_360px]">
@@ -141,9 +157,32 @@ export default function CentroMandoView({ dash }) {
 
           {/* Ficha del usuario */}
           {!usuario ? (
-            <div className={`${card} flex flex-col items-center gap-2 py-12 text-center`}>
-              <Gavel size={32} className="text-muted" />
-              <p className="text-sm italic text-muted">{t('dashboard.mod_v.selectUserHint')}</p>
+            // 2.9.3: sin nadie elegido, las últimas personas sancionadas para abrir su ficha de un toque.
+            <div className={card}>
+              {recientes.length > 0 ? (
+                <>
+                  <h3 className="mb-1 flex items-center gap-2 font-bold text-fg"><Clock size={18} className="text-brand" /> {t('dashboard.mod_v.recientesTitulo')}</h3>
+                  <p className="mb-3 text-xs text-muted">{t('dashboard.mod_v.recientesSub')}</p>
+                  <div className="space-y-1.5">
+                    {recientes.map((s) => {
+                      const meta = accionMeta(s.accion);
+                      return (
+                        <button key={s.usuarioId} type="button" onClick={() => cargarTodo(s.usuarioId)} className="sk-foco flex w-full items-center gap-2.5 rounded-xl border border-line bg-bg px-3 py-2 text-left transition-colors hover:border-brand/40">
+                          <Avatar src={s.usuarioAvatar} name={s.usuarioTag || s.usuarioId} size={28} />
+                          <span className="min-w-0 flex-1 truncate text-sm text-fg">{s.usuarioTag || s.usuarioId}</span>
+                          <span className="shrink-0 text-[11px] font-semibold" style={{ color: meta.color }}>{s.tipoNombre || t(`dashboard.mod_v.actions.${s.accion}`)}</span>
+                          <span className="shrink-0 text-[11px] text-muted">{fecha(s.fecha)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-col items-center gap-2 py-10 text-center">
+                  <Gavel size={32} className="text-muted" />
+                  <p className="text-sm italic text-muted">{t('dashboard.mod_v.selectUserHint')}</p>
+                </div>
+              )}
             </div>
           ) : (
             <>

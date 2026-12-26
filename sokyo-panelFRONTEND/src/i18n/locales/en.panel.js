@@ -105,7 +105,7 @@ export default {
     loading: 'Loading server configuration...',
     soloPropietario: { titulo: 'This section is only for the bot owner', texto: 'You opened it from a link, but your account doesn’t have access. Go back home to keep setting up your server.', volver: 'Back to home' },
     cabecera: {
-      enDiscord: 'On Discord', copiar: 'Copy', guia: 'Guide', verProblemas_one: 'See {{count}} problem', verProblemas_other: 'See {{count}} problems',
+      masComandos: '+{{n}} more', enDiscord: 'On Discord', copiar: 'Copy', guia: 'Guide', verProblemas_one: 'See {{count}} problem', verProblemas_other: 'See {{count}} problems',
       estado: { bien: 'Working', aviso: 'With warnings', error: 'With problems', apagada: 'Off', pausa: 'Paused for maintenance' },
     },
     economia_v: {
@@ -337,7 +337,7 @@ export default {
     header: {
       breadcrumb: 'Where you are', prefs: 'Help, language and theme', language: 'Language',
       back: 'Back', backHint: 'Go back to the previous screen (also with the browser’s back button or Alt + ←)',
-      greeting: 'Hi, {{name}}! 👋', greetingSinNombre: 'Hi! 👋',
+      greeting: 'Hi, {{name}}!', greetingSinNombre: 'Hi!',
       greetingSub: 'Here’s how your server is doing today.',
       search: 'Search...',
       searchEmpty: 'No results',
@@ -1398,7 +1398,7 @@ export default {
     inicio_v: {
       pendiente: 'Pending', pendTickets_one: '{{count}} open ticket', pendTickets_other: '{{count}} open tickets', pendReportes_one: '{{count}} report to review', pendReportes_other: '{{count}} reports to review',
       invitaTitulo: 'Invite another server and get Pro for free', invitaSub: 'Give your code to someone with another server: if they stay with Sokyo, your server gets Pro days.', invitaBtn: 'See my code',
-      modulesTitle: 'Your server status', modulesSub: '{{on}} of {{total}} features turned on. Tap one that’s off to set it up.',
+      modulosTodos: 'See all {{n}} features', modulosMenos: 'See less', modulesTitle: 'Your server status', modulesSub: '{{on}} of {{total}} features turned on. Tap one that’s off to set it up.',
       modulesAllOn: 'Every feature is turned on!',
       latency: 'Bot latency', latencyUnknown: 'No data yet', latencyGood: 'The bot is responding fast', latencySlow: 'The bot is a bit slow right now',
       mapTitle: 'Panel map', mapSub: 'Every group with its sections. Tap any of them to go straight there.',
@@ -1711,6 +1711,7 @@ export default {
       comandoTexto: '/help publish:True channel:#your-channel',
     },
     micuenta_v: {
+      dos: { titulo: 'Post both', sub: 'The Sokyo introduction and the My account button, in the same channel at once. If they’re already in that channel, they get updated.', boton: 'Post both', ok: 'Both posted in #{{canal}}.', solaUna: 'Only one was posted.', ninguna: 'Neither was posted.', ver: 'View in Discord' }, 
       bloquePublicarSub: 'The message with the “Open my account” button in a channel', bloqueMensajeSub: 'Text, embed and buttons (what members see)', bloqueComoSub: 'The three steps a member takes to get in', bloqueOtrasSub: 'Commands and links that work without setting anything up',
       resumenPublicado: 'In #{{canal}}', resumenPendiente: 'Changes not published yet', resumenSinPublicar: 'Not published',
       customTitle: 'What the message looks like', customDesc: 'You can change everything: the text above, the embed (title, description, images or GIFs, fields, colour…), the main button and the section buttons. It saves on its own; to see it in Discord, press “Update”.',
@@ -2481,7 +2482,7 @@ export default {
       cancel: 'Cancel', save: 'Save', saving: 'Saving…',
       soonRegistro: 'The moderation log is coming in the next phase.',
       statTotal: 'Total sanctions', statActiveBans: 'Active bans', statLast7: 'Last 7 days', statTypes: 'Available types',
-      searchUser: 'Search user', searchPlaceholder: 'Type a name…', selectUserHint: 'Search and select a user to begin.',
+      recientesTitulo: 'Recently sanctioned', recientesSub: 'Tap someone to open their card, or search above.', crearHabitualesCorto: 'Create the 4 usual ones', searchUser: 'Search user', searchPlaceholder: 'Type a name…', selectUserHint: 'Search and select a user to begin.',
       owner: 'Server owner', banned: 'Banned', inServer: 'In server', notInServer: 'Not in server',
       joined: 'Joined', created: 'Account created',
       historyTitle: 'Sanction history', noHistory: 'No sanctions on record.', by: 'By', revoke: 'Revoke', revoked: 'Revoked',
@@ -2783,7 +2784,7 @@ export default {
         role: 'Role to ping',
         message: 'Live message', messageVideo: 'New video message (YouTube)', messageHint: 'You can use {streamer}, {title}, {url} and {platform}.',
         shorts: 'Also post YouTube Shorts',
-        eligeTipo: 'You are adding a {{tipo}} channel. Type its name or link below and press Add.',
+        variosHint: 'You can paste several links at once (one per line or separated by spaces): each goes to its platform.', sinHueco: '{{n}} more don’t fit (you’ve reached the maximum)', eligeTipo: 'You are adding a {{tipo}} channel. Type its name or link below and press Add.',
         sourcesTitle: 'Channels you follow ({{n}}/{{max}})', add: 'Add', adding: 'Looking it up…', placeholderTwitch: 'Channel name or link (e.g. ibai)', placeholderYoutube: 'Channel link, @handle or ID',
         live: 'Live', offline: 'Offline', lastAlert: 'Last alert: {{fecha}}', neverAlerted: 'No alerts yet',
         scheduled_one: '{{count}} scheduled stream waiting', scheduled_other: '{{count}} scheduled streams waiting', error: 'Error: {{e}}',

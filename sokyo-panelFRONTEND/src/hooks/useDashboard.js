@@ -178,6 +178,7 @@ export function useDashboard() {
 
   // Moderación (Centro de Mando).
   const [tiposSancion, setTiposSancion] = useState([]);
+  const [tiposSancionCargados, setTiposSancionCargados] = useState(false); // 2.9.3: «0 tipos» solo cuando ya han llegado
   const [sanciones, setSanciones] = useState([]);
   const [statsSancion, setStatsSancion] = useState(null);
   // Usuario a preseleccionar al saltar al Centro de Mando desde otra vista.
@@ -466,7 +467,9 @@ export function useDashboard() {
       const data = await res.json().catch(() => ({}));
       if (data.success) {
         // Solo lo del panel publicado: recargar toda la config pisaba los motivos y urgencias sin guardar.
-        if (data.panelTickets) setConfigServidor((c) => (c ? marcarEco({ ...c, panelTickets: data.panelTickets }) : c));
+        // 2.9.3: la ruta devuelve dónde ha quedado el mensaje de Mi cuenta (no `panelTickets`): sin esto el bloque
+        // seguía diciendo «Sin publicar» y ofrecía publicarlo otra vez.
+        if (data.canalId && data.mensajeId) setConfigServidor((c) => (c ? marcarEco({ ...c, panelCuenta: { ...(c.panelCuenta || {}), canalId: data.canalId, mensajeId: data.mensajeId } }) : c));
         return { ok: true, actualizado: !!data.actualizado, url: data.url || null };
       }
       return { ok: false, codigo: data.codigo || (res.status === 403 ? 'acceso' : 'error') };
@@ -737,7 +740,7 @@ export function useDashboard() {
   };
 
   // --- MODERACIÓN (Centro de Mando) ---
-  const cargarTiposSancion = () => apiFetch(`/api/sanciones/tipos${gp()}`).then(procesarRespuesta).then((datos) => setTiposSancion(Array.isArray(datos) ? datos : [])).catch(reportarError('cargando tipos de sanción'));
+  const cargarTiposSancion = () => apiFetch(`/api/sanciones/tipos${gp()}`).then(procesarRespuesta).then((datos) => { setTiposSancion(Array.isArray(datos) ? datos : []); setTiposSancionCargados(true); }).catch(reportarError('cargando tipos de sanción'));
   const cargarSanciones = () => apiFetch(`/api/sanciones${gp()}`).then(procesarRespuesta).then((datos) => setSanciones(Array.isArray(datos) ? datos : [])).catch(reportarError('cargando registro'));
   const cargarStatsSancion = () => apiFetch(`/api/sanciones/stats${gp()}`).then(procesarRespuesta).then((datos) => setStatsSancion(datos)).catch(reportarError('cargando estadísticas'));
 
@@ -1982,7 +1985,7 @@ export function useDashboard() {
     guardarAutoRoles,
     paneles, canales, emojisServidor, crearPanel, editarPanel, publicarPanel, eliminarPanel, subirImagenPanel,
     // moderación (Centro de Mando)
-    tiposSancion, sanciones, statsSancion, objetivoMod, setObjetivoMod,
+    tiposSancion, tiposSancionCargados, sanciones, statsSancion, objetivoMod, setObjetivoMod,
     cargarTiposSancion, cargarSanciones, cargarStatsSancion,
     crearTipoSancion, editarTipoSancion, eliminarTipoSancion,
     cargarMiembro, cargarActividad, cargarMensajesUsuario, aplicarSancion, aplicarSancionMasiva, revocarSancion, subirPrueba, guardarModLog,

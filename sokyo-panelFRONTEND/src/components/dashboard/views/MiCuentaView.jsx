@@ -41,7 +41,7 @@ const OTRAS = [
 
 export default function MiCuentaView({ dash }) {
   const { t } = useTranslation();
-  const { configServidor, canales = [], guildId, publicarPanelCuenta, subirImagen, presetsAnuncio, guardarPresetAnuncio, cargarMensajeCuentaDefecto, guardarMensajeCuenta, esPremium } = dash;
+  const { configServidor, canales = [], guildId, publicarPanelCuenta, publicarPresentacionSokyo, subirImagen, presetsAnuncio, guardarPresetAnuncio, cargarMensajeCuentaDefecto, guardarMensajeCuenta, esPremium } = dash;
 
   // Cómo es el mensaje (1.9.12): todo editable. Lo de fábrica viene del bot, en su idioma.
   const [defecto, setDefecto] = useState(null);
@@ -89,6 +89,28 @@ export default function MiCuentaView({ dash }) {
     }
   };
 
+  // 2.9.3: «Publicar las dos»: la presentación de Sokyo y el botón de Mi cuenta en el mismo canal, con un toque.
+  const [canalDos, setCanalDos] = useState('');
+  const [estadoDos, setEstadoDos] = useState(null); // null | 'publicando' | { ok, texto }
+  const [vueltaPresentacion, setVueltaPresentacion] = useState(0); // vuelve a leer la presentación tras publicar
+  const canalAmbas = canalDos || (publicado?.canalId && nombreCanal(publicado.canalId) ? publicado.canalId : '');
+  const publicarDos = async () => {
+    if (!canalAmbas) { setEstadoDos({ ok: false, texto: t('dashboard.micuenta_v.errChannel') }); return; }
+    setEstadoDos('publicando');
+    if (form && !(await guardarForm())) { setEstadoDos({ ok: false, texto: t('dashboard.micuenta_v.err') }); return; }
+    const pres = await publicarPresentacionSokyo(canalAmbas);
+    const cuenta = await publicarPanelCuenta(canalAmbas);
+    if (cuenta.ok) setSinPublicar(false);
+    if (pres.ok) setVueltaPresentacion((n) => n + 1);
+    const canal = nombreCanal(canalAmbas);
+    if (pres.ok && cuenta.ok) setEstadoDos({ ok: true, texto: t('dashboard.micuenta_v.dos.ok', { canal }), url: cuenta.url });
+    else {
+      const r = !pres.ok ? pres : cuenta;
+      const clave = { canal: 'errChannel', sin_permiso: 'errPerm', acceso: 'errAccess', red: 'errNet' }[r.codigo] || 'err';
+      setEstadoDos({ ok: false, texto: `${t(pres.ok || cuenta.ok ? 'dashboard.micuenta_v.dos.solaUna' : 'dashboard.micuenta_v.dos.ninguna')} ${t(`dashboard.micuenta_v.${clave}`)}` });
+    }
+  };
+
   const copiar = async () => {
     try { await navigator.clipboard.writeText(web); setCopiado(true); setTimeout(() => setCopiado(false), 2000); } catch { /* sin portapapeles */ }
   };
@@ -101,7 +123,27 @@ export default function MiCuentaView({ dash }) {
     <div className="space-y-5">
       <p className="text-sm text-muted">{t('dashboard.micuenta_v.intro')}</p>
 
-      <PresentacionSokyo key={guildId} dash={dash} />
+      <div className={`${tarjeta} space-y-3`}>
+        <div>
+          <h3 className="flex items-center gap-2 font-bold text-fg"><Send size={17} className="text-brand" /> {t('dashboard.micuenta_v.dos.titulo')}</h3>
+          <p className="mt-0.5 text-xs text-muted">{t('dashboard.micuenta_v.dos.sub')}</p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1"><SelectCanal canales={canales} value={canalAmbas} onChange={(v) => { setCanalDos(v); setEstadoDos(null); }} /></div>
+          <button type="button" onClick={publicarDos} disabled={estadoDos === 'publicando'}
+            className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-soft disabled:opacity-60">
+            {estadoDos === 'publicando' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} {t('dashboard.micuenta_v.dos.boton')}
+          </button>
+        </div>
+        {estadoDos && estadoDos !== 'publicando' && (
+          <p role="status" className={`flex flex-wrap items-center gap-2 text-sm font-semibold ${estadoDos.ok ? 'text-success' : 'text-danger'}`}>
+            {estadoDos.ok ? <Check size={15} /> : <AlertTriangle size={15} />} {estadoDos.texto}
+            {estadoDos.url && <a href={estadoDos.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline"><ExternalLink size={13} /> {t('dashboard.micuenta_v.dos.ver')}</a>}
+          </p>
+        )}
+      </div>
+
+      <PresentacionSokyo key={`${guildId}:${vueltaPresentacion}`} dash={dash} />
 
       {/* CAL-0056: en bloques y en el orden de uso: publicar → lo que dice el mensaje → cómo entran → otras formas. */}
       <Plegable id="micuenta-publicar" emoji="📌" abierto titulo={t('dashboard.micuenta_v.publishTitle')} sub={t('dashboard.micuenta_v.bloquePublicarSub')}
@@ -169,7 +211,7 @@ export default function MiCuentaView({ dash }) {
       </Plegable>
 
       {form && (
-        <Plegable id="micuenta-mensaje" emoji="✏️" abierto titulo={t('dashboard.micuenta_v.customTitle')} sub={t('dashboard.micuenta_v.bloqueMensajeSub')}>
+        <Plegable id="micuenta-mensaje" emoji="✏️" titulo={t('dashboard.micuenta_v.customTitle')} sub={t('dashboard.micuenta_v.bloqueMensajeSub')}>
           {/* Editor del mensaje (texto, embed con imágenes/GIF y botones) con la vista previa de Discord */}
             <div className={tarjeta} data-help="micuenta-mensaje">
               <div className="space-y-4">

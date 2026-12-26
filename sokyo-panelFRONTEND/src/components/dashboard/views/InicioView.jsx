@@ -68,6 +68,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
   // errores, sale un aviso arriba con el botón para verlos y arreglarlos.
   const [fallos, setFallos] = useState(0);
   const [setupAbierto, setSetupAbierto] = useState(false);
+  const [todosModulos, setTodosModulos] = useState(false); // 2.9.3: 9 funciones a la vista; «Ver las N» enseña el resto
   useEffect(() => {
     if (!guildId) return undefined;
     let vivo = true;
@@ -118,6 +119,8 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
   const grupos = gruposVisibles(misPermisos, esOwner);
   const porId = Object.fromEntries(grupos.map((g) => [g.id, g]));
   const modulos = grupos.flatMap((g) => g.items.filter((it) => Object.prototype.hasOwnProperty.call(estadoModulos, it.tab)).map((it) => ({ ...it, color: g.color, on: estadoModulos[it.tab] })));
+  // Las apagadas primero: son las que se pulsan para ponerlas en marcha (2.9.3).
+  const modulosOrden = [...modulos].sort((x, y) => Number(x.on) - Number(y.on));
   const encendidos = modulos.filter((m) => m.on).length;
   const pctModulos = modulos.length ? Math.round((encendidos / modulos.length) * 100) : 0;
   const ir = (it) => {
@@ -244,7 +247,7 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
               </div>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {modulos.map((m) => (
+              {(todosModulos ? modulosOrden : modulosOrden.slice(0, 9)).map((m) => (
                 <button
                   key={m.tab}
                   onClick={() => ir(m)}
@@ -261,6 +264,12 @@ export default function InicioView({ dash, onBuscar, onRequestUpgrade, onAbrirMe
                 </button>
               ))}
             </div>
+            {modulos.length > 9 && (
+              <button type="button" onClick={() => setTodosModulos((v) => !v)} aria-expanded={todosModulos}
+                className="sk-foco mt-3 w-full rounded-2xl border border-line bg-bg px-3 py-2.5 text-sm font-semibold text-brand hover:border-brand/40">
+                {todosModulos ? t('dashboard.inicio_v.modulosMenos') : t('dashboard.inicio_v.modulosTodos', { n: modulos.length })}
+              </button>
+            )}
           </div>
         )}
 
