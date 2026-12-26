@@ -627,3 +627,98 @@ Siguen sin aparecer rayas largas, «¡Listo!» ni eslóganes fuertes en el bot. 
 8. ✅ (2.9.2) Tono: repasar «al instante», «de un vistazo» y los emojis de los títulos de las guías.
 9. (2.9.4: invitar al clan ✅, canal generador ✅; «Probar» de directos ya existía) Más trabajo: invitar al clan, «Probar aviso» de directos, crear el canal generador de voz, respuestas rápidas en la tarjeta
    del ticket, probar la verificación, recoger todo en la granja.
+
+## Vuelta 5 (2.9.4, 26 de diciembre de 2026)
+
+Cómo se probó: `npm test` (1.443, todos bien), lint y build del panel; simulador (1.576 interacciones, 64 comandos, 0 fallos;
+181 eventos: 178 bien, 1 «raro»), transcripción leída; panel con la demo en Chromium a 390 y 1440 px (70 secciones, con la
+sesión de dueño y la de propietario, sin errores de consola ni desbordes a lo ancho); «Propietario» y «Perfil del bot» vistos
+por fin. No probados: sonido, Discord real, pagos. Se repuntúan las 34 filas que en la vuelta 4 tenían alguna nota < 9.
+
+| Función / sección | Vuelta 4 | Comodidad | Calidad | Qué falta para 9 |
+|---|---|---|---|---|
+| /ayuda | 9/8 | 9 | 8 | Portada apretada: mucha negrita y un párrafo largo antes del desplegable. |
+| Casino (juegos en mesa) | 9/8 | 9 | 8 | Resultado tapado en spoiler sin poder destaparlo siempre; «Últimas **1** partidas» (fallo A). |
+| Casino en canal | 9/8 | 9 | 9 | Nada importante (la carrera ya pone «×3,13»). |
+| Cartas de anime | 9/8 | 9 | 9 | Nada importante (ya dice cuánto falta). |
+| Mercado de cartas | 9/8 | 9 | 8 | `mercado vender` exige precio a ciegas y sin la carta empieza con «❌»; las demás de cartas no. |
+| Granja, casa, guardería, expediciones | 8/9 | 8 | 9 | Casa y guardería cerradas no traen botón (abrir cofre, cuidar). |
+| Guardiana del servidor | 8/8 | 9 | 9 | Nada importante (en huevo dice qué se puede hacer y trae «Ir a votar»). |
+| Liga Sokyo | 9/8 | 9 | 9 | Nada importante («+1 punto»). |
+| Clanes | 9/8 | 9 | 9 | Nada importante (`/clan invitar` con botón). |
+| Buscar grupo, cumpleaños, ausente, recordatorios | 9/8 | 9 | 9 | Nada importante (botón de cumpleaños). |
+| Música | 9/8 | 9 | 8 | Sonido sin probar; «entra en voz» no recuerda qué habías pedido. |
+| Tickets en Discord | 9/8 | 9 | 8 | Tras abrir, sin botón para añadir detalle ni tiempo de respuesta. |
+| Reportes y moderación en Discord | 9/8 | 9 | 8 | «Sin permiso» escrito de cuatro formas (`/banear`, `/desbanear`, `/historial`, `/configurar`). |
+| Configurar desde Discord | 8/8 | 9 | 9 | Nada importante (portada corta: seis zonas con cuántas van encendidas). |
+| Inicio del panel | 8/9 | 8 | 8 | 4.990 px en móvil: las 7 tarjetas de «¿Qué quieres hacer?» salen abiertas; el saludo se corta («¡Hola, Nébula Ga…») junto al botón de vídeo. |
+| Bandeja de tickets y chat | 9/8 | 9 | 8 | La tarjeta sigue sin respuestas rápidas. |
+| Centro de mando | 8/8 | 9 | 9 | Nada importante («Sancionados hace poco» y «Crear los 4 habituales», aunque este sale repetido). |
+| Reportes e historial de sanciones | 9/8 | 9 | 8 | Un aislamiento ya caducado sigue ofreciendo «Revocar» (fallo C). |
+| Verificación | 8/9 | 8 | 9 | No se puede probar como miembro nuevo; 4.000 px en móvil. |
+| Colores de nombre | 9/8 | 9 | 9 | Nada importante («Añadirlos todos» ya existe; la nota anterior pedía lo que ya estaba). |
+| Encuestas, sorteos y eventos | 9/8 | 9 | 8 | El formulario y lo ya lanzado van juntos; el sorteo enseña siempre multiplicadores e invitaciones. |
+| Solicitudes al staff y presentaciones | 8/9 | 8 | 9 | Presentaciones: 3.560 px en móvil con varios bloques abiertos. |
+| Mi cuenta de los miembros y presentación | 8/8 | 9 | 8 | 2.760 px y «Publicar las dos»; «Cómo es el mensaje» sale dos veces seguidas (fallo E). |
+| Niveles y XP | 9/8 | 9 | 8 | 5.400 px; el ranking pone «40069 XP» sin separar miles (fallo F). |
+| Temporadas y salón de la fama | 9/8 | 9 | 8 | La XP se formatea con el idioma del navegador, no del panel (fallo F); sin prueba del salón. |
+| Guardiana, mascotas y cartas | 8/8 | 9 | 9 | Nada importante (3 comandos y «+N más»). |
+| Directos y contadores | 8/8 | 9 | 9 | Nada importante (a 390 px la pestaña «RSS» queda cortada en el borde). |
+| Música y salas de voz | 8/9 | 8 | 9 | Encender salas de voz no se guarda hasta «Guardar cambios», 1.200 px más abajo (fallo B). |
+| Analítica, parte diario, uso y staff | 8/9 | 8 | 9 | Analítica: 6.650 px, con un índice de 15 entradas antes de la primera cifra. |
+| Registro de actividad | 9/8 | 9 | 8 | 6.700 px en móvil; cada tarjeta repite su título dentro (visto con datos de la demo). |
+| Categorías y canales | 9/8 | 8 | 8 | En móvil los nombres se cortan («# 📋・regis…», «# 💡・suge…»); sin copiar permisos a varios. |
+| Perfil del bot | 8/8 | 9 | 9 | Nada importante (vista previa clara y aviso de que cambia el bot entero). |
+| Grupo Propietario (4 pantallas) | 8/8 | 8 | 8 | Funciones: 9.300 px con todo abierto y título cortado; Mensaje de entrada: botón vacío y «Todo guardado» de sobra (fallo D). |
+| Cofres | 9/8 | 9 | 9 | Nada importante. |
+
+| Fila | Comodidad | Calidad |
+|---|---|---|
+| Tono de los textos (bot y panel) | 9 (antes 9) | 8 (antes 8) |
+
+### Resumen de la vuelta 5
+
+- 72 filas. **Comodidad 8.89** (antes 8.81). **Calidad 8.78** (antes 8.61). Sin contar «Tono».
+- Comodidad < 9: **8** filas (antes 14). Calidad < 9: **16** (antes 28). Con alguna de las dos: **21** (antes 34).
+- Las peores (8/8): Inicio, Categorías y canales y Grupo Propietario.
+
+### Fallos reales nuevos
+
+- **A. «Últimas 1 partidas».** `/casino stats` tras una sola jugada. `utils/casinoExtra.js:582`.
+- **B. Salas de voz: el interruptor parece encendido y no lo está.** Panel → Música y voz → Salas de voz a 390 px, pulsar
+  «Activar canales de voz temporales»: no se manda nada, «Cambios sin guardar · pulsa «Guardar»» queda en y≈2.060 (pantalla de
+  844) y arriba sigue «está apagada». Si se toca en los 2 primeros segundos y se cambia de sección, el cambio se pierde sin
+  borrador (reproducido; esperando 5 s sí se recupera). `VozTemporalView.jsx:121` (`manual: true`) y `useAutoguardado.js`
+  (el borrador solo se escribe si ya se ha mirado el anterior).
+- **C. «Revocar» en un aislamiento caducado.** Historial de sanciones: aislamiento de 1 h de hace cuatro días con botón
+  «Revocar». `RegistroSancionesView.jsx:197` no mira `expiraEn`.
+- **D. Mensaje de entrada (propietario): botón gris vacío** junto a «🌐 English» en la vista previa (se pinta un 4.º botón y
+  solo hay 3: `OwnerEntradaView.jsx:101`). Debajo, «Se guarda solo» y además el botón apagado «Todo guardado».
+- **E. «Cómo es el mensaje» dos veces.** Mi cuenta de los miembros: tarjeta dentro de «Publicar» y, justo debajo, bloque
+  plegado con el mismo título. `MiCuentaView.jsx:196` y `:214`.
+- **F. Cifras de XP.** «40069 XP» en Niveles (`NivelesView.jsx:434`) y `p.xp.toLocaleString()` sin idioma en Temporadas
+  (`TemporadasView.jsx:108`): en un navegador en inglés el panel en español pone «5,724».
+- **G. `/nivel` sin XP dice «puesto #1»** mientras `/ranking` dice que no hay nadie. `comandos/nivel.js:35`.
+- **H. Título cortado con la cuenta de propietario** a 1440 px («Interruptores de funci…», por la etiqueta «Cuenta de Dueño»).
+- Visto solo en código: a un administrador, «entra en un canal de voz» puede ofrecerle el contador «👥 Miembros» (se salta el
+  «Conectar» denegado). `utils/musica.js:262`.
+
+### Tono
+
+Sin rayas largas, «¡Listo!», «al instante», «sin esfuerzo» ni «a tu gusto». Queda:
+
+- `es.panel.js:247` «Sube de plan y desbloquea todo el potencial de Sokyo.» y `en.panel.js:247` «unlock the full power of
+  Sokyo». Es la frase que más suena a IA.
+- `es.panel.js:834` «De un vistazo: en qué plan estás…» y `en.panel.js:834` «At a glance: …».
+- Varios emojis por mensaje, contra la guía: primeros pasos de `/menu`, «Casa de mascotas» de `/mascotas menu`, las reglas de
+  Bromas y la «Clave de soporte» del panel.
+
+### Lo que falta, por orden (más nota con menos trabajo)
+
+1. Fallos A, C, D, E y F: arreglos de pocas líneas. Suben Historial, Mi cuenta, Niveles, Temporadas y parte de Propietario.
+2. Fallo B: que el interruptor de salas de voz se guarde al pulsarlo (o barra fija «Guardar» arriba o pegada abajo).
+3. Móvil: nombres de canal enteros en «Categorías y canales» (acciones en un menú o en segunda línea).
+4. Plegar por defecto: Inicio («¿Qué quieres hacer?»), Interruptores de funciones, Analítica y Presentaciones.
+5. Botones sueltos: casa y guardería cerradas, añadir detalle tras abrir ticket, respuestas rápidas en la tarjeta.
+6. Una sola frase de «sin permiso».
+7. Tono: la frase de «todo el potencial», «De un vistazo» y menos emojis en `/menu` y `/mascotas menu`.
