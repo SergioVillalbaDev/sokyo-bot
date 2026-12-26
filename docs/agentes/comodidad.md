@@ -493,3 +493,110 @@ No quedan rayas largas, «¡Listo!», «sin pelearte», «Ideal para…», «¡A
 5. ✅ (2.9.0; además el botón «Vender en el mercado» de una carta cortaba su id en «a» y acababa en «No tienes esa carta») Botones sueltos: «Recordármelo» cuando `/diario` ya está cogido, desplegable en `intercambiar`, `mercado vender` sin «No tienes esa carta», `/ranking` vacío con «cómo se gana XP».
 6. Móvil largo: Inicio, Mi cuenta, Analítica, Registro y Niveles (5.400 a 6.600 px): plegar más.
 7. (✅ 2.9.1: «Probar aviso» en bump y votos, «Ver qué cambiará» antes de importar, «Exportar CSV» en Analítica y errores del perfil del bot en el idioma del panel. Falta: invitar al clan, dar/quitar oro (decide el dueño), probar aviso de directos, probar la verificación) Funciones que faltan (más trabajo): invitar al clan, dar o quitar oro, «Probar aviso» (bump, votos, directos), ver cambios antes de importar, probar la verificación.
+
+## Vuelta 4 (2.9.1, 26 de diciembre de 2026)
+
+Cómo se probó: `npm test` (1.436, todos bien), lint y build del panel; simulador (1.561 interacciones, 64 comandos, 0 fallos;
+181 eventos: 178 bien, 1 «raro»), transcripción leída; panel con la demo en Chromium a 390 y 1440 px (46 secciones, sin errores
+ni desbordes a lo ancho); probados «Probar aviso» (votos), «Exportar CSV» y «Ver qué cambiará». No vistos: Propietario y Perfil
+del bot (el enlace de propietario de la demo enseña «solo para el propietario»), sonido, Discord real, pagos.
+
+| Función / sección | Vuelta 3 | Comodidad | Calidad | Qué falta para 9 |
+|---|---|---|---|---|
+| /ayuda | 9/8 | 9 | 8 | Portada apretada: mucha negrita y texto antes del desplegable. |
+| Oro: /diario, /votar, /ricos | 9/8 | 9 | 9 | Nada importante. |
+| Casino (juegos en mesa) | 9/8 | 9 | 8 | El resultado sigue tapado en spoiler sin poder destaparlo siempre. |
+| Casino en canal | 9/8 | 8 | 8 | Carrera con «×3.13» (punto) en botones y apuestas vacías como «—». |
+| Cartas de anime | 8/7 | 9 | 8 | Sin oro para sobre no dice cuánto te falta (fallo C). |
+| Mercado de cartas | 8/8 | 9 | 8 | `/jugar mercado vender` pide precio a ciegas y, si la carta no casa, empieza con «❌». |
+| Combates | 9/8 | 9 | 9 | Nada importante. |
+| Granja, casa, guardería, expediciones | 8/8 | 8 | 9 | Falta «recoger todo» y un botón en lo bloqueado (casa, guardería). |
+| Guardiana del servidor | 8/8 | 8 | 8 | Con huevo, 9 subcomandos contestan lo mismo: listar solo ver y votar. |
+| Liga Sokyo | 8/7 | 9 | 8 | «+1 puntos de Liga (ya sois 1)» (fallo A). |
+| Clanes | 9/8 | 9 | 8 | No se puede invitar a alguien. |
+| Bromas de oro | 8/8 | 9 | 9 | Nada importante. |
+| Temporadas y niveles | 9/8 | 9 | 9 | Nada importante. |
+| Buscar grupo, cumpleaños, ausente, recordatorios | 9/8 | 9 | 8 | Cambiar el cumpleaños no tiene botón. |
+| Música | 9/8 | 9 | 8 | Sonido sin probar; «entra en voz» no recuerda qué habías pedido. |
+| Tickets en Discord | 9/8 | 9 | 8 | Tras abrir, sin botón para añadir detalle ni tiempo de respuesta. |
+| Reportes y moderación en Discord | 9/8 | 9 | 8 | «Sin permiso» sigue escrito de varias formas; expulsión sin deshacer. |
+| Configurar desde Discord | 8/8 | 8 | 8 | La portada de `/configurar` sigue siendo un bloque denso de iconos por zonas. |
+| Inicio del panel | 8/9 | 8 | 9 | En móvil mide 6.350 px y el saludo ocupa dos líneas con el botón de vídeo encima. |
+| Bandeja de tickets y chat | 9/8 | 9 | 8 | La tarjeta sigue sin respuestas rápidas. |
+| Ajustes de tickets | 8/8 | 9 | 9 | Nada importante (ya no hay botones «Guardar»). |
+| Centro de mando | 8/8 | 8 | 8 | Sin persona elegida aporta poco sobre Miembros; «0 tipos disponibles» no resalta qué hacer. |
+| Automoderador | 9/8 | 9 | 9 | Nada importante (título entero en móvil). |
+| Reportes e historial de sanciones | 9/8 | 9 | 8 | «Aviso» repetido y hora con segundos en cada tarjeta. |
+| Verificación | 8/9 | 8 | 9 | No se puede probar como miembro nuevo; 4.000 px en móvil. |
+| Colores de nombre | 9/8 | 9 | 8 | Sin importar una paleta entera de un clic. |
+| Encuestas, sorteos y eventos | 9/8 | 9 | 8 | El formulario y lo ya lanzado van juntos; páginas largas. |
+| Solicitudes al staff y presentaciones | 8/8 | 8 | 9 | Presentaciones sigue en 3.560 px en móvil. |
+| Mi cuenta de los miembros y presentación | 8/8 | 8 | 8 | 6.000 px en móvil; sin botón para publicar las dos cosas a la vez. |
+| Niveles y XP | 9/8 | 9 | 8 | 5.400 px en móvil. |
+| Temporadas y salón de la fama | 9/8 | 9 | 8 | Sin botón de prueba del salón. |
+| Guardiana, mascotas y cartas | 8/8 | 8 | 8 | Ocho chips de comandos antes de lo útil; 2.950 px. |
+| Casino, tienda y economía | 8/8 | 9 | 9 | Nada importante. |
+| Bromas y apagados de juegos | 9/8 | 9 | 9 | Nada importante. |
+| Invitaciones, bump, página pública, votos, liga, red | 8/8 | 9 | 9 | Nada importante («Probar aviso» y «Enviado al canal» funcionan). |
+| Directos y contadores | 8/8 | 8 | 8 | Sin probar el aviso de directos ni pegar varios enlaces. |
+| Música y salas de voz | 8/8 | 8 | 9 | Salas de voz: sin crear el canal generador con un botón. |
+| Crear mensaje, embeds, anuncios, fijos, auto-respuestas | 9/8 | 9 | 9 | Nada importante («Guardar como plantilla»). |
+| Analítica, parte diario, uso y staff | 8/8 | 8 | 9 | Ya exporta CSV; el índice y la página (6.650 px) siguen larguísimos. |
+| Registro de actividad | 9/8 | 9 | 8 | 6.500 px en móvil antes de «Ver más». |
+| Categorías y canales | 9/8 | 9 | 8 | Sin copiar permisos a varios canales. |
+| Perfil del bot | 8/8 | 8 | 8 | No visto en pantalla (la demo no abre la sesión de propietario). |
+| Comandos y prefijo | 8/7 | 9 | 9 | Nada importante (ya no se contradice). |
+| Copia de seguridad | 8/8 | 9 | 9 | Nada importante («Ver qué cambiará» funciona). |
+| Grupo Propietario (4 pantallas) | 8/8 | 8 | 8 | No visto en pantalla; sin cambios. |
+| Cofres (fila 9/9) | 9/9 | 9 | 8 | Sin oro no dice cuánto falta, aunque las novedades 2.9.0 lo dicen (fallo C). |
+| /menu (fila 9/9) | 9/9 | 9 | 9 | Nada importante («Nuevo para ti» arreglado). |
+| Mascotas (fila 9/9) | 9/9 | 9 | 9 | Nada importante (la expedición ya dice cuándo vuelve). |
+| Empezar de cero (fila 9/9) | 9/9 | 9 | 9 | Nada importante (singular correcto). |
+
+| Fila | Comodidad | Calidad |
+|---|---|---|
+| Tono de los textos (bot y panel) | 9 (antes 9) | 8 (antes 8) |
+
+### Resumen de la vuelta 4
+
+- 72 filas. **Comodidad 8.79** (antes 8.68). **Calidad 8.61** (antes 8.36). Sin contar «Tono».
+- Comodidad < 9: **15** filas (antes 23). Calidad < 9: **28** (antes 43). Con alguna de las dos: **34** (antes 45).
+- Las peores (8/8): Casino en canal, Guardiana del servidor, Configurar desde Discord, Centro de mando, Mi cuenta de los
+  miembros, Guardiana/mascotas/cartas (panel), Directos y contadores, Perfil del bot y Propietario. Ya no queda ningún 7.
+
+### Fallos reales nuevos (o que quedan)
+
+- **A. Liga con 1 punto.** `/comunidad liga impulsar` con 20 de oro: «**+1** puntos de Liga (ya sois **1**)». Sobra el plural y
+  «ya sois 1» parece que habla de personas, cuando es el total de puntos del servidor. `slash/league.js:36`.
+- **B. Punto decimal en español.** `/casino carrera`: botones «Caballo ×3.13» (`utils/casino.js:913`), la ventana «cuota ×3.13»
+  (`utils/casino.js:990`) y la guía (`utils/casinoAyuda.js:131`). En Minas, «Retirarme ×1.24» (`utils/casino.js:640`, visto en
+  código). La 2.9.1 solo arregló los premios gordos de la semana.
+- **C. Sin oro para cofre o sobre no se dice cuánto falta.** Sin oro, `/jugar cofre abrir` o `/jugar carta abrir`: «No tienes
+  🪙 500 para el cofre básico.» Los botones ya salen, pero las novedades 2.9.0 prometen que «dicen cuánto te falta».
+  `utils/cofres.js:173`, `utils/cartas.js:38`.
+- **D. «1 boletos vendidos»** en `/casino loteria` con un solo boleto. `utils/casinoExtra.js:486` (visto en código).
+
+### Tono
+
+Siguen sin aparecer rayas largas, «¡Listo!» ni eslóganes fuertes en el bot. Queda, poco y sobre todo en el panel:
+
+- «al instante» repetido: `es.panel.js:270, 394, 592, 820, 887, 915, 921, 2367, 2628`.
+- «de un vistazo» / «at a glance»: `es.panel.js:801, 1404`; `en.panel.js:316, 508, 801, 1401, 1404`.
+- `es.panel.js:592` «Moderación rápida desde un único lugar» y `en.panel.js:592` «from a single place».
+- `en.panel.js:265` «with ease», `:1305` «Unlock 8 unique themes», `:448` y `:760` «Great for».
+- `utils/cuenta.js:133` «cámbiale el estilo a tu gusto» (quedó al quitar los del panel).
+- Emoji delante de muchos títulos de guías y recorridos del panel (`es.panel.js:385` «📊 Inicio», `:591` «⚖️ Centro de
+  Mando», y unos 120 más), que la guía de textos da como patrón a evitar. «Centro de Mando» además va con mayúscula de más.
+
+### Lo que falta, por orden (más nota con menos trabajo)
+
+1. Fallos A, B, C y D: cuatro arreglos de pocas líneas. Suben Liga, Casino en canal, Cartas y Cofres.
+2. Historial de sanciones: quitar la etiqueta «Aviso» repetida y los segundos.
+3. `/configurar`: portada corta (solo zonas; las funciones al elegir zona).
+4. Guardiana en huevo: un solo aviso que diga qué se puede hacer ya (ver y votar) y listar solo eso.
+5. Botones sueltos: cambiar cumpleaños, añadir detalle tras abrir ticket, comprar/abrir desde casa y guardería bloqueadas.
+6. Unificar la frase de «sin permiso» en moderación y roles.
+7. Panel largo en móvil: plegar más Inicio, Analítica, Registro, Mi cuenta y Niveles.
+8. Tono: repasar «al instante», «de un vistazo» y los emojis de los títulos de las guías.
+9. Más trabajo: invitar al clan, «Probar aviso» de directos, crear el canal generador de voz, respuestas rápidas en la tarjeta
+   del ticket, probar la verificación, recoger todo en la granja.
