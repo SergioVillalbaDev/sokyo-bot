@@ -170,7 +170,8 @@ async function sembrar(sim) {
 }
 
 function enlaces() {
-    const sesion = (id, username) => firmarToken({ id, username, avatar: null, staff: true }, process.env.JWT_SECRET, 60 * 60 * 24 * 30);
+    // 2.9.2: el panel lee `owner` del propio token (como al entrar con Discord), así la sesión de propietario ve su grupo.
+    const sesion = (id, username) => firmarToken({ id, username, avatar: null, staff: true, owner: id === PROPIETARIO_ID }, process.env.JWT_SECRET, 60 * 60 * 24 * 30);
     return {
         dueno: { id: '600000000000000001', url: `${BASE}/?staff=1&token=${sesion('600000000000000001', 'dueno')}`, que: 'dueño del servidor «Nébula Gaming» (administrador)' },
         propietario: { id: PROPIETARIO_ID, url: `${BASE}/?staff=1&token=${sesion(PROPIETARIO_ID, 'propietario')}`, que: 'propietario del bot (grupo Propietario, todos los servidores)' },

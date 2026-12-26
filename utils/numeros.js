@@ -22,4 +22,10 @@ function cuantos(n, singular, plural, quien = 'es') {
     return `${cifra(n, quien)} ${Number(n) === 1 ? singular : plural}`;
 }
 
-module.exports = { cifra, cuantos };
+// 2.9.2: multiplicador con la coma o el punto del idioma: por(3.13, 'es') → «×3,13», por(3.13, 'en') → «×3.13».
+// Úsalo en botones, cuotas y premios del casino; nunca `×${n}` a mano con decimales.
+function por(n, quien = 'es') {
+    return `×${cifra(n, quien)}`;
+}
+
+module.exports = { cifra, cuantos, por };

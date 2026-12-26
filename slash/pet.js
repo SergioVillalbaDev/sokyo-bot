@@ -70,11 +70,19 @@ module.exports = {
         if (!cfg?.mascota?.activo) return privado(t(idioma, '🛡️ Este servidor aún no tiene guardiana (una mascota que cuida todo el servidor). Un admin puede activarla en el panel (Diversión → Guardiana del servidor).', '🛡️ This server has no guardian yet (a pet the whole server looks after). An admin can turn it on in the panel (Fun → Server guardian).'));
 
         // 2.8.3: con huevo (o sin nada aún) todos los subcomandos contestan lo mismo, con el botón directo a la votación.
+        // 2.9.2: un solo aviso que dice lo que ya se puede hacer (votar y mirar el huevo) y cuándo nace.
         const respuestaHuevo = (m) => {
-            if (!m) return privado(t(idioma, '🥚 El huevo aparecerá en unos minutos en su canal.', '🥚 The egg will appear in its channel in a few minutes.'));
+            if (!m) return privado(t(idioma, '🥚 El huevo aparecerá en unos minutos en su canal. Entonces podréis votar qué animal será y su nombre.', '🥚 The egg will appear in its channel in a few minutes. Then you can vote what animal it will be and its name.'));
             const canal = m.votacion?.canalId || cfg.mascota.canalId;
             const ir = m.votacion?.mensajeId && canal ? [{ type: 1, components: [{ type: 2, style: 5, emoji: { name: '🗳️' }, label: t(idioma, 'Ir a votar', 'Go vote'), url: `https://discord.com/channels/${gid}/${canal}/${m.votacion.mensajeId}` }] }] : [];
-            return interaction.reply({ content: t(idioma, `🥚 Todavía es un huevo. Entre todos elegís **qué animal será y su nombre**: ${ir.length ? 'pulsa **🗳️ Ir a votar**' : `vota en <#${canal}>`}. Cuando nazca podrás cuidarla.`, `🥚 It’s still an egg. Everyone picks **what animal it will be and its name**: ${ir.length ? 'press **🗳️ Go vote**' : `vote in <#${canal}>`}. Once it hatches you can look after it.`), components: ir, flags: 64 });
+            const fin = m.votacion?.fin ? Math.floor(new Date(m.votacion.fin).getTime() / 1000) : null;
+            const nace = fin ? t(idioma, ` Nace <t:${fin}:R>.`, ` It hatches <t:${fin}:R>.`) : '';
+            const votar = ir.length ? t(idioma, 'pulsa **🗳️ Ir a votar**', 'press **🗳️ Go vote**') : (canal ? t(idioma, `vota en <#${canal}>`, `vote in <#${canal}>`) : t(idioma, 'vota en su canal', 'vote in its channel'));
+            const ahora = t(idioma,
+                `🥚 **Todavía es un huevo.**${nace}\nAhora puedes: votar **qué animal será y su nombre** (${votar}).`,
+                `🥚 **It’s still an egg.**${nace}\nRight now you can: vote **what animal it will be and its name** (${votar}).`);
+            const luego = sub === 'view' ? '' : t(idioma, '\nCuando nazca podrás darle de comer, jugar, entrenarla y todo lo demás.', '\nOnce it hatches you can feed it, play, train it and everything else.');
+            return interaction.reply({ content: ahora + luego, components: ir, flags: 64 });
         };
         if (sub !== 'carers') {
             const previa = await Mascota.findOne({ guildId: gid }).select('estado votacion').lean();

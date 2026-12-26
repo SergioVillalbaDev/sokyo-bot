@@ -10,6 +10,7 @@ const ServidorConfig = require('../models/ServidorConfig.js');
 const { construirAnalitica } = require('./analitica.js');
 const { aplicarPieMarca } = require('./marca.js');
 const { t } = require('./i18n.js');
+const { cuantos } = require('./numeros.js');
 const billing = require('./billing.js');
 
 const n = (v) => (v === null || v === undefined ? '—' : String(v));
@@ -32,10 +33,10 @@ function construirEmbed(data, guild, cfg) {
         .addFields(
             { name: t(cfg, '👥 Miembros', '👥 Members'), value: `${n(s.miembros)}${s.boosts ? t(cfg, ` · 🚀 ${s.boosts} boosts`, ` · 🚀 ${s.boosts} boosts`) : ''}`, inline: true },
             { name: t(cfg, '📈 Crecimiento', '📈 Growth'), value: t(cfg, `${signo(c.neto)} neto\n↗ ${n(c.totalEntradas)} entraron · ↘ ${n(c.totalSalidas)} se fueron`, `${signo(c.neto)} net\n↗ ${n(c.totalEntradas)} joined · ↘ ${n(c.totalSalidas)} left`), inline: true },
-            { name: t(cfg, '💬 Actividad', '💬 Activity'), value: t(cfg, `${n(act.total)} mensajes\n${n(r.activos)} activos${r.pctActivos != null ? ` (${r.pctActivos}%)` : ''}${act.horaPico ? ` · pico ${act.horaPico}` : ''}`, `${n(act.total)} messages\n${n(r.activos)} active${r.pctActivos != null ? ` (${r.pctActivos}%)` : ''}${act.horaPico ? ` · peak ${act.horaPico}` : ''}`), inline: true },
+            { name: t(cfg, '💬 Actividad', '💬 Activity'), value: t(cfg, `${act.total == null ? '—' : cuantos(act.total, 'mensaje', 'mensajes', cfg)}\n${n(r.activos)} activos${r.pctActivos != null ? ` (${r.pctActivos}%)` : ''}${act.horaPico ? ` · pico ${act.horaPico}` : ''}`, `${act.total == null ? '—' : cuantos(act.total, 'message', 'messages', cfg)}\n${n(r.activos)} active${r.pctActivos != null ? ` (${r.pctActivos}%)` : ''}${act.horaPico ? ` · peak ${act.horaPico}` : ''}`), inline: true },
             { name: t(cfg, '🔊 Voz', '🔊 Voice'), value: t(cfg, `${n(r.vozActivos)} activos`, `${n(r.vozActivos)} active`), inline: true },
             { name: t(cfg, '🎫 Tickets', '🎫 Tickets'), value: t(cfg, `${n(tk.total)} totales\n🟢 ${n(tk.abiertos)} abiertos · 🔒 ${n(tk.cerrados)} cerrados${tk.csat != null ? `\n⭐ CSAT ${tk.csat}` : ''}`, `${n(tk.total)} total\n🟢 ${n(tk.abiertos)} open · 🔒 ${n(tk.cerrados)} closed${tk.csat != null ? `\n⭐ CSAT ${tk.csat}` : ''}`), inline: true },
-            { name: t(cfg, '🛡️ Moderación', '🛡️ Moderation'), value: t(cfg, `${n(mod.total)} sanciones${mod.automod != null ? ` · ${mod.automod} automod` : ''}${mod.reportesPendientes ? `\n⚠ ${mod.reportesPendientes} reportes pendientes` : ''}`, `${n(mod.total)} sanctions${mod.automod != null ? ` · ${mod.automod} automod` : ''}${mod.reportesPendientes ? `\n⚠ ${mod.reportesPendientes} reports pending` : ''}`), inline: true },
+            { name: t(cfg, '🛡️ Moderación', '🛡️ Moderation'), value: t(cfg, `${mod.total == null ? '—' : cuantos(mod.total, 'sanción', 'sanciones', cfg)}${mod.automod != null ? ` · ${mod.automod} automod` : ''}${mod.reportesPendientes ? `\n⚠ ${cuantos(mod.reportesPendientes, 'reporte pendiente', 'reportes pendientes', cfg)}` : ''}`, `${mod.total == null ? '—' : cuantos(mod.total, 'sanction', 'sanctions', cfg)}${mod.automod != null ? ` · ${mod.automod} automod` : ''}${mod.reportesPendientes ? `\n⚠ ${mod.reportesPendientes} reports pending` : ''}`), inline: true },
             { name: t(cfg, '🏆 Niveles', '🏆 Levels'), value: t(cfg, `${n(niv.conXp)}/${n(niv.total)} con XP · nivel medio ${n(niv.nivelMedio)}`, `${n(niv.conXp)}/${n(niv.total)} with XP · avg lvl ${n(niv.nivelMedio)}`), inline: true },
         )
         .setTimestamp();

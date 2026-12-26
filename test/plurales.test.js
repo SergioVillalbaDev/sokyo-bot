@@ -43,3 +43,44 @@ test('mercado lee la carta entera del customId', () => {
     assert.ok(id.includes(':'));
     assert.strictEqual(`mkt_precio:${id}`.split(':').slice(1).join(':'), id);
 });
+
+// 2.9.2 (fallos A, B, C y D de la vuelta 4).
+test('por() pone la coma en español y el punto en inglés', () => {
+    const { por } = require('../utils/numeros.js');
+    assert.strictEqual(por(3.13, 'es'), '×3,13');
+    assert.strictEqual(por(3.13, 'en'), '×3.13');
+    assert.strictEqual(por(2, 'es'), '×2');
+    assert.strictEqual(por(1.2345, 'es'), '×1,23');
+});
+
+test('la guía de la carrera y de Minas no usa punto decimal en español', () => {
+    const ayuda = require('../utils/casinoAyuda.js');
+    const C = require('../utils/casinoNucleo.js');
+    for (const juego of ['carrera', 'minas']) {
+        const [es, en] = ayuda.GUIA[juego].paga();
+        assert.ok(!/×\d+\.\d/.test(es), es);
+        assert.ok(!/×\d+,\d/.test(en), en);
+    }
+    assert.ok(C.CORREDORES.some((c) => !Number.isInteger(C.cuota(c.id))));
+});
+
+test('no quedan cuotas ni plurales fijos de la vuelta 4 en el código', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const leer = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    const casos = [
+        ['utils/casino.js', /×\$\{C\.cuota\(/],
+        ['utils/casino.js', /×\$\{mult\}/],
+        ['utils/casinoAyuda.js', /×\$\{C\.cuota\(/],
+        ['utils/casinoAyuda.js', /×\$\{C\.multMinas\(/],
+        ['slash/league.js', /\+\$\{r\.puntos\}\*\* puntos/],
+        ['slash/league.js', /ya sois/],
+        ['utils/casinoExtra.js', /\$\{fmt\(l\.total[^}]*\)\} boletos/],
+        ['utils/liga.js', /\$\{mio\.puntos\} puntos/],
+        ['utils/resumenDiario.js', /\$\{mod\.reportesPendientes\} reportes/],
+        ['utils/vozTemporal.js', /\*\*\$\{n\}\*\* personas/],
+    ];
+    for (const [f, re] of casos) assert.ok(!re.test(leer(f)), `${f} ${re}`);
+    // Sin oro para el cofre o el sobre: dice cuánto te falta.
+    for (const f of ['utils/cofres.js', 'utils/cartas.js']) assert.ok(/te faltan 🪙/.test(leer(f)), f);
+});

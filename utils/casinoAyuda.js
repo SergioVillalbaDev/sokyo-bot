@@ -9,6 +9,7 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, AttachmentBuilder } = require('discord.js');
 const C = require('./casinoNucleo.js');
 const K = require('./cofresNucleo.js');
+const { por } = require('./numeros.js');
 const { t } = require('./i18n.js');
 
 // Para cada juego: ejemplo (es/en), cómo se juega, lo que paga y el «extra» del botón de probar.
@@ -51,7 +52,7 @@ const GUIA = {
         emoji: '💣', probar: '3',
         ej: ['/casino minas apuesta:100 minas:3', '/casino mines bet:100 mines:3'],
         como: ['Sale un tablero de 20 casillas ❔ con minas escondidas. Pulsa casillas: cada 💎 sube el premio. Pulsa **💰 Retirarme** para cobrar lo que llevas. Si destapas una 💣, lo pierdes todo. Más minas = más riesgo y más premio.', 'You get a board of 20 ❔ tiles with hidden mines. Tap tiles: each 💎 raises the prize. Press **💰 Cash out** to collect what you have. Uncover a 💣 and you lose it all. More mines = more risk and bigger prizes.'],
-        paga: () => [`Con 3 minas: 1 💎 ×${C.multMinas(3, 1)} · 3 💎 ×${C.multMinas(3, 3)} · 5 💎 ×${C.multMinas(3, 5)} · 8 💎 ×${C.multMinas(3, 8)}`, `With 3 mines: 1 💎 ×${C.multMinas(3, 1)} · 3 💎 ×${C.multMinas(3, 3)} · 5 💎 ×${C.multMinas(3, 5)} · 8 💎 ×${C.multMinas(3, 8)}`],
+        paga: () => { const m = (n, l) => por(C.multMinas(3, n), l); return [`Con 3 minas: 1 💎 ${m(1, 'es')} · 3 💎 ${m(3, 'es')} · 5 💎 ${m(5, 'es')} · 8 💎 ${m(8, 'es')}`, `With 3 mines: 1 💎 ${m(1, 'en')} · 3 💎 ${m(3, 'en')} · 5 💎 ${m(5, 'en')} · 8 💎 ${m(8, 'en')}`]; },
     },
     moneda: {
         facil: true, corto: ['Cara o cruz: doblas o pierdes.', 'Heads or tails: double or nothing.'],
@@ -128,7 +129,7 @@ const GUIA = {
         emoji: '🏇', probar: null,
         ej: ['/casino carrera', '/casino race'],
         como: ['Abre una carrera en el canal. Durante 45 s **cualquiera** pulsa el corredor que quiera y escribe cuánto apuesta. Luego la carrera se ve en directo y cobran los que acertaron.', 'Start a race in the channel. For 45 s **anyone** taps the runner they like and types how much to bet. Then the race plays live and whoever picked the winner gets paid.'],
-        paga: () => [C.CORREDORES.map((c) => `${c.emoji} ×${C.cuota(c.id)}`).join(' · ') + '\n(Los que pagan más ganan menos veces.)', C.CORREDORES.map((c) => `${c.emoji} ×${C.cuota(c.id)}`).join(' · ') + '\n(The higher-paying ones win less often.)'],
+        paga: () => [C.CORREDORES.map((c) => `${c.emoji} ${por(C.cuota(c.id), 'es')}`).join(' · ') + '\n(Los que pagan más ganan menos veces.)', C.CORREDORES.map((c) => `${c.emoji} ${por(C.cuota(c.id), 'en')}`).join(' · ') + '\n(The higher-paying ones win less often.)'],
     },
     // 1.34.1: los que faltaban en la guía.
     cohete: {

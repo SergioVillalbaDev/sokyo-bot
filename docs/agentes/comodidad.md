@@ -484,6 +484,15 @@ No quedan rayas largas, «¡Listo!», «sin pelearte», «Ideal para…», «¡A
 - ✅ (2.9.0) `utils/menu.js:321`: el bloque «Nuevo para ti» (tres emojis y tres negritas en un párrafo).
 - Varios emojis por mensaje todavía en los primeros pasos de `/menu` y en la «Casa de mascotas» de `/mascotas menu`.
 
+### Hecho en 2.9.2
+
+- ✅ `cuantos()`/`por()` (`utils/numeros.js`) en la liga, la lotería, el resumen diario, el cohete, Minas, la carrera, Plinko,
+  clanes, salas de voz y más; tests en `test/plurales.test.js`.
+- ✅ Tono: sin «al instante», «de un vistazo», «with ease», «Unlock», «Great for» ni «a tu gusto»; 214 títulos de guías y
+  recorridos del panel sin emoji; «Centro de mando» en minúscula.
+- ✅ La demo ya abre la sesión de propietario (el token lleva `owner`) y «Perfil del bot» carga (el Discord simulado tiene
+  `client.rest`). Vistos a 390 y 1440 px: Propietario (4 pantallas) y Perfil del bot.
+
 ### Lo que falta, por orden (más nota con menos trabajo)
 
 1. ✅ (2.9.0) Fallo A: que la fila «❔» no impida poner los botones de oro (y una prueba con los dos envoltorios). Sube Cartas, Liga, Bromas, Cofres.
@@ -566,15 +575,15 @@ del bot (el enlace de propietario de la demo enseña «solo para el propietario�
 
 ### Fallos reales nuevos (o que quedan)
 
-- **A. Liga con 1 punto.** `/comunidad liga impulsar` con 20 de oro: «**+1** puntos de Liga (ya sois **1**)». Sobra el plural y
+- ✅ **A. Liga con 1 punto.** `/comunidad liga impulsar` con 20 de oro: «**+1** puntos de Liga (ya sois **1**)». Sobra el plural y
   «ya sois 1» parece que habla de personas, cuando es el total de puntos del servidor. `slash/league.js:36`.
-- **B. Punto decimal en español.** `/casino carrera`: botones «Caballo ×3.13» (`utils/casino.js:913`), la ventana «cuota ×3.13»
+- ✅ **B. Punto decimal en español.** `/casino carrera`: botones «Caballo ×3.13» (`utils/casino.js:913`), la ventana «cuota ×3.13»
   (`utils/casino.js:990`) y la guía (`utils/casinoAyuda.js:131`). En Minas, «Retirarme ×1.24» (`utils/casino.js:640`, visto en
   código). La 2.9.1 solo arregló los premios gordos de la semana.
-- **C. Sin oro para cofre o sobre no se dice cuánto falta.** Sin oro, `/jugar cofre abrir` o `/jugar carta abrir`: «No tienes
+- ✅ **C. Sin oro para cofre o sobre no se dice cuánto falta.** Sin oro, `/jugar cofre abrir` o `/jugar carta abrir`: «No tienes
   🪙 500 para el cofre básico.» Los botones ya salen, pero las novedades 2.9.0 prometen que «dicen cuánto te falta».
   `utils/cofres.js:173`, `utils/cartas.js:38`.
-- **D. «1 boletos vendidos»** en `/casino loteria` con un solo boleto. `utils/casinoExtra.js:486` (visto en código).
+- ✅ **D. «1 boletos vendidos»** en `/casino loteria` con un solo boleto. `utils/casinoExtra.js:486` (visto en código).
 
 ### Tono
 
@@ -590,13 +599,13 @@ Siguen sin aparecer rayas largas, «¡Listo!» ni eslóganes fuertes en el bot. 
 
 ### Lo que falta, por orden (más nota con menos trabajo)
 
-1. Fallos A, B, C y D: cuatro arreglos de pocas líneas. Suben Liga, Casino en canal, Cartas y Cofres.
+1. ✅ (2.9.2) Fallos A, B, C y D: cuatro arreglos de pocas líneas. Suben Liga, Casino en canal, Cartas y Cofres.
 2. Historial de sanciones: quitar la etiqueta «Aviso» repetida y los segundos.
-3. `/configurar`: portada corta (solo zonas; las funciones al elegir zona).
-4. Guardiana en huevo: un solo aviso que diga qué se puede hacer ya (ver y votar) y listar solo eso.
+3. ✅ (2.9.2) `/configurar`: portada corta (solo zonas; las funciones al elegir zona).
+4. ✅ (2.9.2) Guardiana en huevo: un solo aviso que diga qué se puede hacer ya (ver y votar) y listar solo eso.
 5. Botones sueltos: cambiar cumpleaños, añadir detalle tras abrir ticket, comprar/abrir desde casa y guardería bloqueadas.
 6. Unificar la frase de «sin permiso» en moderación y roles.
 7. Panel largo en móvil: plegar más Inicio, Analítica, Registro, Mi cuenta y Niveles.
-8. Tono: repasar «al instante», «de un vistazo» y los emojis de los títulos de las guías.
+8. ✅ (2.9.2) Tono: repasar «al instante», «de un vistazo» y los emojis de los títulos de las guías.
 9. Más trabajo: invitar al clan, «Probar aviso» de directos, crear el canal generador de voz, respuestas rápidas en la tarjeta
    del ticket, probar la verificación, recoger todo en la granja.

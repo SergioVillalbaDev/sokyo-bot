@@ -10,6 +10,13 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.2': [
+        { es: '**Sin oro para un cofre o un sobre:** ahora dice cuánto tienes y cuánto te falta.', en: '**Not enough gold for a chest or pack:** it now says how much you have and how much you need.', tab: null },
+        { es: '**Casino con coma:** la carrera, Minas y el cohete ponen «×3,13» en español en botones, cuotas y premios.', en: '**Casino numbers:** the race, Mines and the rocket use the right decimal mark in buttons, odds and wins.', tab: null },
+        { es: '**`/configurar` más corto:** la portada solo enseña las zonas y cuántas funciones tienes encendidas; las funciones salen al elegir zona. Moderación ya tiene su botón.', en: '**Shorter `/configure`:** the start page only shows the areas and how many features are on; the features appear when you pick an area. Moderation now has its own button.', tab: null },
+        { es: '**Guardiana en huevo:** un solo aviso que dice cuándo nace y que ya puedes votar su animal y su nombre.', en: '**Guardian egg:** one message that says when it hatches and that you can already vote its animal and name.', tab: 'com-mascota' },
+        { es: '**Textos:** «+1 punto de Liga», «1 boleto vendido» y más plurales bien puestos; las guías del panel ya no llevan un emoji en cada título.', en: '**Texts:** “+1 League point”, “1 ticket sold” and more plurals fixed; panel guides no longer have an emoji on every title.', tab: null },
+    ],
     '2.9.1': [
         { es: '**Probar aviso:** en Bump y en Votos, un botón manda al canal cómo quedará el aviso, sin mencionar a nadie.', en: '**Test alert:** in Bump and Votes, a button sends to the channel how the alert will look, without pinging anyone.', tab: 'crec-bump' },
         { es: '**Copia de seguridad:** antes de importar, «Ver qué cambiará» te dice cuántos ajustes cambian en cada sección.', en: '**Backup:** before importing, “See what will change” tells you how many settings change in each section.', tab: 'seg-backup' },

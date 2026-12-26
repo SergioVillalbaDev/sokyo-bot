@@ -13,7 +13,7 @@ const CuidadoMascota = require('../models/CuidadoMascota.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 const N = require('./mascotaNucleo.js');
 const { t } = require('./i18n.js');
-const { cifra } = require('./numeros.js');
+const { cifra, cuantos } = require('./numeros.js');
 
 const HORAS_VOTACION = 24;
 const HORAS_CARICIA = 20;
@@ -340,7 +340,7 @@ async function cerrarCuidadorDelMes(client, cfg, m) {
     const quien = guild ? (await guild.members.fetch(top.userId).catch(() => null))?.displayName : null;
     await require('./mascotaVida.js').recordar(m.guildId, 'cuidador', { quien: quien || top.userId });
     await enviarAlCanal(client, cfg, {
-        content: t(cfg, `🏅 **Cuidador del mes:** <@${top.userId}> ha cuidado de **${m.nombre}** más que nadie (${top.puntos} puntos). ¡Gracias!`, `🏅 **Carer of the month:** <@${top.userId}> looked after **${m.nombre}** more than anyone (${top.puntos} points). Thank you!`),
+        content: t(cfg, `🏅 **Cuidador del mes:** <@${top.userId}> ha cuidado de **${m.nombre}** más que nadie (${cuantos(top.puntos, 'punto', 'puntos', 'es')}). ¡Gracias!`, `🏅 **Carer of the month:** <@${top.userId}> looked after **${m.nombre}** more than anyone (${cuantos(top.puntos, 'point', 'points', 'en')}). Thank you!`),
         allowedMentions: { users: [top.userId] },
     });
 }

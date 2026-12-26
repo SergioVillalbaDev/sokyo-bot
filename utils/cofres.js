@@ -2,7 +2,7 @@
 // de cada persona, equipar un compañero y sus ventajas (más XP, más oro en /diario y
 // un poco de vuelta de lo que se pierde en el casino). Las reglas, en utils/cofresNucleo.js.
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, StringSelectMenuBuilder } = require('discord.js');
-const { cuantos } = require('./numeros.js');
+const { cifra, cuantos } = require('./numeros.js');
 const ColeccionMascotas = require('../models/ColeccionMascotas.js');
 const AperturaCofre = require('../models/AperturaCofre.js');
 const K = require('./cofresNucleo.js');
@@ -147,7 +147,7 @@ async function historial(interaction, idioma) {
     const ultimas = await AperturaCofre.find({ guildId: interaction.guildId, userId: interaction.user.id, rareza: { $in: ['epica', 'legendaria', 'mitica', 'divina'] } }).sort({ fecha: -1 }).limit(15).lean();
     const e = new EmbedBuilder().setColor('#a855f7').setTitle(t(idioma, '📜 Tus mejores tiradas', '📜 Your best pulls'))
         .setDescription([
-            t(idioma, `📦 **${fmt(col.abiertos, idioma)}** cofres (🪙 ${fmt(col.gastado, idioma)}) · 🃏 **${fmt(col.sobresAbiertos, idioma)}** sobres · 🌈 ${col.divinas || 0} divinas`, `📦 **${fmt(col.abiertos, idioma)}** chests (🪙 ${fmt(col.gastado, idioma)}) · 🃏 **${fmt(col.sobresAbiertos, idioma)}** packs · 🌈 ${col.divinas || 0} divine`),
+            t(idioma, `📦 **${cuantos(col.abiertos || 0, 'cofre', 'cofres', idioma)}** (🪙 ${fmt(col.gastado, idioma)}) · 🃏 **${cuantos(col.sobresAbiertos || 0, 'sobre', 'sobres', idioma)}** · 🌈 ${cuantos(col.divinas || 0, 'divina', 'divinas', idioma)}`, `📦 **${cuantos(col.abiertos || 0, 'chest', 'chests', idioma)}** (🪙 ${fmt(col.gastado, idioma)}) · 🃏 **${cuantos(col.sobresAbiertos || 0, 'pack', 'packs', idioma)}** · 🌈 ${cifra(col.divinas || 0, idioma)} divine`),
             `${textoPiedad(col.sinEpica, idioma)} · ${require('./cartas.js').textoPiedad(col.sinEpicaCartas, idioma)}`,
             '',
             ultimas.length ? ultimas.map((a) => { const d = K.def(a.companero); return `${K.RAREZAS[a.rareza].emoji} ${d.emoji} **${t(idioma, d.es, d.en)}**${String(a.cofre).startsWith('sobre:') ? ' 🃏' : ''} · <t:${Math.floor(new Date(a.fecha).getTime() / 1000)}:R>`; }).join('\n') : t(idioma, 'Aún no te ha salido nada épico. ¡Suerte!', 'Nothing epic yet. Good luck!'),
@@ -170,7 +170,12 @@ async function abrir({ interaction, client, cfg, idioma, cofre, ticket = null })
     // «/jugar cofre abrir» ya no pide 🪙 500 a quien /empezar le dijo que tenía un cofre gratis.
     if (!ticket && await Pase.usarTicket(guildId, userId, `cofre_${cofre}`).catch(() => false)) ticket = `cofre_${cofre}`;
     const saldo = ticket ? (await economia.obtenerUsuario(userId)).balance : await economia.cobrar(userId, def.precio);
-    if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${fmt(def.precio, idioma)} para el ${def.es.toLowerCase()}.`, `You don’t have 🪙 ${fmt(def.precio, idioma)} for the ${def.en.toLowerCase()}.`) };
+    if (saldo === null) {
+        // 2.9.2: dice cuánto tienes y cuánto te falta, como prometen las novedades 2.9.0.
+        const tienes = Math.max(0, (await economia.obtenerUsuario(userId).catch(() => null))?.balance || 0);
+        const falta = Math.max(1, def.precio - tienes);
+        return { error: t(idioma, `No tienes 🪙 ${fmt(def.precio, idioma)} para el ${def.es.toLowerCase()}: tienes 🪙 ${fmt(tienes, idioma)} y te faltan 🪙 ${fmt(falta, idioma)}.`, `You don’t have 🪙 ${fmt(def.precio, idioma)} for the ${def.en.toLowerCase()}: you have 🪙 ${fmt(tienes, idioma)} and need 🪙 ${fmt(falta, idioma)} more.`) };
+    }
     // Se calcula sobre la colección y se guarda solo si nadie la ha tocado a la vez.
     let r; let col;
     for (let intento = 0; intento < 5; intento++) {

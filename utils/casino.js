@@ -12,7 +12,7 @@ const CasinoBote = require('../models/CasinoBote.js');
 const C = require('./casinoNucleo.js');
 const A = require('./casinoArte.js');
 const { t } = require('./i18n.js');
-const { cifra, cuantos } = require('./numeros.js');
+const { cifra, cuantos, por } = require('./numeros.js');
 
 const BOTE_PARTE = 0.02;   // de cada tirada de la tragaperras, al bote
 const BOTE_INICIAL = 1000;
@@ -239,7 +239,7 @@ async function tragaperras({ interaction, client, cfg, idioma, cantidad, gratis 
         const simb = r.rodillos.map((id) => C.simbolo(id).emoji).join(' │ ');
         const texto = r.bote
             ? t(idioma, `💎💎💎 **¡¡BOTE!!** <@${userId}> se lleva **🪙 ${fmt(premio, idioma)}**`, `💎💎💎 **JACKPOT!!** <@${userId}> takes **🪙 ${fmt(premio, idioma)}**`)
-            : premio > base ? t(idioma, `¡Premio! **×${r.mult}** → **🪙 ${fmt(premio, idioma)}**`, `Winner! **×${r.mult}** → **🪙 ${fmt(premio, idioma)}**`)
+            : premio > base ? t(idioma, `¡Premio! **${por(r.mult, idioma)}** → **🪙 ${fmt(premio, idioma)}**`, `Winner! **${por(r.mult, idioma)}** → **🪙 ${fmt(premio, idioma)}**`)
                 : premio > 0 ? t(idioma, `😅 Recuperas **🪙 ${fmt(premio, idioma)}**`, `😅 You get back **🪙 ${fmt(premio, idioma)}**`)
                     : t(idioma, '💨 Esta vez no… ¡la próxima!', '💨 Not this time… next one!');
         e.setColor(premio > base ? '#16a34a' : '#7f1d1d').setDescription(`${simb}\n\n${texto}`).setFooter({ text: pieSaldo(idioma, saldo, vuelta) });
@@ -279,7 +279,7 @@ async function ruleta({ interaction, client, cfg, idioma, cantidad, apuesta, num
         const color = { verde: '🟢', rojo: '🔴', negro: '⚫' }[C.colorNumero(sale)];
         e.setColor(premio ? '#16a34a' : '#7f1d1d').setFooter({ text: pieSaldo(idioma, saldo, vuelta) })
             .setDescription(`${t(idioma, 'Ha salido', 'It landed on')} ${color} **${sale}**\n\n${premio
-                ? t(idioma, `¡Ganas **🪙 ${fmt(premio, idioma)}**! (×${mult})`, `You win **🪙 ${fmt(premio, idioma)}**! (×${mult})`)
+                ? t(idioma, `¡Ganas **🪙 ${fmt(premio, idioma)}**! (${por(mult, idioma)})`, `You win **🪙 ${fmt(premio, idioma)}**! (${por(mult, idioma)})`)
                 : t(idioma, `💨 Pierdes **🪙 ${fmt(cantidad, idioma)}**.`, `💨 You lose **🪙 ${fmt(cantidad, idioma)}**.`)}`);
     }
     await interaction.editReply({ embeds: [e], files: gif ? [new AttachmentBuilder(gif, { name: 'ruleta.gif' })] : [], components: [filaOtraVez('ruleta', cantidad, idioma, `${apuesta}${apuesta === 'numero' ? `-${numero}` : ''}`)], allowedMentions: { parse: [] } });
@@ -521,9 +521,9 @@ function vistaCrash(p, idioma, mult, estado, { primera = false } = {}) {
     const color = estado === 'boom' ? '#7f1d1d' : estado === 'cobrado' ? '#16a34a' : mult >= 5 ? '#f59e0b' : '#2563eb';
     const x = (n) => (t(idioma, 'es', 'en') === 'es' ? n.toFixed(2).replace('.', ',') : n.toFixed(2));
     const texto = ({
-        vuela: () => t(idioma, `**×${mult.toFixed(2)}** ${cohete}\n${cielo}\nCobras ahora: **🪙 ${fmt(p.apuesta * mult, idioma)}**${p.auto ? ` · retiro automático en ×${p.auto}` : ''}`, `**×${mult.toFixed(2)}** ${cohete}\n${cielo}\nCash out now: **🪙 ${fmt(p.apuesta * mult, idioma)}**${p.auto ? ` · auto cash-out at ×${p.auto}` : ''}`),
-        cobrado: () => t(idioma, `🪂 ¡Te has retirado a tiempo en **×${p.cobradoEn.toFixed(2)}**! Ganas **🪙 ${fmt(p.premio, idioma)}**.\nEl cohete explotó en ×${p.punto.toFixed(2)}.`, `🪂 You cashed out in time at **×${p.cobradoEn.toFixed(2)}**! You win **🪙 ${fmt(p.premio, idioma)}**.\nThe rocket blew up at ×${p.punto.toFixed(2)}.`),
-        boom: () => t(idioma, `💥 **¡BOOM!** Ha explotado en **×${p.punto.toFixed(2)}**. Pierdes **🪙 ${fmt(p.apuesta, idioma)}**.`, `💥 **BOOM!** It blew up at **×${p.punto.toFixed(2)}**. You lose **🪙 ${fmt(p.apuesta, idioma)}**.`),
+        vuela: () => t(idioma, `**×${x(mult)}** ${cohete}\n${cielo}\nCobras ahora: **🪙 ${fmt(p.apuesta * mult, idioma)}**${p.auto ? ` · retiro automático en ×${x(p.auto)}` : ''}`, `**×${x(mult)}** ${cohete}\n${cielo}\nCash out now: **🪙 ${fmt(p.apuesta * mult, idioma)}**${p.auto ? ` · auto cash-out at ×${x(p.auto)}` : ''}`),
+        cobrado: () => t(idioma, `🪂 ¡Te has retirado a tiempo en **×${x(p.cobradoEn)}**! Ganas **🪙 ${fmt(p.premio, idioma)}**.\nEl cohete explotó en ×${x(p.punto)}.`, `🪂 You cashed out in time at **×${x(p.cobradoEn)}**! You win **🪙 ${fmt(p.premio, idioma)}**.\nThe rocket blew up at ×${x(p.punto)}.`),
+        boom: () => t(idioma, `💥 **¡BOOM!** Ha explotado en **×${x(p.punto)}**. Pierdes **🪙 ${fmt(p.apuesta, idioma)}**.`, `💥 **BOOM!** It blew up at **×${x(p.punto)}**. You lose **🪙 ${fmt(p.apuesta, idioma)}**.`),
     })[estado]();
     const e = new EmbedBuilder().setColor(color).setTitle(t(idioma, `🚀 Crash · 🪙 ${fmt(p.apuesta, idioma)}`, `🚀 Crash · 🪙 ${fmt(p.apuesta, idioma)}`));
     const comps = estado === 'vuela' ? [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`cas_crash:${p.id}`).setStyle(ButtonStyle.Success).setEmoji('🪂').setLabel(t(idioma, `Retirarme (🪙 ${fmt(p.apuesta * mult, idioma)})`, `Cash out (🪙 ${fmt(p.apuesta * mult, idioma)})`)))] : [filaOtraVez('crash', p.apuesta, idioma, p.auto ? String(p.auto) : '')];
@@ -637,15 +637,15 @@ function vistaMinas(p, idioma, estado = 'juega') {
     }
     if (estado === 'juega') {
         filas.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`cas_min:${p.id}:cobrar`).setStyle(ButtonStyle.Success).setEmoji('💰')
-            .setDisabled(p.abiertas.length === 0).setLabel(t(idioma, `Retirarme ×${mult} (🪙 ${fmt(p.apuesta * mult, idioma)})`, `Cash out ×${mult} (🪙 ${fmt(p.apuesta * mult, idioma)})`))));
+            .setDisabled(p.abiertas.length === 0).setLabel(t(idioma, `Retirarme ${por(mult, idioma)} (🪙 ${fmt(p.apuesta * mult, idioma)})`, `Cash out ${por(mult, idioma)} (🪙 ${fmt(p.apuesta * mult, idioma)})`))));
     } else {
         filas.push(filaOtraVez('minas', p.apuesta, idioma, String(p.minas)));
     }
     const siguiente = C.multMinas(p.minas, p.abiertas.length + 1);
     const desc = {
-        juega: t(idioma, `Hay **${p.minas}** 💣 escondidas. Cada 💎 sube el premio.\nAhora: **×${mult}** · siguiente: **×${siguiente}**`, `There are **${p.minas}** 💣 hidden. Each 💎 raises the prize.\nNow: **×${mult}** · next: **×${siguiente}**`),
+        juega: t(idioma, `Hay **${p.minas}** 💣 escondidas. Cada 💎 sube el premio.\nAhora: **${por(mult, idioma)}** · siguiente: **${por(siguiente, idioma)}**`, `There are **${p.minas}** 💣 hidden. Each 💎 raises the prize.\nNow: **${por(mult, idioma)}** · next: **${por(siguiente, idioma)}**`),
         boom: t(idioma, `💥 **¡BOOM!** Has pisado una mina. Pierdes **🪙 ${fmt(p.apuesta, idioma)}**.`, `💥 **BOOM!** You hit a mine. You lose **🪙 ${fmt(p.apuesta, idioma)}**.`),
-        cobrado: t(idioma, `💰 Te retiras con **×${mult}**: ganas **🪙 ${fmt(Math.floor(p.apuesta * mult), idioma)}**.`, `💰 You cash out at **×${mult}**: you win **🪙 ${fmt(Math.floor(p.apuesta * mult), idioma)}**.`),
+        cobrado: t(idioma, `💰 Te retiras con **${por(mult, idioma)}**: ganas **🪙 ${fmt(Math.floor(p.apuesta * mult), idioma)}**.`, `💰 You cash out at **${por(mult, idioma)}**: you win **🪙 ${fmt(Math.floor(p.apuesta * mult), idioma)}**.`),
     }[estado];
     const e = new EmbedBuilder().setColor(estado === 'boom' ? '#7f1d1d' : estado === 'cobrado' ? '#16a34a' : '#334155')
         .setTitle(t(idioma, `💣 Minas · 🪙 ${fmt(p.apuesta, idioma)}`, `💣 Mines · 🪙 ${fmt(p.apuesta, idioma)}`)).setDescription(desc);
@@ -910,7 +910,7 @@ function vistaCarrera(car, idioma, { pos = null, ganador = null, fase = 'apuesta
             ? t(idioma, `⏱️ Apuestas hasta <t:${Math.floor(car.cierra / 1000)}:R>`, `⏱️ Bets close <t:${Math.floor(car.cierra / 1000)}:R>`)
             : fase === 'corre' ? t(idioma, '📣 ¡Y salen!', '📣 And they’re off!') : ''}` || null)
         .addFields({ name: t(idioma, `💰 Apuestas (${apuestas.length}) · 🪙 ${fmt(total, idioma)}`, `💰 Bets (${apuestas.length}) · 🪙 ${fmt(total, idioma)}`), value: apuestas.slice(0, 15).map((a) => `<@${a.userId}> → ${C.CORREDORES.find((c) => c.id === a.corredor).emoji} 🪙 ${fmt(a.cantidad, idioma)}`).join('\n') || '—' });
-    const comps = fase === 'apuestas' ? [new ActionRowBuilder().addComponents(C.CORREDORES.map((c) => new ButtonBuilder().setCustomId(`cas_car:${car.id}:${c.id}`).setEmoji(c.emoji).setLabel(`${t(idioma, NOMBRE_CORREDOR[c.id]?.[0] || c.id, NOMBRE_CORREDOR[c.id]?.[1] || c.id)} ×${C.cuota(c.id)}`.slice(0, 80)).setStyle(ButtonStyle.Secondary)))] : [];
+    const comps = fase === 'apuestas' ? [new ActionRowBuilder().addComponents(C.CORREDORES.map((c) => new ButtonBuilder().setCustomId(`cas_car:${car.id}:${c.id}`).setEmoji(c.emoji).setLabel(`${t(idioma, NOMBRE_CORREDOR[c.id]?.[0] || c.id, NOMBRE_CORREDOR[c.id]?.[1] || c.id)} ${por(C.cuota(c.id), idioma)}`.slice(0, 80)).setStyle(ButtonStyle.Secondary)))] : [];
     if (!imagen) {
         e.setImage('attachment://carrera.png');
         return { embeds: [e], components: comps, allowedMentions: { parse: [] } };
@@ -987,7 +987,7 @@ async function botonCarrera(interaction) {
     if (car.apuestas.has(interaction.user.id)) return interaction.reply({ content: t(idioma, 'Ya has apostado en esta carrera.', 'You already bet on this race.'), flags: 64 });
     const emo = C.CORREDORES.find((c) => c.id === corredor)?.emoji || '?';
     return interaction.showModal(new ModalBuilder().setCustomId(`cas_carm:${id}:${corredor}`).setTitle(t(idioma, `Apostar por ${emo}`, `Bet on ${emo}`))
-        .addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('cantidad').setLabel(t(idioma, `Cuánto oro (cuota ×${C.cuota(corredor)})`, `How much gold (odds ×${C.cuota(corredor)})`)).setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(9))));
+        .addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('cantidad').setLabel(t(idioma, `Cuánto oro (cuota ${por(C.cuota(corredor), idioma)})`, `How much gold (odds ${por(C.cuota(corredor), idioma)})`)).setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(9))));
 }
 async function modalCarrera(interaction, client) {
     const [, id, corredor] = interaction.customId.split(':');

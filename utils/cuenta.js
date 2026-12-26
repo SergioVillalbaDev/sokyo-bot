@@ -130,12 +130,12 @@ function embedCuentaDefecto(cfg) {
             + '🎫 **Tus tickets** · habla con el equipo del servidor también desde el móvil\n'
             + '🛒 **Tienda del servidor** · roles especiales con tu oro\n'
             + '🎵 **Música** · pon canciones en tu canal de voz\n'
-            + '🎨 **Tu tarjeta de nivel** · cámbiale el estilo a tu gusto',
+            + '🎨 **Tu tarjeta de nivel** · elige su estilo',
             'Every member gets **their own web page** with everything of theirs on this server:\n\n'
             + '🎫 **Your tickets** · talk to the staff, from your phone too\n'
             + '🛒 **Server shop** · special roles with your gold\n'
             + '🎵 **Music** · play songs in your voice channel\n'
-            + '🎨 **Your level card** · style it the way you like'),
+            + '🎨 **Your level card** · pick its style'),
         campos: [
             {
                 nombre: t(cfg, '👇 Cómo entrar (1 clic)', '👇 How to get in (1 click)'),

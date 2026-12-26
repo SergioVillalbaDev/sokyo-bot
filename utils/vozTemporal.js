@@ -13,6 +13,7 @@ const {
 } = require('discord.js');
 const { getConfigCached } = require('./config.js');
 const { t } = require('./i18n.js');
+const { cuantos } = require('./numeros.js');
 const { esPro } = require('./billing.js');
 const { aplicarPieMarca } = require('./marca.js');
 const CanalVozTemporal = require('../models/CanalVozTemporal.js');
@@ -511,7 +512,7 @@ async function manejarModal(interaction) {
         await guardarPref(interaction.guild.id, ctx.doc.ownerId, { limite: n });
         return reply(interaction, n === 0
             ? t(cfg, '👥 Límite eliminado (sin tope).', '👥 Limit removed (no cap).')
-            : t(cfg, `👥 Límite ajustado a **${n}** personas.`, `👥 Limit set to **${n}** people.`));
+            : t(cfg, `👥 Límite ajustado a **${cuantos(n, 'persona', 'personas', 'es')}**.`, `👥 Limit set to **${cuantos(n, 'person', 'people', 'en')}**.`));
     }
     if (accion === 'bitrate') {
         const max = (interaction.guild.maximumBitrate || 96000) / 1000;

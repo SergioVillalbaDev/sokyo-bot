@@ -9,7 +9,7 @@ const ServidorConfig = require('../models/ServidorConfig.js');
 const economia = require('./economia.js');
 const { semanaISO } = require('./dinamicas.js');
 const { t } = require('./i18n.js');
-const { cifra } = require('./numeros.js');
+const { cifra, cuantos } = require('./numeros.js');
 
 const clave = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const MEDALLAS = ['🥇', '🥈', '🥉'];
@@ -180,8 +180,8 @@ async function cerrarSemana(client, cfg, semanaCerrada) {
             const premio = [c.premioOro > 0 ? `🪙 ${c.premioOro}` : '', c.premioXp > 0 && cfg.nivelesActivo ? `✨ ${c.premioXp} XP` : ''].filter(Boolean).join(' + ');
             await canal.send({
                 content: t(cfg,
-                    `🏆 **${ganador.emoji} ${ganador.nombre}** gana la semana con **${ganador.puntosSemana.toLocaleString('es-ES')}** puntos.${premio ? ` Cada miembro se lleva ${premio}.` : ''} Y toda la semana, **+15 % de oro en \`/diario\`**.${recien ? ` (Quien lleva menos de ${ANTIGUEDAD_PREMIO_H} h en el clan no cobra esta vez.)` : ''} ¡Enhorabuena! ${cobran.map((m) => `<@${m}>`).join(' ')}`,
-                    `🏆 **${ganador.emoji} ${ganador.nombre}** wins the week with **${ganador.puntosSemana.toLocaleString('en-US')}** points.${premio ? ` Each member gets ${premio}.` : ''} And all week, **+15% gold from \`/daily\`**.${recien ? ` (Members who joined less than ${ANTIGUEDAD_PREMIO_H} h ago don’t get paid this time.)` : ''} Congrats! ${cobran.map((m) => `<@${m}>`).join(' ')}`).slice(0, 2000),
+                    `🏆 **${ganador.emoji} ${ganador.nombre}** gana la semana con **${cuantos(ganador.puntosSemana, 'punto', 'puntos', 'es')}**.${premio ? ` Cada miembro se lleva ${premio}.` : ''} Y toda la semana, **+15 % de oro en \`/diario\`**.${recien ? ` (Quien lleva menos de ${ANTIGUEDAD_PREMIO_H} h en el clan no cobra esta vez.)` : ''} ¡Enhorabuena! ${cobran.map((m) => `<@${m}>`).join(' ')}`,
+                    `🏆 **${ganador.emoji} ${ganador.nombre}** wins the week with **${cuantos(ganador.puntosSemana, 'point', 'points', 'en')}**.${premio ? ` Each member gets ${premio}.` : ''} And all week, **+15% gold from \`/daily\`**.${recien ? ` (Members who joined less than ${ANTIGUEDAD_PREMIO_H} h ago don’t get paid this time.)` : ''} Congrats! ${cobran.map((m) => `<@${m}>`).join(' ')}`).slice(0, 2000),
                 embeds: [embedRanking(top, cfg, t(cfg, `🛡️ Clasificación final · ${semanaCerrada}`, `🛡️ Final standings · ${semanaCerrada}`)), ...(guerras.length ? [new EmbedBuilder().setColor('#b91c1c').setTitle(t(cfg, '⚔️ Guerras de clanes', '⚔️ Clan wars')).setDescription(guerras.join('\n').slice(0, 4000))] : [])],
                 allowedMentions: { users: cobran.slice(0, 50) },
             }).catch(() => {});

@@ -4,6 +4,7 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { aplicarPieMarca } = require('./marca.js');
 const { t } = require('./i18n.js');
+const { cuantos } = require('./numeros.js');
 const MensajeEntrada = require('../models/MensajeEntrada.js');
 
 // Textos del mensaje de bienvenida. Apostamos por mercado global -> inglés por
@@ -229,7 +230,7 @@ function construirEmbedEstado(guild, config) {
     let plan = t(idioma, 'Gratis', 'Free');
     if (config?.esPremium && config?.premiumHasta) {
         const dias = Math.ceil((new Date(config.premiumHasta) - Date.now()) / 86400000);
-        plan = dias > 0 ? t(idioma, `Pro (prueba, quedan ${dias} días)`, `Pro (trial, ${dias} days left)`) : 'Pro';
+        plan = dias > 0 ? t(idioma, `Pro (prueba, ${dias === 1 ? 'queda 1 día' : `quedan ${dias} días`})`, `Pro (trial, ${cuantos(dias, 'day', 'days', 'en')} left)`) : 'Pro';
     } else if (config?.esPremium) plan = config.plan === 'agency' ? 'Agencia' : 'Pro';
     const embed = new EmbedBuilder()
         .setColor(config?.colorEmbed || '#5865F2')

@@ -16,7 +16,7 @@ const Mascota = require('../models/Mascota.js');
 const ServidorConfig = require('../models/ServidorConfig.js');
 const N = require('./mascotaNucleo.js');
 const { t } = require('./i18n.js');
-const { cifra } = require('./numeros.js');
+const { cifra, cuantos } = require('./numeros.js');
 
 const PUNTOS_VOTO = 10;
 const ORO_POR_PUNTO = 20;
@@ -141,7 +141,7 @@ function embedClasificacion(top, idioma, { mio = null, titulo = null } = {}) {
             value: [
                 // 2.6.5 (CAL-0070): sin puntos no hay puesto (antes salía «1.º con 0 puntos» si nadie tenía).
                 mio.puntos > 0
-                    ? t(idioma, `**${mio.posicion}.º** con **${fmt(mio.puntos)}** puntos · ${d.emoji} ${d.es}`, `**#${mio.posicion}** with **${fmt(mio.puntos)}** points · ${d.emoji} ${d.en}`)
+                    ? t(idioma, `**${mio.posicion}.º** con **${cuantos(mio.puntos, 'punto', 'puntos', idioma)}** · ${d.emoji} ${d.es}`, `**#${mio.posicion}** with **${cuantos(mio.puntos, 'point', 'points', idioma)}** · ${d.emoji} ${d.en}`)
                     : t(idioma, `Aún sin puntos este mes · ${d.emoji} ${d.es}`, `No points yet this month · ${d.emoji} ${d.en}`),
                 sig ? t(idioma, `Faltan ${fmt(sig.desde - mio.puntos)} para ${sig.emoji} ${sig.es}`, `${fmt(sig.desde - mio.puntos)} to go for ${sig.emoji} ${sig.en}`) : '',
                 mio.doc ? t(idioma, `🗳️ Votos ${fmt(mio.doc.votos)} · 🚀 Impulsos ${fmt(mio.doc.impulsos)} · ⚔️ Combates ${fmt(mio.doc.combates)}`, `🗳️ Votes ${fmt(mio.doc.votos)} · 🚀 Boosts ${fmt(mio.doc.impulsos)} · ⚔️ Battles ${fmt(mio.doc.combates)}`) : '',
@@ -197,7 +197,7 @@ async function cerrarMes(client, ahora = new Date()) {
         const texto = mio
             ? (mio.posicion <= 3
                 ? t(cfg, `🏁 **¡La Liga de ${mes} ha terminado y estáis en el podio: ${MEDALLAS[mio.posicion - 1]} ${mio.posicion}.º!** Saldréis destacados todo este mes en el directorio de servidores y en la Red Sokyo. ¡Enhorabuena!`, `🏁 **The ${mes} League is over and you made the podium: ${MEDALLAS[mio.posicion - 1]} #${mio.posicion}!** You’ll be featured all month in the server directory and the Sokyo Network. Congrats!`)
-                : t(cfg, `🏁 **La Liga de ${mes} ha terminado.** Habéis quedado **${mio.posicion}.º** en ${d.emoji} **${d.es}** con ${mio.puntos} puntos. ¡Empieza un mes nuevo!`, `🏁 **The ${mes} League is over.** You finished **#${mio.posicion}** in ${d.emoji} **${d.en}** with ${mio.puntos} points. A new month starts now!`))
+                : t(cfg, `🏁 **La Liga de ${mes} ha terminado.** Habéis quedado **${mio.posicion}.º** en ${d.emoji} **${d.es}** con ${cuantos(mio.puntos, 'punto', 'puntos', cfg)}. ¡Empieza un mes nuevo!`, `🏁 **The ${mes} League is over.** You finished **#${mio.posicion}** in ${d.emoji} **${d.en}** with ${cuantos(mio.puntos, 'point', 'points', cfg)}. A new month starts now!`))
             : t(cfg, `🏁 **La Liga de ${mes} ha terminado.** Este mes podéis entrar: votad por Sokyo, usad \`/comunidad liga impulsar\` y cuidad a la mascota para sus combates.`, `🏁 **The ${mes} League is over.** This month you can join in: vote for Sokyo, use \`/community league boost\` and look after your pet for its battles.`);
         await canal.send({ content: texto, embeds: [embedClasificacion(top, cfg, { titulo: t(cfg, `🏆 Clasificación final · ${mes}`, `🏆 Final standings · ${mes}`) })], allowedMentions: { parse: [] } }).catch(() => {});
     }

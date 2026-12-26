@@ -2,7 +2,7 @@ const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
 const liga = require('../utils/liga.js');
 const { idiomaInteraccion } = require('../utils/preferencias.js');
 const { t } = require('../utils/i18n.js');
-const { cifra } = require('../utils/numeros.js');
+const { cifra, cuantos } = require('../utils/numeros.js');
 
 const ES = (v) => ({ 'es-ES': v, 'es-419': v });
 
@@ -33,6 +33,6 @@ module.exports = {
         }
         const r = await liga.impulsar(interaction.guildId, interaction.user.id, cfg, interaction.options.getInteger('gold'), idioma);
         if (r.error) return interaction.reply({ content: `❌ ${r.error}`, flags: 64 });
-        return interaction.reply({ content: t(idioma, `🚀 <@${interaction.user.id}> ha impulsado el servidor con 🪙 ${cifra(r.cantidad, idioma)}: **+${r.puntos}** puntos de Liga${r.extraCompa ? ` (${r.extraCompa} gracias a su compañero)` : ''} (ya sois **${r.total}**).`, `🚀 <@${interaction.user.id}> boosted the server with 🪙 ${cifra(r.cantidad, idioma)}: **+${r.puntos}** League points${r.extraCompa ? ` (${r.extraCompa} thanks to their companion)` : ''} (now **${r.total}**).`), allowedMentions: { parse: [] } });
+        return interaction.reply({ content: t(idioma, `🚀 <@${interaction.user.id}> ha impulsado el servidor con 🪙 ${cifra(r.cantidad, idioma)}: **+${cuantos(r.puntos, 'punto', 'puntos', idioma)}** de Liga${r.extraCompa ? ` (${cifra(r.extraCompa, idioma)} gracias a su compañero)` : ''}. El servidor lleva **${cuantos(r.total, 'punto', 'puntos', idioma)}** este mes.`, `🚀 <@${interaction.user.id}> boosted the server with 🪙 ${cifra(r.cantidad, idioma)}: **+${cuantos(r.puntos, 'League point', 'League points', idioma)}**${r.extraCompa ? ` (${cifra(r.extraCompa, idioma)} thanks to their companion)` : ''}. The server has **${cuantos(r.total, 'point', 'points', idioma)}** this month.`), allowedMentions: { parse: [] } });
     },
 };

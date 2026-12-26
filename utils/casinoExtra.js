@@ -10,9 +10,9 @@ const A = require('./casinoArte.js');
 const { t } = require('./i18n.js');
 
 const casino = () => require('./casino.js');
-const { cifra } = require('./numeros.js');
+const { cifra, cuantos, por } = require('./numeros.js');
 const fmt = (n, idioma) => Math.round(n || 0).toLocaleString(t(idioma, 'es-ES', 'en-US'));
-const x = (v) => String(v).replace('.', ',');
+const x = (v, idioma = 'es') => (t(idioma, 'es', 'en') === 'es' ? String(v).replace('.', ',') : String(v));
 
 // ---------------------------------------------------------------------------
 // 🔻 Plinko
@@ -30,8 +30,8 @@ async function plinko({ interaction, client, cfg, idioma, cantidad, riesgo = 'ba
     const gif = await A.gifPlinko({ ...tiro, mults: C.PLINKO[riesgo], res: { premio, apuesta: a.jugada.apuesta, idioma, saldo, vuelta } }).catch((e) => { console.warn('GIF plinko:', e.message); return null; });
     const e = new EmbedBuilder().setColor(premio > a.jugada.apuesta ? '#16a34a' : premio ? '#a16207' : '#7f1d1d').setTitle(`🔻 Plinko · ${RIESGOS[riesgo][0]} ${t(idioma, RIESGOS[riesgo][1], RIESGOS[riesgo][2])} · 🪙 ${fmt(a.jugada.apuesta, idioma)}`)
         .setFooter({ text: K.pieSaldo(idioma, saldo, vuelta) });
-    if (gif) e.setImage('attachment://plinko.gif').setDescription(K.oculto(`×${x(tiro.mult)}  ${K.masMenos(premio, a.jugada.apuesta, idioma)}`));
-    else e.setDescription(`×${x(tiro.mult)} → ${K.masMenos(premio, a.jugada.apuesta, idioma)}`);
+    if (gif) e.setImage('attachment://plinko.gif').setDescription(K.oculto(`${por(tiro.mult, idioma)}  ${K.masMenos(premio, a.jugada.apuesta, idioma)}`));
+    else e.setDescription(`${por(tiro.mult, idioma)} → ${K.masMenos(premio, a.jugada.apuesta, idioma)}`);
     await interaction.editReply({ embeds: [e], files: gif ? [new AttachmentBuilder(gif, { name: 'plinko.gif' })] : [], components: [K.filaOtraVez('plinko', a.jugada.apuesta, idioma, riesgo)], allowedMentions: { parse: [] } });
     K.anunciarDespues(gif ? 2600 : 0, client, cfg, a.jugada, premio);
     return { ok: true, premio };
@@ -369,12 +369,12 @@ const cohetes = new Map(); // canalId → cohete
 function vistaCohete(k, idioma, { mult = 1, estado = 'apuestas' } = {}) {
     const lista = [...k.jugadores.values()].filter((j) => j.jugada);
     const fila = (j) => {
-        if (j.cobradoEn) return `🪂 <@${j.userId}> ×${x(j.cobradoEn.toFixed(2))} → **+🪙 ${fmt(j.premio, idioma)}**`;
+        if (j.cobradoEn) return `🪂 <@${j.userId}> ×${x(j.cobradoEn.toFixed(2), idioma)} → **+🪙 ${fmt(j.premio, idioma)}**`;
         if (estado === 'boom') return `💥 <@${j.userId}> −🪙 ${fmt(j.cantidad, idioma)}`;
-        return `🚀 <@${j.userId}> · 🪙 ${fmt(j.cantidad, idioma)}${j.auto ? ` · 🎯 ×${x(j.auto)}` : ''}${estado === 'vuela' ? ` → 🪙 ${fmt(Math.floor(j.cantidad * mult), idioma)}` : ''}`;
+        return `🚀 <@${j.userId}> · 🪙 ${fmt(j.cantidad, idioma)}${j.auto ? ` · 🎯 ×${x(j.auto, idioma)}` : ''}${estado === 'vuela' ? ` → 🪙 ${fmt(Math.floor(j.cantidad * mult), idioma)}` : ''}`;
     };
     const cab = estado === 'apuestas' ? t(idioma, `**¡Súbete al cohete!** Sale <t:${Math.floor(k.sale / 1000)}:R>. Cada uno se retira cuando quiere; si explota antes, pierde.`, `**Hop on the rocket!** Launching <t:${Math.floor(k.sale / 1000)}:R>. Everyone cashes out when they want; if it blows up first, they lose.`)
-        : estado === 'vuela' ? `# 🚀 ×${x(mult.toFixed(2))}` : `# 💥 ×${x(k.punto.toFixed(2))}`;
+        : estado === 'vuela' ? `# 🚀 ×${x(mult.toFixed(2), idioma)}` : `# 💥 ×${x(k.punto.toFixed(2), idioma)}`;
     const e = new EmbedBuilder().setColor(estado === 'boom' ? '#7f1d1d' : estado === 'vuela' ? '#0ea5e9' : '#7c3aed').setTitle(t(idioma, '🚀 Cohete del canal', '🚀 Channel rocket'))
         .setDescription([cab, '', lista.length ? lista.map(fila).join('\n') : t(idioma, '*Aún no se ha subido nadie.*', '*Nobody on board yet.*')].join('\n').slice(0, 4000));
     const comps = estado === 'apuestas'
@@ -483,10 +483,10 @@ function vistaLoteria(l, userId, idioma) {
     const sorteo = Math.floor(C.sorteoDe(l.semana).getTime() / 1000);
     const e = new EmbedBuilder().setColor('#f59e0b').setTitle(t(idioma, '🎟️ Lotería de la semana', '🎟️ Weekly lottery'))
         .setDescription([
-            t(idioma, `💰 **Bote: 🪙 ${fmt(bote, idioma)}** · ${fmt(l.total || 0, idioma)} boletos vendidos`, `💰 **Pot: 🪙 ${fmt(bote, idioma)}** · ${fmt(l.total || 0, idioma)} tickets sold`),
+            t(idioma, `💰 **Bote: 🪙 ${fmt(bote, idioma)}** · ${cuantos(l.total || 0, 'boleto vendido', 'boletos vendidos', idioma)}`, `💰 **Pot: 🪙 ${fmt(bote, idioma)}** · ${cuantos(l.total || 0, 'ticket sold', 'tickets sold', idioma)}`),
             t(idioma, `🗓️ Sorteo <t:${sorteo}:F> (<t:${sorteo}:R>)`, `🗓️ Draw <t:${sorteo}:F> (<t:${sorteo}:R>)`),
             t(idioma, `🥇 70 % · 🥈 20 % · 🥉 10 % (cada persona gana uno como mucho)`, '🥇 70% · 🥈 20% · 🥉 10% (one prize per person at most)'),
-            t(idioma, `🎫 Tus boletos: **${mios}** de ${C.MAX_BOLETOS} · ${mios && l.total ? `${Math.round((mios / l.total) * 1000) / 10} % de que te toque algo grande` : 'cada uno cuesta 🪙 ' + C.PRECIO_BOLETO}`, `🎫 Your tickets: **${mios}** of ${C.MAX_BOLETOS} · ${mios && l.total ? `${Math.round((mios / l.total) * 1000) / 10}% chance at a big one` : `each costs 🪙 ${cifra(C.PRECIO_BOLETO, idioma)}`}`),
+            t(idioma, `🎫 Tus boletos: **${mios}** de ${C.MAX_BOLETOS} · ${mios && l.total ? `${cifra(Math.round((mios / l.total) * 1000) / 10, idioma)} % de que te toque algo grande` : `cada uno cuesta 🪙 ${cifra(C.PRECIO_BOLETO, idioma)}`}`, `🎫 Your tickets: **${mios}** of ${C.MAX_BOLETOS} · ${mios && l.total ? `${Math.round((mios / l.total) * 1000) / 10}% chance at a big one` : `each costs 🪙 ${cifra(C.PRECIO_BOLETO, idioma)}`}`),
         ].join('\n'))
         .setFooter({ text: t(idioma, 'El oro es virtual. Juega con cabeza 💛', 'Gold is virtual. Play smart 💛') });
     const quedan = C.MAX_BOLETOS - mios;
@@ -552,7 +552,7 @@ async function barrerLoteria(client) {
             continue;
         }
         await canal.send({ content: [
-            t(cfg, `🎟️ **¡Sorteo de la lotería!** Bote: 🪙 ${fmt(res.bote, cfg)} (${fmt(l.total, cfg)} boletos)`, `🎟️ **Lottery draw!** Pot: 🪙 ${fmt(res.bote, cfg)} (${fmt(l.total, cfg)} tickets)`),
+            t(cfg, `🎟️ **¡Sorteo de la lotería!** Bote: 🪙 ${fmt(res.bote, cfg)} (${cuantos(l.total, 'boleto', 'boletos', cfg)})`, `🎟️ **Lottery draw!** Pot: 🪙 ${fmt(res.bote, cfg)} (${cuantos(l.total, 'ticket', 'tickets', cfg)})`),
             ...res.ganadores.map((g) => `${['🥇', '🥈', '🥉'][g.puesto - 1]} <@${g.userId}> · 🪙 ${fmt(g.premio, cfg)}`),
             t(cfg, 'La de esta semana ya está abierta: `/casino loteria`', 'This week’s is already open: `/casino lottery`'),
         ].join('\n'), allowedMentions: { users: res.ganadores.map((g) => g.userId) } }).catch(() => {});

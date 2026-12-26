@@ -31,18 +31,38 @@ function vista(cfg, idioma, userId, zona = null, modId = null, aviso = '') {
         b.push(new ButtonBuilder().setCustomId(`cfg:z:${m.zona}:${userId}`).setEmoji('↩️').setLabel(t(idioma, 'Volver', 'Back')).setStyle(ButtonStyle.Secondary));
         filas.push(new ActionRowBuilder().addComponents(b));
     } else {
-        const zs = zona ? [zona] : ZONAS_CFG;
-        // 2.8.7: aquí es donde se configura desde Discord; se dice para qué está cada otra puerta.
-        const puertas = zona ? null : t(idioma, '-# ¿Primera vez? `/setup-rapido` crea canales y roles con unas preguntas. Para textos, canales y permisos, el panel.', '-# First time? `/quicksetup` creates channels and roles from a few questions. For texts, channels and permissions, use the panel.');
-        e.setDescription([aviso, t(idioma, 'Elige una función para ver qué hace y encenderla o apagarla. 🟢 = encendida · ⚪ = apagada · ⏸️ = en pausa por mantenimiento.', 'Pick a feature to see what it does and turn it on or off. 🟢 = on · ⚪ = off · ⏸️ = paused for maintenance.'), puertas, '',
-            ...zs.map((z) => `${C.ZONAS[z].emoji} **${t(idioma, C.ZONAS[z].es, C.ZONAS[z].en)}**: ${C.MODULOS.filter((x) => x.zona === z).map((x) => `${icono(x, cfg)} ${t(idioma, x.es, x.en)}`).join(' · ')}`)].filter((x) => x !== null).join('\n'));
-        const mods = C.MODULOS.filter((x) => zs.includes(x.zona) && (conmutable(x) || x.activar || x.tab));
-        filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cfg:m:${userId}`).setPlaceholder(t(idioma, 'Elige una función…', 'Pick a feature…'))
-            .addOptions(mods.slice(0, 25).map((x) => ({ value: x.id, emoji: x.emoji, label: `${icono(x, cfg)} ${t(idioma, x.es, x.en)}`.slice(0, 100), description: t(idioma, x.frase.es, x.frase.en).slice(0, 100) })))));
-        filas.push(new ActionRowBuilder().addComponents(ZONAS_CFG.slice(0, 5).map((z) => new ButtonBuilder().setCustomId(`cfg:z:${z}:${userId}`).setEmoji(C.ZONAS[z].emoji).setLabel(t(idioma, C.ZONAS[z].es, C.ZONAS[z].en).slice(0, 80)).setStyle(z === zona ? ButtonStyle.Primary : ButtonStyle.Secondary))));
-        filas.push(new ActionRowBuilder().addComponents(
+        // 2.9.2: la portada solo enseña las zonas y cuántas funciones hay encendidas en cada una; las funciones salen al
+        // elegir zona, una por línea. Antes era un bloque denso de iconos de todas las zonas a la vez.
+        const deZona = (z) => C.MODULOS.filter((x) => x.zona === z);
+        const leyenda = t(idioma, '-# 🟢 encendida · ⚪ apagada · ⏸️ en pausa por mantenimiento', '-# 🟢 on · ⚪ off · ⏸️ paused for maintenance');
+        if (!zona) {
+            // 2.8.7: aquí es donde se configura desde Discord; se dice para qué está cada otra puerta.
+            const puertas = t(idioma, '-# ¿Primera vez? `/setup-rapido` crea canales y roles con unas preguntas. Para textos, canales y permisos, el panel.', '-# First time? `/quicksetup` creates channels and roles from a few questions. For texts, channels and permissions, use the panel.');
+            const resumen = ZONAS_CFG.map((z) => {
+                const mods = deZona(z);
+                const on = mods.filter((x) => x.activoBase(cfg)).length;
+                return `${C.ZONAS[z].emoji} **${t(idioma, C.ZONAS[z].es, C.ZONAS[z].en)}** · 🟢 ${t(idioma, `${on} de ${mods.length}`, `${on} of ${mods.length}`)}`;
+            });
+            e.setDescription([aviso, t(idioma, 'Elige una zona para ver sus funciones y encenderlas o apagarlas. 🟢 = cuántas tienes encendidas.', 'Pick an area to see its features and turn them on or off. 🟢 = how many are on.'), '', ...resumen, '', puertas].filter((x) => x !== null && x !== undefined).join('\n'));
+        } else {
+            const lista = deZona(zona).map((x) => `${icono(x, cfg)} ${t(idioma, x.es, x.en)}`);
+            e.setTitle(`${C.ZONAS[zona].emoji} ${t(idioma, C.ZONAS[zona].es, C.ZONAS[zona].en)}`)
+                .setDescription([aviso, t(idioma, 'Elige una función en el menú para ver qué hace y encenderla o apagarla.', 'Pick a feature in the menu to see what it does and turn it on or off.'), '', ...lista, '', leyenda].filter((x) => x !== null && x !== undefined).join('\n'));
+            const mods = deZona(zona).filter((x) => conmutable(x) || x.activar || x.tab);
+            if (mods.length) {
+                filas.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`cfg:m:${userId}`).setPlaceholder(t(idioma, 'Elige una función…', 'Pick a feature…'))
+                    .addOptions(mods.slice(0, 25).map((x) => ({ value: x.id, emoji: x.emoji, label: `${icono(x, cfg)} ${t(idioma, x.es, x.en)}`.slice(0, 100), description: t(idioma, x.frase.es, x.frase.en).slice(0, 100) })))));
+            }
+        }
+        // Las seis zonas en dos filas de tres (antes «Staff» no tenía botón).
+        const botonZona = (z) => new ButtonBuilder().setCustomId(`cfg:z:${z}:${userId}`).setEmoji(C.ZONAS[z].emoji).setLabel(t(idioma, C.ZONAS[z].es, C.ZONAS[z].en).slice(0, 80)).setStyle(z === zona ? ButtonStyle.Primary : ButtonStyle.Secondary);
+        for (let k = 0; k < ZONAS_CFG.length; k += 3) filas.push(new ActionRowBuilder().addComponents(ZONAS_CFG.slice(k, k + 3).map(botonZona)));
+        const ultima = [];
+        if (zona) ultima.push(new ButtonBuilder().setCustomId(`cfg:ver:${userId}`).setEmoji('↩️').setLabel(t(idioma, 'Todas las zonas', 'All areas')).setStyle(ButtonStyle.Secondary));
+        ultima.push(
             new ButtonBuilder().setCustomId(`cfg:guia:${userId}`).setEmoji('📖').setLabel(cfg?.guiaCanal?.activo ? t(idioma, 'Canal «Cómo funciona» (encendido)', '“How it works” channel (on)') : t(idioma, 'Crear el canal «Cómo funciona»', 'Create the “How it works” channel')).setStyle(cfg?.guiaCanal?.activo ? ButtonStyle.Secondary : ButtonStyle.Success),
-            new ButtonBuilder().setURL(urlPanel('funciones')).setEmoji('🛠️').setLabel(t(idioma, 'Todo en el panel', 'Everything in the panel')).setStyle(ButtonStyle.Link)));
+            new ButtonBuilder().setURL(urlPanel('funciones')).setEmoji('🛠️').setLabel(t(idioma, 'Todo en el panel', 'Everything in the panel')).setStyle(ButtonStyle.Link));
+        filas.push(new ActionRowBuilder().addComponents(ultima));
     }
     return { embeds: [e], components: filas };
 }

@@ -35,7 +35,12 @@ async function abrir({ interaction, cfg, idioma, sobre, ticket = null }) {
     const Pase = require('./pase.js');
     if (ticket && !(await Pase.usarTicket(guildId, userId, ticket))) return { error: t(idioma, 'Ya no tienes ese ticket. Mira los tuyos con `/jugar pase`.', 'You no longer have that ticket. See yours with `/games pass`.') };
     const saldo = ticket ? (await economia.obtenerUsuario(userId)).balance : await economia.cobrar(userId, def.precio);
-    if (saldo === null) return { error: t(idioma, `No tienes 🪙 ${fmt(def.precio, idioma)} para el ${def.es.toLowerCase()}.`, `You don’t have 🪙 ${fmt(def.precio, idioma)} for the ${def.en.toLowerCase()}.`) };
+    if (saldo === null) {
+        // 2.9.2: dice cuánto tienes y cuánto te falta, como prometen las novedades 2.9.0.
+        const tienes = Math.max(0, (await economia.obtenerUsuario(userId).catch(() => null))?.balance || 0);
+        const falta = Math.max(1, def.precio - tienes);
+        return { error: t(idioma, `No tienes 🪙 ${fmt(def.precio, idioma)} para el ${def.es.toLowerCase()}: tienes 🪙 ${fmt(tienes, idioma)} y te faltan 🪙 ${fmt(falta, idioma)}.`, `You don’t have 🪙 ${fmt(def.precio, idioma)} for the ${def.en.toLowerCase()}: you have 🪙 ${fmt(tienes, idioma)} and need 🪙 ${fmt(falta, idioma)} more.`) };
+    }
     const quitados = require('./cofres.js').quitadosDe(cfg);
     let r = null; let col;
     // Se calcula sobre el álbum y se guarda solo si nadie lo ha tocado a la vez.

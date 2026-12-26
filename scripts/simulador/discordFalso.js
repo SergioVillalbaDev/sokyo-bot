@@ -216,6 +216,12 @@ function crearCliente() {
     client.user = usuario(client, '800000000000000001', 'Sokyo', { bot: true });
     client.user.setPresence = () => {}; client.user.setActivity = () => {};
     client.application = { id: client.user.id, commands: { set: async () => new Collection(), fetch: async () => new Collection() }, fetch: async () => ({ description: '' }), edit: async () => ({}) };
+    // 2.9.2: lo justo de la API REST para el perfil del bot (general y por servidor); antes «Perfil del bot» daba error en la demo.
+    const perfilGeneral = { id: client.user.id, username: 'Sokyo', global_name: 'Sokyo', avatar: null, banner: null };
+    client.rest = {
+        get: async (ruta) => (ruta === '/users/@me' ? { ...perfilGeneral } : {}),
+        patch: async (ruta, { body } = {}) => (ruta === '/users/@me' ? Object.assign(perfilGeneral, { avatar: body?.avatar ? 'demo' : null, banner: body?.banner ? 'demo' : null }) : { ...(body || {}) }),
+    };
     client.guilds = { cache: new Collection(), fetch: async (id) => client.guilds.cache.get(id) };
     client.channels = { cache: new Collection(), fetch: async (id) => { const c = client.channels.cache.get(id); if (!c) throw Object.assign(new Error('Unknown Channel'), { code: 10003 }); return c; } };
     const usuarios = new Collection();

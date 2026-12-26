@@ -16,7 +16,7 @@ const C = require('./combateNucleo.js');
 const K = require('./cofresNucleo.js');
 const P = require('./compisNucleo.js');
 const { t } = require('./i18n.js');
-const { cifra } = require('./numeros.js');
+const { cifra, cuantos } = require('./numeros.js');
 
 const ESPERA_RONDA = 40 * 1000;
 const ESPERA_RETO = 2 * 60 * 1000;
@@ -312,7 +312,7 @@ async function premiosPvP(p, g, pierde) {
     await actualizar(pp, false, uG, r.b);
     if (cuenta) {
         const antes = C.rangoDe(pg.elo); const ahora = C.rangoDe(r.a);
-        lineas.push(t(idioma, `📈 <@${uG}> +${r.cambio} puntos de rango (${r.a}) · 📉 <@${uP}> −${r.cambio} (${r.b})`, `📈 <@${uG}> +${r.cambio} ELO (${r.a}) · 📉 <@${uP}> −${r.cambio} ELO (${r.b})`));
+        lineas.push(t(idioma, `📈 <@${uG}> +${cuantos(r.cambio, 'punto', 'puntos', 'es')} de rango (${r.a}) · 📉 <@${uP}> −${r.cambio} (${r.b})`, `📈 <@${uG}> +${r.cambio} ELO (${r.a}) · 📉 <@${uP}> −${r.cambio} ELO (${r.b})`));
         if (ahora.desde > antes.desde) lineas.push(t(idioma, `🎖️ **¡<@${uG}> sube a ${ahora.emoji} ${ahora.es}!**`, `🎖️ **<@${uG}> ranks up to ${ahora.emoji} ${ahora.en}!**`));
         // 1.33.0: si sois de clanes rivales esta semana, suma para la guerra.
         const guerra = await require('./guerraClanes.js').combate(p.guildId, uG, uP, idioma).catch(() => null);
