@@ -2,10 +2,12 @@
 // hay y quién tiene más, lo que se jugó en el casino esta semana (y lo que se quedó la casa, que es oro que sale de la
 // economía), los cofres abiertos y los juegos favoritos. Con accesos a cada sección de juegos.
 // API: GET /api/config/:guildId/economia (api/routes/experiencia.js).
+// 2.9.11: bloque «Dar o quitar oro» (DarQuitarOro.jsx).
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Coins, Loader2, TrendingDown, Gift, Users, Gamepad2, ArrowRight } from 'lucide-react';
 import { apiFetch, procesarRespuesta } from '../../../lib/api';
+import DarQuitarOro from './DarQuitarOro';
 
 const card = 'rounded-3xl border border-line bg-card p-5 shadow-soft';
 const SECCIONES = [['com-tienda', '🛒'], ['com-casino', '🎰'], ['com-compis', '🐾'], ['com-mascota', '🐉'], ['com-clanes', '🛡️'], ['com-bromas', '😜'], ['crec-liga', '🏅']];
@@ -61,6 +63,7 @@ export default function EconomiaView({ dash }) {
           ) : <p className="mt-3 text-sm text-muted">{t('dashboard.economia_v.sinJuegos')}</p>}
         </div>
       </div>
+      <DarQuitarOro guildId={guildId} />
       <div className={card}>
         <h3 className="font-bold text-fg">{t('dashboard.economia_v.secciones')}</h3>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

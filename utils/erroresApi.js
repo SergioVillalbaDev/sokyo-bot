@@ -444,6 +444,7 @@ const EN = {
     'Está en un combate ahora mismo: espera a que termine.': 'They’re in a battle right now: wait until it ends.',
     'No tiene mascotas que reiniciar.': 'They have no pets to reset.',
     'No se pudo reiniciar': 'Couldn’t reset it',
+    'No se pudo cambiar el oro': 'Couldn’t change the gold',
     'Ya hay un reinicio de todo el servidor de esta semana: deshazlo o espera a que pasen sus 7 días.': 'There’s already a whole-server reset this week: undo it or wait for its 7 days to pass.',
     'Ya se está reiniciando: espera un momento.': 'It’s already being reset: wait a moment.',
     'Ya no se puede deshacer: han pasado los 7 días o ya se deshizo.': 'It can’t be undone anymore: the 7 days have passed or it was already undone.',

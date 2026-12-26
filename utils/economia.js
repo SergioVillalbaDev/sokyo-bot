@@ -1,6 +1,6 @@
-// 2.0.0: el oro solo se GANA jugando (diario, votos, granja, misiones, pase, casino…) y se
+// 2.0.0: el oro se GANA jugando (diario, votos, granja, misiones, pase, casino…) y se
 // gasta en el propio juego o en la tienda del servidor (utils/tiendaServidor.js). Nadie puede
-// «dar oro» a mano: ni los admins (se quitó /daroro) ni nadie desde la web.
+// «dar oro» por comando (se quitó /daroro). 2.9.11: el staff sí puede dar o quitar desde el panel, con tope y registro (utils/oroStaff.js).
 // 1.30.0: el oro es POR SERVIDOR (models/Monedero.js). Todo se usa con `economia.en(guildId)`:
 //   const eco = require('./economia.js').en(guildId); await eco.darOro(userId, 50);
 // Sin servidor no hay economía (lanza un error en vez de dar oro en un sitio cualquiera).

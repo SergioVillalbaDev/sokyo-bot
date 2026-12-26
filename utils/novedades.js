@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.11': [
+        { es: '**Juegos y economía:** el staff puede dar o quitar oro a un miembro desde el panel, hasta 10.000 cada vez. Antes de confirmar se ve cómo quedará su saldo, queda apuntado en Registros y se le puede avisar por privado.', en: '**Games and economy:** staff can give or take gold from a member in the dashboard, up to 10,000 each time. Before confirming you see their new balance, it is saved in Logs and they can get a DM about it.', tab: 'com-economia' },
+    ],
     '2.9.10': [
         { es: '**Verificación:** ya no se puede publicar el panel sin el rol o con la verificación apagada, y quien pulse «Verificarme» en uno sin terminar recibe una explicación.', en: '**Verification:** the panel can no longer be published without the role or with verification off, and anyone pressing “Verify me” on an unfinished one gets an explanation.', tab: 'seg-verificacion' },
         { es: '**Inicio:** las cuatro cifras llevan el título «Tickets», para saber de qué son.', en: '**Home:** the four figures are now titled “Tickets”, so you know what they count.', tab: 'inicio' },

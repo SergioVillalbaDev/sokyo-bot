@@ -22,7 +22,7 @@ const REGLAS = [
     [TODOS, /^\/trivia(\/|$)/, 'comunidad', 'TriviaPregunta'],
     [ESCRIBIR, /^\/config\/[^/]+\/(sugerencias|presentaciones|dinamicas)$/, 'comunidad'],
     [TODOS, /^\/config\/[^/]+\/modulos\/(cumpleanos|salon|grupos|clanes|confesiones|temporadas|bromas|mascota|casino|compis)(\/|$)/, 'comunidad'],
-    [TODOS, /^\/config\/[^/]+\/economia$/, 'comunidad'],
+    [TODOS, /^\/config\/[^/]+\/economia(\/|$)/, 'comunidad'], // 2.9.11: también «Dar o quitar oro» (economia/oro)
     [TODOS, /^\/config\/[^/]+\/modulos\/tienda(\/|$)/, 'roles'],
     [TODOS, /^\/config\/[^/]+\/modulos\/colores(\/|$)/, 'roles'],
     [TODOS, /^\/config\/[^/]+\/modulos\/solicitudes(\/|$)/, 'roles'],

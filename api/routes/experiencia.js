@@ -3,6 +3,7 @@
 //                                           del panel, su sección y su guía. Lo usa la cabecera de cada sección.
 //   GET  /api/config/:guildId/economia   → resumen de juegos y economía (sin área, como las secciones de juegos).
 //   GET  /api/config/:guildId/uso        → qué se usa, qué no, errores y dónde se para la gente (área datos).
+//   GET/POST /api/config/:guildId/economia/oro → saldo de un miembro y «Dar o quitar oro» (área comunidad, 2.9.11).
 //   GET/POST /api/config/:guildId/guia   → el canal «📖 Cómo funciona» (área config).
 const express = require('express');
 const C = require('../../utils/catalogo.js');
@@ -57,6 +58,43 @@ module.exports = function rutasExperiencia({ client, exigeArea, idiomaPanel }) {
                 cofres7d: cofres, juegos: porJuego.map((j) => ({ juego: j._id, n: j.n })),
             });
         } catch (e) { console.error('Economía:', e.message); res.status(500).json({ error: 'Fallo interno' }); }
+    });
+
+    // 2.9.11: «Dar o quitar oro» a un miembro (utils/oroStaff.js). Área comunidad (también en utils/areasRutas.js)
+    // y función «economia» (utils/funciones.js: si está en pausa, el middleware da 423 antes de llegar aquí).
+    const OS = require('../../utils/oroStaff.js');
+    router.get('/config/:guildId/economia/oro', exigeArea('comunidad'), async (req, res) => {
+        try {
+            const guildId = req.params.guildId;
+            const userId = String(req.query.userId || '');
+            if (!/^\d{17,20}$/.test(userId)) return res.status(400).json({ error: 'Elige a un miembro' });
+            const u = await require('../../utils/economia.js').en(guildId).obtenerUsuario(userId);
+            res.json({ balance: u?.balance || 0, maxVez: OS.MAX_VEZ, ...OS.freno(guildId) });
+        } catch (e) { console.error('GET economia/oro:', e.message); res.status(500).json({ error: 'Fallo interno' }); }
+    });
+    router.post('/config/:guildId/economia/oro', exigeArea('comunidad'), async (req, res) => {
+        try {
+            const guildId = req.params.guildId;
+            const guild = client.guilds.cache.get(guildId);
+            if (!guild) return res.status(404).json({ error: 'Servidor no encontrado' });
+            const cfg = await cfgDe(guildId) || { guildId };
+            const idioma = idiomaPanel(req, cfg);
+            const tx = (es, en) => (idioma === 'es' ? es : en);
+            const r = await OS.aplicar({ client, guild, cfg, staff: req.staff, cuerpo: req.body || {} });
+            if (!r.ok) {
+                const n = (x) => require('../../utils/numeros.js').cifra(x, idioma);
+                const ERRORES = {
+                    miembro: [404, tx('No encuentro a ese miembro en el servidor.', 'That member is not in the server.')],
+                    propio: [403, tx('No puedes cambiarte el oro a ti mismo: pídeselo a otra persona del staff.', 'You can’t change your own gold: ask someone else on the staff.')],
+                    tipo: [400, tx('Elige si quieres dar o quitar oro.', 'Choose whether to give or take gold.')],
+                    cantidad: [400, tx(`La cantidad tiene que ser un número entero entre 1 y ${n(OS.MAX_VEZ)}.`, `The amount must be a whole number between 1 and ${n(OS.MAX_VEZ)}.`)],
+                    freno: [429, tx(`Ya se han hecho ${OS.MAX_HORA} cambios de oro en la última hora. Podrás hacer otro en ${r.esperaMin} min.`, `${OS.MAX_HORA} gold changes were already made in the last hour. You can make another one in ${r.esperaMin} min.`)],
+                };
+                const [estado, error] = ERRORES[r.codigo] || [400, tx('No se pudo cambiar el oro.', 'Could not change the gold.')];
+                return res.status(estado).json({ error, codigo: r.codigo, esperaMin: r.esperaMin });
+            }
+            res.json({ success: true, ...r });
+        } catch (e) { console.error('POST economia/oro:', e.message); res.status(500).json({ error: 'No se pudo cambiar el oro' }); }
     });
 
     router.get('/config/:guildId/uso', exigeArea('datos'), async (req, res) => {
