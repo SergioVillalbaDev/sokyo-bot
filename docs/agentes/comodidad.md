@@ -840,3 +840,67 @@ Sin «al instante», «todo el potencial» ni «De un vistazo». Queda:
 - ✅ Tono: «⚡ Deja Sokyo listo en 1 minuto», «⚡ Listo en 1 minuto» (ahora «Primeros pasos (1 minuto)» y el mensaje al
   dueño con menos emojis) y «enciende lo que quieras» cambiados.
 - Sin ✅: Inicio y Verificación siguen largos en el móvil; sonido sin probar (no se puede desde la nube).
+
+## Vuelta 7 (2.9.8, 26 de diciembre de 2026)
+
+**No todas las filas llegan a 9 en comodidad: quedan 2 con un 8 (Inicio del panel y Verificación).**
+
+Cómo se probó: `npm test` (1.454, todos bien), lint y build del panel; simulador (1.585 interacciones, 64 comandos, 0 fallos;
+182 eventos: 179 bien, 0 fallos, 1 «raro»: los comandos `!` no se cargan en el simulador), transcripción leída por trozos;
+panel con la demo (sesión de dueño, «Nébula Gaming») en Chromium a 390 y 1440 px: Inicio, Verificación, Ajustes de tickets,
+Mi cuenta, Niveles, Analítica, Parte diario, Uso, Staff, Registro, Canales, Salas de voz, Solicitudes y Presentaciones, sin
+errores de consola ni desbordes a lo ancho. «Copiar estos permisos» solo se revisó en el código (no conseguí abrir en la demo
+un canal con permisos de rol). No probados: sonido, Discord real y pagos.
+
+| Función / sección | Vuelta 6 | Comodidad | Calidad | Qué falta para 9 |
+|---|---|---|---|---|
+| Casino (juegos en mesa) | 9/8 | 9 | 9 | Nada importante (se puede ver sin tapar y la pista dice cómo). |
+| Granja, casa, guardería, expediciones | 9/8 | 9 | 9 | Nada importante (la granja parada dice por qué; guardería cerrada limpia). |
+| Música | 9/8 | 9 | 9 | Nada importante («Ya estoy dentro» pone lo pedido). Sonido sin probar. |
+| Inicio del panel | 8/8 | 8 | 9 | 3.260 px en móvil y 11 bloques; lo primero es «En esta sección» (tres atajos a bloques secundarios) por encima de los tickets abiertos; «Mapa del panel» repite «¿Qué quieres hacer?». |
+| Verificación | 8/9 | 8 | 9 | 3.700 px en móvil, descripciones largas (9 líneas en «Aprobación del staff») y «Publicar panel» gris sin decir qué falta (sin rol o sin canal). |
+| Mi cuenta de los miembros y presentación | 9/8 | 9 | 9 | Nada importante. |
+| Niveles y XP | 9/8 | 9 | 9 | Nada importante (ya dice `/nivel`). |
+| Analítica, parte diario, uso y staff | 9/8 | 9 | 8 | «Por tipo» enseña claves internas: «timeout», «expulsion» sin tilde (fallo A). Menor: horas en UTC. |
+| Registro de actividad | 9/8 | 9 | 9 | Nada importante. |
+| Ajustes de tickets | 9/8 | 9 | 9 | Nada importante (menores: fallo C). |
+
+| Fila | Comodidad | Calidad |
+|---|---|---|
+| Tono de los textos (bot y panel) | 9 (antes 9) | 8 (antes 8) |
+
+Filas 9/9 tocadas en 2.9.8 (tickets en Discord, canales, casino, música y mascotas): ninguna ha bajado.
+
+### Resumen de la vuelta 7
+
+- 72 filas. **Comodidad 8.97** (antes 8.97). **Calidad 8.99** (antes 8.88). Sin contar «Tono».
+- Comodidad < 9: **2** filas (Inicio del panel, Verificación). Calidad < 9: **1** (Analítica). Con alguna de las dos: **3** (antes 10).
+
+### Fallos nuevos
+
+- **A. Claves internas en Analítica.** Panel → Analítica → «Por tipo» (moderación): las barras ponen «aviso», «timeout»,
+  «expulsion», «ban». Deberían ser «Aviso», «Aislamiento», «Expulsión», «Ban». `utils/analitica.js:142` y `:259`,
+  `AnaliticaView.jsx:422`.
+- **B. El tiempo de respuesta cuenta el ticket recién abierto.** `events/interactionCreate.js:109` crea el ticket antes de
+  llamar a `tipicoDe` (`:130`), y entra como «abierto sin respuesta» con 0 minutos. Con 3 tickets respondidos a los 10, 20 y
+  30 min sale 15 en vez de 20 (probado con `medianaPrimeraRespuesta`), y con la caché de 30 min se queda así un rato. Basta
+  con no contar el ticket que se está abriendo.
+- **C. Menores en Ajustes de tickets.** La pista de la categoría manda a «Reglas y control», que es el título de una tarjeta
+  escondida dentro del bloque «Quién atiende y cómo se abren» (`es.panel.js:2577`). La vista previa solo enseña «Abrir un
+  ticket» y debajo se dice que el mensaje lleva también «Ver mis tickets».
+
+### Tono
+
+- `es.panel.js:318`: «Supervisa el funcionamiento interno y eventos clave del servidor.» y `:660` «Supervisa el funcionamiento
+  interno… toda la actividad clave». Mejor «Lo que va pasando en tu servidor».
+- `es.panel.js:374` (`en.panel.js:374`): «Tu bot todo en uno para Discord», en la primera ventana del tutorial.
+- `utils/textosPorDefecto.js:11`: pie de fábrica «Sistema de gestión Sokyo» (al cambiarlo, apuntar el viejo en `ANTERIORES`).
+- `utils/onboarding.js:40` (en: `:25`): «3️⃣ (¡todo listo!)».
+
+### Lo que falta, por orden (más nota con menos trabajo)
+
+1. Fallo A: traducir los tipos en «Por tipo». Sube Analítica.
+2. Verificación: `QueFalta` bajo «Publicar panel» y acortar las descripciones de los bloques a una línea. Sube Verificación.
+3. Inicio: quitar «En esta sección» en Inicio (o bajarlo) y el «Mapa del panel», y en móvil juntar los cuatro contadores de
+   tickets en una fila. Sube Inicio.
+4. Tono (cuatro textos) y fallo B (una línea). Fallo C si sobra tiempo.
