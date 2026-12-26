@@ -380,3 +380,116 @@ Lo que aún suena a IA o a folleto:
 - Comodidad por debajo de 9: 31 filas. Calidad por debajo de 9: 49. Con alguna de las dos: 49 (antes 63).
 - Las peores: Configurar desde Discord (7/7), Mercado de cartas (7/7), Solicitudes y presentaciones (7/7), Guardiana,
   mascotas y cartas del panel (7/8).
+
+## Vuelta 3 (2.8.9, 26 de diciembre de 2026)
+
+Cómo se probó: `npm test` (1.428, todos bien), lint y build del panel; simulador (1.561 interacciones, 64 comandos, 0 fallos;
+181 eventos: 178 bien, 1 «raro»), transcripción leída; panel con la demo en Chromium a 390 y 1440 px (y títulos a 360):
+sin errores ni desbordes a lo ancho; «Probar un mensaje» funciona. No vistas: Propietario y Perfil del bot (la demo no abre
+sesión de propietario), sonido, Discord real, pagos. Solo se repuntúan las 49 filas que tenían alguna nota < 9.
+
+| Función / sección | Antes | Comodidad | Calidad | Qué falta para 9 |
+|---|---|---|---|---|
+| /ayuda | 9/8 | 9 | 8 | Portada apretada: mucha negrita y texto antes del desplegable. |
+| Oro: /diario, /votar, /ricos | 8/8 | 9 | 8 | «Vuelve en 19h 59m» sin botón «Recordármelo» ni hora de Discord. |
+| Casino (juegos en mesa) | 9/8 | 9 | 8 | El resultado sigue tapado en spoiler sin opción de destaparlo siempre. |
+| Casino en canal | 8/8 | 9 | 8 | «×3.13» con punto en español y apuestas vacías como «—». |
+| Cartas de anime | 8/8 | 8 | 7 | Sin oro para sobre no salen los botones (fallo A); `intercambiar` contesta solo «No tienes esa carta». |
+| Mercado de cartas | 7/7 | 8 | 8 | `mercado vender` sin escribir carta empieza con «❌ No tienes esa carta». |
+| Combates | 8/8 | 9 | 8 | Aviso de rival sin mascota con dos emojis seguidos; falta «Otra práctica». |
+| Granja, casa, guardería, expediciones | 8/8 | 8 | 8 | `/mascotas expedicion` no dice cuándo vuelve (fallo C); falta «recoger todo» y botón en lo bloqueado. |
+| Guardiana del servidor | 8/8 | 8 | 8 | Con huevo, 10 subcomandos contestan lo mismo: listar solo ver y votar. |
+| Liga Sokyo | 8/8 | 8 | 7 | `liga impulsar` sin oro: sin botones (fallo A) y no dice cuánto falta. |
+| Clanes | 9/8 | 9 | 8 | No se puede invitar a alguien. |
+| Bromas de oro | 8/8 | 8 | 8 | Escudo sin oro sin botones (fallo A); «cuesta eso y te faltan 400» se repite. |
+| Temporadas y niveles | 9/8 | 9 | 8 | `/ranking` vacío no dice cómo entrar. |
+| Buscar grupo, cumpleaños, ausente, recordatorios | 8/8 | 9 | 8 | Cambiar el cumpleaños no tiene botón. |
+| Música | 8/7 | 9 | 8 | Sonido sin probar; el mensaje de «entra en voz» no recuerda qué habías pedido. |
+| Traducir (clic derecho) | 8/8 | 9 | 9 | Nada importante (límite visto solo en código). |
+| Tickets en Discord | 9/8 | 9 | 8 | Tras abrir, sin botón para añadir detalle ni tiempo de respuesta. |
+| Reportes y moderación en Discord | 8/8 | 9 | 8 | Avisos de «sin permiso» con dos formas distintas; expulsión sin «deshacer». |
+| Configurar desde Discord | 7/7 | 8 | 8 | La portada de `/configurar` sigue siendo un bloque denso de iconos (🟢⚪⏸️ y zonas). |
+| Inicio del panel | 8/8 | 8 | 9 | En móvil sigue midiendo 6.350 px: plegar «¿Qué quieres hacer?» y el mapa. |
+| Bandeja de tickets y chat | 9/8 | 9 | 8 | Sin respuestas rápidas en la tarjeta. |
+| Usuarios y valoraciones | 9/8 | 9 | 9 | Nada importante. |
+| Ajustes de tickets | 8/8 | 8 | 8 | Dice «se guardan al instante» y sigue habiendo dos botones «Guardar». |
+| Centro de mando | 8/8 | 8 | 8 | Acciones apagadas hasta elegir persona; aporta poco sobre Miembros. |
+| Automoderador | 8/8 | 9 | 8 | «Probar un mensaje» funciona; el título se parte «Automoderad/or» en móvil (fallo D). |
+| Reportes e historial de sanciones | 9/8 | 9 | 8 | Etiqueta «Aviso» repetida y hora con segundos en cada tarjeta. |
+| Verificación | 8/8 | 8 | 9 | No se puede probar como miembro nuevo. |
+| Roles y permisos | 9/8 | 9 | 9 | Nada importante. |
+| Colores de nombre | 9/8 | 9 | 8 | Sin importar una paleta entera de un clic. |
+| Encuestas, sorteos y eventos | 9/8 | 9 | 8 | Páginas largas; el formulario y lo ya lanzado van juntos. |
+| Solicitudes al staff y presentaciones | 7/7 | 8 | 8 | Presentaciones sigue en 3.600 px y pide «Guardar configuración» aunque se guarda sola. |
+| Mi cuenta de los miembros y presentación | 8/8 | 8 | 8 | 6.000 px en móvil; sin botón para publicar las dos cosas a la vez. |
+| Niveles y XP | 9/8 | 9 | 8 | 5.450 px en móvil. |
+| Temporadas y salón de la fama | 9/8 | 9 | 8 | Sin botón de prueba del salón. |
+| Juegos y retos (dinámicas) | 9/8 | 9 | 9 | Nada importante. |
+| Guardiana, mascotas y cartas | 7/8 | 8 | 8 | Ocho chips de comandos antes de lo útil; 2.950 px. |
+| Casino, tienda y economía | 8/8 | 8 | 8 | No se puede buscar a una persona y darle o quitarle oro. |
+| Bromas y apagados de juegos | 9/8 | 9 | 8 | Falta un ejemplo por broma. |
+| Invitaciones, bump, página pública, votos, liga, red | 8/8 | 8 | 8 | Sin «Probar aviso» en bump y votos. |
+| Directos y contadores | 8/8 | 8 | 8 | Sin probar aviso ni pegar varios enlaces. |
+| Música y salas de voz | 8/8 | 8 | 8 | «Guardar cambios» junto a «Se guarda solo»; sin crear el canal generador con un botón. |
+| Crear mensaje, embeds, anuncios, fijos, auto-respuestas | 9/8 | 9 | 8 | Queda «Guardar como preset». |
+| Analítica, parte diario, uso y staff | 8/8 | 8 | 8 | Índice larguísimo (Analítica mide 6.650 px); sin rango ni exportar. |
+| Registro de actividad | 9/8 | 9 | 8 | 6.500 px en móvil antes de «Ver más». |
+| Categorías y canales | 9/8 | 9 | 8 | Sin copiar permisos a varios canales. |
+| Perfil del bot | 8/7 | 8 | 8 | Solo propietarios; no visto en pantalla (la demo no abre esa sesión), revisado en código. |
+| Comandos y prefijo | 8/8 | 8 | 7 | El texto del idioma manda pulsar «Guardar cambios» y al lado pone «Se guarda solo» (fallo E). |
+| Copia de seguridad | 8/8 | 8 | 8 | Sigue sin enseñar qué cambiará antes de importar. |
+| Grupo Propietario (4 pantallas) | 8/8 | 8 | 8 | Sin cambios; no visto en pantalla. |
+
+| Fila | Comodidad | Calidad |
+|---|---|---|
+| Tono de los textos (bot y panel) | 9 (antes 8) | 8 (antes 7) |
+
+### Resumen de la vuelta 3
+
+- 72 filas. **Comodidad 8.68** (antes 8.51). **Calidad 8.36** (antes 8.25). Sin contar «Tono».
+- Comodidad < 9: **23** filas (antes 31). Calidad < 9: **43** (antes 49). Con alguna de las dos: **45** (antes 49).
+- Las peores (8/7): Cartas de anime, Liga Sokyo, Comandos y prefijo.
+- Los fallos A, B y F afectan también a filas que estaban en 9/9 (Cofres, /menu, Mascotas, Empezar de cero). No se han
+  repuntuado, pero mientras no se arreglen su calidad es 8.
+
+### Fallos reales nuevos
+
+- **A. «No tienes 🪙…» sin botones en cofres, sobres, liga y escudo** (se dio por hecho en 2.8.8 y sale en sus novedades).
+  Reproducir: sin oro, `/jugar cofre abrir`, `/jugar carta abrir`, `/comunidad liga impulsar` o `/comunidad broma escudo`:
+  solo sale «❔ ¿Cómo funciona?». Causa: `utils/navegacion.js` (línea 52) añade esa fila a los errores ❌ antes de que
+  `utils/menciones.js` (línea 124) mire si el mensaje ya tiene botones, y entonces no pone «Recompensa diaria».
+  `test/botonesOro.test.js` pasa porque prueba la función suelta.
+- **B. «Nuevo para ti» con «.,»**: «…tu primera mascota., 🧺 Tu granja…». Reproducir: abrir `/menu` con dos o más cosas
+  recién desbloqueadas. `utils/menu.js:321` une con `', '` frases que ya acaban en punto (`utils/progreso.js`). Además
+  queda un párrafo muy largo y ofrece «conseguir tu primera mascota» a quien ya la tiene.
+- **C. `/mascotas expedicion` con la mascota fuera no dice cuándo vuelve** (también se dio por hecho en 2.8.8):
+  «❌ Está de expedición. Vuelve cuando termine.» `utils/expedicionGrupo.js:91` (y 126) llama a `textoFallo` sin minutos.
+- **D. Título partido en móvil**: «Automoderad / or» a 390 px (botón de vídeo en la cabecera, `Header.jsx`). A 360 px
+  también Bienvenida, Sugerencias, Solicitudes, Presentaciones, Confesiones y Categorías. Era el fallo 3 de la vuelta 1.
+- **E. Comandos y prefijo se contradice**: «Se aplica al pulsar «Guardar cambios»» (`es.panel.js`, `botLanguageHint`) y al
+  lado «Se guarda solo». El botón sigue en `TextsView.jsx` y en `TicketsAjustesView.jsx` (líneas 139 y 342), aunque 2.8.7
+  anunció que ya no hacía falta.
+- **F. Plurales con 1**: «1 jugadas» (`utils/casino.js:1042`), «1 sobres abiertos» (`utils/cartas.js:238`), «1 cofres
+  abiertos» (`utils/cofres.js:284`), «tus 1 mascotas» (`utils/reinicioMascotas.js:321` y `331`).
+
+### Tono
+
+No quedan rayas largas, «¡Listo!», «sin pelearte», «Ideal para…», «¡Así da gusto!» ni «¡Sé el primero!». Queda:
+
+- `es.panel.js:801` «El pulso rápido de tu soporte»; `:2691` «una radiografía completa»; `:1269` «más actividad sin esfuerzo».
+- «a tu gusto» repetido unas doce veces (`es.panel.js:510, 648, 894, 1990, 2063, 2185, 2461, 2862, 2938, 3736`).
+- `en.panel.js:293` «Real-time voting with live result bars».
+- «Guardar como preset» (anglicismo, en Anuncios).
+- `utils/bromas.js:98` «No tienes 🪙 300: cuesta eso y te faltan 🪙 300» → «Cuesta 🪙 300 y te faltan 🪙 300».
+- `utils/menu.js:321`: el bloque «Nuevo para ti» (tres emojis y tres negritas en un párrafo).
+- Varios emojis por mensaje todavía en los primeros pasos de `/menu` y en la «Casa de mascotas» de `/mascotas menu`.
+
+### Lo que falta, por orden (más nota con menos trabajo)
+
+1. Fallo A: que la fila «❔» no impida poner los botones de oro (y una prueba con los dos envoltorios). Sube Cartas, Liga, Bromas, Cofres.
+2. Fallos B, C y F: tres arreglos de texto de pocas líneas.
+3. Fallo E: quitar los «Guardar» donde ya se guarda solo (también Música, Presentaciones, Casino…) o cambiar la pista del idioma. Sube ~5 filas.
+4. Fallo D: que el título no se parta (esconder el botón de vídeo en móvil o bajarlo de la barra).
+5. Botones sueltos: «Recordármelo» cuando `/diario` ya está cogido, desplegable en `intercambiar`, `mercado vender` sin «No tienes esa carta», `/ranking` vacío con «cómo se gana XP».
+6. Móvil largo: Inicio, Mi cuenta, Analítica, Registro y Niveles (5.400 a 6.600 px): plegar más.
+7. Funciones que faltan (más trabajo): invitar al clan, dar o quitar oro, «Probar aviso» (bump, votos, directos), ver cambios antes de importar, probar la verificación.
