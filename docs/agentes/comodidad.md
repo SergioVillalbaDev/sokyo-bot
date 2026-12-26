@@ -924,3 +924,34 @@ Filas 9/9 tocadas en 2.9.8 (tickets en Discord, canales, casino, música y masco
 - ✅ Pasada final: `npm test` (1.455 bien), lint y build, simulador (1.584 interacciones, 0 fallos, 0 raros), 24/24 por API
   y Playwright con sesión de propietario en las 72 secciones del menú a 390 y 1440 px: sin errores de consola ni textos
   cortados nuevos; un desborde arreglado (filtros de la bandeja de Reportes a 390 px, ahora bajan de línea).
+
+## Vuelta 8 (cierre) (2.9.9, 26 de diciembre de 2026)
+
+**Bucle CERRADO: las 72 filas tienen 9 o más en comodidad.**
+
+Cómo se probó: `npm test` (1.455, todos bien), build del panel y la demo (sesión de dueño, «Nébula Gaming») en Chromium a 390
+y 1440 px: Inicio (también «Ver más»), Verificación (publicar el panel), Analítica («Por tipo»), Actividad del staff, Ajustes de
+tickets, Niveles y Registro, sin errores de consola ni desbordes a lo ancho. Tono: búsqueda en los textos. Sin simulador
+(la vuelta 7 lo pasó con 0 fallos). No probados: sonido, Discord real y pagos.
+
+| Función / sección | Vuelta 7 | Comodidad | Calidad | Qué queda |
+|---|---|---|---|---|
+| Inicio del panel | 8/9 | 9 | 9 | 1.519 px en móvil y lo primero es lo pendiente. Menor: las cuatro cifras («En total», «Abiertos»…) no dicen que son de tickets. |
+| Verificación | 8/9 | 9 | 8 | Más corta (2.935 px) y dice si falta el canal. Deja publicar sin rol y dice «Panel publicado» (fallo D). |
+| Analítica, parte diario, uso y staff | 9/8 | 9 | 9 | Fallo A arreglado («Aviso», «Aislamiento», «Expulsión», «Ban»). Menor: horas en UTC. |
+| Tono de los textos (bot y panel) | 9/8 | 9 | 9 | Los cuatro textos, cambiados. Menor: «todo en uno» sigue en la portada (`es.js:53`, `en.js:53`) y en la descripción del bot (`utils/descripcionBot.js:6`). |
+
+De paso: Ajustes de tickets (la vista previa ya enseña los dos botones) y Niveles (2.782 px en móvil) siguen en 9/9.
+
+### Medias finales
+
+- 72 filas (sin contar «Tono»). **Comodidad 9.00** (antes 8.97). **Calidad 8.99** (igual).
+- Comodidad < 9: **0** filas. Calidad < 9: **1** (Verificación). Con alguna de las dos: **1** (antes 3).
+
+### Fallo nuevo (no lo creó la 2.9.9)
+
+- **D. Se puede publicar un panel de verificación que no funciona.** Panel → Verificación, con canal elegido, sin «Rol
+  verificado» y apagada → «Publicar panel» está activo y responde «✅ Panel publicado». En Discord, quien pulsa
+  «Verificarme» recibe «La verificación no está activa» (o, encendida, «no tiene un rol configurado»). El botón solo mira el
+  canal (`VerificacionView.jsx`, `disabled` y `QueFalta` de «Publicar panel») y `utils/verificacion.js` `publicarPanel` tampoco
+  exige el rol. Arreglo corto: pedir rol y encendida en `QueFalta`.
