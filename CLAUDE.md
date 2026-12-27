@@ -91,7 +91,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Tailwind v4: CSS propio sin capa gana a las utilidades; clases propias en `@layer components` (`src/dashboard.css`).
 - Landing: solo animar `transform`/`opacity` (Lighthouse); capturas (`components/landing/capturas.js`) y vídeos
   (`lib/videos.js`) llevan `VERSION` que hay que subir si se rehacen. Sin framer-motion en la landing.
-- Landing v3 «noche de hielo» (`src/landing.css`, dirección en `docs/agentes/landing.md`): sin degradados, cristal, emojis de sección ni rejillas de tarjetas con icono; tuteo, sin cifras inventadas; imágenes de juegos en `public/juegos/` (`VERSION` en `Juegos.jsx`).
+- Landing v4 «monocromo tecnológico» (`src/landing.css`, dirección en `docs/agentes/landing.md`): grises, carbón `#2f2f30` y blanco roto, sin colores saturados; degradados solo de gris; cristal SOLO en los cuadros sobre oscuro (`.sl-vidrio`, `.sl-cristal`); animaciones de escena con `useEscenaViva` (`landing/utiles.js`) y estado oculto solo bajo `prefers-reduced-motion: no-preference`; sin emojis de sección; tuteo, sin cifras inventadas (los números de los cuadros salen de `navConfig`); imágenes de juegos en `public/juegos/` (`VERSION` en `Juegos.jsx`).
 - ESLint `react-hooks` estricto: sin `setState` en efectos ni mutar en el render.
 - Todo comando `!` de `comandos/` necesita su `/` en `slash/` (`utils/puenteSlash.js`; `test/puenteSlash.test.js` falla si no);
   comando nuevo → apuntarlo en `utils/catalogo.js` (`/ayuda`).

@@ -1,148 +1,113 @@
-// «Lo que te quita de encima»: seis funciones para quien lleva el servidor. A un lado el
-// selector (nombre y una línea); al otro, el producto de verdad en grande (vídeos y capturas
-// reales) que cambia al elegir o pasar el ratón. En el móvil, textos deslizables y debajo la
-// frase. Debajo, el índice real del menú (Mapa.jsx). Textos vía i18n (landing.features).
-import { useEffect, useRef, useState } from 'react';
+// «Lo que te quita de encima»: la escena de los arcos. Un arco oscuro entra por
+// la izquierda con tres cuadros de cristal encima (los tres bloques del menú del
+// panel, con cuántas secciones tiene cada uno: sale de navConfig) y un arco
+// blanco con rayas a la derecha. Debajo, el panel de verdad en una pantalla y en
+// un móvil, y una tarjeta blanca con lo esencial. Luego las funciones en lista y
+// el índice del menú (Mapa.jsx). Al asomar, los cuadros bajan uno tras otro.
+// Textos vía i18n (landing.features).
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Inbox, Users, SlidersHorizontal } from 'lucide-react';
 import { APK_URL, APK_MB } from '../../lib/appMovil';
 import { URL_CUENTA } from '../../lib/landingConfig';
-import { captura, capturaMovil, ANCHO, ALTO, ANCHO_MOVIL, ALTO_MOVIL } from './capturas';
-import VideoDemo from '../VideoDemo';
+import { navSections } from '../dashboard/navConfig';
+import { captura, capturaMovil } from './capturas';
+import { EnlacePanel, Monitor, Movil } from './Marcos';
+import { seccionesDe, useEscenaViva } from './utiles';
 import Mapa from './Mapa';
 
-// video: public/videos/<idioma>-<video>.mp4. ancla: enlaces antiguos (#mi-cuenta, #app).
+// De abajo a la izquierda hacia arriba a la derecha, siguiendo el arco.
+const ICONOS = { diario: Inbox, comunidad: Users, admin: SlidersHorizontal };
+
+// Funciones de la lista (la de la app lleva el enlace de descarga; Mi cuenta ya va en la tarjeta).
 const PUNTOS = [
-  { id: 'tickets', video: 'tickets' },
-  { id: 'moderacion', video: 'automod' },
-  { id: 'entrada', video: 'bienvenidas' },
-  { id: 'staff', captura: 'acceso' },
-  { id: 'cuenta', video: 'micuenta', movil: 'cuenta', ancla: 'mi-cuenta', enlace: URL_CUENTA },
-  { id: 'movil', moviles: ['inicio', 'cuenta'], ancla: 'app', enlace: APK_URL, descarga: true },
+  { id: 'tickets' },
+  { id: 'moderacion' },
+  { id: 'entrada' },
+  { id: 'staff' },
+  { id: 'cuenta' },
+  { id: 'movil', enlace: APK_URL, descarga: true },
 ];
 
-const desdeHash = () => {
-  const h = typeof window === 'undefined' ? '' : window.location.hash.replace('#', '');
-  const i = PUNTOS.findIndex((p) => p.ancla === h);
-  return i < 0 ? 0 : i;
-};
-
-// Lo que se ve de cada función: vídeo, captura o móviles.
-function Escena({ p, alt, lng }) {
-  if (p.moviles) {
-    return (
-      <div className="sl-losa"><div className="sl-figura sl-escena sl-escena-moviles">
-        {p.moviles.map((n, k) => {
-          const m = capturaMovil(lng, n);
-          return (
-            <div key={n} className={`sl-movil sl-movil-escena ${k ? 'sl-movil-2' : ''}`}>
-              <img src={m.src} srcSet={m.srcSet} sizes="(min-width: 1024px) 220px, 40vw" alt={k ? '' : alt} width={ANCHO_MOVIL} height={ALTO_MOVIL} loading="lazy" decoding="async" />
-            </div>
-          );
-        })}
-      </div></div>
-    );
-  }
-  if (p.captura) {
-    const c = captura(lng, p.captura);
-    return (
-      <div className="sl-losa sl-losa-oro"><div className="sl-figura sl-escena">
-        <img src={c.src} srcSet={c.srcSet} sizes="(min-width: 1024px) 760px, 92vw" alt={alt} width={ANCHO} height={ALTO} loading="lazy" decoding="async" />
-      </div></div>
-    );
-  }
-  const m = p.movil && capturaMovil(lng, p.movil);
-  return (
-    <div className={`sl-losa sl-losa-oro relative ${m ? 'mb-8' : ''}`}>
-      <div className="sl-figura sl-escena"><VideoDemo key={`${p.video}-${lng}`} id={p.video} alt={alt} /></div>
-      {m && (
-        <div className="sl-movil sl-movil-encima">
-          <img src={m.src} srcSet={m.srcSet} sizes="(min-width: 1024px) 150px, 90px" alt="" width={ANCHO_MOVIL} height={ALTO_MOVIL} loading="lazy" decoding="async" />
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function Funciones() {
+export default function Funciones({ onEnterDashboard }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const mb = APK_MB.toLocaleString(lng?.startsWith('en') ? 'en' : 'es');
-  const [activa, setActiva] = useState(desdeHash);
-  const botones = useRef([]);
-  const p = PUNTOS[activa];
-  const x = t(`landing.features.items.${p.id}`, { returnObjects: true, mb }) || {};
-
-  // Un enlace antiguo (#mi-cuenta, #app) abre su función.
-  useEffect(() => {
-    const alHash = () => setActiva(desdeHash());
-    window.addEventListener('hashchange', alHash);
-    return () => window.removeEventListener('hashchange', alHash);
-  }, []);
-
-  // Flechas del teclado entre funciones (patrón de pestañas accesibles).
-  const alTeclado = (e) => {
-    const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    const destino = e.key === 'Home' ? 0 : e.key === 'End' ? PUNTOS.length - 1 : paso ? (activa + paso + PUNTOS.length) % PUNTOS.length : null;
-    if (destino === null) return;
-    e.preventDefault();
-    setActiva(destino);
-    botones.current[destino]?.focus();
-  };
-
-  const enlace = p.enlace && x.link && (
-    <a href={p.enlace} {...(p.descarga ? { download: true } : {})} className="sl-enlace inline-flex items-center gap-1 text-[15px] font-semibold">
-      {x.link} <ArrowRight size={14} />
-    </a>
-  );
+  const escena = useEscenaViva();
 
   return (
-    <section id="features" className="sl-diferido sl-seccion sl-banda-2 sl-seccion-mapa">
-      <div className="sl-caja">
-        <div className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <div className="lg:col-span-7">
-            <p className="sl-indice sl-mono"><i className="sl-rombo text-[10px]" /><b>02</b> {t('landing.features.eyebrow')}</p>
-            <h2 className="sl-titular mt-5 text-[clamp(2rem,4vw,3.1rem)]">{t('landing.features.title')}</h2>
-          </div>
-          <p className="sl-texto max-w-md lg:col-span-5">{t('landing.features.subtitle')}</p>
+    <section id="features" className="sl-diferido pt-24 lg:pt-32">
+      <div className="sl-caja grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-12">
+        <div className="lg:col-span-7">
+          <p className="sl-rotulo">{t('landing.features.eyebrow')}</p>
+          <h2 className="sl-titular mt-4 text-[clamp(2.1rem,4.6vw,3.6rem)]">{t('landing.features.title')}</h2>
         </div>
+        <p className="sl-texto max-w-md lg:col-span-5 lg:pb-2">{t('landing.features.subtitle')}</p>
+      </div>
 
-        <div className="mt-10 grid gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-14">
-          <div className="min-w-0 lg:order-2 lg:col-span-5">
-            <div role="tablist" aria-label={t('landing.features.eyebrow')} onKeyDown={alTeclado}
-              className="sl-deslizable -mx-5 flex gap-5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0">
-              {PUNTOS.map((q, i) => {
-                const y = t(`landing.features.items.${q.id}`, { returnObjects: true, mb }) || {};
-                return (
-                  <button
-                    key={q.id} ref={(el) => { botones.current[i] = el; }} type="button" role="tab" id={`func-tab-${q.id}`}
-                    aria-selected={i === activa} aria-controls="func-panel" tabIndex={i === activa ? 0 : -1}
-                    onClick={() => setActiva(i)}
-                    onPointerEnter={(e) => { if (e.pointerType === 'mouse') setActiva(i); }}
-                    className="sl-func"
-                  >
-                    <span className="sl-func-n sl-mono max-lg:hidden">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="min-w-0">
-                      <span className="sl-func-t">{y.title}</span>
-                      <span className="sl-func-d max-lg:hidden">{y.desc}</span>
-                    </span>
-                  </button>
-                );
-              })}
+      <div ref={escena} className="sl-escenario sl-escena-viva mt-12 lg:mt-16">
+        <div className="sl-arco" aria-hidden="true" />
+        <div className="sl-arco-blanco" aria-hidden="true" />
+
+        {/* Los tres bloques del menú del panel, en cristal. */}
+        <ul className="sl-vidrios sl-caja" aria-label={t('landing.features.blocks')}>
+          {navSections.map((sec) => {
+            const Icono = ICONOS[sec.id] || Inbox;
+            const n = seccionesDe(sec);
+            return (
+              <li key={sec.id} className="sl-vidrio-sitio">
+                <span className="sl-vidrio-etiqueta">{t(`landing.map.sections.${sec.id}`)}</span>
+                <div className="sl-vidrio">
+                  <Icono size={22} strokeWidth={1.4} aria-hidden="true" />
+                  <p className="sl-vidrio-n">{n}<small>{t('landing.features.count', { count: n })}</small></p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* El panel de verdad y la tarjeta blanca. */}
+        <div className="sl-caja relative grid gap-10 pb-20 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-28">
+          <div className="sl-aparece lg:col-span-7">
+            <div className="sl-aparatos">
+              <Monitor imagen={captura(lng, 'inicio')} sizes="(min-width: 1024px) 640px, 80vw" alt={t('landing.hero.alt')} />
+              <Movil imagen={capturaMovil(lng, 'cuenta')} sizes="(min-width: 1024px) 170px, 24vw" alt={t('landing.hero.altPhone')} />
             </div>
           </div>
-
-          <div id="func-panel" role="tabpanel" aria-labelledby={`func-tab-${p.id}`} className="min-w-0 lg:order-1 lg:col-span-7">
-            <span id="mi-cuenta" className="relative -top-24 block h-0" aria-hidden="true" /><span id="app" className="relative -top-24 block h-0" aria-hidden="true" />
-            <Escena key={`${p.id}-${lng}`} p={p} alt={x.alt || ''} lng={lng} />
-            <div className={`mt-6 flex flex-col gap-3 ${x.detail || enlace ? 'lg:mt-10' : 'lg:mt-0'}`}>
-              <h3 className="sl-titular text-[22px] leading-[1.15] lg:hidden">{x.title}</h3>
-              <p className="sl-texto text-[16px] lg:hidden">{x.desc}</p>
-              {x.detail && <p className="sl-mono sl-hielo">{x.detail}</p>}
-              {enlace}
+          <div id="mi-cuenta" className="sl-aparece sl-papel scroll-mt-28 p-7 sm:p-9 lg:col-span-5 lg:p-10">
+            <p className="sl-rotulo">{t('landing.features.card.kicker')}</p>
+            <h3 className="sl-titular mt-4 text-[26px] leading-[1.15] sm:text-[30px]">{t('landing.features.card.title')}</h3>
+            <p className="sl-texto mt-4 text-[15px]">{t('landing.features.card.text')}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <EnlacePanel onEnterDashboard={onEnterDashboard} className="sl-btn sl-btn-chico">{t('landing.nav.panelBtn')}</EnlacePanel>
+              <a href={URL_CUENTA} className="sl-enlace text-[14px] font-semibold">{t('landing.features.items.cuenta.link')}</a>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Las funciones, en lista con filetes. */}
+      <div className="sl-caja pt-4">
+        <span id="app" className="relative -top-28 block h-0" aria-hidden="true" />
+        <ul className="sl-funciones">
+          {PUNTOS.map((p, i) => {
+            const x = t(`landing.features.items.${p.id}`, { returnObjects: true, mb }) || {};
+            return (
+              <li key={p.id}>
+                <p className="flex items-baseline gap-3">
+                  <span className="sl-mono sl-gris">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="sl-titular text-[19px] leading-tight">{x.title}</span>
+                </p>
+                <p className="sl-texto mt-2 pl-8 text-[15px]">{x.desc}</p>
+                {x.detail && <p className="sl-mono sl-gris mt-2 pl-8">{x.detail}</p>}
+                {p.enlace && x.link && (
+                  <a href={p.enlace} {...(p.descarga ? { download: true } : {})} className="sl-enlace ml-8 mt-3 inline-flex items-center gap-1 text-[14px] font-semibold">
+                    {x.link} <ArrowRight size={14} />
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
       <Mapa />
     </section>

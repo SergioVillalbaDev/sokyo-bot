@@ -1,6 +1,6 @@
 // «Así es por dentro»: el panel en vídeos reales (en bucle, como un GIF), uno
-// por parte. A la izquierda la lista de partes; a la derecha el vídeo, qué se
-// hace ahí y dónde está en el menú. Textos vía i18n (landing.tour); vídeos en
+// por parte. A la izquierda la lista de partes; a la derecha el vídeo dentro de
+// una ventana de navegador, qué se hace ahí y dónde está en el menú. Textos vía i18n (landing.tour); vídeos en
 // public/videos (lib/videos.js).
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -44,11 +44,11 @@ export default function Tour({ onEnterDashboard }) {
   };
 
   return (
-    <section id="panel" className="sl-diferido sl-seccion">
+    <section id="panel" className="sl-diferido sl-seccion sl-niebla">
       <div className="sl-caja grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="min-w-0 lg:col-span-4">
-          <p className="sl-indice sl-mono"><i className="sl-rombo text-[10px]" /><b>01</b> {t('landing.tour.eyebrow')}</p>
-          <h2 className="sl-titular mt-5 text-[clamp(2rem,4vw,3.1rem)]">{t('landing.tour.title')}</h2>
+          <p className="sl-rotulo">{t('landing.tour.eyebrow')}</p>
+          <h2 className="sl-titular mt-4 text-[clamp(2.1rem,4.2vw,3.2rem)]">{t('landing.tour.title')}</h2>
           <p className="sl-texto mt-5 max-w-md">{t('landing.tour.subtitle')}</p>
 
           <div role="tablist" aria-label={t('landing.tour.eyebrow')} onKeyDown={alTeclado}
@@ -61,26 +61,27 @@ export default function Tour({ onEnterDashboard }) {
               >
                 <span className="sl-mono hidden w-6 shrink-0 opacity-70 lg:inline">{String(i + 1).padStart(2, '0')}</span>
                 <span>{t(`landing.tour.tabs.${pe.id}.label`)}</span>
-                {pe.pro && <span className="sl-mono sl-pro text-[10px] font-bold">PRO</span>}
+                {pe.pro && <span className="sl-pro">PRO</span>}
               </button>
             ))}
           </div>
         </div>
 
         <div id="tour-panel" role="tabpanel" aria-labelledby={`tour-tab-${p.id}`} className="min-w-0 lg:col-span-8 lg:pt-2">
-          <div className="sl-losa sl-losa-oro"><div className="sl-figura">
+          <div className="sl-ventana">
+            <div className="sl-ventana-barra" aria-hidden="true"><i /><i /><i /><span>dashboard.sokyo.studio/panel</span></div>
             {/* La key cambia con la pestaña (y el idioma): cada vídeo empieza desde el principio. */}
             <VideoDemo key={`${p.video}-${i18n.language}`} id={p.video} alt={textos.alt || ''} />
-          </div></div>
-          <p className="sl-mono sl-pie-foto mt-7">{t('landing.tour.where')} {textos.where}</p>
+          </div>
+          <p className="sl-mono sl-gris mt-5">{t('landing.tour.where')} {textos.where}</p>
 
           <div className="mt-8 grid gap-6 md:grid-cols-[1fr_1fr] md:gap-10">
             <h3 className="sl-titular text-[24px] leading-[1.15]">{textos.title}</h3>
-            <ul className="sl-rombos grid gap-3 text-[15px]">
+            <ul className="sl-rayas grid gap-3 text-[15px]">
               {(Array.isArray(textos.points) ? textos.points : []).map((txt) => <li key={txt}>{txt}</li>)}
             </ul>
           </div>
-          <EnlacePanel onEnterDashboard={onEnterDashboard} className="sl-btn sl-btn-borde sl-btn-chico mt-9">{t('landing.tour.cta')}</EnlacePanel>
+          <EnlacePanel onEnterDashboard={onEnterDashboard} className="sl-btn sl-btn-chico mt-9">{t('landing.tour.cta')}</EnlacePanel>
         </div>
       </div>
     </section>

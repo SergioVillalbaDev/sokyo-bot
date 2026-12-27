@@ -1,12 +1,11 @@
-// Portada: qué es Sokyo en una frase y el botón de añadirlo, con su ficha de
-// personaje al lado (la chica del logo saliendo de una losa de hielo, como en
-// una pantalla de elegir personaje). Debajo, el panel de verdad en grande con
-// «Mi cuenta» en el móvil delante. Textos vía i18n (landing.hero).
+// Portada: bloque carbón con una lluvia de dígitos muy tenue, el titular en
+// blanco y el botón de añadir el bot. Sobre su borde de abajo se montan cuatro
+// tarjetas blancas, a alturas distintas, que llevan a cada parte de la página.
+// Sin imágenes grandes: lo primero que se pinta es el titular (LCP).
+// Textos vía i18n (landing.hero, landing.zonas).
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { inviteUrl, URL_CUENTA } from '../../lib/landingConfig';
-import { Movil } from './Marcos';
-import { captura, capturaMovil, ANCHO, ALTO } from './capturas';
 
 // Logo de Discord (para el botón de añadir el bot).
 export function LogoDiscord({ size = 18 }) {
@@ -17,70 +16,80 @@ export function LogoDiscord({ size = 18 }) {
   );
 }
 
-// Ficha de Sokyo (el recorte del logo: public/assets/sokyo-recorte.webp). Es
-// adorno: el nombre ya va en la cabecera, así que la imagen no lleva alt.
-export function FichaSokyo({ className = '' }) {
-  const { t } = useTranslation();
-  return (
-    <div className={`sl-ficha ${className}`} aria-hidden="true">
-      <div className="sl-ficha-fondo" />
-      <div className="sl-ficha-pj">
-        <img src="/assets/sokyo-recorte.webp" alt="" width="337" height="357" decoding="async" />
-      </div>
-      <p className="sl-ficha-nombre">
-        <span className="sl-titular text-[22px] lg:text-[26px]">Sokyo</span>
-        <span className="sl-mono uppercase">{t('landing.hero.badge')}</span>
-      </p>
-      <i className="sl-chispa -left-4 top-[22%]" />
-      <i className="sl-chispa sl-chispa-hielo -right-3 top-[8%] h-[10px] w-[10px]" />
-      <i className="sl-chispa -right-6 top-[40%] h-[8px] w-[8px]" />
-    </div>
-  );
-}
+// Iconos de línea de las tarjetas (trazo fino, como un dibujo técnico).
+const trazo = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' };
+const ICONOS = {
+  // Escudo con una marca: moderación.
+  moderacion: (
+    <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true" {...trazo}>
+      <path d="M27 6 44 12v13c0 11-7.4 19-17 23C17.4 44 10 36 10 25V12Z" />
+      <path d="M19.5 26.5 25 32l10-11" />
+    </svg>
+  ),
+  // Dos bocadillos: la comunidad hablando.
+  comunidad: (
+    <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true" {...trazo}>
+      <rect x="6" y="9" width="28" height="19" rx="6" />
+      <path d="M13 28v7l7-7" />
+      <path d="M38 19h4a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-1v6l-6-6h-8a6 6 0 0 1-6-6v-1" />
+    </svg>
+  ),
+  // Una carta del juego, algo girada.
+  juegos: (
+    <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true" {...trazo}>
+      <rect x="14" y="7" width="26" height="38" rx="4" transform="rotate(8 27 26)" />
+      <path d="M27 19.5 29.6 25l5.9.6-4.4 4 1.2 5.8-5.3-3-5.2 3 1.1-5.8-4.4-4 5.9-.6Z" transform="rotate(8 27 26)" />
+    </svg>
+  ),
+  // La pantalla del panel.
+  panel: (
+    <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true" {...trazo}>
+      <rect x="6" y="10" width="42" height="28" rx="3.5" />
+      <path d="M22 46h10M27 38v8M6 32h42" />
+      <path d="M12 17h9M12 22h6M26 17h16v10H26Z" />
+    </svg>
+  ),
+};
+
+// Cada tarjeta lleva a su parte de la página.
+const ZONAS = [
+  { id: 'moderacion', href: '#features' },
+  { id: 'comunidad', href: '#mi-cuenta' },
+  { id: 'juegos', href: '#juegos' },
+  { id: 'panel', href: '#panel' },
+];
 
 export default function Hero() {
-  const { t, i18n } = useTranslation();
-  const panel = captura(i18n.language, 'inicio');
+  const { t } = useTranslation();
 
   return (
-    <section id="top" className="sl-portada pb-20 lg:pb-24">
-      <div className="sl-caja relative grid gap-10 pt-10 sm:pt-14 lg:grid-cols-12 lg:items-center lg:gap-8 lg:pt-16">
-        <div className="lg:col-span-7">
-          <p className="sl-chip sl-mono"><i className="sl-rombo sl-rombo-oro" /> {t('landing.hero.kicker')}</p>
+    <section id="top" className="sl-portada">
+      <div className="sl-oscuro sl-sobre-oscuro sl-portada-bloque">
+        <div className="sl-lluvia" aria-hidden="true"><i /></div>
+        <div className="sl-lluvia sl-lluvia-2" aria-hidden="true"><i /></div>
+        <div className="sl-caja relative text-center">
+          <p className="sl-rotulo">{t('landing.hero.kicker')}</p>
           {/* Sin animación de entrada: el titular es lo primero que se pinta (LCP). */}
-          <h1 className="sl-titular mt-6 text-[clamp(2.3rem,5.2vw,4.1rem)]">
-            {t('landing.hero.title1')} <span className="sl-marca">{t('landing.hero.titleMark')}</span>{t('landing.hero.title2')}
-          </h1>
-          <p className="sl-texto mt-6 max-w-[36rem] text-[17px] sm:text-lg">{t('landing.hero.subtitle')}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
-            <a href={inviteUrl} target="_blank" rel="noreferrer" className="sl-btn"><LogoDiscord /> {t('landing.hero.cta')}</a>
+          <h1 className="sl-titular mx-auto mt-5 max-w-[15ch] text-[clamp(2.35rem,6.4vw,4.9rem)]">{t('landing.hero.title')}</h1>
+          <p className="sl-texto mx-auto mt-6 max-w-[38rem] text-[16px] sm:text-[17px]">{t('landing.hero.subtitle')}</p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <a href={inviteUrl} target="_blank" rel="noreferrer" className="sl-btn sl-btn-claro"><LogoDiscord /> {t('landing.hero.cta')}</a>
             <a href="#panel" className="sl-btn sl-btn-borde">{t('landing.hero.see')} <ArrowDown size={16} /></a>
           </div>
-          <p className="sl-mono mt-5 flex items-center gap-2 text-[var(--oro)]"><i className="sl-rombo sl-rombo-oro text-[10px]" /> {t('landing.hero.note')}</p>
-        </div>
-        <div className="hidden lg:col-span-4 lg:col-start-9 lg:block">
-          <FichaSokyo className="mx-auto w-full max-w-[340px]" />
+          <p className="sl-mono mt-6 text-[#9d9da1]">{t('landing.hero.note')}</p>
         </div>
       </div>
 
-      <div className="sl-caja relative mt-14 lg:mt-20">
-        {/* En el móvil, Sokyo asoma por encima de la captura. */}
-        <FichaSokyo className="sl-ficha-movil absolute -top-[92px] right-6 z-10 w-[132px] sm:-top-[120px] sm:w-[170px] lg:hidden" />
-        <figure className="relative sm:ml-[12%] lg:-mr-[6%] lg:ml-[18%]">
-          <div className="sl-losa">
-            <div className="sl-figura">
-              <img src={panel.src} srcSet={panel.srcSet} sizes="(min-width: 1024px) 1080px, (min-width: 640px) 80vw, 92vw"
-                width={ANCHO} height={ALTO} alt={t('landing.hero.alt')} fetchPriority="high" decoding="async" />
-            </div>
-          </div>
-          <figcaption className="sl-mono sl-pie-foto mt-7">{t('landing.hero.caption')}</figcaption>
-        </figure>
-        <Movil imagen={capturaMovil(i18n.language, 'cuenta')} sizes="(min-width: 1024px) 220px, 26vw" alt={t('landing.hero.altPhone')}
-          className="absolute bottom-12 left-5 hidden w-[24%] max-w-[230px] sm:left-8 sm:block lg:left-12" />
-      </div>
-
-      <div className="sl-caja mt-10 sm:mt-12">
-        <p className="text-[15px]">
+      <div className="sl-caja">
+        <nav aria-label={t('landing.zonas.label')} className="sl-zonas">
+          {ZONAS.map((z) => (
+            <a key={z.id} href={z.href} className="sl-zona">
+              <span className="sl-zona-nombre">{t(`landing.zonas.${z.id}`)}</span>
+              {ICONOS[z.id]}
+            </a>
+          ))}
+        </nav>
+        <p className="mt-12 text-center text-[15px] sm:mt-14">
           <span className="sl-gris">{t('landing.hero.member')}</span>{' '}
           <a href={URL_CUENTA} className="sl-enlace whitespace-nowrap font-semibold">{t('landing.hero.memberCta')} <ArrowRight size={14} className="inline align-[-2px]" /></a>
         </p>
