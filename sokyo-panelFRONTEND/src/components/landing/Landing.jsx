@@ -1,7 +1,7 @@
-// Landing: «monocromo tecnológico» (src/landing.css, docs/agentes/landing.md).
-// Portada oscura con las cuatro tarjetas de zonas, lo que le quita de encima a
-// un admin (arcos, cristal y el panel real), el panel en vídeos, los juegos para
-// la comunidad, precios, preguntas y añadirlo a Discord.
+// Landing: «noche de hielo» (src/landing.css, docs/agentes/landing.md). Siete
+// partes, contadas de una en una: qué es (hero, con el panel real), verlo
+// funcionando (vídeos), lo que le quita de encima a un admin, los juegos para la
+// comunidad, precios, preguntas y añadirlo a Discord.
 import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react';
 import Navbar from './Navbar';
 import Hero from './Hero';

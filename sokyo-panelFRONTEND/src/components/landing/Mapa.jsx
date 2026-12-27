@@ -5,9 +5,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
-import { navSections } from '../dashboard/navConfig';
-import { GRUPOS, seccionesDe } from './utiles';
+import { navSections, navGroups } from '../dashboard/navConfig';
 
+const GRUPOS = Object.fromEntries(navGroups.filter((g) => !g.owner).map((g) => [g.id, g]));
 const MAYOR = navSections.reduce((a, b) => (b.groups.length > a.groups.length ? b : a));
 // En el móvil, en el orden del menú (la columna de la izquierda es «contents»).
 const ORDEN = ['order-1', 'order-2', 'order-3'];
@@ -17,7 +17,7 @@ function Bloque({ sec, ancho = false }) {
   const { t } = useTranslation();
   return (
     <div className={`sl-filete pt-4 ${ORDEN[navSections.indexOf(sec)] || ''} lg:order-none ${ancho ? 'lg:col-span-2' : ''}`}>
-      <p className="sl-rotulo">{t(`landing.map.sections.${sec.id}`)}</p>
+      <p className="sl-mono sl-hielo uppercase tracking-[.12em]">{t(`landing.map.sections.${sec.id}`)}</p>
       <div className={ancho ? 'sm:columns-2 sm:gap-10' : ''}>
         {sec.groups.filter((id) => GRUPOS[id]).map((id) => (
           <div key={id} className="break-inside-avoid pt-5">
@@ -26,7 +26,7 @@ function Bloque({ sec, ancho = false }) {
               {GRUPOS[id].items.filter((it) => !it.soloOwner).map((it) => (
                 <li key={it.tab}>
                   {t(`landing.map.items.${it.tab}`)}
-                  {it.premium && <span className="sl-pro ml-1.5">PRO</span>}
+                  {it.premium && <span className="sl-mono ml-1.5 text-[10px] text-[var(--oro)]">PRO</span>}
                 </li>
               ))}
             </ul>
@@ -41,9 +41,9 @@ export default function Mapa() {
   const { t } = useTranslation();
   // El índice va plegado (en móvil y en escritorio) tras un solo botón, para que la página no parezca acabar aquí.
   const [abierto, setAbierto] = useState(false);
-  const total = navSections.reduce((n, sec) => n + seccionesDe(sec), 0);
+  const total = Object.values(GRUPOS).reduce((n, g) => n + g.items.filter((it) => !it.soloOwner).length, 0);
   return (
-    <div id="mapa" className="sl-caja scroll-mt-24 pt-8">
+    <div id="mapa" className="sl-caja scroll-mt-24 pt-7">
       <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-controls="mapa-indice"
         className="sl-btn sl-btn-borde sl-btn-chico">
         {t(abierto ? 'landing.map.hide' : 'landing.map.show', { n: total })}

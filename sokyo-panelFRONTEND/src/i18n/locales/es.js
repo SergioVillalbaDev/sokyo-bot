@@ -42,7 +42,7 @@ export default {
   },
   landing: {
     nav: {
-      panelBtn: 'Entrar al panel',
+      panelBtn: 'Panel',
       accountBtn: 'Mi cuenta',
       cta: 'Añadir a Discord',
       menu: 'Menú',
@@ -50,18 +50,22 @@ export default {
     },
     hero: {
       kicker: 'Bot de Discord con panel web',
-      title: 'Tu servidor de Discord, desde una web.',
-      subtitle: 'Tickets, moderación, bienvenidas y niveles para ti; mascotas, cartas y casino para tu gente. Todo se ajusta desde un panel, sin comandos.',
+      badge: 'Bot · tickets, moderación y juegos',
+      title1: 'Tu servidor de Discord,',
+      titleMark: 'desde una web',
+      title2: ', sin comandos.',
+      subtitle: 'Sokyo es un bot que se configura desde una web. Tickets, moderación, bienvenidas y niveles para ti; mascotas, cartas y casino para tu gente. Se añade en un minuto y empiezas gratis.',
       cta: 'Añadir a Discord',
       see: 'Ver el panel por dentro',
       note: 'Gratis para siempre. Pro se prueba 7 días, sin tarjeta.',
+      caption: 'Inicio del panel, con «Nébula Gaming», nuestro servidor de prueba.',
       member: '¿Ya estás en un servidor con Sokyo?',
       memberCta: 'Entra a tu cuenta',
       alt: 'Captura del panel de control de Sokyo: la pantalla de inicio con los tickets, la valoración y el estado de las funciones del servidor',
       altPhone: 'Captura de Mi cuenta en el móvil',
     },
-    // Tarjetas blancas bajo la portada (cada una lleva a su parte de la página).
-    zonas: { label: 'Partes de Sokyo', moderacion: 'Moderación', comunidad: 'Comunidad', juegos: 'Juegos', panel: 'Panel' },
+    // Banda que corre bajo la portada (lo que hace el bot, entre compis).
+    strip: ['Tickets', 'Moderación', 'Bienvenidas', 'Niveles', 'Música', 'Mascotas', 'Cartas', 'Combates', 'Casino', 'Sorteos'],
     tour: {
       eyebrow: 'El panel',
       title: 'Así es por dentro',
@@ -90,20 +94,13 @@ export default {
       eyebrow: 'Para quien lleva el servidor',
       title: 'Lo que te quita de encima',
       subtitle: 'Lo de cada día, ordenado en un panel. Cada cosa se enciende y se apaga por separado.',
-      blocks: 'Los tres bloques del panel',
-      count_one: 'sección', count_other: 'secciones',
-      card: {
-        kicker: 'Panel web · Mi cuenta',
-        title: 'Tú lo ajustas en la web. Tu gente entra a su cuenta.',
-        text: 'Cada miembro entra a su web sin contraseñas, con sus tickets, su oro y su tarjeta. Tú decides qué parte del panel ve cada persona del staff.',
-      },
       items: {
-        tickets: { title: 'Tickets', desc: 'Cada ticket, un canal privado con notas que el miembro no ve. Contestas desde la web.' },
-        moderacion: { title: 'Moderación', desc: 'Frena el spam y las invitaciones ajenas, y deja apuntada cada sanción.' },
-        entrada: { title: 'Bienvenidas y verificación', desc: 'Un mensaje para quien llega, roles que se dan solos y fuera cuentas falsas.' },
-        staff: { title: 'Tu staff, con permisos', desc: 'Eliges quién entra al panel y a qué partes. Todo queda en el historial.' },
-        cuenta: { title: 'Una cuenta por miembro', desc: 'Cada miembro entra a su web sin contraseñas: tickets, oro, tienda y su tarjeta.', link: 'Ver Mi cuenta' },
-        movil: { title: 'También en el móvil', desc: 'Panel adaptado a la pantalla; app en Android y, en iPhone, desde Safari.', detail: 'App para Android · {{mb}} MB', link: 'Descargar la app' },
+        tickets: { title: 'Tickets', desc: 'Cada ticket, un canal privado con notas que el miembro no ve. Contestas desde la web.', alt: 'Bandeja de tickets del panel' },
+        moderacion: { title: 'Moderación', desc: 'Frena el spam y las invitaciones ajenas, y deja apuntada cada sanción.', alt: 'Automoderador del panel' },
+        entrada: { title: 'Bienvenidas y verificación', desc: 'Un mensaje para quien llega, roles que se dan solos y fuera cuentas falsas.', alt: 'Configuración de bienvenidas del panel' },
+        staff: { title: 'Tu staff, con permisos', desc: 'Eliges quién entra al panel y a qué partes. Todo queda en el historial.', alt: 'Acceso al panel por roles y por persona' },
+        cuenta: { title: 'Una cuenta por miembro', desc: 'Cada miembro entra a su web sin contraseñas: tickets, oro, tienda y su tarjeta.', link: 'Ver Mi cuenta', alt: 'Mi cuenta de un miembro, en el escritorio y en el móvil' },
+        movil: { title: 'También en el móvil', desc: 'Panel adaptado a la pantalla; app en Android y, en iPhone, desde Safari.', detail: 'App para Android · {{mb}} MB', link: 'Descargar la app', alt: 'El panel en el móvil' },
       },
     },
     map: {
@@ -189,7 +186,7 @@ export default {
       subtitle: '¿Falta la tuya? Escríbenos a',
       items: [
         { q: '¿Tengo que saber de comandos o de programación?', a: 'No. Todo se ajusta desde el panel, con botones y formularios. Los comandos están para tus miembros (/menu, /cuenta…), no para configurar.' },
-        { q: '¿Dónde está el panel?', a: 'En dashboard.sokyo.studio/panel, o con «Entrar al panel» arriba en esta página. Entras con tu cuenta de Discord y ves los servidores donde eres administrador o tienes acceso.' },
+        { q: '¿Dónde está el panel?', a: 'En dashboard.sokyo.studio/panel, o con «Panel» arriba en esta página. Entras con tu cuenta de Discord y ves los servidores donde eres administrador o tienes acceso.' },
         { q: '¿Quién de mi staff puede entrar?', a: 'Quien tenga permiso de administrador o de gestionar canales, el rol de staff de los tickets o los roles que elijas en «Acceso al panel». Ahí decides también a qué partes entra cada rol.' },
         { q: '¿Cómo entran mis miembros a su cuenta?', a: 'Publica el botón «Abrir mi cuenta» en un canal (con /panel-cuenta o desde el panel). Quien lo pulsa recibe un enlace privado que caduca a los 15 minutos. También pueden escribir /cuenta en cualquier canal.' },
         { q: '¿Puedo usar solo moderación y tickets?', a: 'Sí. Cada parte se enciende y se apaga por separado. Si apagas los juegos, sus comandos desaparecen del servidor.' },
@@ -210,8 +207,8 @@ export default {
       brandDesc: 'Bot de Discord con panel web: tickets, moderación, niveles, música y juegos para tu comunidad.',
       columns: [
         { title: 'Página', links: [
-          { label: 'Funciones', href: '#features' },
           { label: 'El panel por dentro', href: '#panel' },
+          { label: 'Funciones', href: '#features' },
           { label: 'Juegos', href: '#juegos' },
           { label: 'Precios', href: '#pricing' },
           { label: 'Preguntas', href: '#faq' },

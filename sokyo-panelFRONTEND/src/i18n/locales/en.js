@@ -42,7 +42,7 @@ export default {
   },
   landing: {
     nav: {
-      panelBtn: 'Open the panel',
+      panelBtn: 'Panel',
       accountBtn: 'My account',
       cta: 'Add to Discord',
       menu: 'Menu',
@@ -50,18 +50,22 @@ export default {
     },
     hero: {
       kicker: 'Discord bot with a web panel',
-      title: 'Run your Discord server from a website.',
-      subtitle: 'Tickets, moderation, welcomes and levels for you; pets, cards and a casino for your members. You set it all up from a panel, no commands.',
+      badge: 'Bot · tickets, moderation and games',
+      title1: 'Run your Discord server',
+      titleMark: 'without memorising',
+      title2: ' commands.',
+      subtitle: 'Sokyo is a bot you set up from a website. Tickets, moderation, welcomes and levels for you; pets, cards and a casino for your members. It takes a minute to add and it’s free to start.',
       cta: 'Add to Discord',
       see: 'See the panel inside',
       note: 'Free forever. Try Pro for 7 days, no card needed.',
+      caption: 'Panel home, with “Nébula Gaming”, our test server.',
       member: 'Already in a server that uses Sokyo?',
       memberCta: 'Go to your account',
       alt: 'Screenshot of the Sokyo control panel: the home screen with tickets, satisfaction and the status of the server’s features',
       altPhone: 'Screenshot of My account on a phone',
     },
-    // Tarjetas blancas bajo la portada (cada una lleva a su parte de la página).
-    zonas: { label: 'Parts of Sokyo', moderacion: 'Moderation', comunidad: 'Community', juegos: 'Games', panel: 'Panel' },
+    // Banda que corre bajo la portada (lo que hace el bot, entre compis).
+    strip: ['Tickets', 'Moderation', 'Welcomes', 'Levels', 'Music', 'Pets', 'Cards', 'Battles', 'Casino', 'Giveaways'],
     tour: {
       eyebrow: 'The panel',
       title: 'What it looks like inside',
@@ -90,20 +94,13 @@ export default {
       eyebrow: 'For whoever runs the server',
       title: 'What it takes off your plate',
       subtitle: 'The day-to-day stuff, tidied into one panel. Every part switches on and off on its own.',
-      blocks: 'The panel’s three blocks',
-      count_one: 'section', count_other: 'sections',
-      card: {
-        kicker: 'Web panel · My account',
-        title: 'You set it up on the web. Your members get their own account.',
-        text: 'Each member gets their own page, no passwords, with their tickets, gold and level card. You decide which part of the panel each staff member sees.',
-      },
       items: {
-        tickets: { title: 'Tickets', desc: 'Each ticket is a private channel with notes the member can’t see. Reply from the web.' },
-        moderacion: { title: 'Moderation', desc: 'Stops spam and invites to other servers, and logs every sanction.' },
-        entrada: { title: 'Welcomes and verification', desc: 'A message for newcomers, roles handed out on their own, fake accounts kept out.' },
-        staff: { title: 'Your staff, with permissions', desc: 'Pick who gets into the panel and which parts. Everything is logged.' },
-        cuenta: { title: 'An account per member', desc: 'Each member gets their own page, no passwords: tickets, gold, shop and level card.', link: 'See My account' },
-        movil: { title: 'On your phone too', desc: 'The panel fits the screen; an Android app, and on iPhone via Safari.', detail: 'Android app · {{mb}} MB', link: 'Download the app' },
+        tickets: { title: 'Tickets', desc: 'Each ticket is a private channel with notes the member can’t see. Reply from the web.', alt: 'The panel’s ticket inbox' },
+        moderacion: { title: 'Moderation', desc: 'Stops spam and invites to other servers, and logs every sanction.', alt: 'The panel’s automod' },
+        entrada: { title: 'Welcomes and verification', desc: 'A message for newcomers, roles handed out on their own, fake accounts kept out.', alt: 'The panel’s welcome settings' },
+        staff: { title: 'Your staff, with permissions', desc: 'Pick who gets into the panel and which parts. Everything is logged.', alt: 'Panel access by role and by person' },
+        cuenta: { title: 'An account per member', desc: 'Each member gets their own page, no passwords: tickets, gold, shop and level card.', link: 'See My account', alt: 'A member’s My account, on desktop and on a phone' },
+        movil: { title: 'On your phone too', desc: 'The panel fits the screen; an Android app, and on iPhone via Safari.', detail: 'Android app · {{mb}} MB', link: 'Download the app', alt: 'The panel on a phone' },
       },
     },
     map: {
@@ -189,7 +186,7 @@ export default {
       subtitle: 'Not here? Email us at',
       items: [
         { q: 'Do I need to know commands or code?', a: 'No. Everything is set up from the panel, with buttons and forms. Commands are for your members (/menu, /account…), not for configuration.' },
-        { q: 'Where is the panel?', a: 'At dashboard.sokyo.studio/panel, or via “Open the panel” at the top of this page. You log in with Discord and see the servers where you’re an admin or have access.' },
+        { q: 'Where is the panel?', a: 'At dashboard.sokyo.studio/panel, or via “Panel” at the top of this page. You log in with Discord and see the servers where you’re an admin or have access.' },
         { q: 'Who on my staff can get in?', a: 'Anyone with administrator or manage-channels permission, the ticket staff role, or the roles you choose in “Panel access”. That’s also where you decide which parts each role can see.' },
         { q: 'How do members get into their account?', a: 'Post the “Open my account” button in a channel (with /panel-cuenta or from the panel). Whoever presses it gets a private link that expires after 15 minutes. They can also type /account in any channel.' },
         { q: 'Can I use only moderation and tickets?', a: 'Yes. Every part switches on and off separately. If you turn the games off, their commands disappear from the server.' },
@@ -210,8 +207,8 @@ export default {
       brandDesc: 'Discord bot with a web panel: tickets, moderation, levels, music and games for your community.',
       columns: [
         { title: 'Page', links: [
-          { label: 'Features', href: '#features' },
           { label: 'Inside the panel', href: '#panel' },
+          { label: 'Features', href: '#features' },
           { label: 'Games', href: '#juegos' },
           { label: 'Pricing', href: '#pricing' },
           { label: 'FAQ', href: '#faq' },
