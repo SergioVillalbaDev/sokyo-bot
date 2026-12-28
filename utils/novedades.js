@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.16': [
+        { es: '**Web:** vuelve la portada de antes, la de cristal: las dos entradas (panel de control y Mi cuenta), el recorrido por el panel con vídeos, los juegos, los precios y las preguntas.', en: '**Website:** the previous glass homepage is back: the two entrances (control panel and My account), the panel tour with videos, the games, pricing and FAQ.', tab: 'inicio' },
+    ],
     '2.9.15': [
         { es: '**Para los dueños:** con cada versión les llega por privado lo que ha cambiado y qué hay que probar.', en: '**For the owners:** with each version they get a DM with what changed and what to test.', tab: 'inicio' },
     ],
@@ -804,6 +807,11 @@ const PROBAR = {
     '2.9.15': [
         'Comprobad que os ha llegado este mensaje privado a los dos, una sola vez a cada uno.',
         'En el móvil, abre el panel, pulsa ☰, entra en Presentaciones e intenta arrastrar la página hacia los lados: la página no se tiene que mover (si al deslizar a la derecha se abre el menú, es normal).',
+    ],
+    '2.9.16': [
+        'Abre sokyo.studio (la página principal, no el panel): tiene que salir la portada de cristal morada, con «Tu servidor de Discord, bajo control.» arriba y las capturas del panel.',
+        'Baja hasta el final: tienen que verse el recorrido por el panel con sus vídeos, los juegos, los precios (Free y Pro) y las preguntas, sin nada cortado. Hazlo también en el móvil.',
+        'Pulsa «Panel de control» y «Mi cuenta» arriba: cada uno te lleva a su sitio.',
     ],
 };
 

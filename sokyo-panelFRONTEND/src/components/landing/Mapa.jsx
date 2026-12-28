@@ -1,68 +1,73 @@
-// Índice del panel: los tres bloques del menú con sus grupos y secciones, en
-// texto, como el índice de un libro. La estructura sale de navConfig (la misma
-// del menú, así no se queda desfasada); los nombres, de landing.map (iguales
-// que los del menú).
-import { useState } from 'react';
+// «Así está organizado el panel»: los tres bloques del menú del panel de control
+// con cada grupo y sus secciones, para que se sepa dónde está cada cosa antes de
+// entrar. La estructura sale de navConfig (la misma del menú, así no se queda
+// desfasada); los nombres, de landing.map (iguales que los del menú).
 import { useTranslation } from 'react-i18next';
-import { ChevronDown } from 'lucide-react';
+import { Crown } from 'lucide-react';
 import { navSections, navGroups } from '../dashboard/navConfig';
+import Revelar from './Revelar';
 
 const GRUPOS = Object.fromEntries(navGroups.filter((g) => !g.owner).map((g) => [g.id, g]));
+// El bloque con más grupos va solo en su columna.
 const MAYOR = navSections.reduce((a, b) => (b.groups.length > a.groups.length ? b : a));
-// En el móvil, en el orden del menú (la columna de la izquierda es «contents»).
-const ORDEN = ['order-1', 'order-2', 'order-3'];
+const ORDEN = ['order-1', 'order-2', 'order-3', 'order-4'];
 
 // Un bloque del menú (Día a día, Tu comunidad, Administración) con sus grupos.
-function Bloque({ sec, ancho = false }) {
+function Bloque({ sec }) {
   const { t } = useTranslation();
+  const i = navSections.indexOf(sec);
   return (
-    <div className={`sl-filete pt-4 ${ORDEN[navSections.indexOf(sec)] || ''} lg:order-none ${ancho ? 'lg:col-span-2' : ''}`}>
-      <p className="sl-mono sl-hielo uppercase tracking-[.12em]">{t(`landing.map.sections.${sec.id}`)}</p>
-      <div className={ancho ? 'sm:columns-2 sm:gap-10' : ''}>
-        {sec.groups.filter((id) => GRUPOS[id]).map((id) => (
-          <div key={id} className="break-inside-avoid pt-5">
-            <p className="text-[15px] font-semibold">{t(`landing.map.groups.${id}`)}</p>
-            <ul className="sl-gris mt-1 text-[14px] leading-[1.75]">
-              {GRUPOS[id].items.filter((it) => !it.soloOwner).map((it) => (
-                <li key={it.tab}>
-                  {t(`landing.map.items.${it.tab}`)}
-                  {it.premium && <span className="sl-mono ml-1.5 text-[10px] text-[var(--oro)]">PRO</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+    <Revelar retraso={i * 0.08} className={`${ORDEN[i] || ''} lg:order-none`}>
+      <div className="lx-card p-6">
+        <p className="text-xs font-bold uppercase tracking-[.18em] text-violet-300">{t(`landing.map.sections.${sec.id}`)}</p>
+        <div className="mt-4 flex flex-col gap-5">
+          {sec.groups.filter((id) => GRUPOS[id]).map((id) => {
+            const g = GRUPOS[id];
+            return (
+              <div key={id}>
+                <h3 className="flex items-center gap-2.5 font-bold text-fg">
+                  <span className="lx-orbe h-8 w-8 rounded-xl" style={{ '--orbe': g.color }}><g.icon size={15} /></span>
+                  {t(`landing.map.groups.${id}`)}
+                </h3>
+                <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                  {g.items.filter((it) => !it.soloOwner).map((it) => (
+                    <li key={it.tab} className="lx-chip text-[12px] font-medium text-fg/90">
+                      {t(`landing.map.items.${it.tab}`)}
+                      {it.premium && <Crown size={11} className="text-amber-300" aria-label="Pro" />}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </Revelar>
   );
 }
 
 export default function Mapa() {
   const { t } = useTranslation();
-  // El índice va plegado (en móvil y en escritorio) tras un solo botón, para que la página no parezca acabar aquí.
-  const [abierto, setAbierto] = useState(false);
-  const total = Object.values(GRUPOS).reduce((n, g) => n + g.items.filter((it) => !it.soloOwner).length, 0);
   return (
-    <div id="mapa" className="sl-caja scroll-mt-24 pt-7">
-      <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-controls="mapa-indice"
-        className="sl-btn sl-btn-borde sl-btn-chico">
-        {t(abierto ? 'landing.map.hide' : 'landing.map.show', { n: total })}
-        <ChevronDown size={16} className={`sl-mapa-flecha ${abierto ? 'rotate-180' : ''}`} aria-hidden="true" />
-      </button>
-      <div id="mapa-indice" hidden={!abierto} className="sl-mapa-panel">
-        <div className="grid gap-6 pt-12 lg:grid-cols-12">
-          <h3 className="sl-titular text-[26px] leading-tight lg:col-span-4">{t('landing.map.title')}</h3>
-          <p className="sl-texto lg:col-span-6 lg:col-start-5">{t('landing.map.subtitle')}</p>
-        </div>
-        {/* El bloque con más grupos ocupa dos columnas (con sus grupos en dos
-            columnas de texto); los otros dos, apilados en la primera. */}
-        <div className="mt-10 grid gap-x-10 gap-y-10 lg:grid-cols-3">
-          <div className="contents lg:flex lg:flex-col lg:gap-10">
-            {navSections.filter((sec) => sec !== MAYOR).map((sec) => <Bloque key={sec.id} sec={sec} />)}
-          </div>
-          <Bloque sec={MAYOR} ancho />
-        </div>
+    <section id="mapa" className="lx-diferido relative mx-auto max-w-7xl px-5 py-20 sm:px-6">
+      <div className="mx-auto max-w-2xl text-center">
+        <span className="lx-etiqueta">{t('landing.map.eyebrow')}</span>
+        <h2 className="mt-5 text-4xl font-extrabold tracking-tight text-fg sm:text-5xl">
+          {t('landing.map.title')} <span className="lx-texto">{t('landing.map.titleHighlight')}</span>
+        </h2>
+        <p className="mt-4 text-lg text-muted">{t('landing.map.subtitle')}</p>
       </div>
-    </div>
+
+      {/* En el escritorio, el bloque más grande («Tu comunidad») a la derecha y los
+          otros dos apilados a la izquierda; en el móvil, en el orden del menú
+          (la columna de la izquierda es «contents»: sus tarjetas se ordenan con order). */}
+      <div className="mt-12 grid gap-5 lg:grid-cols-2 lg:items-start">
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          {navSections.filter((sec) => sec !== MAYOR).map((sec) => <Bloque key={sec.id} sec={sec} />)}
+        </div>
+        <Bloque sec={MAYOR} />
+      </div>
+      <p className="mt-6 text-center text-xs text-muted"><Crown size={12} className="mb-0.5 mr-1 inline text-amber-300" />{t('landing.map.proNote')}</p>
+    </section>
   );
 }
