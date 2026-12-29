@@ -1,4 +1,4 @@
-// Buzón de los propietarios (2.9.16). Lo que un propietario del bot (utils/propietarios.js) le escribe al bot por
+// Buzón de los propietarios (2.9.17). Lo que un propietario del bot (utils/propietarios.js) le escribe al bot por
 // privado se guarda para Claude (el asistente que programa Sokyo), que no lee Discord: lo lee y contesta por la API
 // (/api/soporte/buzon, api/routes/buzon.js) con la clave de soporte, o con scripts/buzon.js.
 // - Los adjuntos se copian al disco al llegar (los enlaces de Discord caducan) en datos/buzon/<id>, fuera de git.

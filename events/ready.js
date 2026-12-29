@@ -88,7 +88,7 @@ module.exports = {
         anunciarActualizacion(client).catch((e) => console.error('Aviso de actualización:', e.message));
         // Y a los propietarios, por privado, lo mismo más «Qué probar» (no esperan a que acabe el otro).
         enviarAvisoPruebas(client).catch((e) => console.error('Privado de la versión:', e.message));
-        // 2.9.16: buzón de los propietarios: borra del disco los adjuntos leídos de más de 3 días (cada 6 horas).
+        // 2.9.17: buzón de los propietarios: borra del disco los adjuntos leídos de más de 3 días (cada 6 horas).
         require('../utils/buzon.js').programarLimpieza();
 
         // Verificación (1.9.15): recordar y expulsar a quien no se verifica a tiempo.

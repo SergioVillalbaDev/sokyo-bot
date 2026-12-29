@@ -1,3 +1,5 @@
+> **Retirada en 2.9.16:** el dueño pidió volver a la portada de cristal (la de 2.7.20). Lo de abajo queda como historial.
+
 # Landing: diagnóstico y dirección de diseño (17-12-2026)
 
 Crítica del dueño: «se nota que la ha hecho una IA». Capturas: `capturas/landing-antes-escritorio.png` (antes),

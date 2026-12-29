@@ -76,7 +76,7 @@ const EN = {
     'La clave de soporte no es válida o ha caducado': 'The support key is invalid or has expired',
     'Esta clave solo vale para /api/soporte': 'This key only works for /api/soporte',
     'Esta clave de soporte es solo para mirar': 'This support key is read-only',
-    // Buzón de los propietarios (2.9.16)
+    // Buzón de los propietarios (2.9.17)
     'Faltan los ids': 'The ids are missing',
     'Falta el texto': 'The text is missing',
     'Discord no dejó mandar el mensaje': 'Discord didn’t let the message be sent',

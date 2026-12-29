@@ -1,4 +1,4 @@
-// Buzón de los propietarios (2.9.16, utils/buzon.js): lo que los propietarios del bot le escriben al bot por privado,
+// Buzón de los propietarios (2.9.17, utils/buzon.js): lo que los propietarios del bot le escriben al bot por privado,
 // para Claude. Va bajo /api/soporte, así que solo entra la clave de soporte (en «lectura», solo GET) o una sesión de
 // propietario (api/server.js). Se monta ANTES de api/routes/soporte.js: si no, «/soporte/:guildId» se come «buzon».
 //

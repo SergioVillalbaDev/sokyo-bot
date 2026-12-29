@@ -1,4 +1,4 @@
-// 2.9.16: buzón de los propietarios (utils/buzon.js, api/routes/buzon.js). Sin base de datos: un modelo de mentira.
+// 2.9.17: buzón de los propietarios (utils/buzon.js, api/routes/buzon.js). Sin base de datos: un modelo de mentira.
 const { describe, it, beforeEach, after } = require('node:test');
 const assert = require('node:assert');
 const path = require('path');

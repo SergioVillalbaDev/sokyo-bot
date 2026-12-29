@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// Buzón de los propietarios (2.9.16, utils/buzon.js): lo que un propietario del bot le escribe al bot por privado
+// Buzón de los propietarios (2.9.17, utils/buzon.js): lo que un propietario del bot le escribe al bot por privado
 // para Claude (el asistente que programa Sokyo), que lo lee y contesta por /api/soporte/buzon. Los adjuntos se copian
 // al disco de la Pi (datos/buzon/<id>) al llegar, porque los enlaces de Discord caducan.
 const AdjuntoSchema = new mongoose.Schema({

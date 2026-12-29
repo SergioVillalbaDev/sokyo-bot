@@ -48,7 +48,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.16.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.17.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -91,7 +91,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Tailwind v4: CSS propio sin capa gana a las utilidades; clases propias en `@layer components` (`src/dashboard.css`).
 - Landing: solo animar `transform`/`opacity` (Lighthouse); capturas (`components/landing/capturas.js`) y vídeos
   (`lib/videos.js`) llevan `VERSION` que hay que subir si se rehacen. Sin framer-motion en la landing.
-- Landing v3 «noche de hielo» (`src/landing.css`, dirección en `docs/agentes/landing.md`): sin degradados, cristal, emojis de sección ni rejillas de tarjetas con icono; tuteo, sin cifras inventadas; imágenes de juegos en `public/juegos/` (`VERSION` en `Juegos.jsx`).
+- Landing: desde 2.9.16 vuelve la de CRISTAL (la de 2.7.20, estilo `.lx-*` en `src/landing.css`, `Revelar.jsx`/`observar.js`, `FondoLanding.jsx`): el dueño se arrepintió de los rediseños «papel y tinta»/«noche de hielo» del 17-12 (siguen en el historial de git, `6fa41eb`). Textos en `landing.*` (es/en); sin «todo en uno»; imágenes de juegos en `public/juegos/` (`VERSION` en `Juegos.jsx`).
 - ESLint `react-hooks` estricto: sin `setState` en efectos ni mutar en el render.
 - Todo comando `!` de `comandos/` necesita su `/` en `slash/` (`utils/puenteSlash.js`; `test/puenteSlash.test.js` falla si no);
   comando nuevo → apuntarlo en `utils/catalogo.js` (`/ayuda`).
@@ -133,4 +133,4 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Casino (2.9.8): el resultado tapado va con `ocultoSi(texto, await destapadoPara(userId))` (`utils/casino.js`), no con `oculto()` (eso solo en juegos de varios); preferencia `casinoDestapado` (`/preferencias`, Mi cuenta). `/play` sin voz recuerda lo pedido (`recordarPedido`, botón `music_pend`).
 - Dar o quitar oro desde el panel (2.9.11, `utils/oroStaff.js`, `POST /config/:g/economia/oro`, área comunidad, función `economia`): tope `MAX_VEZ` 10.000 por vez (cópialo en `DarQuitarOro.jsx` si cambia), nunca bajo 0, nadie a sí mismo (salvo propietarios), 30 por hora y servidor (se apunta antes de cualquier await), siempre a Registros.
 - Privado de cada versión SOLO a propietarios (`utils/avisoPruebas.js`, `partesPrivado`): novedades + `PROBAR[version]` (test obligatorio), una vez por versión y persona (`AvisoEnviado`); el aviso «Bot actualizado» no les manda el suyo por privado.
-- Buzón de propietarios (2.9.16, `utils/buzon.js`, `models/BuzonPropietario.js`, `api/routes/buzon.js`): lo que un propietario escribe al bot por privado (no comandos conocidos ni con ticket por privado abierto) se guarda con 📥 y un «Recibido» por tanda; también enlaces y embeds (GIFs de Tenor/Giphy se bajan; los que llegan luego van por `messageUpdate`). Adjuntos en `datos/buzon/<id>` (fuera de git; la Pi va justa: 50 MB/archivo, 500 MB total, los leídos se borran del disco a los 3 días; si no cabe, «mándalo más corto»). Rutas `/api/soporte/buzon` (lista, `estado`, `propietarios`, `archivo/:id`, `leidos`, `responder` solo a `OWNER_IDS`), montadas antes de `soporte.js`. Claude lo usa con `node scripts/buzon.js pendientes|estado|propietarios|responder|leidos`.
+- Buzón de propietarios (2.9.17, `utils/buzon.js`, `models/BuzonPropietario.js`, `api/routes/buzon.js`): lo que un propietario escribe al bot por privado (no comandos conocidos ni con ticket por privado abierto) se guarda con 📥 y un «Recibido» por tanda; también enlaces y embeds (GIFs de Tenor/Giphy se bajan; los que llegan luego van por `messageUpdate`). Adjuntos en `datos/buzon/<id>` (fuera de git; la Pi va justa: 50 MB/archivo, 500 MB total, los leídos se borran del disco a los 3 días; si no cabe, «mándalo más corto»). Rutas `/api/soporte/buzon` (lista, `estado`, `propietarios`, `archivo/:id`, `leidos`, `responder` solo a `OWNER_IDS`), montadas antes de `soporte.js`. Claude lo usa con `node scripts/buzon.js pendientes|estado|propietarios|responder|leidos`.

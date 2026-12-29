@@ -670,7 +670,7 @@ module.exports = (client) => {
     app.use('/api', require('./routes/pendientes.js')({ tieneAreaAcceso }));
     // Acceso de soporte (1.23.0): solo con su clave o un propietario del bot.
     app.use('/api/soporte', (req, res, next) => (req.staff?.soporte || req.staff?.owner ? next() : res.status(403).json({ error: 'Solo el propietario del bot puede hacer esto.' })));
-    // 2.9.16: el buzón de los propietarios, antes que «/soporte/:guildId».
+    // 2.9.17: el buzón de los propietarios, antes que «/soporte/:guildId».
     app.use('/api', require('./routes/buzon.js')({ client }));
     app.use('/api', require('./routes/soporte.js')({ client }));
 

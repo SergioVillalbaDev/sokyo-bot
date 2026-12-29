@@ -1,4 +1,4 @@
-// Buzón de los propietarios (2.9.16) desde la terminal: lo usa Claude para leer lo que le mandan por el privado del
+// Buzón de los propietarios (2.9.17) desde la terminal: lo usa Claude para leer lo que le mandan por el privado del
 // bot y contestar por ahí (api/routes/buzon.js). Entra con la clave de soporte; en la sesión de Claude el proxy pone la
 // clave real, así que la de por defecto es solo un relleno con la forma correcta.
 //

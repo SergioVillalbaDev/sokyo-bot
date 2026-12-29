@@ -25,7 +25,7 @@ module.exports = {
         }
         if (message.author.bot) return;
 
-        // 2.9.16: por privado, lo que escribe un propietario del bot va a su buzón (utils/buzon.js), salvo comandos
+        // 2.9.17: por privado, lo que escribe un propietario del bot va a su buzón (utils/buzon.js), salvo comandos
         // conocidos o si tiene un ticket por privado abierto (entonces sigue yendo al ticket).
         if (!message.guild) {
             const buzon = require('../utils/buzon.js');
