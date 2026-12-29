@@ -25,6 +25,19 @@ module.exports = {
         }
         if (message.author.bot) return;
 
+        // 2.9.16: por privado, lo que escribe un propietario del bot va a su buzón (utils/buzon.js), salvo comandos
+        // conocidos o si tiene un ticket por privado abierto (entonces sigue yendo al ticket).
+        if (!message.guild) {
+            const buzon = require('../utils/buzon.js');
+            if (buzon.esParaBuzon(message, client)) {
+                const abierto = await require('../utils/ticketsPrivado.js').ticketAbierto(message.author.id).catch(() => null);
+                if (!abierto) {
+                    await buzon.alMensaje(message, client).catch((e) => console.error('Buzón de propietarios:', e.message));
+                    return;
+                }
+            }
+        }
+
         // Por privado: lo que no es un comando va a los tickets por privado.
         if (!message.guild && !message.content.startsWith('!')) {
             // Por privado aún no hay servidor: solo se frena si está apagada del todo (el botón de cada servidor ya mira el suyo).

@@ -45,4 +45,13 @@ async function verificar(clave) {
     return acceso;
 }
 
-module.exports = { PREFIJO, huella, pareceClave, crear, revocar, estado, cambiarModo, verificar };
+// ¿Qué puede hacer esta clave en esta petición? null si puede; si no, { codigo, error } (lo usa api/server.js).
+// Solo vale para /api/soporte/… y, en modo «lectura», solo para mirar (GET).
+function permiso(acceso, metodo, ruta) {
+    if (!acceso) return { codigo: 401, error: 'La clave de soporte no es válida o ha caducado' };
+    if (!String(ruta || '').startsWith('/soporte/')) return { codigo: 403, error: 'Esta clave solo vale para /api/soporte' };
+    if (acceso.modo !== 'completo' && metodo !== 'GET') return { codigo: 403, error: 'Esta clave de soporte es solo para mirar' };
+    return null;
+}
+
+module.exports = { permiso, PREFIJO, huella, pareceClave, crear, revocar, estado, cambiarModo, verificar };

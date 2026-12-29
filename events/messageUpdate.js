@@ -19,6 +19,11 @@ module.exports = {
                 await bump.procesarMensaje(newMessage).catch((e) => console.error('Bump (DISBOARD):', e.message));
                 return;
             }
+            // 2.9.16: la vista previa de un enlace (un GIF de Tenor o Giphy) en el privado de un propietario va a su buzón.
+            if (!newMessage.guildId && !newMessage.author?.bot) {
+                await require('../utils/buzon.js').alActualizar(newMessage, client).catch((e) => console.error('Buzón (embeds):', e.message));
+                return;
+            }
             if (newMessage.author?.bot || !newMessage.guildId) return;
             // Discord también emite "update" al cargar la vista previa de un enlace;
             // solo las ediciones reales tienen editedTimestamp.

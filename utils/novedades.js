@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.16': [
+        { es: '**Para los dueños:** lo que le escriben al bot por privado (texto, fotos y vídeos) llega al equipo que programa Sokyo, y la respuesta les llega por ahí.', en: '**For the owners:** what they DM the bot (text, photos and videos) reaches the team that builds Sokyo, and the answer comes back there.', tab: 'inicio' },
+    ],
     '2.9.15': [
         { es: '**Para los dueños:** con cada versión les llega por privado lo que ha cambiado y qué hay que probar.', en: '**For the owners:** with each version they get a DM with what changed and what to test.', tab: 'inicio' },
     ],
@@ -801,6 +804,13 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.16': [
+        'Escribe al bot por privado un texto corto y, en otro mensaje, manda una foto.',
+        'En los dos mensajes tiene que salir la reacción 📥.',
+        'Solo con el primero el bot contesta «Recibido. Claude lo revisa en unos minutos y te contesta por aquí.». Con la foto no lo repite.',
+        'Manda también un GIF desde el botón de GIF de Discord: tiene que salir 📥 igual.',
+        'En unos minutos te llega la respuesta por ese mismo privado.',
+    ],
     '2.9.15': [
         'Comprobad que os ha llegado este mensaje privado a los dos, una sola vez a cada uno.',
         'En el móvil, abre el panel, pulsa ☰, entra en Presentaciones e intenta arrastrar la página hacia los lados: la página no se tiene que mover (si al deslizar a la derecha se abre el menú, es normal).',

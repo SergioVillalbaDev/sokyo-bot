@@ -369,9 +369,8 @@ module.exports = (client) => {
         const accesoSoporte = require('../utils/accesoSoporte.js');
         if (accesoSoporte.pareceClave(bearer)) {
             const a = await accesoSoporte.verificar(bearer).catch(() => null);
-            if (!a) return res.status(401).json({ error: 'La clave de soporte no es válida o ha caducado' });
-            if (!req.path.startsWith('/soporte/')) return res.status(403).json({ error: 'Esta clave solo vale para /api/soporte' });
-            if (a.modo !== 'completo' && req.method !== 'GET') return res.status(403).json({ error: 'Esta clave de soporte es solo para mirar' });
+            const no = accesoSoporte.permiso(a, req.method, req.path);
+            if (no) return res.status(no.codigo).json({ error: no.error });
             req.staff = { id: 'soporte', username: 'Equipo de Sokyo', staff: true, owner: false, soporte: true, guilds: client.guilds.cache.map((g) => g.id) };
             return next();
         }
@@ -671,6 +670,8 @@ module.exports = (client) => {
     app.use('/api', require('./routes/pendientes.js')({ tieneAreaAcceso }));
     // Acceso de soporte (1.23.0): solo con su clave o un propietario del bot.
     app.use('/api/soporte', (req, res, next) => (req.staff?.soporte || req.staff?.owner ? next() : res.status(403).json({ error: 'Solo el propietario del bot puede hacer esto.' })));
+    // 2.9.16: el buzón de los propietarios, antes que «/soporte/:guildId».
+    app.use('/api', require('./routes/buzon.js')({ client }));
     app.use('/api', require('./routes/soporte.js')({ client }));
 
     // Middleware: exige ser Administrator de Discord en el guild (o dueño/API key).
