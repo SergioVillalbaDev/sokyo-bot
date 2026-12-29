@@ -1,6 +1,6 @@
 // Buzón de los propietarios (2.9.17) desde la terminal: lo usa Claude para leer lo que le mandan por el privado del
 // bot y contestar por ahí (api/routes/buzon.js). Entra con la clave de soporte; en la sesión de Claude el proxy pone la
-// clave real, así que la de por defecto es solo un relleno con la forma correcta.
+// clave real.
 //
 //   node scripts/buzon.js pendientes [carpeta]        → imprime lo pendiente y baja los adjuntos a [carpeta]
 //   node scripts/buzon.js todos [carpeta]             → igual, con los ya leídos
@@ -14,9 +14,17 @@
 const fs = require('fs');
 const path = require('path');
 
+// Detrás de un proxy (la sesión de Claude), el fetch de Node solo lo usa con NODE_USE_ENV_PROXY=1, que se lee al arrancar:
+// si falta, el script se vuelve a lanzar con él.
+if ((process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY) {
+    const r = require('child_process').spawnSync(process.execPath, ['--no-warnings', ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, NODE_USE_ENV_PROXY: '1' } });
+    process.exit(r.status ?? 1);
+}
+
 const BASE = (process.env.SOKYO_API || 'https://dashboard.sokyo.studio').replace(/\/+$/, '');
-const CLAVE = process.env.SOKYO_SOPORTE || 'sk_soporte_x';
-const cabeceras = { Authorization: `Bearer ${CLAVE}` };
+// Sin SOKYO_SOPORTE no se manda la cabecera: en la sesión de Claude la pone el proxy (si va una de relleno, no la cambia).
+const CLAVE = process.env.SOKYO_SOPORTE || '';
+const cabeceras = CLAVE ? { Authorization: `Bearer ${CLAVE}` } : {};
 
 async function api(metodo, ruta, cuerpo) {
     const r = await fetch(`${BASE}${ruta}`, {
