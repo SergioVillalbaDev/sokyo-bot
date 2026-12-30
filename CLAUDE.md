@@ -48,7 +48,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.20.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.21.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -89,7 +89,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - `esPremium` empieza en `null` («cargando») en `useDashboard`: nunca tratarlo como Free.
 - Tailwind v4: CSS propio sin capa gana a las utilidades; clases propias en `@layer components` (`src/dashboard.css`).
 - Landing: solo animar `transform`/`opacity` (Lighthouse) y quieto con «reducir movimiento»; imágenes con `VERSION` que hay que subir si se rehacen (`piezas.jsx` para `public/pastel/`, `Funciones.jsx` para `public/juegos/` y la captura de `public/landing/`). Sin framer-motion en la landing.
-- Landing: desde 2.9.18 es la «PASTEL» de la maqueta de una propietaria (estilo `.lp-*` en `src/landing.css`, piezas en `components/landing/piezas.jsx`): blanco, lila, lavanda, rosa y azul hielo; Fredoka (títulos) + Poppins (texto) en `public/fonts`; modo noche `.lp-noche` (`modoNoche.js`, se recuerda en `localStorage`); Sokyo Music es un reproductor de ejemplo (`Musica.jsx`, no suena). Textos en `landing.*` (es/en), cortos y directos. La de cristal (2.9.16) sigue en el historial de git.
+- Landing: desde 2.9.18 es la «PASTEL» de la maqueta de una propietaria (estilo `.lp-*` en `src/landing.css`, piezas en `components/landing/piezas.jsx`): blanco, lila, lavanda, rosa y azul hielo; Fredoka (títulos) + Poppins (texto) en `public/fonts`; modo noche `.lp-noche` (`modoNoche.js`, se recuerda en `localStorage`); Sokyo Music es un reproductor de MUESTRA (`Musica.jsx`, no suena ni se pulsa; el funcional será el del panel). Textos en `landing.*` (es/en), cortos y directos. La de cristal (2.9.16) sigue en el historial de git.
 - ESLint `react-hooks` estricto: sin `setState` en efectos ni mutar en el render.
 - Todo comando `!` de `comandos/` necesita su `/` en `slash/` (`utils/puenteSlash.js`; `test/puenteSlash.test.js` falla si no);
   comando nuevo → apuntarlo en `utils/catalogo.js` (`/ayuda`).

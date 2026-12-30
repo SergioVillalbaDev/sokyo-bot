@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.21': [
+        { es: '**Web:** el reproductor de Sokyo Music de la portada ahora es solo de muestra: va pasando canciones solo y no se puede tocar.', en: '**Website:** the Sokyo Music player on the homepage is now just a preview: it plays through songs on its own and cannot be clicked.', tab: 'inicio' },
+    ],
     '2.9.20': [
         { es: '**Web:** la carta de «Comunidad y juegos» ahora es una carta de anime con Sokyo.', en: '**Website:** the «Community and games» card is now an anime card with Sokyo.', tab: 'inicio' },
     ],
@@ -816,6 +819,11 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.21': [
+        'Abre dashboard.sokyo.studio y baja hasta Sokyo Music: la barra avanza y el ecualizador se mueve solos.',
+        'Pulsa los botones, la barra y las canciones de la cola: no tiene que pasar nada, es solo de muestra.',
+        'Espera a que acabe la canción (o deja la página un rato): pasa sola a la siguiente de la cola.',
+    ],
     '2.9.20': [
         'Abre dashboard.sokyo.studio y baja hasta «Comunidad y juegos»: la carta tiene que ser Sokyo en estilo anime, sin ninguna mascota.',
         'Si sigue saliendo la carta de antes, recarga la página otra vez.',

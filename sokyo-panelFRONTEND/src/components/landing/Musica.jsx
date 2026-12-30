@@ -1,11 +1,11 @@
-// «Sokyo Music»: un reproductor de verdad para enseñar la música del bot.
-// Carátula (Sokyo con cascos), título y artista, ecualizador, barra de avance
-// que se puede mover, botones y la cola. Las canciones son de ejemplo y no suenan:
-// solo corre el tiempo. Empieza sola al verse (salvo con «reducir movimiento») y
+// «Sokyo Music»: un reproductor DE MUESTRA para enseñar la música del bot (el que
+// funciona de verdad es el del panel). Carátula (Sokyo con cascos), título y artista,
+// ecualizador, barra de avance, botones y la cola, pero nada se puede pulsar: las
+// canciones son de ejemplo, no suenan y van pasando solas. Empieza sola al verse (salvo con «reducir movimiento») y
 // se para si sale de la pantalla. Textos en landing.music.
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Play, Pause, SkipBack, SkipForward, Heart, Repeat, Music, Crown } from 'lucide-react';
+import { Pause, SkipBack, SkipForward, Heart, Repeat, Music, Crown } from 'lucide-react';
 import { Adorno, Imagen } from './piezas';
 
 // Alturas de las barras del ecualizador (en %), como la onda de la maqueta.
@@ -25,15 +25,12 @@ export default function Musica() {
   const [segundos, setSegundos] = useState(0);
   const [sonando, setSonando] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [meGusta, setMeGusta] = useState(false);
-  const [repetir, setRepetir] = useState(false);
-  // Al cambiar de canción o mover la barra a mano, la barra salta sin animarse.
+  // Al cambiar de canción, la barra salta sin animarse.
   const [salto, setSalto] = useState(0);
   const caja = useRef(null);
   const yaEmpezo = useRef(false);
   // Copia de `segundos` para el reloj (se apunta siempre a la vez que el estado).
   const reloj = useRef(0);
-  const ponerSegundos = (s) => { reloj.current = s; setSegundos(s); };
 
   const cancion = canciones[actual % canciones.length];
   const duracion = cancion.d;
@@ -56,9 +53,7 @@ export default function Musica() {
     return () => obs.disconnect();
   }, []);
 
-  const ir = (i) => { setActual((i + canciones.length) % canciones.length); ponerSegundos(0); setSalto((n) => n + 1); };
-
-  // El reloj: un segundo cada segundo mientras suena y se ve. Al acabar, la siguiente (o la misma, con «Repetir»).
+  // El reloj: un segundo cada segundo mientras suena y se ve. Al acabar, la siguiente.
   useEffect(() => {
     if (!sonando || !visible) return undefined;
     const id = setInterval(() => {
@@ -67,10 +62,10 @@ export default function Musica() {
       setSegundos(reloj.current);
       if (s < duracion) return;
       setSalto((n) => n + 1);
-      if (!repetir) setActual((a) => (a + 1) % canciones.length);
+      setActual((a) => (a + 1) % canciones.length);
     }, 1000);
     return () => clearInterval(id);
-  }, [sonando, visible, duracion, repetir, canciones.length]);
+  }, [sonando, visible, duracion, canciones.length]);
 
   const avance = Math.min(1, segundos / duracion);
   const enMarcha = sonando && visible;
@@ -117,32 +112,23 @@ export default function Musica() {
               {ONDA.map((h, i) => <i key={i} style={{ '--h': `${h}%`, '--d': `${-(i % 7) * 0.13}s`, '--v': `${0.55 + (i % 5) * 0.12}s` }} />)}
             </div>
 
-            {/* Barra de avance (se puede arrastrar o mover con las flechas) */}
-            <div>
+            {/* Barra de avance (solo se mira) */}
+            <div aria-hidden="true">
               <div className="lp-progreso-zona">
                 <div className="lp-progreso">
                   <span key={salto} className={`lp-progreso-lleno ${enMarcha ? 'lp-corre' : ''}`} style={{ transform: `scaleX(${avance})` }} />
                 </div>
-                <input
-                  type="range" min={0} max={duracion} step={1} value={segundos} aria-label={t('landing.music.progress')} aria-valuetext={`${mmss(segundos)} / ${mmss(duracion)}`}
-                  onChange={(e) => { ponerSegundos(Number(e.target.value)); setSalto((n) => n + 1); }}
-                />
               </div>
               <div className="lp-musica-suave -mt-2 flex justify-between text-xs font-semibold tabular-nums"><span>{mmss(segundos)}</span><span>{mmss(duracion)}</span></div>
             </div>
 
-            <div className="flex items-center justify-center gap-2 sm:gap-4">
-              <button type="button" onClick={() => setMeGusta((v) => !v)} aria-pressed={meGusta} aria-label={t('landing.music.like')} className={`lp-ctrl ${meGusta ? 'lp-ctrl-on' : ''}`}>
-                <Heart size={21} fill={meGusta ? 'currentColor' : 'none'} />
-              </button>
-              <button type="button" onClick={() => ir(actual - 1)} aria-label={t('landing.music.prev')} className="lp-ctrl"><SkipBack size={24} fill="currentColor" /></button>
-              <button type="button" onClick={() => setSonando((v) => !v)} aria-label={sonando ? t('landing.music.pause') : t('landing.music.play')} className="lp-ctrl lp-play">
-                {sonando ? <Pause size={28} fill="currentColor" /> : <Play size={28} fill="currentColor" className="ml-1" />}
-              </button>
-              <button type="button" onClick={() => ir(actual + 1)} aria-label={t('landing.music.next')} className="lp-ctrl"><SkipForward size={24} fill="currentColor" /></button>
-              <button type="button" onClick={() => setRepetir((v) => !v)} aria-pressed={repetir} aria-label={t('landing.music.repeat')} className={`lp-ctrl ${repetir ? 'lp-ctrl-on' : ''}`}>
-                <Repeat size={21} />
-              </button>
+            {/* Botones de adorno: el reproductor de la web es de muestra */}
+            <div className="flex items-center justify-center gap-2 sm:gap-4" aria-hidden="true">
+              <span className="lp-ctrl lp-ctrl-fijo"><Heart size={21} /></span>
+              <span className="lp-ctrl lp-ctrl-fijo"><SkipBack size={24} fill="currentColor" /></span>
+              <span className="lp-ctrl lp-ctrl-fijo lp-play"><Pause size={28} fill="currentColor" /></span>
+              <span className="lp-ctrl lp-ctrl-fijo"><SkipForward size={24} fill="currentColor" /></span>
+              <span className="lp-ctrl lp-ctrl-fijo"><Repeat size={21} /></span>
             </div>
           </div>
 
@@ -154,7 +140,7 @@ export default function Musica() {
                 const esta = i === actual % canciones.length;
                 return (
                   <li key={c.t}>
-                    <button type="button" onClick={() => { ir(i); setSonando(true); }} aria-current={esta ? 'true' : undefined} className={esta ? 'lp-actual' : ''}>
+                    <div aria-current={esta ? 'true' : undefined} className={`lp-cola-fila ${esta ? 'lp-actual' : ''}`}>
                       <span className="lp-mini" style={{ '--bola': COLORES[i % COLORES.length] }}>
                         {esta && enMarcha
                           ? <span className="lp-mini-eq" aria-hidden="true"><i /><i style={{ '--d': '-.3s' }} /><i style={{ '--d': '-.55s' }} /></span>
@@ -165,7 +151,7 @@ export default function Musica() {
                         <span className="lp-musica-suave block truncate text-xs">{c.a}</span>
                       </span>
                       <span className="lp-musica-suave text-xs font-semibold tabular-nums">{mmss(c.d)}</span>
-                    </button>
+                    </div>
                   </li>
                 );
               })}
