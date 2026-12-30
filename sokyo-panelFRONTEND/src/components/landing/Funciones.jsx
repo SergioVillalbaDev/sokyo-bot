@@ -9,7 +9,7 @@ import { Adorno, Bocadillo, Chibi } from './piezas';
 import Revelar from './Revelar';
 
 // Va en la dirección de las imágenes del bot (public/juegos).
-const VERSION = 1;
+const VERSION = 2;
 const idioma = (lng) => (String(lng || '').startsWith('en') ? 'en' : 'es');
 
 const TARJETAS = [

@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.20': [
+        { es: '**Web:** la carta de «Comunidad y juegos» ahora es una carta de anime con Sokyo.', en: '**Website:** the «Community and games» card is now an anime card with Sokyo.', tab: 'inicio' },
+    ],
     '2.9.19': [
         { es: '**Web:** en «Todo lo que hace» ahora salen las cartas de anime y el casino; quitamos las mascotas y el apartado del panel web.', en: '**Website:** «Everything it does» now shows anime cards and the casino; pets and the web panel block are gone.', tab: 'inicio' },
     ],
@@ -813,6 +816,10 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.20': [
+        'Abre dashboard.sokyo.studio y baja hasta «Comunidad y juegos»: la carta tiene que ser Sokyo en estilo anime, sin ninguna mascota.',
+        'Si sigue saliendo la carta de antes, recarga la página otra vez.',
+    ],
     '2.9.19': [
         'Abre dashboard.sokyo.studio y baja hasta «Todo lo que hace»: en «Comunidad y juegos» salen una carta de anime y el casino, y ya no salen mascotas.',
         'Comprueba que ya no está la tarjeta «Panel web» y que «Mi cuenta para cada miembro» se ve entera, en el móvil y en el ordenador.',

@@ -100,7 +100,7 @@ export default {
         community: {
           title: 'Community and games',
           points: ['Anime cards to collect and battle', 'Casino with virtual gold you can’t buy', 'Levels, giveaways and welcomes'],
-          cardAlt: 'Collectible card drawn by the bot',
+          cardAlt: 'Sokyo anime card drawn by the bot',
           casino: { title: 'Casino', win: 'Prize: +250 gold' },
         },
         account: {

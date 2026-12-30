@@ -100,7 +100,7 @@ export default {
         community: {
           title: 'Comunidad y juegos',
           points: ['Cartas de anime para coleccionar y combatir', 'Casino con oro virtual que no se compra', 'Niveles, sorteos y bienvenidas'],
-          cardAlt: 'Carta coleccionable dibujada por el bot',
+          cardAlt: 'Carta de anime de Sokyo dibujada por el bot',
           casino: { title: 'Casino', win: 'Premio: +250 de oro' },
         },
         account: {
