@@ -1,8 +1,7 @@
 // ============================================================================
 // Revisión total (diciembre 2026): web pública y novedades.
 //   PRB-0027: Pro no promete el perfil del bot (es solo de los propietarios desde 2.5.3).
-//   PRB-0028: el mapa de la landing tiene nombre para cada sección del menú (sin claves en crudo)
-//             y no enseña lo que es solo de los propietarios.
+//   PRB-0028: (retirado en 2.9.18: la landing «pastel» ya no lleva el mapa del panel).
 //   PRB-0029: /novedades convierte **negrita** y `código` (y sigue escapando el resto).
 //   PRB-0030: las novedades internas no salen en la web ni en el panel.
 // ============================================================================
@@ -14,35 +13,6 @@ const { pathToFileURL } = require('url');
 
 const PANEL = path.join(__dirname, '..', 'sokyo-panelFRONTEND', 'src');
 const locale = async (nombre) => (await import(pathToFileURL(path.join(PANEL, 'i18n', 'locales', `${nombre}.js`)).href)).default;
-
-// Las secciones del menú que salen en el mapa público: todas menos el grupo Propietario y las `soloOwner`.
-function seccionesPublicas() {
-    const nav = fs.readFileSync(path.join(PANEL, 'components', 'dashboard', 'navConfig.js'), 'utf8');
-    const grupoOwner = nav.slice(nav.indexOf('owner: true') - 400, nav.indexOf('owner: true') + 1200);
-    const deOwner = new Set([...grupoOwner.matchAll(/tab: '([\w-]+)'/g)].map((m) => m[1]));
-    const tabs = [];
-    for (const linea of nav.split('\n')) {
-        const m = linea.match(/\{ tab: '([\w-]+)'/);
-        if (m && !/soloOwner: true/.test(linea) && !deOwner.has(m[1])) tabs.push(m[1]);
-    }
-    return tabs;
-}
-
-describe('Web: mapa del panel en la landing (PRB-0028)', () => {
-    it('cada sección pública del menú tiene nombre en es y en', async () => {
-        const tabs = seccionesPublicas();
-        assert.ok(tabs.length > 40, `muy pocas secciones leídas (${tabs.length})`);
-        for (const idioma of ['es', 'en']) {
-            const items = (await locale(idioma)).landing.map.items;
-            const faltan = tabs.filter((t) => !items[t]);
-            assert.deepStrictEqual(faltan, [], `faltan en landing.map.items (${idioma})`);
-        }
-    });
-    it('el mapa no enseña las secciones solo de propietarios', () => {
-        const mapa = fs.readFileSync(path.join(PANEL, 'components', 'landing', 'Mapa.jsx'), 'utf8');
-        assert.match(mapa, /filter\(\(it\) => !it\.soloOwner\)/);
-    });
-});
 
 describe('Pro no promete lo que no da (PRB-0027)', () => {
     it('ni la web, ni «Mi plan», ni /premium venden el perfil del bot', async () => {

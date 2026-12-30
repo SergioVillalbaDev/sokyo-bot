@@ -1,4 +1,5 @@
-> **Retirada en 2.9.16:** el dueño pidió volver a la portada de cristal (la de 2.7.20). Lo de abajo queda como historial.
+> **Vigente desde 2.9.18: la landing «pastel»** (maqueta de una propietaria; ver CLAUDE.md, línea «Landing»). La de cristal
+> (2.9.16) y lo de abajo quedan como historial.
 
 # Landing: diagnóstico y dirección de diseño (17-12-2026)
 

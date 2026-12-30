@@ -48,7 +48,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - El check **Vercel** de los PR falla siempre por la configuración de Vercel, no por el código; basta comentarlo una vez.
 - **«Bot actualizado»**: `utils/anuncioActualizacion.js` lo manda una vez por versión (`version` de `package.json`) al
   servidor `ANUNCIO_SERVIDOR` (por defecto «Tokyto»). Para que salga hay que subir la versión:
-  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.17.**
+  `npm version X.Y.Z --no-git-tag-version`. **Versión actual: 2.9.18.**
 - `utils/novedades.js`: al subir de versión, apunta ahí lo nuevo, en pocas palabras y sin tecnicismos. Cada novedad es
   `{ es, en, tab }` (sale en el aviso, en la ventana «Novedades» del panel y en `/novedades`). Un test exige que la versión de
   `package.json` tenga novedades.
@@ -79,8 +79,7 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Rutas que GUARDAN en una sección con `area`: comprobar con `exigeArea` o `sinArea(req,res,guildId,area)` (`api/server.js`).
   Las plantillas `/api/anuncios/presets` NO llevan área (las comparten varias secciones).
 - Reglas de acceso al panel (`calcularAcceso`) están DOS veces: `utils/accesoPanel.js` y `src/lib/accesoPanel.js`; cambia las dos.
-- Textos: mismas claves en `src/i18n/locales/{es,en}.js` y `{es,en}.panel.js`; los nombres de la landing (`landing.map`)
-  siguen a `navConfig.js`.
+- Textos: mismas claves en `src/i18n/locales/{es,en}.js` y `{es,en}.panel.js`.
 - Sección nueva del panel: vista en `views/`, entrada en `CARGAR_VISTA` y `renderView` (`Dashboard.jsx`), ítem en `navConfig.js`
   y textos. Todo en `<Plegable>` en orden lógico, con `resumen`/`estado` (`DeUnVistazo.jsx`, `lib/bloques.js`).
 - Autoguardado (`hooks/useAutoguardado.js`): `guardar` debe devolver `false`/`{ok:false}` si falla; secciones nuevas pasan
@@ -89,9 +88,8 @@ Producto y Calidad. Protocolo en `revision/README.md` y `revision/prompts/`; inf
 - Copiar config del servidor al formulario con `useDesdeServidor` (`hooks/`), NO con `useEffect([configServidor])` (pisa lo escrito).
 - `esPremium` empieza en `null` («cargando») en `useDashboard`: nunca tratarlo como Free.
 - Tailwind v4: CSS propio sin capa gana a las utilidades; clases propias en `@layer components` (`src/dashboard.css`).
-- Landing: solo animar `transform`/`opacity` (Lighthouse); capturas (`components/landing/capturas.js`) y vídeos
-  (`lib/videos.js`) llevan `VERSION` que hay que subir si se rehacen. Sin framer-motion en la landing.
-- Landing: desde 2.9.16 vuelve la de CRISTAL (la de 2.7.20, estilo `.lx-*` en `src/landing.css`, `Revelar.jsx`/`observar.js`, `FondoLanding.jsx`): el dueño se arrepintió de los rediseños «papel y tinta»/«noche de hielo» del 17-12 (siguen en el historial de git, `6fa41eb`). Textos en `landing.*` (es/en); sin «todo en uno»; imágenes de juegos en `public/juegos/` (`VERSION` en `Juegos.jsx`).
+- Landing: solo animar `transform`/`opacity` (Lighthouse) y quieto con «reducir movimiento»; imágenes con `VERSION` que hay que subir si se rehacen (`piezas.jsx` para `public/pastel/`, `Funciones.jsx` para `public/juegos/` y la captura de `public/landing/`). Sin framer-motion en la landing.
+- Landing: desde 2.9.18 es la «PASTEL» de la maqueta de una propietaria (estilo `.lp-*` en `src/landing.css`, piezas en `components/landing/piezas.jsx`): blanco, lila, lavanda, rosa y azul hielo; Fredoka (títulos) + Poppins (texto) en `public/fonts`; modo noche `.lp-noche` (`modoNoche.js`, se recuerda en `localStorage`); Sokyo Music es un reproductor de ejemplo (`Musica.jsx`, no suena). Textos en `landing.*` (es/en), cortos y directos. La de cristal (2.9.16) sigue en el historial de git.
 - ESLint `react-hooks` estricto: sin `setState` en efectos ni mutar en el render.
 - Todo comando `!` de `comandos/` necesita su `/` en `slash/` (`utils/puenteSlash.js`; `test/puenteSlash.test.js` falla si no);
   comando nuevo → apuntarlo en `utils/catalogo.js` (`/ayuda`).

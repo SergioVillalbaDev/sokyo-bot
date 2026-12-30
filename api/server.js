@@ -4997,13 +4997,13 @@ app.get('/api/stats/uso', async (req, res) => {
         // Cloudflare, así que al volver (sobre todo en el móvil) no se descargan.
         // Las fuentes no llevan huella: un mes. Los vídeos y las capturas de la web
         // tampoco, pero se piden con su versión (?v=1, en lib/videos.js y
-        // components/landing/capturas.js), que se sube al regrabarlos: un mes.
+        // components/landing/imagenes.js), que se sube al rehacerlos: un mes.
         const CON_HUELLA = /[\\/]assets[\\/][^\\/]+-[\w-]{8}\.(js|css)$/;
         app.use(express.static(panelDist, {
             setHeaders: (res, ruta) => {
                 if (CON_HUELLA.test(ruta)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
                 else if (/[\\/]fonts[\\/][^\\/]+\.woff2$/.test(ruta)) res.setHeader('Cache-Control', 'public, max-age=2592000');
-                else if (/[\\/](videos|landing)[\\/][^\\/]+$/.test(ruta)) res.setHeader('Cache-Control', 'public, max-age=2592000');
+                else if (/[\\/](videos|landing|pastel|juegos)[\\/][^\\/]+$/.test(ruta)) res.setHeader('Cache-Control', 'public, max-age=2592000');
             },
         }));
         // Fallback SPA: las rutas que no son de la API ni archivos subidos
@@ -5014,7 +5014,7 @@ app.get('/api/stats/uso', async (req, res) => {
             if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return next();
             // Un archivo del build que ya no existe (p. ej. de antes de un despliegue)
             // es un 404, no la página: así el panel sabe que debe recargarse.
-            if (/^\/(assets|fonts|videos|landing)\//.test(req.path)) return next();
+            if (/^\/(assets|fonts|videos|landing|pastel|juegos)\//.test(req.path)) return next();
             res.sendFile(path.join(panelDist, 'index.html'));
         });
         console.log('🖥️  Panel web servido desde sokyo-panelFRONTEND/dist');

@@ -1,99 +1,98 @@
-// Hero de la landing: qué es Sokyo, las dos acciones de quien gestiona un
-// servidor (añadir el bot / abrir el panel de control) y, para los miembros, el
-// enlace a «Mi cuenta». Al lado, capturas reales: el panel de control en el
-// navegador y, delante, «Mi cuenta» en el móvil. Textos vía i18n.
+// Portada, como en la maqueta: banner lila con Sokyo en su aro rosa y «SOKYO BOT»
+// en letras gordas azul hielo; la fila de iconos redondos (saltan y cambian de
+// icono); el titular; el dibujo de Discord en pastel y la chibi con su bocadillo.
+// En el ordenador, titular y botones a la izquierda y el dibujo a la derecha.
 import { useTranslation } from 'react-i18next';
-import { Plus, ArrowRight, Zap, CreditCard, Gift, Star, LayoutDashboard, CircleUserRound, MousePointerClick } from 'lucide-react';
+import { Ticket, ShieldCheck, Music, Headphones, Users, Gamepad2, UserRound, Coins, Gem, Crown, Plus, LogIn } from 'lucide-react';
 import { inviteUrl, URL_CUENTA } from '../../lib/landingConfig';
-import { EnlacePanel, Ventana, Movil } from './Marcos';
-import { captura, capturaMovil, ANCHO, ALTO } from './capturas';
+import { Adorno, Bocadillo, Chibi, EnlacePanel, Imagen } from './piezas';
+import { irASeccion } from './saltos';
 
-const ICONOS_CONFIANZA = [Zap, CreditCard, Gift];
+// Cada círculo: su texto, los dos iconos que alterna y a qué sección lleva.
+const ICONOS = [
+  { id: 'tickets', A: Ticket, B: ShieldCheck, href: '#funciones' },
+  { id: 'music', A: Music, B: Headphones, href: '#musica' },
+  { id: 'community', A: Users, B: Gamepad2, href: '#funciones' },
+  { id: 'account', A: UserRound, B: Coins, href: URL_CUENTA },
+  { id: 'pro', A: Gem, B: Crown, href: '#pricing' },
+];
+
+// Destellos del banner (posición en %, tamaño y retraso).
+const DESTELLOS = [
+  { top: '12%', left: '36%', tam: 14, d: '0s' }, { top: '70%', left: '40%', tam: 18, d: '.7s' },
+  { top: '78%', left: '62%', tam: 12, d: '1.3s' }, { top: '18%', left: '93%', tam: 16, d: '.4s' },
+  { top: '84%', left: '90%', tam: 13, d: '1.9s' }, { top: '52%', left: '55%', tam: 10, d: '2.3s' },
+];
 
 export default function Hero({ onEnterDashboard }) {
   const { t } = useTranslation();
-  const confianza = t('landing.hero.trust', { returnObjects: true });
 
   return (
-    <section id="top" className="relative">
-      <div className="relative mx-auto grid max-w-3xl grid-cols-1 items-center gap-14 px-5 pb-16 pt-10 sm:px-6">
-        <div className="text-center">
-          <a href="#app" style={{ '--i': 0 }} className="lx-etiqueta sk-entra transition-colors hover:border-violet-300/50">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px] shadow-emerald-400" />
-            {t('landing.hero.badge')} <ArrowRight size={13} />
+    <section id="top" className="mx-auto max-w-6xl px-3 pt-4 sm:px-5 sm:pt-6">
+      {/* Banner */}
+      <div className="lp-banner sk-entra" style={{ '--i': 0 }}>
+        <span className="lp-banner-foto">
+          <span className="lp-aro">
+            <Imagen nombre="sokyo" sizes="(min-width: 1024px) 270px, 30vw" cargar="eager" alt={t('landing.hero.logoAlt')} />
+          </span>
+        </span>
+        <div className="lp-logo" role="img" aria-label="Sokyo Bot">
+          <span className="lp-logo-borde" aria-hidden="true"><b>SOKYO</b><b>BOT</b></span>
+          <span className="lp-logo-relleno" aria-hidden="true"><b>SOKYO</b><b>BOT</b></span>
+        </div>
+        {DESTELLOS.map((s) => (
+          <Adorno key={s.top + s.left} tam={s.tam} style={{ top: s.top, left: s.left, '--d': s.d }} />
+        ))}
+      </div>
+
+      {/* Iconos redondos */}
+      <nav aria-label={t('landing.features.title')} className="lp-iconos mt-5 sm:mt-7">
+        {ICONOS.map(({ id, A, B, href }, i) => (
+          <a key={id} href={href} onClick={(e) => href.startsWith('#') && irASeccion(e, href)} className="lp-icono sk-entra" style={{ '--i': i + 1 }}>
+            <span className="lp-icono-bola" style={{ '--i': i }}>
+              <A className="lp-icono-a" strokeWidth={2.2} aria-hidden="true" />
+              <B className="lp-icono-b" strokeWidth={2.2} aria-hidden="true" />
+            </span>
+            {t(`landing.hero.icons.${id}`)}
           </a>
+        ))}
+      </nav>
 
-          {/* Titular y subtítulo solo se deslizan (sin transparencia): se ven desde el primer pintado. */}
-          <h1 style={{ '--i': 1 }} className="sk-entra-suave mt-6 font-extrabold leading-[1.04] tracking-tight text-fg text-[clamp(2.1rem,6.6vw,4.1rem)]">
-            <span className="block">{t('landing.hero.titleLine1')}</span>
-            <span className="lx-texto block pb-1">{t('landing.hero.titleLine2')}</span>
+      <div className="mt-10 grid items-center gap-x-10 gap-y-8 lg:mt-14 lg:grid-cols-[1fr_1.05fr]">
+        {/* Titular y botones */}
+        <div className="text-center lg:text-left">
+          <h1 className="lp-h1 sk-entra-suave">
+            {t('landing.hero.title1')} <span className="lp-marca">{t('landing.hero.titleBrand')}</span>
+            <br />{t('landing.hero.title2')}
           </h1>
-
-          <p style={{ '--i': 2 }} className="sk-entra-suave mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            {t('landing.hero.subtitle')}
-          </p>
-
-          <div style={{ '--i': 3 }} className="sk-entra mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
-            <a href={inviteUrl} target="_blank" rel="noreferrer" className="lx-btn lx-btn-discord px-7 py-4 text-base">
-              <Plus size={19} /> {t('landing.hero.ctaPrimary')}
+          <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center lg:justify-start">
+            <a href={inviteUrl} target="_blank" rel="noreferrer" className="lp-btn lp-btn-discord lp-btn-grande">
+              <Plus size={18} strokeWidth={2.6} /> {t('landing.hero.cta')}
             </a>
-            <EnlacePanel onEnterDashboard={onEnterDashboard} className="lx-btn lx-btn-panel px-7 py-4 text-base">
-              <LayoutDashboard size={19} /> {t('landing.hero.ctaPanel')}
+            <EnlacePanel onEnterDashboard={onEnterDashboard} className="lp-btn lp-btn-claro lp-btn-grande">
+              <LogIn size={18} /> {t('landing.hero.login')}
             </EnlacePanel>
           </div>
-          <a href={URL_CUENTA} style={{ '--i': 4 }} className="sk-entra group mt-5 inline-flex items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-fg">
-            <CircleUserRound size={16} className="text-fuchsia-300" /> {t('landing.hero.ctaAccount')} <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-          </a>
-
-          <ul style={{ '--i': 5 }} className="sk-entra mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
-            {(Array.isArray(confianza) ? confianza : []).map((txt, i) => {
-              const Icono = ICONOS_CONFIANZA[i] || Star;
-              return <li key={txt} className="flex items-center gap-1.5"><Icono size={15} className="text-violet-300" /> {txt}</li>;
-            })}
-          </ul>
+          <p className="lp-suave mt-4 text-sm">{t('landing.hero.trust')}</p>
         </div>
 
-        <Capturas />
+        {/* Dibujo de Discord, flotando, con notas y corazones alrededor */}
+        <div className="lp-ilustracion mx-auto w-full max-w-[560px] lg:row-span-2">
+          <div className="lp-flota" style={{ '--alto': '-12px' }}>
+            <Imagen nombre="discord" sizes="(min-width: 1024px) 540px, 92vw" cargar="eager" prioridad="high" alt={t('landing.hero.illustrationAlt')} />
+          </div>
+          <Adorno forma="nota" color="#a690e2" tam={22} className="lp-flota" style={{ top: '2%', left: '4%', '--d': '.6s' }} />
+          <Adorno forma="corazon" color="#f5a6d4" tam={18} className="lp-flota" style={{ top: '6%', right: '6%', '--d': '1.2s', '--alto': '-14px' }} />
+          <Adorno forma="estrella" color="#a9d1f5" tam={16} style={{ bottom: '6%', left: '8%', '--d': '.3s' }} />
+          <Adorno forma="destello" color="#f5a6d4" tam={14} style={{ bottom: '16%', right: '2%', '--d': '1.6s' }} />
+        </div>
+
+        {/* La chibi con su bocadillo */}
+        <div className="flex items-end justify-end gap-1 lg:justify-start">
+          <Bocadillo pico="der" className="lp-aparece mb-14" >{t('landing.hero.bubble')}</Bocadillo>
+          <Chibi ancho={140} />
+        </div>
       </div>
     </section>
-  );
-}
-
-// El panel de control (captura real) y, delante, «Mi cuenta» en el móvil.
-function Capturas() {
-  const { t, i18n } = useTranslation();
-  const p = t('landing.hero.preview', { returnObjects: true });
-  const panel = captura(i18n.language, 'inicio');
-
-  return (
-    <div style={{ '--i': 4 }} className="sk-entra relative mx-auto w-full max-w-[680px] pb-12 pr-8 sm:pr-16">
-      {/* Halo: degradado radial (un filtro blur grande cuesta mucho al pintar en el móvil). */}
-      <div className="sk-halo pointer-events-none absolute left-1/2 top-1/2 h-3/4 w-[110%] -translate-x-1/2 -translate-y-1/2" style={{ '--halo': 'rgba(124, 58, 237, .32)' }} />
-
-      <Ventana url={p.url}>
-        <img
-          src={panel.src} srcSet={panel.srcSet} sizes="(min-width: 768px) 600px, 84vw"
-          width={ANCHO} height={ALTO} alt={p.alt} fetchPriority="high" decoding="async" className="lx-captura"
-        />
-      </Ventana>
-
-      <Movil imagen={capturaMovil(i18n.language, 'cuenta')} sizes="(min-width: 1024px) 190px, 28vw" alt={p.altPhone} cargar="eager" className="absolute -bottom-1 right-0 w-[29%] max-w-[190px]" />
-
-      {/* Avisos flotantes */}
-      <div style={{ '--retraso': '1s', '--flota': '-8px' }} className="sk-flota lx-card absolute -top-6 right-14 hidden items-center gap-2 rounded-2xl px-3 py-2 sm:flex" aria-hidden="true">
-        <span className="lx-orbe h-8 w-8 rounded-xl" style={{ '--orbe': '#34d399' }}><Star size={15} /></span>
-        <div>
-          <p className="text-[11px] font-bold text-fg">{p.chip1Title}</p>
-          <p className="text-[10px] text-amber-300">★★★★★</p>
-        </div>
-      </div>
-      <div style={{ '--retraso': '1.3s', '--flota': '8px' }} className="sk-flota lx-card absolute -left-2 bottom-3 hidden items-center gap-2 rounded-2xl px-3 py-2 sm:flex " aria-hidden="true">
-        <span className="lx-orbe h-8 w-8 rounded-xl" style={{ '--orbe': '#a855f7' }}><MousePointerClick size={15} /></span>
-        <div>
-          <p className="font-mono text-[11px] font-bold text-fg">{p.chip2Title}</p>
-          <p className="text-[10px] text-muted">{p.chip2Sub}</p>
-        </div>
-      </div>
-    </div>
   );
 }

@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.18': [
+        { es: '**Web nueva:** la portada estrena un diseño en colores pastel con Sokyo, modo noche, un reproductor de Sokyo Music para ver cómo va la música, y precios y preguntas más fáciles de leer.', en: '**New website:** the homepage gets a pastel design with Sokyo, a night mode, a Sokyo Music player to see how the music works, and easier to read pricing and FAQ.', tab: 'inicio' },
+    ],
     '2.9.17': [
         { es: '**Para los dueños:** lo que le escriben al bot por privado (texto, fotos y vídeos) llega al equipo que programa Sokyo, y la respuesta les llega por ahí.', en: '**For the owners:** what they DM the bot (text, photos and videos) reaches the team that builds Sokyo, and the answer comes back there.', tab: 'inicio' },
     ],
@@ -807,6 +810,15 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.18': [
+        'Abre dashboard.sokyo.studio en el móvil y en el ordenador: tiene que salir la web nueva, en lila y rosa, con el cartel de Sokyo arriba.',
+        'Pulsa el interruptor de arriba a la izquierda: la web se pone en modo noche. Recarga la página: tiene que seguir en modo noche. Vuelve a pulsarlo para dejarla de día.',
+        'Baja hasta Sokyo Music: la canción empieza sola. Prueba pausar, pasar a la siguiente, volver atrás, mover la barra y elegir otra canción de la cola. No suena nada: es de ejemplo.',
+        'Pulsa «Añadir a Discord»: se tiene que abrir Discord para invitar al bot.',
+        'Pulsa «Iniciar sesión»: tienes que llegar al panel de control (o a entrar con Discord).',
+        'Prueba los botones Precios, Preguntas y Ayuda de la barra, y que las preguntas se abren y se cierran al pulsarlas.',
+        'Cambia a EN abajo del todo: los textos tienen que salir en inglés.',
+    ],
     '2.9.17': [
         'Escribe al bot por privado un texto corto y, en otro mensaje, manda una foto.',
         'En los dos mensajes tiene que salir la reacción 📥.',
