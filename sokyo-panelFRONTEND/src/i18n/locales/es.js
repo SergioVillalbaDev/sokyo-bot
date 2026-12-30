@@ -99,14 +99,9 @@ export default {
         },
         community: {
           title: 'Comunidad y juegos',
-          points: ['Mascotas, cartas y combates', 'Casino con oro virtual que no se compra', 'Niveles, sorteos y bienvenidas'],
+          points: ['Cartas de anime para coleccionar y combatir', 'Casino con oro virtual que no se compra', 'Niveles, sorteos y bienvenidas'],
           cardAlt: 'Carta coleccionable dibujada por el bot',
-          petAlt: 'Ficha de una mascota dibujada por el bot',
-        },
-        panel: {
-          title: 'Panel web',
-          points: ['Todo con clics, sin comandos', 'También en el móvil, con app para Android', 'Tú eliges quién de tu staff entra'],
-          shotAlt: 'Inicio del panel de control con un servidor de ejemplo',
+          casino: { title: 'Casino', win: 'Premio: +250 de oro' },
         },
         account: {
           title: 'Mi cuenta para cada miembro',
@@ -134,7 +129,7 @@ export default {
         free: {
           name: 'Free', price: '0 €', period: 'para siempre',
           cta: 'Empezar gratis',
-          features: ['Tickets, moderación, bienvenidas y roles', 'Todos los juegos: mascotas, cartas, combates y casino', 'Panel web y Mi cuenta para tus miembros', 'Niveles, música y pase de temporada', 'Tienda del servidor con 3 productos'],
+          features: ['Tickets, moderación, bienvenidas y roles', 'Todos los juegos: cartas de anime, combates y casino', 'Mi cuenta para tus miembros', 'Niveles, música y pase de temporada', 'Tienda del servidor con 3 productos'],
         },
         pro: {
           name: 'Sokyo Pro', price: '7 €', period: '/mes',

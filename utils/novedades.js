@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.19': [
+        { es: '**Web:** en «Todo lo que hace» ahora salen las cartas de anime y el casino; quitamos las mascotas y el apartado del panel web.', en: '**Website:** «Everything it does» now shows anime cards and the casino; pets and the web panel block are gone.', tab: 'inicio' },
+    ],
     '2.9.18': [
         { es: '**Web nueva:** la portada estrena un diseño en colores pastel con Sokyo, modo noche, un reproductor de Sokyo Music para ver cómo va la música, y precios y preguntas más fáciles de leer.', en: '**New website:** the homepage gets a pastel design with Sokyo, a night mode, a Sokyo Music player to see how the music works, and easier to read pricing and FAQ.', tab: 'inicio' },
     ],
@@ -810,6 +813,11 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.19': [
+        'Abre dashboard.sokyo.studio y baja hasta «Todo lo que hace»: en «Comunidad y juegos» salen una carta de anime y el casino, y ya no salen mascotas.',
+        'Comprueba que ya no está la tarjeta «Panel web» y que «Mi cuenta para cada miembro» se ve entera, en el móvil y en el ordenador.',
+        'En Precios, mira que ya no se nombran las mascotas.',
+    ],
     '2.9.18': [
         'Abre dashboard.sokyo.studio en el móvil y en el ordenador: tiene que salir la web nueva, en lila y rosa, con el cartel de Sokyo arriba.',
         'Pulsa el interruptor de arriba a la izquierda: la web se pone en modo noche. Recarga la página: tiene que seguir en modo noche. Vuelve a pulsarlo para dejarla de día.',

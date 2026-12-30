@@ -99,14 +99,9 @@ export default {
         },
         community: {
           title: 'Community and games',
-          points: ['Pets, cards and battles', 'Casino with virtual gold you can’t buy', 'Levels, giveaways and welcomes'],
+          points: ['Anime cards to collect and battle', 'Casino with virtual gold you can’t buy', 'Levels, giveaways and welcomes'],
           cardAlt: 'Collectible card drawn by the bot',
-          petAlt: 'A pet’s profile drawn by the bot',
-        },
-        panel: {
-          title: 'Web panel',
-          points: ['Everything with clicks, no commands', 'On your phone too, with an Android app', 'You choose which staff get in'],
-          shotAlt: 'Home screen of the control panel with a sample server',
+          casino: { title: 'Casino', win: 'Prize: +250 gold' },
         },
         account: {
           title: 'My account for every member',
@@ -134,7 +129,7 @@ export default {
         free: {
           name: 'Free', price: '€0', period: 'forever',
           cta: 'Start for free',
-          features: ['Tickets, moderation, welcomes and roles', 'Every game: pets, cards, battles and casino', 'Web panel and My account for your members', 'Levels, music and season pass', 'Server shop with 3 products'],
+          features: ['Tickets, moderation, welcomes and roles', 'Every game: anime cards, battles and casino', 'My account for your members', 'Levels, music and season pass', 'Server shop with 3 products'],
         },
         pro: {
           name: 'Sokyo Pro', price: '€7', period: '/month',

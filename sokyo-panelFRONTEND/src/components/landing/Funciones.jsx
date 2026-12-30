@@ -1,22 +1,21 @@
 // «Todo lo que hace»: las tarjetas lavanda de la maqueta, rellenas con las
-// funciones de verdad (moderación y tickets, comunidad y juegos, panel web y
-// Mi cuenta), cada una con algo que se ve: un chat, los dibujos del propio bot
-// o la captura real del panel. Debajo, cómo se empieza en 3 pasos.
+// funciones de verdad (moderación y tickets, comunidad y juegos, Mi cuenta),
+// cada una con algo que se ve: un chat, una carta del bot y el casino, o la
+// ficha de un miembro. Debajo, cómo se empieza en 3 pasos.
 import { useTranslation } from 'react-i18next';
-import { ShieldCheck, Gamepad2, LayoutDashboard, CircleUserRound, Check, ArrowRight, Ticket, ShoppingBag, Music, IdCard, Coins } from 'lucide-react';
+import { ShieldCheck, Gamepad2, CircleUserRound, Cherry, Gem, Star, Check, ArrowRight, Ticket, ShoppingBag, Music, IdCard, Coins } from 'lucide-react';
 import { URL_CUENTA } from '../../lib/landingConfig';
 import { Adorno, Bocadillo, Chibi } from './piezas';
 import Revelar from './Revelar';
 
-// Va en la dirección de las imágenes del bot (public/juegos) y de la captura (public/landing).
+// Va en la dirección de las imágenes del bot (public/juegos).
 const VERSION = 1;
 const idioma = (lng) => (String(lng || '').startsWith('en') ? 'en' : 'es');
 
 const TARJETAS = [
   { id: 'moderation', Icono: ShieldCheck, color: 'lp-color-lavanda', bola: '#7d8be0' },
   { id: 'community', Icono: Gamepad2, color: 'lp-color-lila', bola: '#a07fe6' },
-  { id: 'panel', Icono: LayoutDashboard, color: 'lp-color-hielo', bola: '#5aa6e6' },
-  { id: 'account', Icono: CircleUserRound, color: 'lp-color-rosa', bola: '#e277b6' },
+  { id: 'account', Icono: CircleUserRound, color: 'lp-color-rosa', bola: '#e277b6', ancho: true },
 ];
 const PASOS = ['#a690e2', '#f08cc6', '#7fb6ea'];
 
@@ -41,18 +40,16 @@ function Muestra({ id, textos, lng }) {
     return (
       <div className="flex items-end justify-center gap-3">
         <img src={`/juegos/${lng}-carta.webp?v=${VERSION}`} alt={textos.cardAlt} width="450" height="675" loading="lazy" decoding="async" className="lp-foto lp-ladeada w-[30%] max-w-[130px]" style={{ '--giro': '-6deg' }} />
-        <img src={`/juegos/${lng}-mascota.webp?v=${VERSION}`} alt={textos.petAlt} width="760" height="380" loading="lazy" decoding="async" className="lp-foto lp-ladeada w-[62%] max-w-[280px]" style={{ '--giro': '3deg' }} />
+        <div className="lp-tarjeta lp-ladeada flex w-[62%] max-w-[260px] flex-col items-center gap-3 p-4" style={{ '--giro': '3deg' }} aria-hidden="true">
+          <p className="lp-titulo text-lg">{textos.casino?.title}</p>
+          <div className="flex gap-2">
+            {[Cherry, Gem, Star].map((Icono, i) => (
+              <span key={i} className="flex h-14 w-12 items-center justify-center rounded-2xl bg-[var(--lp-lila-claro)] text-[#d0589c]"><Icono size={24} /></span>
+            ))}
+          </div>
+          <p className="inline-flex items-center gap-1 rounded-full bg-[#fff3c4] px-3 py-1 text-sm font-semibold text-[#8a6100]"><Coins size={15} /> {textos.casino?.win}</p>
+        </div>
       </div>
-    );
-  }
-  if (id === 'panel') {
-    const base = `/landing/${lng}-inicio`;
-    return (
-      <img
-        src={`${base}-640.webp?v=${VERSION}`} srcSet={`${base}-640.webp?v=${VERSION} 640w, ${base}-960.webp?v=${VERSION} 960w`}
-        sizes="(min-width: 1024px) 480px, 90vw" alt={textos.shotAlt} width="1800" height="1125" loading="lazy" decoding="async"
-        className="lp-foto lp-ladeada" style={{ '--giro': '-1.5deg' }}
-      />
     );
   }
   // Mi cuenta: una ficha de ejemplo como la que ve cada miembro, y el enlace para entrar.
@@ -102,10 +99,10 @@ export default function Funciones() {
       </div>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
-        {TARJETAS.map(({ id, Icono, color, bola }, i) => {
+        {TARJETAS.map(({ id, Icono, color, bola, ancho }, i) => {
           const textos = t(`landing.features.cards.${id}`, { returnObjects: true }) || {};
           return (
-            <Revelar key={id} retraso={(i % 2) * 0.1} className={`lp-tarjeta ${color} flex flex-col gap-5 p-6 sm:p-7`} style={{ '--bola': bola }}>
+            <Revelar key={id} retraso={(i % 2) * 0.1} className={`lp-tarjeta ${color} flex flex-col gap-5 p-6 sm:p-7 ${ancho ? 'sm:col-span-2' : ''}`} style={{ '--bola': bola }}>
               <div className="flex items-center gap-3">
                 <span className="lp-bola"><Icono size={22} strokeWidth={2.3} /></span>
                 <h3 className="lp-titulo text-2xl">{textos.title}</h3>
