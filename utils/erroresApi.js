@@ -36,6 +36,9 @@ const EN = {
     'El GIF es demasiado largo.': 'The GIF is too long.',
     'La imagen es demasiado grande. Prueba con una más pequeña.': 'The picture is too big. Try a smaller one.',
     'El GIF pasa de 8 MB.': 'The GIF is over 8 MB.',
+    'La imagen animada pasa de 8 MB.': 'The moving picture is over 8 MB.',
+    'La imagen animada es muy grande: como mucho 1600 px de lado.': 'The moving picture is too big: 1600 px per side at most.',
+    'La imagen animada es demasiado larga.': 'The moving picture is too long.',
     'La imagen pasa de 4 MB.': 'The picture is over 4 MB.',
     'El GIF es muy grande: como mucho 1600 px de lado.': 'The GIF is too big: 1600 px per side at most.',
     // 2.9.22: «Bot que habla» y sus bots ayudantes (api/routes/voz.js, utils/ayudantesVoz.js).

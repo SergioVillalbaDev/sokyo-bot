@@ -210,6 +210,72 @@ function dimensiones(b, ext) {
     return null;
 }
 
+// 2.9.30: fotogramas de un WebP o PNG animado (APNG), por sus bloques; 1 si es fijo y null si está roto.
+// Antes se pasaban por el lienzo a WebP y se quedaban en el primer fotograma: muchos «GIF» que se bajan
+// de Discord, Tenor o Google son en realidad WebP animados.
+function fotogramasAnimados(b, ext) {
+    try {
+        if (ext === 'webp') {
+            if (b.toString('ascii', 12, 16) !== 'VP8X' || !(b[20] & 0x02)) return 1;
+            let n = 0;
+            for (let i = 12; i + 8 <= b.length;) {
+                const tam = b.readUInt32LE(i + 4);
+                if (b.toString('ascii', i, i + 4) === 'ANMF') n++;
+                i += 8 + tam + (tam & 1);
+            }
+            return n || 1;
+        }
+        if (ext === 'png') {
+            let declarados = 0;
+            let vistos = null;
+            for (let i = 8; i + 8 <= b.length;) {
+                const tam = b.readUInt32BE(i);
+                const tipo = b.toString('ascii', i + 4, i + 8);
+                if (tipo === 'acTL') { declarados = b.readUInt32BE(i + 8); vistos = vistos ?? 0; }
+                else if (tipo === 'fcTL' && vistos !== null) vistos++;
+                else if (tipo === 'IDAT' && vistos === null) return 1; // acTL va siempre antes de la imagen
+                else if (tipo === 'IEND') break;
+                i += 12 + tam;
+            }
+            // Se cuentan los fotogramas que trae de verdad (no solo los que dice traer).
+            return vistos === null ? 1 : Math.max(1, declarados, vistos);
+        }
+    } catch { return null; }
+    return 1;
+}
+
+// Una WebP o PNG animada se guarda sin pasar por el lienzo, así que se le quitan a mano los datos que
+// pueden decir de dónde sale (EXIF con la ubicación, XMP, textos y fechas). El resto queda igual.
+function sinMetadatos(b, ext) {
+    if (ext === 'webp') {
+        const partes = [];
+        for (let i = 12; i + 8 <= b.length;) {
+            const tam = b.readUInt32LE(i + 4);
+            const fin = Math.min(b.length, i + 8 + tam + (tam & 1));
+            const tipo = b.toString('ascii', i, i + 4);
+            if (tipo !== 'EXIF' && tipo !== 'XMP ') {
+                const trozo = Buffer.from(b.subarray(i, fin));
+                if (tipo === 'VP8X') trozo[8] &= ~0x0c; // sin las marcas de EXIF (0x08) y XMP (0x04)
+                partes.push(trozo);
+            }
+            i = fin;
+        }
+        const cuerpo = Buffer.concat([Buffer.from('WEBP'), ...partes]);
+        const riff = Buffer.alloc(8); riff.write('RIFF', 0, 'ascii'); riff.writeUInt32LE(cuerpo.length, 4);
+        return Buffer.concat([riff, cuerpo]);
+    }
+    if (ext === 'png') {
+        const partes = [b.subarray(0, 8)];
+        for (let i = 8; i + 12 <= b.length;) {
+            const fin = Math.min(b.length, i + 12 + b.readUInt32BE(i));
+            if (!['eXIf', 'tEXt', 'iTXt', 'zTXt', 'tIME'].includes(b.toString('ascii', i + 4, i + 8))) partes.push(b.subarray(i, fin));
+            i = fin;
+        }
+        return Buffer.concat(partes);
+    }
+    return b;
+}
+
 // ¿Se puede guardar este archivo como `tipo` (avatar | portada)? Mira el tipo REAL por sus bytes.
 // Devuelve { ext, ancho, alto, fotogramas } o { error }.
 function revisarImagen(buffer, tipo) {
@@ -224,10 +290,18 @@ function revisarImagen(buffer, tipo) {
         if (segundos > MAX_SEGUNDOS_VIDEO + 0.5) return { error: 'El vídeo es muy largo: como mucho 15 segundos.' };
         return { ext, segundos };
     }
-    const limite = ext === 'gif' ? LIMITE_GIF : LIMITE_IMAGEN;
-    if (buffer.length > limite) return ext === 'gif' ? { error: 'El GIF pasa de 8 MB.' } : { error: 'La imagen pasa de 4 MB.' };
+    const animada = fotogramasAnimados(buffer, ext);
+    if (animada === null) return { error: 'No se ha podido leer la imagen.' };
+    const comoGif = ext === 'gif' || animada > 1;
+    const limite = comoGif ? LIMITE_GIF : LIMITE_IMAGEN;
+    if (buffer.length > limite) return ext === 'gif' ? { error: 'El GIF pasa de 8 MB.' } : comoGif ? { error: 'La imagen animada pasa de 8 MB.' } : { error: 'La imagen pasa de 4 MB.' };
     const d = dimensiones(buffer, ext);
     if (!d || !d.ancho || !d.alto) return { error: 'No se ha podido leer la imagen.' };
+    if (animada > 1) {
+        if (d.ancho > MAX_LADO_GIF || d.alto > MAX_LADO_GIF) return { error: 'La imagen animada es muy grande: como mucho 1600 px de lado.' };
+        if (animada > MAX_FOTOGRAMAS_GIF) return { error: 'La imagen animada es demasiado larga.' };
+        return { ext, ...d, fotogramas: animada };
+    }
     if (ext === 'gif') {
         if (d.ancho > MAX_LADO_GIF || d.alto > MAX_LADO_GIF) return { error: 'El GIF es muy grande: como mucho 1600 px de lado.' };
         let fotogramas = 0;
@@ -239,12 +313,15 @@ function revisarImagen(buffer, tipo) {
     return { ext, ...d, fotogramas: 1 };
 }
 
-// Archivo listo para guardar: los GIF y los vídeos tal cual (ya revisados; rehacerlos en la Pi es lento y
-// pierde calidad) y las demás reducidas a MAX_LADO y pasadas a WebP (sin datos EXIF).
+// Archivo listo para guardar: los GIF, los WebP y PNG animados y los vídeos tal cual (ya revisados;
+// rehacerlos en la Pi es lento y, por el lienzo, se quedarían en un fotograma) y las demás reducidas a
+// MAX_LADO y pasadas a WebP (sin datos EXIF). `animada`: si se mueve (la web lo dice al subirla).
 async function prepararImagen(buffer, tipo) {
     const r = revisarImagen(buffer, tipo);
     if (r.error) return r;
-    if (r.ext === 'gif' || esVideo(r.ext)) return { buffer, ext: r.ext };
+    if (esVideo(r.ext)) return { buffer, ext: r.ext, animada: true };
+    if (r.ext === 'gif') return { buffer, ext: r.ext, animada: true };
+    if (r.fotogramas > 1) return { buffer: sinMetadatos(buffer, r.ext), ext: r.ext, animada: true };
     const { loadImage, createCanvas } = require('@napi-rs/canvas');
     let img;
     try { img = await loadImage(buffer); } catch { return { error: 'No se ha podido leer la imagen.' }; }
@@ -259,6 +336,6 @@ async function prepararImagen(buffer, tipo) {
 
 module.exports = {
     FUENTES, WIDGETS, WIDGETS_DE_FABRICA, SOLO_PROPIETARIOS, widgetsDisponibles, MAX_ETIQUETAS, MAX_ROLES, LIMITE_GIF, LIMITE_IMAGEN, LIMITE_VIDEO, MAX_SEGUNDOS_VIDEO, MAX_LADO,
-    esVideo, extensionVideo, duracionVideo, tipoArchivo,
+    esVideo, extensionVideo, duracionVideo, tipoArchivo, fotogramasAnimados, sinMetadatos,
     esTipoFoto, limpiarCambios, widgetsValidos, rolesDeMiembro, etiquetasDePerfil, dimensiones, revisarImagen, prepararImagen, linea,
 };

@@ -140,7 +140,7 @@ module.exports = ({ portalAuth, client, limiteSubidas = require('../../utils/lim
     });
 
     // Guarda una foto ya traída (subida o desde un enlace): tipo real por los bytes, límites de tamaño,
-    // fotogramas y lado, los frenos por hora, día y total, y el mismo guardado (GIF y vídeo tal cual, el resto a WebP).
+    // fotogramas y lado, los frenos por hora, día y total, y el mismo guardado (GIF, animadas y vídeo tal cual, el resto a WebP).
     async function guardarFoto(res, uid, tipo, buffer) {
         const r = P.revisarImagen(buffer, tipo);
         if (r.error) return res.status(400).json({ error: r.error });
@@ -156,7 +156,7 @@ module.exports = ({ portalAuth, client, limiteSubidas = require('../../utils/lim
         const url = `/perfil-img/${archivo}`;
         const antes = await PerfilUsuario.findOneAndUpdate({ userId: uid }, { $set: { [`${tipo}.url`]: url, [`${tipo}.x`]: 50, [`${tipo}.y`]: 50, [`${tipo}.zoom`]: 1 } }, { upsert: true }).lean();
         if (antes?.[tipo]?.url && antes[tipo].url !== url) borrarArchivo(antes[tipo].url);
-        return res.json({ url, animada: lista.ext === 'gif', video: P.esVideo(lista.ext) });
+        return res.json({ url, animada: !!lista.animada, video: P.esVideo(lista.ext) });
     }
 
     // Foto de perfil o portada: { tipo: 'avatar' | 'portada', datos: dataURL }. Se guarda al momento.

@@ -87,22 +87,12 @@ export const estiloNombre = (n = {}, noche = false) => {
 // 2.9.29: la foto o la portada puede ser un vídeo corto (MP4 o WebM, sin sonido y en bucle).
 export const esVideoPerfil = (url) => /\.(mp4|webm)(?:[?#]|$)/i.test(String(url || ''));
 
-// «Reducir movimiento» del sistema (o ahorro de datos): los vídeos del perfil se quedan quietos.
-const MOVIMIENTO = '(prefers-reduced-motion: reduce)';
-export const suscribirMovimiento = (avisar) => {
-  const mq = typeof window !== 'undefined' ? window.matchMedia?.(MOVIMIENTO) : null;
-  mq?.addEventListener?.('change', avisar);
-  return () => mq?.removeEventListener?.('change', avisar);
-};
-export const movimientoReducido = () => {
-  try { return !!window.matchMedia?.(MOVIMIENTO).matches || !!navigator.connection?.saveData; } catch { return false; }
-};
-
 // Archivo elegido → dataURL, con los límites del servidor (para avisar antes de subir).
 export function leerArchivo(archivo, limites = {}) {
   return new Promise((resolve, reject) => {
     if (!archivo) return reject(new Error('vacio'));
-    const gif = archivo.type === 'image/gif' || /\.gif$/i.test(archivo.name || '');
+    // GIF, WebP y PNG pueden ir animados (hasta 8 MB): el servidor mira si de verdad se mueven.
+    const gif = /^image\/(gif|webp|png|apng)$/.test(archivo.type || '') || /\.(gif|webp|png|apng)$/i.test(archivo.name || '');
     const video = /^video\//.test(archivo.type || '') || /\.(mp4|webm)$/i.test(archivo.name || '');
     const max = video ? (limites.video || 8 * 1024 * 1024) : gif ? (limites.gif || 8 * 1024 * 1024) : (limites.imagen || 4 * 1024 * 1024);
     if (archivo.size > max) return reject(new Error(video ? 'videoGrande' : gif ? 'gifGrande' : 'grande'));

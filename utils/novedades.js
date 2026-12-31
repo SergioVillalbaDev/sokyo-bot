@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.30': [
+        { es: '**Las fotos que se mueven, se mueven:** la foto de perfil y la portada en GIF o vídeo MP4 ya no se quedan quietas, aunque tengas apagadas las animaciones en Windows o en el móvil. También los WebP y PNG animados, que antes se guardaban como foto fija.', en: '**Moving pictures move:** GIF or MP4 profile pictures and banners no longer freeze, even with animations turned off in Windows or on your phone. Animated WebP and PNG files too, which used to be saved as still pictures.', tab: 'inicio' },
+    ],
     '2.9.29': [
         { es: '**Portada y foto desde un enlace:** en «Editar perfil», pega el enlace y pulsa «Usar». Vale con pines de Pinterest: si el pin es un GIF, se trae el GIF aunque al descargarlo te salga un JPG.', en: '**Banner and picture from a link:** in “Edit profile”, paste the link and press “Use”. Pinterest pins work too: if the pin is a GIF, you get the GIF even if downloading it gives you a JPG.', tab: 'inicio' },
         { es: '**Vídeos como portada o foto:** MP4 o WebM de hasta 15 segundos y 8 MB. Se ven sin sonido y en bucle, con el mismo encuadre y zoom que una foto.', en: '**Videos as banner or picture:** MP4 or WebM up to 15 seconds and 8 MB. They play muted and on a loop, with the same framing and zoom as a picture.', tab: 'inicio' },
@@ -853,6 +856,12 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.30': [
+        'En Mi cuenta pulsa el lápiz y vuelve a subir tu GIF o tu vídeo MP4 como foto de perfil y como portada: los dos se tienen que mover.',
+        'Si la foto era un WebP o un PNG animado, súbela otra vez: la que estaba guardada se quedó quieta.',
+        'Sube el zoom y arrastra para encuadrar: se sigue moviendo.',
+        'Míralo en el móvil, en la página entera y en la ventanita «Mi perfil» del panel: en todos se mueve.',
+    ],
     '2.9.29': [
         'En Mi cuenta pulsa el lápiz. En «Portada», pega el enlace de un pin de Pinterest que sea un GIF y pulsa «Usar»: la portada se tiene que mover.',
         'Arrastra la portada para encuadrarla, sube el zoom y pulsa «Guardar». Recarga: sigue igual.',
