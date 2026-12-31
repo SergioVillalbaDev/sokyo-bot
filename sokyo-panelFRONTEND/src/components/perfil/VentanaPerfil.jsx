@@ -11,6 +11,7 @@ import { EVENTO_VENTANA_PERFIL } from '../../lib/miCuenta';
 import { leerVistos, respuestasNuevas } from '../portal/portalUtils';
 import usePerfil from './usePerfil';
 import usePc from './usePc';
+import useNochePerfil from './nochePerfil';
 import { WIDGETS, cabeEnVisor } from './perfilDatos';
 import './perfil.css';
 
@@ -43,6 +44,7 @@ export default function VentanaPerfil() {
   const ancla = useRef(null);
   const ventana = useRef(null);
   const abierta = !!pos;
+  const [noche] = useNochePerfil();
 
   // «Mi perfil» del menú de usuario la abre. Si aquí no se puede (móvil, sin sesión), no la atiende
   // y el menú lleva a /cuenta.
@@ -187,7 +189,7 @@ export default function VentanaPerfil() {
       ) : (
         <Suspense fallback={cargando}>
           {widget ? (
-            <div className="pf-hoja p-2.5">
+            <div className={`pf pf-hoja p-2.5 ${noche ? 'pf-noche' : ''}`}>
               {usuario
                 ? <VisorWidget widget={widget} ctx={ctx} onGrande={abrirGrande} style={{ height: Math.min(640, pos.alto - 70) }} />
                 : <div className="pf-visor grid place-items-center" style={{ height: Math.min(640, pos.alto - 70) }}><Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} /></div>}

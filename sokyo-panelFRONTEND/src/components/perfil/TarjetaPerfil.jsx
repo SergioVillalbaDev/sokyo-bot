@@ -6,6 +6,8 @@ import { Pencil, Plus, HardDrive, HelpCircle, Loader2, Mic, Crown } from 'lucide
 import { WIDGETS, estiloFoto, estiloNombre, fondoAvatar } from './perfilDatos';
 import { fmtCorto, fmtEspera } from '../portal/portalUtils';
 import useDiario from './useDiario';
+import useNochePerfil from './nochePerfil';
+import InterruptorNoche from './InterruptorNoche';
 
 export function Foto({ img, alt = '', className = '' }) {
   if (!img?.url) return null;
@@ -18,7 +20,7 @@ export const Inicial = ({ nombre, className = '' }) => (
 );
 
 // `onFoto`: la foto es un botón que lleva a la página entera (en la ventanita del panel).
-export function CabeceraPerfil({ datos, onEditar, onTutorial, onFoto, vista = false }) {
+export function CabeceraPerfil({ datos, onEditar, onTutorial, onFoto, noche = false, onNoche, vista = false }) {
   const { t } = useTranslation();
   const { perfil, discord, servidorActual } = datos;
   const avatar = perfil.avatar?.url ? perfil.avatar : { url: discord.avatar || '/assets/logo-160.webp', x: 50, y: 50, zoom: 1 };
@@ -73,14 +75,17 @@ export function CabeceraPerfil({ datos, onEditar, onTutorial, onFoto, vista = fa
           ) : <span className="pf-capsula opacity-70"><Inicial nombre="?" className="h-6 w-6" /><span className="truncate">{t('perfil.servidor.ninguno')}</span></span>}
         </div>
         {!vista && (
-          <button type="button" onClick={editar('fotos')} className="pf-boton-oscuro pf-foco" aria-label={t('perfil.editar')} title={t('perfil.editar')} data-tuto="editar">
-            <span className="pf-ico pf-ico-escribir"><Pencil size={17} /></span>
-          </button>
+          <div className="flex shrink-0 items-center">
+            {onNoche && <InterruptorNoche noche={noche} onCambiar={onNoche} />}
+            <button type="button" onClick={editar('fotos')} className="pf-boton-oscuro pf-foco" aria-label={t('perfil.editar')} title={t('perfil.editar')} data-tuto="editar">
+              <span className="pf-ico pf-ico-escribir"><Pencil size={17} /></span>
+            </button>
+          </div>
         )}
       </div>
 
       <div className="mt-6 text-center sm:mt-7">
-        <h2 className="pf-titulo text-[22px] leading-tight [overflow-wrap:anywhere]"><span style={estiloNombre(perfil.nombre)}>{nombre}</span></h2>
+        <h2 className="pf-titulo text-[22px] leading-tight [overflow-wrap:anywhere]"><span style={estiloNombre(perfil.nombre, noche)}>{nombre}</span></h2>
         <p className="text-xs font-medium text-[#6b6390]">@{discord.usuario}</p>
       </div>
 
@@ -106,6 +111,7 @@ export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDa
   const { t, i18n } = useTranslation();
   const idioma = i18n.language === 'en' ? 'en' : 'es';
   const { espera, disponible, reclamando, reclamar, bloqueado } = useDiario(resumen, onDaily);
+  const [noche, setNoche] = useNochePerfil();
   const servidores = datos.servidores || [];
   const widgets = datos.perfil.widgets || [];
 
@@ -116,8 +122,8 @@ export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDa
   ];
 
   return (
-    <div className={`pf pf-hoja ${compacto ? 'p-3' : 'p-3 sm:p-4'}`}>
-      <CabeceraPerfil datos={datos} onEditar={onEditar} onTutorial={onTutorial} onFoto={onFoto} />
+    <div className={`pf pf-hoja ${compacto ? 'p-3' : 'p-3 sm:p-4'} ${noche ? 'pf-noche' : ''}`}>
+      <CabeceraPerfil datos={datos} onEditar={onEditar} onTutorial={onTutorial} onFoto={onFoto} noche={noche} onNoche={setNoche} />
 
       <div className="pf-panel pf-sube mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2.5" style={{ animationDelay: '.15s' }}>
         <div className="flex min-w-0 flex-col gap-2.5">

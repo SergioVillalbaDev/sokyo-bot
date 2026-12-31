@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.26': [
+        { es: '**Modo noche en tu perfil:** al lado del lápiz hay un punto verde. Pásale el ratón o tócalo y se abre un interruptor para ver tu perfil oscuro. Se recuerda y vale también en el móvil y en el panel.', en: '**Night mode on your profile:** next to the pencil there is a green dot. Hover or tap it and a switch opens to make your profile dark. It is remembered and also works on mobile and in the panel.', tab: 'inicio' },
+    ],
     '2.9.25': [
         { es: '**Mi cuenta en el ordenador, nueva:** la portada va a lo ancho, con tu foto, tu nombre y tus etiquetas en fila. Debajo, la recompensa diaria con tu nivel, oro y servidores, y al lado tus widgets.', en: '**My account on computers, redesigned:** the banner spans the page, with your picture, name and tags in a row. Below, the daily reward with your level, gold and servers, and your widgets next to it.', tab: 'inicio' },
         { es: '**Los widgets se abren ahí mismo:** al pulsar Mi tarjeta, Mis cartas, Tienda, Sokyo Music y los demás, se ven en el cuadro de al lado sin cambiar de página. Sokyo Music trae su buscador y sus botones.', en: '**Widgets open right there:** tap My card, My cards, Shop, Sokyo Music and the rest and they show in the box next to them, without leaving the page. Sokyo Music has its own search and buttons.', tab: 'inicio' },
@@ -836,6 +839,11 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.26': [
+        'Abre Mi cuenta en el ordenador. Al lado del lápiz sale un punto verde: pasa el ratón y se abre el interruptor.',
+        'Púlsalo: el perfil se vuelve oscuro. Vuelve a pulsarlo y queda claro otra vez.',
+        'Déjalo en oscuro y recarga: tiene que seguir oscuro. Abre también Mi cuenta en el móvil y el perfil del panel.',
+    ],
     '2.9.25': [
         'En el ordenador, abre Mi cuenta: arriba la portada a lo ancho, tu foto a la izquierda, tu nombre y las etiquetas en fila, y el lápiz a la derecha.',
         'Abajo a la derecha pulsa cada widget: se tiene que ver dentro del cuadro lila, y el botón pulsado queda marcado.',

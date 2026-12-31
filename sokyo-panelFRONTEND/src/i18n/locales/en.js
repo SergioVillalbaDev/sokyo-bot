@@ -434,6 +434,7 @@ export default {
       servidores: { titulo: 'My servers', texto: 'Where you are with Sokyo. Tap one to see its gold.' },
       widgets: { titulo: 'Widgets', texto: 'Shortcuts to your card, the shop, music… Reorder, add or remove them.' },
     },
+    noche: 'Night mode',
     visor: { lista: 'Your widgets', grande: 'Open full size', grandeTitulo: 'Open this full screen in My account' },
     ventana: { volver: 'Your profile', fotoCompleto: 'Open my full profile', abrir: 'Open your profile ({{nombre}})', titulo: 'Your profile', miCuenta: 'My account', paginaEntera: 'Open My account in a new tab' },
     coleccion: {

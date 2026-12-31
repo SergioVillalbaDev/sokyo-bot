@@ -10,9 +10,11 @@ import { WIDGETS, estiloNombre, fondoAvatar, cabeEnVisor, leerWidgetVisor, guard
 import { Foto, Inicial } from './TarjetaPerfil';
 import VisorWidget from './VisorWidget';
 import useDiario from './useDiario';
+import useNochePerfil from './nochePerfil';
+import InterruptorNoche from './InterruptorNoche';
 import { fmtCorto, fmtEspera } from '../portal/portalUtils';
 
-function CabeceraAncha({ datos, onEditar, onTutorial }) {
+function CabeceraAncha({ datos, onEditar, onTutorial, noche, onNoche }) {
   const { t } = useTranslation();
   const { perfil, discord, servidorActual } = datos;
   const avatar = perfil.avatar?.url ? perfil.avatar : { url: discord.avatar || '/assets/logo-160.webp', x: 50, y: 50, zoom: 1 };
@@ -63,7 +65,7 @@ function CabeceraAncha({ datos, onEditar, onTutorial }) {
 
         <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 pt-2.5">
           <div className="min-w-0 max-w-full">
-            <h2 className="pf-titulo text-[clamp(24px,2.3vw,32px)] leading-tight [overflow-wrap:anywhere]"><span style={estiloNombre(perfil.nombre)}>{nombre}</span></h2>
+            <h2 className="pf-titulo text-[clamp(24px,2.3vw,32px)] leading-tight [overflow-wrap:anywhere]"><span style={estiloNombre(perfil.nombre, noche)}>{nombre}</span></h2>
             <p className="text-sm font-medium text-[#6b6390]">@{discord.usuario}</p>
           </div>
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5" data-tuto="etiquetas">
@@ -79,7 +81,8 @@ function CabeceraAncha({ datos, onEditar, onTutorial }) {
           </div>
         </div>
 
-        <div className="pt-3">
+        <div className="flex items-center gap-1 pt-3">
+          <InterruptorNoche noche={noche} onCambiar={onNoche} />
           <button type="button" onClick={editar('fotos')} className="pf-boton-oscuro pf-foco !h-12 !min-w-[64px]" aria-label={t('perfil.editar')} title={t('perfil.editar')} data-tuto="editar">
             <span className="pf-ico pf-ico-escribir"><Pencil size={20} /></span>
           </button>
@@ -98,6 +101,7 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
   const widgets = (datos.perfil.widgets || []).filter((id) => WIDGETS[id]);
   const [elegido, setElegido] = useState(leerWidgetVisor);
   const botones = useRef({});
+  const [noche, setNoche] = useNochePerfil();
   // El primero viene abierto; luego, el último elegido (si sigue entre tus widgets).
   const activo = widgets.includes(elegido) ? elegido : widgets[0];
 
@@ -124,8 +128,8 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
   ];
 
   return (
-    <div className="pf pf-hoja pf-ancho p-4 xl:p-5" style={{ '--pf-col': 'clamp(170px, 15vw, 230px)', '--pf-foto': 'clamp(150px, 13vw, 190px)' }}>
-      <CabeceraAncha datos={datos} onEditar={onEditar} onTutorial={onTutorial} />
+    <div className={`pf pf-hoja pf-ancho p-4 xl:p-5 ${noche ? 'pf-noche' : ''}`} style={{ '--pf-col': 'clamp(170px, 15vw, 230px)', '--pf-foto': 'clamp(150px, 13vw, 190px)' }}>
+      <CabeceraAncha datos={datos} onEditar={onEditar} onTutorial={onTutorial} noche={noche} onNoche={setNoche} />
 
       <div className="mt-6 grid grid-cols-[minmax(300px,5fr)_minmax(0,8fr)] gap-5 xl:gap-7">
         {/* Izquierda: recompensa, cifras y servidores */}

@@ -67,14 +67,16 @@ export const fondoAvatar = (fa = {}) => {
   return undefined;
 };
 
-// Nombre con su letra y su color (sólido o degradado).
-export const estiloNombre = (n = {}) => {
+// Nombre con su letra y su color (sólido o degradado). En el modo noche, el morado oscuro de
+// fábrica (que no se leería sobre el fondo oscuro) pasa a casi blanco.
+export const estiloNombre = (n = {}, noche = false) => {
   const f = fuente(n.fuente);
   const base = { fontFamily: f.familia, fontWeight: f.peso || 400, fontSize: `${f.tam || 1}em` };
+  const oscuro = (c) => (noche && (!c || c.toLowerCase() === '#3d355e') ? '#f1edff' : c || '#3d355e');
   if (n.tipo === 'degradado') {
-    return { ...base, backgroundImage: `linear-gradient(90deg, ${n.c1 || '#3d355e'}, ${n.c2 || '#9b87e0'})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+    return { ...base, backgroundImage: `linear-gradient(90deg, ${oscuro(n.c1)}, ${n.c2 || '#9b87e0'})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
   }
-  return { ...base, color: n.c1 || '#3d355e' };
+  return { ...base, color: oscuro(n.c1) };
 };
 
 // Archivo elegido → dataURL, con los límites del servidor (para avisar antes de subir).

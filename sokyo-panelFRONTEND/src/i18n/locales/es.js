@@ -434,6 +434,7 @@ export default {
       servidores: { titulo: 'Mis servidores', texto: 'Donde estás con Sokyo. Toca uno para ver su oro.' },
       widgets: { titulo: 'Widgets', texto: 'Accesos a tu tarjeta, la tienda, la música… Ordénalos, añade o quita.' },
     },
+    noche: 'Modo noche',
     visor: { lista: 'Tus widgets', grande: 'Abrir en grande', grandeTitulo: 'Abrir esta pantalla entera en «Mi cuenta»' },
     ventana: { volver: 'Tu perfil', fotoCompleto: 'Abrir mi perfil completo', abrir: 'Abrir tu perfil ({{nombre}})', titulo: 'Tu perfil', miCuenta: 'Mi cuenta', paginaEntera: 'Abrir Mi cuenta en otra pestaña' },
     coleccion: {

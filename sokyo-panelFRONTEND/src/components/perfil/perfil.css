@@ -223,6 +223,54 @@
   .pf-visor-cuerpo .text-white\/75 { color: rgb(255 255 255 / .85); }
   .pf-visor-entra { animation: pf-aparece .25s ease-out both; }
 
+  /* Interruptor de modo noche: un punto verde que se despliega en interruptor */
+  .pf-noche-boton { position: relative; display: inline-grid; place-items: center; width: 50px; height: 44px; flex: none; border-radius: 9999px; }
+  .pf-noche-punto {
+    position: absolute; width: 14px; height: 14px; border-radius: 9999px; background: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, .25); transition: transform .25s ease, opacity .2s ease;
+  }
+  .pf-noche-pista {
+    position: absolute; width: 46px; height: 26px; border-radius: 9999px; background: #4ade80;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), 0 6px 14px -8px rgba(22, 101, 52, .8);
+    opacity: 0; transform: scale(.3); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), opacity .2s ease;
+  }
+  .pf-noche-bola {
+    position: absolute; left: 3px; top: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 9999px;
+    background: #fff; color: #f59e0b; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); transition: transform .28s cubic-bezier(.22, 1, .36, 1);
+  }
+  .pf-noche-boton[aria-checked='true'] .pf-noche-bola { transform: translateX(20px); color: #6b5bb3; }
+  .pf-noche-boton:hover .pf-noche-pista, .pf-noche-boton:focus-visible .pf-noche-pista, .pf-noche-boton:active .pf-noche-pista, .pf-noche-boton.pf-abierto .pf-noche-pista { opacity: 1; transform: none; }
+  .pf-noche-boton:hover .pf-noche-punto, .pf-noche-boton:focus-visible .pf-noche-punto, .pf-noche-boton:active .pf-noche-punto, .pf-noche-boton.pf-abierto .pf-noche-punto { opacity: 0; transform: scale(2); }
+
+  /* Modo noche del perfil: lo claro se vuelve oscuro; el morado y el degradado se quedan. */
+  .pf-noche {
+    --pf-hoja: #1b1630; --pf-lila: #2f2752; --pf-tinta: #ece8ff; --pf-oscuro: #3d355e;
+    box-shadow: 0 24px 60px -28px rgba(0, 0, 0, .8), 0 0 0 1px rgba(155, 135, 224, .3);
+  }
+  .pf-noche .pf-panel { background: #2a2348; }
+  .pf-noche .pf-portada { box-shadow: 0 0 0 3px #2a2348, 0 10px 30px -14px rgba(0, 0, 0, .8); }
+  .pf-noche .pf-avatar { box-shadow: 0 0 0 4px #2a2348, 0 14px 30px -12px rgba(0, 0, 0, .8); }
+  .pf-noche .pf-etiqueta, .pf-noche .pf-capsula, .pf-noche .pf-boton-oscuro { background: #4a4175; }
+  .pf-noche .pf-servidor { background: #1f1a38; }
+  .pf-noche .pf-boton-suave { background: #3d355e; color: #fff; }
+  .pf-noche .pf-visor { background: #2f2752; }
+  .pf-noche .pf-visor-cuerpo { /* el cristal oscuro de siempre de «Mi cuenta» */
+    --bg-main: #05040d; --bg-secondary: rgba(255, 255, 255, .04); --bg-card: #120f24; --bg-elevated: rgba(255, 255, 255, .08);
+    --text-primary: #f5f3ff; --text-secondary: #b9b0dc; --border-color: rgba(255, 255, 255, .11);
+    --accent-color: #c4b5fd; --accent-hover: #ddd6fe; --success: #4ade80; --warning: #fbbf24; --danger: #fb7185;
+    --gx-violeta: #a855f7; --gx-fucsia: #d946ef; --gx-rosa: #ec4899; --gx-azul: #60a5fa; --gx-naranja: #fb923c; --gx-cian: #22d3ee;
+    --gx-claro: #c4b5fd; --gx-neon1: #c4b5fd; --gx-neon2: #f0abfc; --gx-neon3: #f9a8d4;
+    --gx-fondo: #1b1630; --gx-tinta: 255 255 255; --gx-panel: 17 12 38; --gx-hondo: 6 4 18; --gx-sombra: 0 0 0; --gx-sobre: #ffffff;
+    --gx-vidrio: linear-gradient(145deg, rgb(255 255 255 / .085), rgb(255 255 255 / .025) 55%, rgb(255 255 255 / .04));
+    --gx-borde: linear-gradient(135deg, rgba(196, 181, 253, .75), rgba(236, 72, 153, .45) 30%, rgba(255, 255, 255, .06) 55%, rgba(96, 165, 250, .55));
+    color-scheme: dark; scrollbar-color: #5b4b94 transparent;
+  }
+  .pf-noche .pf-visor-cuerpo .gx-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 18px 40px -28px rgb(0 0 0 / .85); }
+  .pf-noche .pf-visor-cuerpo .text-amber-300, .pf-noche .pf-visor-cuerpo .text-amber-400 { color: #fcd34d; }
+  .pf-noche .pf-visor-cuerpo .text-pink-300, .pf-noche .pf-visor-cuerpo .text-pink-400 { color: #f9a8d4; }
+  .pf-noche .pf-visor-cuerpo .text-blue-300 { color: #93c5fd; }
+  .pf-noche .pf-visor-cuerpo .text-emerald-400 { color: #34d399; }
+
   /* Tutorial */
   .pf-foco-tuto {
     position: fixed; left: 0; top: 0; z-index: 81; pointer-events: none; border-radius: 22px;
@@ -246,9 +294,13 @@
 @keyframes pf-latir { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.18); } 90% { transform: scale(.95); } }
 @keyframes pf-saltar { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-3px); } 90% { transform: translateY(1px); } }
 
+/* Modo noche: fuera de capa para ganar a las utilidades de color de Tailwind (text-[#…]). */
+.pf-noche .text-\[\#6b6390\] { color: #b9b0dc; }
+.pf-noche .text-\[\#3d355e\] { color: #ece8ff; }
+
 /* Quieto con «reducir movimiento» (y en el modo ligero del panel). */
 @media (prefers-reduced-motion: reduce) {
-  .pf *, .pf *::before, .pf *::after, .pf-velo, .pf-ventana, .pf-foco-tuto, .pf-bocadillo { animation: none !important; transition: none !important; }
+  .pf *, .pf *::before, .pf *::after, .pf-velo, .pf-ventana, .pf-foco-tuto, .pf-noche-boton *, .pf-bocadillo { animation: none !important; transition: none !important; }
 }
 .sk-ligero .pf *, .sk-ligero .pf *::before, .sk-ligero .pf *::after { animation: none !important; transition: none !important; }
 
