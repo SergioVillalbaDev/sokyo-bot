@@ -61,7 +61,7 @@ module.exports = {
         }
 
         // El bot ya suena en otro canal de voz de este servidor.
-        const existente = client.lavalink.getPlayer(interaction.guildId);
+        const existente = require('../utils/musica.js').playerMusica(client, interaction.guildId);
         if (voz.cfg.soloMismoCanal && existente?.voiceChannelId && existente.voiceChannelId !== voz.channel.id) {
             return interaction.reply({ content: t(cfg, '🎧 Ya estoy sonando en otro canal de voz. Únete a ese canal para añadir canciones.', '🎧 I’m already playing in another voice channel. Join that one to add songs.'), flags: 64 });
         }
@@ -93,6 +93,8 @@ module.exports = {
         // 4. Crear (o recuperar) el reproductor de este servidor y entrar al canal.
         let player = existente;
         try {
+            // «Bot que habla»: si el principal estaba leyendo en este servidor, la música manda (utils/vozHablada.js).
+            if (!player) await require('../utils/vozHablada.js').cederPrincipal(client, interaction.guildId);
             player = player || client.lavalink.createPlayer({
                 guildId: interaction.guildId,
                 voiceChannelId: voz.channel.id,

@@ -1878,6 +1878,7 @@ export function useDashboard() {
     else if (['com-cumpleanos', 'com-solicitudes', 'com-salon', 'com-clanes', 'com-confesiones', 'com-tienda', 'roles-colores', 'com-temporadas', 'com-bromas', 'com-casino', 'com-mascota', 'com-compis'].includes(activeTab)) { cargarConfiguracion(); cargarCanales(); cargarRoles(); }
     else if (activeTab === 'com-grupos') { cargarConfiguracion(); cargarCanales(); cargarCategorias(); }
     else if (activeTab === 'prod-ausente' || activeTab === 'prod-fijos') { cargarConfiguracion(); cargarCanales(); }
+    else if (activeTab === 'voz-hablada') { cargarConfiguracion(); cargarCanalesVoz(); cargarRoles(); }
     else if (activeTab === 'voz-temporal') { cargarConfiguracion(); cargarCanales(); cargarCanalesVoz(); cargarCategorias(); cargarVozActivos(); }
     else if (activeTab === 'prod-autorespuestas') { cargarConfiguracion(); }
     else if (activeTab === 'prod-embeds') { cargarConfiguracion(); cargarCanales(); cargarPresetsAnuncio(); cargarBroadcast(); }
@@ -1947,6 +1948,7 @@ export function useDashboard() {
       'mod-reportes': b(c.reportes && c.reportes.activo),
       'seg-reportes': b(c.reportes && c.reportes.activo),
       'voz-temporal': b(c.vozTemporal && c.vozTemporal.activo),
+      'voz-hablada': b(c.vozHablada && c.vozHablada.activo),
       'datos-resumen': b(c.resumenDiario && c.resumenDiario.activo),
       'com-sugerencias': b(c.canalSugerencias),
       'crec-invitaciones': b(c.crecimiento && c.crecimiento.invitaciones && c.crecimiento.invitaciones.activo),

@@ -153,7 +153,8 @@ module.exports = ({ portalAuth, client }) => {
             const node = nodoConectado();
             if (!node) return res.status(503).json({ error: 'El servidor de música está apagado.' });
 
-            const existente = client.lavalink.getPlayer(ctx.guild.id);
+            const existente = require('../../utils/musica.js').playerMusica(client, ctx.guild.id);
+            if (!existente) await require('../../utils/vozHablada.js').cederPrincipal(client, ctx.guild.id); // la música manda
             const player = existente || client.lavalink.createPlayer({
                 guildId: ctx.guild.id,
                 voiceChannelId: ctx.voiceChannel.id,

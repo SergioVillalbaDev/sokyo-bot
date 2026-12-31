@@ -196,6 +196,7 @@ async function main() {
         'tienda.productos': [{ id: 'p1', nombre: 'Color dorado', rolId: `${GA.id}2`, precio: 500, horas: 0, stock: null, activo: true, emoji: '🌈', descripcion: '' },
             { id: 'p2', nombre: 'VIP 7 días', rolId: `${GA.id}4`, precio: 800, horas: 168, stock: 5, activo: true, emoji: '👑', descripcion: '' }],
         'grupos.activo': true, 'confesiones.activo': true, 'confesiones.canalId': casino.id, 'casino.canalId': casino.id,
+        'vozHablada.activo': true, // 2.9.22: «Bot que habla» (/voz)
     } });
     require(path.join(RAIZ, 'utils', 'config.js')).invalidateConfig?.(GA.id);
     const eco = require(path.join(RAIZ, 'utils', 'economia.js')).en(GA.id);

@@ -54,7 +54,7 @@ describe('lo apagado y lo pausado', () => {
         assert.match(todo(true), /Actívalo en el panel/);
     });
     it('lo pausado por los propietarios no sale para nadie, ni sus comandos', () => {
-        F._probar({ estados: { musica: 'apagada', limpiar: 'apagada' } });
+        F._probar({ estados: { musica: 'apagada', voz: 'apagada', limpiar: 'apagada' } }); // 2.9.22: «Bot que habla» también va en 🎵
         for (const staff of [false, true]) {
             const s = todo(staff);
             assert.doesNotMatch(s, /🎵|`\/play`|`\/limpiar`/);

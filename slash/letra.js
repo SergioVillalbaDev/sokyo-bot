@@ -20,7 +20,7 @@ module.exports = {
     async execute(interaction, client, cfg) {
         const idioma = await idiomaInteraccion(interaction, cfg);
         const pedida = interaction.options.getString('song');
-        const actual = interaction.guildId ? client.lavalink?.getPlayer(interaction.guildId)?.queue?.current : null;
+        const actual = interaction.guildId ? require('../utils/musica.js').playerMusica(client, interaction.guildId)?.queue?.current : null;
         if (!pedida && !actual) {
             return interaction.reply({ content: t(idioma, '🎵 Ahora no suena nada. Escribe el nombre de la canción en la opción **canción**.', '🎵 Nothing is playing. Type the song name in the **song** option.'), flags: 64 });
         }

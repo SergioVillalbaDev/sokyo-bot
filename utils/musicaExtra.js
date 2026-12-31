@@ -31,7 +31,7 @@ async function sugerenciasCanciones(client, escrito, idioma) {
 
     const propio = { name: recortar(t(idioma, `🔍 Buscar «${q}»`, `🔍 Search “${q}”`), 100), value: q.slice(0, 100) };
     const nodo = nodoConectado(client);
-    if (!nodo) return [propio];
+    if (!nodo || require('./musica.js').esConsultaVoz(q)) return [propio];
     const { formatDuration } = require('./musica.js');
     let res = null;
     try {

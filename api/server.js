@@ -660,6 +660,8 @@ module.exports = (client) => {
     app.use('/api', require('./routes/canales.js')({ client, exigeArea, exigeConfirmacion }));
     // Diagnóstico «¿Algo no funciona?» e historial de cambios con «Deshacer».
     app.use('/api', require('./routes/panelExtra.js')({ client, exigeArea, tieneAreaAcceso, idiomaPanel }));
+    // 2.9.22: «Bot que habla» (sección del servidor) y sus bots ayudantes (solo propietarios).
+    app.use('/api', require('./routes/voz.js')({ client }));
     // Cumpleaños, salón de la fama, grupos, clanes, confesiones, solicitudes, ausente,
     // mensajes fijos y canales con contadores (1.9.0).
     app.use('/api', require('./routes/modulos.js')({ client, exigeArea, tieneAreaAcceso }));

@@ -207,7 +207,7 @@ async function manejar(interaction, client) {
     // --- Música: quitar o adelantar una canción desde /cola (2.8.8) ---
     if (interaction.isStringSelectMenu() && /^cola:(quitar|subir):/.test(id)) {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);
-        const player = client.lavalink?.getPlayer(interaction.guildId);
+        const player = require('./musica.js').playerMusica(client, interaction.guildId);
         const [, accion, pag] = id.split(':');
         if (!player || !player.queue.current) { await interaction.update({ content: t(cfg, '📭 La música ya ha terminado.', '📭 The music has already ended.'), embeds: [], components: [] }); return true; }
         const M = require('./musica.js');
@@ -236,7 +236,7 @@ async function manejar(interaction, client) {
     // --- Música: páginas de /cola ---
     if (interaction.isButton() && id.startsWith('cola:')) {
         const cfg = await getConfigCached(interaction.guildId).catch(() => null);
-        const player = client.lavalink?.getPlayer(interaction.guildId);
+        const player = require('./musica.js').playerMusica(client, interaction.guildId);
         if (!player || !player.queue.current) {
             await interaction.update({ content: t(cfg, '📭 La música ya ha terminado.', '📭 The music has already ended.'), embeds: [], components: [] });
             return true;

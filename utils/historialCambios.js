@@ -35,7 +35,7 @@ const SECCION = {
     bienvenida: 'prod-bienvenidas', despedida: 'prod-bienvenidas', bienvenidasExtra: 'prod-bienvenidas',
     reportes: 'mod-reportes',
     canalSugerencias: 'com-sugerencias', sugerenciasModo: 'com-sugerencias', sugerenciasPlantilla: 'com-sugerencias', sugerenciasMinLong: 'com-sugerencias', sugerenciasPanel: 'com-sugerencias',
-    presentaciones: 'com-presentaciones', dinamicas: 'com-dinamicas', vozTemporal: 'voz-temporal',
+    presentaciones: 'com-presentaciones', dinamicas: 'com-dinamicas', vozTemporal: 'voz-temporal', vozHablada: 'voz-hablada',
     rolesPanelAcceso: 'config-acceso', rolesModeracion: 'config-acceso', accesoAreas: 'config-acceso',
     resumenDiario: 'datos-resumen', crecimiento: 'crec-invitaciones',
     ayudaPrevia: 'tickets-config', ticketsPrivado: 'tickets-config',

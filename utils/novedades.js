@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.22': [
+        { es: '**Bot que habla:** escribe en el chat de una llamada y el bot entra y lo lee en voz alta («Ana dice: …»). Se enciende en Música y voz → Bot que habla, con idioma, voz y dónde puede entrar.', en: '**Talking bot:** write in a call’s chat and the bot joins and reads it aloud (“Ana says: …”). Turn it on in Music and voice → Talking bot, with language, voice and where it can join.', tab: 'voz-hablada' },
+        { es: '**Varias llamadas a la vez:** con los bots ayudantes cada llamada puede tener su propia voz. Nuevo comando /voz para que entre, salga o se salte un mensaje.', en: '**Several calls at once:** with helper bots each call can have its own voice. New /voice command to join, leave or skip a message.', tab: 'voz-hablada' },
+    ],
     '2.9.21': [
         { es: '**Web:** el reproductor de Sokyo Music de la portada ahora es solo de muestra: va pasando canciones solo y no se puede tocar.', en: '**Website:** the Sokyo Music player on the homepage is now just a preview: it plays through songs on its own and cannot be clicked.', tab: 'inicio' },
     ],
@@ -819,6 +823,14 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.22': [
+        'En el panel, entra en Música y voz → Bot que habla y enciéndelo. Elige idioma y voz.',
+        'Entra en una llamada de tu servidor y escribe algo en el chat de esa llamada: el bot entra y lo lee («Tu nombre dice: …»).',
+        'Escribe varios mensajes seguidos: los lee uno detrás de otro, en orden. Un enlace lo dice como «un enlace».',
+        'Escribe /voz saltar mientras lee: pasa al siguiente. Escribe /voz salir: se va de la llamada.',
+        'Pon música con /play en la llamada y escribe en el chat: la música no se corta (si no hay bot ayudante, avisa una vez).',
+        'Para varias llamadas a la vez: en Propietario → Bots ayudantes de voz añade un bot (los pasos están ahí) y luego pulsa «Invitar» en Bot que habla.',
+    ],
     '2.9.21': [
         'Abre dashboard.sokyo.studio y baja hasta Sokyo Music: la barra avanza y el ecualizador se mueve solos.',
         'Pulsa los botones, la barra y las canciones de la cola: no tiene que pasar nada, es solo de muestra.',

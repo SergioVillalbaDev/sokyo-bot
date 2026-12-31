@@ -18,7 +18,7 @@ import {
   BarChart3, Mail, ScrollText, Settings, FolderTree, Smile, KeyRound, Type, DatabaseBackup, Crown, Smartphone, CircleUserRound,
   Stethoscope, FileClock, Cake, ClipboardCheck, Star, Shield, MessageSquareHeart, Moon, Pin, Hash, Dices,
   Vote, Handshake, Trophy, Award, Laugh, PawPrint, Medal, Coins, Heart, LifeBuoy,
-  ShoppingBag, Palette, ToggleRight,
+  ShoppingBag, Palette, ToggleRight, Volume2,
 } from 'lucide-react';
 import { getStaffSession } from '../../lib/api';
 
@@ -137,6 +137,7 @@ export const navGroups = [
     items: [
       { tab: 'musica', icon: Music, area: 'musica', kw: 'musica reproductor canciones dj cola spotify youtube music player' },
       { tab: 'voz-temporal', icon: Mic2, area: 'musica', kw: 'voz temporal salas privadas canales de voz crear sala temp voice' },
+      { tab: 'voz-hablada', icon: Volume2, area: 'musica', kw: 'bot que habla texto a voz leer mensajes en voz alta llamada tts lector narrador talking bot text to speech read aloud call' },
     ],
   },
   {
@@ -191,6 +192,7 @@ export const navGroups = [
       { tab: 'owner-subs', icon: Crown, kw: 'suscripciones servidores propietario owner' },
       { tab: 'owner-soporte', icon: LifeBuoy, kw: 'soporte acceso clave token api configuracion servidores revisar propietario owner support access key' },
       { tab: 'owner-entrada', icon: MessageSquareHeart, kw: 'mensaje de entrada bienvenida al entrar el bot servidor nuevo onboarding propietario owner entry message welcome join' },
+      { tab: 'owner-voces', icon: Bot, kw: 'bots ayudantes de voz texto a voz varias llamadas token aplicacion discord propietario owner helper bots voice tts' },
       { tab: 'owner-funciones', icon: ToggleRight, kw: 'interruptores funciones pausar apagar desactivar activar mantenimiento quitar probar servidores de prueba propietario owner feature switches flags pause disable enable maintenance kill switch' },
     ],
   },
@@ -247,7 +249,7 @@ export const OBJETIVOS = {
   bienvenida: { emoji: '👋', color: '#34d399', destacados: ['prod-bienvenidas', 'seg-verificacion', 'roles-autorol'], tabs: ['prod-bienvenidas', 'seg-verificacion', 'roles-autorol', 'roles-paneles', 'roles-colores', 'roles-gestion', 'com-presentaciones', 'com-micuenta'] },
   tickets: { emoji: '🎫', color: '#60a5fa', destacados: ['tickets-config', 'tickets-gestion', 'prod-autorespuestas'], tabs: ['tickets-gestion', 'tickets-usuarios', 'tickets-config', 'prod-autorespuestas', 'datos-staff'] },
   juegos: { emoji: '🎮', color: '#fb923c', destacados: ['config-niveles', 'com-casino', 'com-mascota'], tabs: ['config-niveles', 'com-dinamicas', 'com-mascota', 'com-compis', 'com-casino', 'com-tienda', 'com-economia', 'com-bromas', 'com-clanes', 'com-temporadas', 'com-grupos', 'roles-colores', 'crec-liga'] },
-  musica: { emoji: '🎵', color: '#ec4899', destacados: ['musica', 'voz-temporal'], tabs: ['musica', 'voz-temporal'] },
+  musica: { emoji: '🎵', color: '#ec4899', destacados: ['musica', 'voz-temporal', 'voz-hablada'], tabs: ['musica', 'voz-temporal', 'voz-hablada'] },
   participar: { emoji: '🙋', color: '#facc15', destacados: ['com-sorteos', 'com-sugerencias', 'com-encuestas'], tabs: ['com-sugerencias', 'com-encuestas', 'com-sorteos', 'com-eventos', 'com-solicitudes', 'mod-reportes', 'com-cumpleanos', 'com-salon', 'com-confesiones'] },
   mensajes: { emoji: '📢', color: '#22d3ee', destacados: ['prod-crear', 'prod-anuncios', 'prod-embeds'], tabs: ['prod-crear', 'prod-anuncios', 'prod-embeds', 'prod-autorespuestas', 'prod-fijos', 'prod-ausente'] },
   crecer: { emoji: '🚀', color: '#fbbf24', destacados: ['crec-invitaciones', 'crec-pagina', 'crec-directos'], tabs: ['crec-invitaciones', 'crec-bump', 'crec-pagina', 'crec-directos', 'crec-contadores', 'crec-votos', 'crec-red', 'crec-liga', 'datos-analitica', 'datos-resumen', 'datos-uso'] },

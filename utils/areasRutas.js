@@ -32,6 +32,7 @@ const REGLAS = [
     // ---- Música y voz
     [TODOS, /^\/config\/[^/]+\/voztemporal(\/|$)/, 'musica'],
     [TODOS, /^\/config\/[^/]+\/musica(\/|$)/, 'musica'],
+    [TODOS, /^\/config\/[^/]+\/modulos\/voz(\/|$)/, 'musica'], // 2.9.22: «Bot que habla»
     // ---- Tickets
     [TODOS, /^\/tickets(\/|$)/, 'tickets'],
     [TODOS, /^\/usuarios\/stats$/, 'tickets'],

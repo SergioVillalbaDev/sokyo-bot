@@ -19,7 +19,7 @@ module.exports = {
                 .setRequired(false)),
 
     async execute(interaction, client, cfg) {
-        const player = client.lavalink.getPlayer(interaction.guildId);
+        const player = require('../utils/musica.js').playerMusica(client, interaction.guildId);
         if (!player || !player.queue.current) {
             return interaction.reply({ content: t(cfg, '⏹️ No hay nada sonando. Empieza con `/play` y el nombre de una canción.', '⏹️ Nothing is playing. Start with `/play` and a song name.'), flags: 64 });
         }

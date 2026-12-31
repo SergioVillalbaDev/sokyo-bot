@@ -34,7 +34,7 @@ const AREA_DE_RAIZ = {
     // Crecimiento
     crecimiento: 'crecimiento', contadoresCanal: 'crecimiento', liga: 'crecimiento',
     // Música y voz
-    musica: 'musica', vozTemporal: 'musica',
+    musica: 'musica', vozTemporal: 'musica', vozHablada: 'musica',
     // Mensajes
     autoRespuestas: 'mensajes', ausente: 'mensajes',
     // Datos y registro

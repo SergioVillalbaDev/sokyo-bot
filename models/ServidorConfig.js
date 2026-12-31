@@ -159,6 +159,19 @@ const ServidorConfigSchema = new mongoose.Schema({
         },
     },
 
+    // --- BOT QUE HABLA (2.9.22, utils/vozHablada.js) ---
+    // Lee en voz alta lo que se escribe en el chat de un canal de voz, con la voz de Flowery TTS por Lavalink.
+    vozHablada: {
+        activo: { type: Boolean, default: false },
+        idioma: { type: String, default: 'es' },            // es | en | pt | fr | it | de
+        voz: { type: String, default: null },               // id de la voz (utils/vozHablada.js: VOCES); null = la primera del idioma
+        canales: { type: [String], default: [] },           // canales de voz donde puede entrar ([] = todos)
+        rolId: { type: String, default: null },             // solo quien tenga este rol (null = todos)
+        leerNombre: { type: Boolean, default: true },       // «Ana dice: …»
+        maxCaracteres: { type: Number, default: 200 },
+        minutosSalir: { type: Number, default: 5 },         // se va tras este rato sin mensajes
+    },
+
     // --- AUTOMODERADOR ---
     // Cada filtro tiene su propio `activo`, `accion` (borrar | aviso | timeout | expulsion | ban)
     // y `timeoutMin` (minutos de aislamiento si la acción es timeout). "borrar" solo elimina el

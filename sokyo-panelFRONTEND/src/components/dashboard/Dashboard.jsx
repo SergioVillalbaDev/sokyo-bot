@@ -69,6 +69,8 @@ const CARGAR_VISTA = {
   ResumenView: () => import('./views/ResumenView'),
   MusicaView: () => import('./views/MusicaView'),
   VozTemporalView: () => import('./views/VozTemporalView'),
+  VozHabladaView: () => import('./views/VozHabladaView'),
+  OwnerVocesView: () => import('./views/OwnerVocesView'),
   OwnerSubsView: () => import('./views/OwnerSubsView'),
   OwnerEntradaView: () => import('./views/OwnerEntradaView'),
   OwnerSoporteView: () => import('./views/OwnerSoporteView'),
@@ -401,6 +403,8 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
     if (activeTab === 'crec-directos') return <V.CrecDirectosView dash={dash} />;
     if (activeTab === 'musica') return <V.MusicaView dash={dash} />;
     if (activeTab === 'voz-temporal') return <V.VozTemporalView dash={dash} />;
+    if (activeTab === 'voz-hablada') return <V.VozHabladaView dash={dash} />;
+    if (activeTab === 'owner-voces') return <V.OwnerVocesView dash={dash} />;
     if (activeTab === 'owner-subs') return <V.OwnerSubsView dash={dash} />;
     if (activeTab === 'owner-entrada') return <V.OwnerEntradaView dash={dash} />;
     if (activeTab === 'owner-soporte') return <V.OwnerSoporteView dash={dash} />;

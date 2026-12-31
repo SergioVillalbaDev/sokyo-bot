@@ -185,6 +185,8 @@ module.exports = {
             return;
         }
         if (!message.content.startsWith(prefijo)) {
+            // 2.9.22: «Bot que habla»: en el chat de un canal de voz, lo lee en voz alta (utils/vozHablada.js).
+            if (message.guild && message.channel?.type === 2) require('../utils/vozHablada.js').alMensaje(message, cfg).catch((e) => console.error('Bot que habla:', e.message));
             // No es un comando: comprobamos si coincide con una auto-respuesta.
             if (message.guild && F.activa('autorespuestas', message.guildId)) await revisarAutoRespuestas(message, cfg).catch((e) => console.error('Auto-respuesta:', e.message));
             return;

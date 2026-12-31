@@ -117,6 +117,11 @@ const MODULOS = [
         frase: { es: 'Pon música en un canal de voz.', en: 'Play music in a voice channel.' },
         pasos: { es: ['Entra en un canal de voz y escribe `/play` con el nombre de la canción.', '`/cola` para ver lo que viene y `/saltar` para pasar.', '`/letra` para la letra de lo que suena.'],
             en: ['Join a voice channel and type `/play` with the song name.', '`/queue` to see what’s next and `/skip` to move on.', '`/lyrics` for the lyrics of what’s playing.'] } },
+    { id: 'voz', campo: 'vozHablada.activo', activar: 'campo', emoji: '🗣️', zona: 'musica', es: 'Bot que habla', en: 'Talking bot', tab: 'voz-hablada',
+        activo: activoSi((c) => c.vozHablada?.activo), comandos: ['voice'],
+        frase: { es: 'Lee en voz alta lo que escribes en el chat de tu llamada.', en: 'Reads aloud what you write in your call’s chat.' },
+        pasos: { es: ['Entra en una llamada y escribe en su chat: el bot entra y lo lee («Ana dice: …»).', '`/voz saltar` pasa lo que está leyendo y `/voz salir` lo saca de la llamada.', 'Se va solo si nadie escribe en un rato o si la llamada se queda vacía.'],
+            en: ['Join a call and write in its chat: the bot joins and reads it (“Ana says: …”).', '`/voice skip` skips what it’s reading and `/voice leave` takes it out of the call.', 'It leaves by itself if nobody writes for a while or the call empties.'] } },
     // ---------------- 🚀 Crecimiento ----------------
     { id: 'invitaciones', campo: 'crecimiento.invitaciones.activo', emoji: '📨', zona: 'crecimiento', es: 'Invitaciones', en: 'Invites', tab: 'crec-invitaciones',
         activo: activoSi((c) => c.crecimiento?.invitaciones?.activo), comandos: ['invites'],

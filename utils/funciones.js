@@ -171,6 +171,9 @@ const FUNCIONES = [
     { id: 'vozTemporal', grupo: 'musica', emoji: '🎙️', es: 'Salas de voz temporales', en: 'Temporary voice rooms',
         frase: { es: 'Entrar en un canal crea tu propia sala de voz.', en: 'Joining a channel creates your own voice room.' },
         botones: ['vt:', 'vt_'], tabs: ['voz-temporal'], rutas: [R('voztemporal')] },
+    { id: 'voz', grupo: 'musica', emoji: '🗣️', es: 'Bot que habla', en: 'Talking bot',
+        frase: { es: 'Lee en voz alta lo que se escribe en el chat de una llamada, con bots ayudantes para varias llamadas.', en: 'Reads aloud what people write in a call’s chat, with helper bots for several calls.' },
+        comandos: ['voice'], tabs: ['voz-hablada'], rutas: [M('voz')], modulos: ['voz'] },
     // ---------------- 🚀 Crecimiento ----------------
     { id: 'invitaciones', grupo: 'crecimiento', emoji: '📨', es: 'Invitaciones', en: 'Invites',
         frase: { es: 'Quién invita a quién y sus premios.', en: 'Who invites whom and their rewards.' },
@@ -227,7 +230,7 @@ const NUCLEO_BOTONES = new Set(['ayuda:', 'sokyopres:', 'menu:']);
 const NUCLEO_TABS = new Set([
     'com-micuenta', 'prod-crear', 'prod-embeds', 'roles-gestion', 'datos-analitica', 'datos-resumen', 'datos-uso', 'datos-staff',
     'logs-todos', 'config-diagnostico', 'config-canales', 'config-expresiones', 'config-acceso', 'config-perfil-bot', 'config-textos',
-    'config-cambios', 'seg-backup', 'cuenta-plan', 'config-app', 'owner-subs', 'owner-soporte', 'owner-entrada', 'owner-funciones',
+    'config-cambios', 'seg-backup', 'cuenta-plan', 'config-app', 'owner-subs', 'owner-soporte', 'owner-entrada', 'owner-funciones', 'owner-voces',
 ]);
 
 const POR_ID = new Map(FUNCIONES.map((f) => [f.id, f]));

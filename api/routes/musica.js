@@ -54,7 +54,7 @@ module.exports = ({ portalAuth, client, tieneAreaAcceso }) => {
             if (ctx.sinVoz) return res.json({ sinVoz: true });
             if (!ctx.cfg.activo) return res.json({ desactivado: true });
 
-            const player = client.lavalink.getPlayer(ctx.guild.id);
+            const player = require('../../utils/musica.js').playerMusica(client, ctx.guild.id);
             res.json({
                 ...serializarEstado(player),
                 guild: { id: ctx.guild.id, nombre: ctx.guild.name, icono: ctx.guild.iconURL({ size: 64 }) },
@@ -102,7 +102,7 @@ module.exports = ({ portalAuth, client, tieneAreaAcceso }) => {
                 return res.status(403).json({ error: `La fuente "${fuente}" está desactivada en este servidor.` });
             }
 
-            const existente = client.lavalink.getPlayer(ctx.guild.id);
+            const existente = require('../../utils/musica.js').playerMusica(client, ctx.guild.id);
             if (ctx.cfg.soloMismoCanal && existente?.voiceChannelId && existente.voiceChannelId !== ctx.voiceChannel.id) {
                 return res.status(409).json({ error: 'Ya estoy sonando en otro canal de voz.' });
             }
@@ -116,6 +116,7 @@ module.exports = ({ portalAuth, client, tieneAreaAcceso }) => {
             if (error === 'sin-playlists') return res.status(403).json({ error: 'Las playlists están desactivadas. Añade canciones de una en una.' });
             if (error === 'cola-llena') return res.status(409).json({ error: 'La cola está llena.' });
 
+            if (!existente) await require('../../utils/vozHablada.js').cederPrincipal(client, ctx.guild.id); // la música manda
             const player = existente || client.lavalink.createPlayer({
                 guildId: ctx.guild.id,
                 voiceChannelId: ctx.voiceChannel.id,
@@ -150,12 +151,12 @@ module.exports = ({ portalAuth, client, tieneAreaAcceso }) => {
             if (ctx.sinVoz) return res.status(409).json({ error: 'Entra a un canal de voz primero.' });
             if (!ctx.puede) return res.status(403).json({ error: 'No tienes el rol DJ para controlar la música.' });
 
-            const player = client.lavalink.getPlayer(ctx.guild.id);
+            const player = require('../../utils/musica.js').playerMusica(client, ctx.guild.id);
             if (!player) return res.status(409).json({ error: 'No hay nada sonando.' });
 
             const resultado = await aplicarControl(player, accion, valor, ctx.cfg);
             if (resultado.error) return res.status(400).json(resultado);
-            res.json({ ok: true, mensaje: resultado.mensaje, estado: serializarEstado(client.lavalink.getPlayer(ctx.guild.id)) });
+            res.json({ ok: true, mensaje: resultado.mensaje, estado: serializarEstado(require('../../utils/musica.js').playerMusica(client, ctx.guild.id)) });
         } catch (e) {
             console.error('musica/control:', e.message);
             res.status(500).json({ error: 'No se pudo ejecutar la acción.' });
@@ -227,7 +228,7 @@ module.exports = ({ portalAuth, client, tieneAreaAcceso }) => {
     router.get('/config/:guildId/musica/estado', async (req, res) => {
         try {
             const guild = client.guilds.cache.get(req.params.guildId);
-            const player = client.lavalink.getPlayer(req.params.guildId);
+            const player = require('../../utils/musica.js').playerMusica(client, req.params.guildId);
             const canalVoz = player?.voiceChannelId
                 ? guild?.channels.cache.get(player.voiceChannelId)
                 : null;
@@ -246,12 +247,12 @@ module.exports = ({ portalAuth, client, tieneAreaAcceso }) => {
     // Control desde el panel admin (sin necesidad de estar en el canal de voz).
     router.post('/config/:guildId/musica/control', async (req, res) => {
         try {
-            const player = client.lavalink.getPlayer(req.params.guildId);
+            const player = require('../../utils/musica.js').playerMusica(client, req.params.guildId);
             if (!player) return res.status(409).json({ error: 'No hay nada sonando.' });
             const cfg = await getMusicaConfig(req.params.guildId);
             const resultado = await aplicarControl(player, req.body.accion, req.body.valor, cfg);
             if (resultado.error) return res.status(400).json(resultado);
-            res.json({ ok: true, mensaje: resultado.mensaje, estado: serializarEstado(client.lavalink.getPlayer(req.params.guildId)) });
+            res.json({ ok: true, mensaje: resultado.mensaje, estado: serializarEstado(require('../../utils/musica.js').playerMusica(client, req.params.guildId)) });
         } catch (e) {
             console.error('config/musica/control:', e.message);
             res.status(500).json({ error: 'No se pudo ejecutar la acción.' });

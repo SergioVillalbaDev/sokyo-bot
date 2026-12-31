@@ -43,6 +43,15 @@ plugins:
       deezer: false
       applemusic: false
       yandexmusic: false
+      # «Bot que habla» (utils/vozHablada.js): texto a voz gratis y sin cuenta (api.flowery.pw). El bot pide
+      # `ftts://<texto>?voice=<id>`; la voz de aquí es solo la de por defecto (Elvira, español).
+      flowerytts: true
+    flowerytts:
+      voice: "14d9edc1-48a1-5667-8b5b-642eff9d60c8"
+      translate: false
+      silence: 0
+      speed: 1.0
+      audioFormat: "mp3"
     spotify:
       countryCode: 'ES'
       # SIN clientId/secret a propósito: así LavaSrc usa SOLO el token anónimo del

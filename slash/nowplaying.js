@@ -11,7 +11,7 @@ module.exports = {
         .setDescriptionLocalizations(ES('Lo que suena ahora, con sus botones')),
 
     async execute(interaction, client, cfg) {
-        const player = client.lavalink.getPlayer(interaction.guildId);
+        const player = require('../utils/musica.js').playerMusica(client, interaction.guildId);
         const track = player?.queue.current;
         if (!player || !track) {
             return interaction.reply({ content: t(cfg, '⏹️ Ahora mismo no hay nada sonando. Empieza con `/play` y el nombre de una canción.', '⏹️ Nothing is playing right now. Start with `/play` and a song name.'), flags: 64 });

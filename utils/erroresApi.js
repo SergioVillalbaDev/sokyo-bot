@@ -4,6 +4,18 @@
 // test/erroresApi.test.js comprueba que TODOS los errores fijos del código tienen aquí su
 // traducción: si añades un `error: '…'` nuevo, añádelo también aquí.
 const EN = {
+    // 2.9.22: «Bot que habla» y sus bots ayudantes (api/routes/voz.js, utils/ayudantesVoz.js).
+    'Ese rol no existe en el servidor.': 'That role doesn’t exist on the server.',
+    'Demasiados intentos. Prueba otra vez dentro de un rato.': 'Too many attempts. Try again in a while.',
+    'No se pudo añadir': 'Couldn’t add it',
+    'Ese ayudante no está.': 'That helper isn’t there.',
+    'No se pudo quitar': 'Couldn’t remove it',
+    'Eso no parece el token de un bot. Cópialo de Developer Portal → Bot → Reset Token.': 'That doesn’t look like a bot token. Copy it from Developer Portal → Bot → Reset Token.',
+    'Ese es el token del propio Sokyo: hace falta otra aplicación.': 'That’s Sokyo’s own token: you need another application.',
+    'Ese bot ya está añadido.': 'That bot is already added.',
+    'Ya está el máximo de bots ayudantes (la Raspberry va justa de memoria).': 'The maximum number of helper bots is already reached (the Raspberry Pi is short on memory).',
+    'Discord no acepta ese token (puede que esté mal copiado o ya no valga).': 'Discord doesn’t accept that token (it may be copied wrong or no longer valid).',
+    'No se pudo iniciar sesión con ese bot. Prueba otra vez en un momento.': 'Couldn’t log in with that bot. Try again in a moment.',
     // 2.8.9: probar el automoderador
     'Escribe un mensaje para probarlo.': 'Type a message to test it.',
     'No se ha podido probar ahora. Prueba otra vez en un momento.': 'Couldn’t test it right now. Try again in a moment.',
@@ -478,6 +490,7 @@ const PATRONES = [
 
 // Códigos internos (el panel los interpreta) y mensajes que ya están en inglés: no se tocan.
 const NO_TRADUCIR = new Set([
+    'sinVoz', 'noEsta', 'callado', // códigos internos de utils/vozHablada.js (el texto lo pone comandos/voz.js)
     '❌', '…', 'ya', 'ya_canjeado', 'sin-playlists', 'sin-codigo', 'remoto', 'lanzador', 'fecha', 'cola-llena', 'apagado',
     'Ticket not found', 'Ticket is not closed', 'Ticket already closed', 'Server not found',
     'A job search is already running for you. Wait for it to finish.',

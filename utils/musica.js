@@ -48,7 +48,7 @@ async function modoAutoplay(guildId) {
 async function pistasAleatorias(player, lastTrack, n = 5) {
     if (!lastTrack) return [];
     const q = lastTrack.info?.author || lastTrack.info?.title;
-    if (!q) return [];
+    if (!q || esConsultaVoz(q)) return [];
     let res;
     try { res = await player.search({ query: q, source: 'ytmsearch' }, lastTrack.requester); }
     catch { return []; }
@@ -125,7 +125,7 @@ function tituloParaBuscar(info = {}) {
 async function otraVersion(player, track) {
     const info = track?.info || {};
     const q = tituloParaBuscar(info);
-    if (!q) return null;
+    if (!q || esConsultaVoz(q)) return null;
     const dur = Number(info.duration) || 0;
     const parecida = (p) => p?.info?.identifier && p.info.identifier !== info.identifier && !p.info.isStream
         && (!dur || Math.abs((Number(p.info.duration) || 0) - dur) <= Math.max(15000, dur * 0.15));
@@ -276,7 +276,9 @@ async function ensureVoice(interaction) {
     if (!permisos?.has('Connect') || !permisos?.has('Speak')) {
         return { ok: false, error: t(cfg, '🚫 No tengo permiso para **unirme o hablar** en tu canal de voz.', '🚫 I don’t have permission to **join or speak** in your voice channel.') };
     }
-    if (me.voice.channelId && me.voice.channelId !== channel.id) {
+    // Si está en otra llamada solo para leer («Bot que habla»), la música manda: /play lo saca de ahí (cederPrincipal).
+    const leyendo = esPlayerVoz(interaction.client?.lavalink?.getPlayer?.(interaction.guildId));
+    if (me.voice.channelId && me.voice.channelId !== channel.id && !leyendo) {
         return { ok: false, error: t(cfg, '🎧 Ya estoy reproduciendo en otro canal de voz.', '🎧 I’m already playing in another voice channel.') };
     }
     return { ok: true, channel };
@@ -425,7 +427,7 @@ async function ponerPedido(interaction, client) {
 async function manejarBotonMusica(interaction, client) {
     if (interaction.customId === 'music_pend') return ponerPedido(interaction, client);
     const idioma = await getConfigCached(interaction.guildId).catch(() => null);
-    const player = client.lavalink.getPlayer(interaction.guildId);
+    const player = playerMusica(client, interaction.guildId);
     if (!player || !player.queue.current) {
         return interaction.reply({ content: t(idioma, '⏹️ Ahora mismo no suena nada. Empieza con `/play` y el nombre de una canción.', '⏹️ Nothing is playing right now. Start with `/play` and a song name.'), flags: 64 });
     }
@@ -527,6 +529,7 @@ function initMusica(client) {
     // servidor (Pro) tiene autoplay='aleatorio', añade música similar a la última
     // y avisa en el canal. Si no añade nada, sigue el flujo normal (auto-salida).
     const autoPlayFunction = async (player, lastTrack) => {
+        if (esPlayerVoz(player)) return; // «Bot que habla» (utils/vozHablada.js): sin autoplay
         try {
             if ((await modoAutoplay(player.guildId)) !== 'aleatorio') return;
             const tracks = await pistasAleatorias(player, lastTrack, 5);
@@ -587,6 +590,7 @@ function initMusica(client) {
     // Discord ha cerrado la conexión de voz. 4017 = exige audio cifrado (DAVE) y
     // este Lavalink no lo hace (viejo, o un sistema sin glibc 2.35): no sonará.
     client.lavalink.on('playerSocketClosed', async (player, payload) => {
+        if (esPlayerVoz(player)) return;
         if (payload?.code !== 4017) return;
         estadoServidor.vozRechazada = Date.now();
         console.error(`🎵 Discord ha rechazado la voz en ${player.guildId} (4017: exige audio cifrado DAVE). Lavalink ${estadoServidor.version || '?'}: hace falta 4.2 o más nuevo y glibc 2.35+ (Raspberry Pi OS Bookworm).`);
@@ -608,6 +612,7 @@ function initMusica(client) {
     // por eso la otra versión va justo detrás de lo que suene, o suena ya si no hay nada.
     // `sokyoReintento` (la búsqueda en curso) lo mira queueEnd para no decir «cola vacía».
     client.lavalink.on('trackError', (player, track, payload) => {
+        if (esPlayerVoz(player)) return; // lo trata utils/vozHablada.js
         const mensaje = String(payload?.exception?.message || payload?.error || '');
         const motivo = motivoFallo(mensaje);
         console.warn(`🎵 No se pudo reproducir «${track?.info?.title || '?'}» en ${player.guildId}: ${mensaje.replace(/\s+at\s+[\w.$]+\([^)]*\)/g, '').replace(/\s+/g, ' ').slice(0, 500) || 'sin detalle'}`);
@@ -629,7 +634,7 @@ function initMusica(client) {
                 if (canal?.isTextBased()) canal.send({ content: texto, allowedMentions: { parse: [] } }).catch(() => {});
             };
             const titulo = track?.userData?.sokyoTituloOriginal || track?.info?.title || t(idioma, 'esta canción', 'this song');
-            const sigue = () => client.lavalink.getPlayer(player.guildId) === player;
+            const sigue = () => playerMusica(client, player.guildId) === player;
 
             if (probarOtra) {
                 const alt = await otraVersion(player, track).catch(() => null);
@@ -679,6 +684,7 @@ function initMusica(client) {
 
     // Panel visual "Reproduciendo ahora" (embed + botones) en cada canción.
     client.lavalink.on('trackStart', async (player) => {
+        if (esPlayerVoz(player)) return;
         // Sincroniza el modo autoplay: 'repetir' usa el repeatMode NATIVO de la
         // cola; lo guardamos en el player para pintar el badge del panel.
         const modo = await modoAutoplay(player.guildId);
@@ -709,6 +715,7 @@ function initMusica(client) {
 
     // Al acabarse la cola: quitar el panel y avisar.
     client.lavalink.on('queueEnd', async (player) => {
+        if (esPlayerVoz(player)) return;
         // La última canción ha fallado y se está buscando otra versión: si la hay, la
         // música sigue y no toca decir «la cola está vacía».
         const reintento = player.getData('sokyoReintento');
@@ -735,11 +742,26 @@ function initMusica(client) {
 
     // Inicializar el manager cuando el bot ya tenga sesión. (clientReady: 'ready' está
     // obsoleto en discord.js y dejará de existir; sin esto la música nunca arrancaría.)
+    // 2.9.22: «Bot que habla» usa este mismo manager cuando lee el principal, y los bots ayudantes arrancan aparte.
+    require('./vozHablada.js').iniciar(client);
     client.once(Events.ClientReady, () => {
         client.lavalink.init({ id: client.user.id, username: client.user.username });
+        require('./ayudantesVoz.js').iniciar(client).catch(() => {});
     });
 
     return client.lavalink;
+}
+
+// 2.9.22: el reproductor del principal puede ser de «Bot que habla» (utils/vozHablada.js, marcado con `sokyoVoz`).
+// Lo de música (comandos, panel, eventos) solo mira el de música: con `playerMusica` el de la voz no cuenta.
+const esPlayerVoz = (player) => !!player?.getData?.('sokyoVoz');
+// «/play ftts:texto» (o speak:, tts:…) haría que la música leyera cualquier texto con la voz, aunque «Bot que habla»
+// esté apagado o con rol: lavalink-client saca ese prefijo de la búsqueda. Nunca se busca así desde la música.
+const RE_CONSULTA_VOZ = /^\s*(?:ftts|flowery(?:[.\s]?tts)?|speak|tts|gtts)\s*:/i;
+const esConsultaVoz = (q) => RE_CONSULTA_VOZ.test(String(q || ''));
+function playerMusica(client, guildId) {
+    const p = client?.lavalink?.getPlayer?.(guildId);
+    return p && !esPlayerVoz(p) ? p : undefined;
 }
 
 // Busca pistas priorizando la versión OFICIAL de la canción:
@@ -750,6 +772,7 @@ function initMusica(client) {
 //      YouTube normal (ytsearch) para no quedarse sin resultados.
 // `buscador` puede ser un player o un nodo de Lavalink (ambos tienen .search).
 async function buscarMusica(buscador, query, requester) {
+    if (esConsultaVoz(query)) return { loadType: 'empty', tracks: [] }; // la voz es solo de «Bot que habla»
     const esUrl = /^https?:\/\//i.test(query) || query.startsWith('spotify:');
     if (esUrl) return buscador.search({ query }, requester);
 
@@ -771,5 +794,5 @@ module.exports = {
     initMusica, formatDuration, ensureVoice, gateMusica, COLOR_MUSICA, recordarPedido, botonPedido, pedidoPendiente,
     getMusicaConfig, encontrarContextoVoz, puedeControlar, serializarEstado, trackJSON,
     manejarBotonMusica, MUSICA_DEFAULTS, buscarMusica, es247, estadoServidorMusica,
-    motivoFallo, tituloParaBuscar, fuenteDe, hayNodoMusica, nodoMusica, limitarEncolado,
+    motivoFallo, tituloParaBuscar, fuenteDe, hayNodoMusica, nodoMusica, limitarEncolado, playerMusica, esPlayerVoz, esConsultaVoz,
 };

@@ -14,7 +14,7 @@ module.exports = {
         const voz = await gateMusica(interaction);
         if (!voz.ok) return interaction.reply({ content: voz.error, components: voz.components || [], flags: 64 });
 
-        const player = client.lavalink.getPlayer(interaction.guildId);
+        const player = require('../utils/musica.js').playerMusica(client, interaction.guildId);
         if (!player || !player.queue.current) {
             return interaction.reply({ content: t(cfg, '⏹️ No hay nada sonando. Empieza con `/play` y el nombre de una canción.', '⏹️ Nothing is playing. Start with `/play` and a song name.'), flags: 64 });
         }

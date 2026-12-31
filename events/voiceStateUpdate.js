@@ -23,7 +23,7 @@ module.exports = {
             }
 
             // MÚSICA: si el bot se queda solo en su canal de voz, salir y parar.
-            const player = client?.lavalink?.getPlayer(oldState.guild.id);
+            const player = require('../utils/musica.js').playerMusica(client, oldState.guild.id);
             if (player && oldState.channelId && oldState.channelId === player.voiceChannelId) {
                 const canal = oldState.guild.channels.cache.get(player.voiceChannelId);
                 const humanos = canal?.members.filter((m) => !m.user.bot).size ?? 0;
