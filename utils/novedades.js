@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.25': [
+        { es: '**Mi cuenta en el ordenador, nueva:** la portada va a lo ancho, con tu foto, tu nombre y tus etiquetas en fila. Debajo, la recompensa diaria con tu nivel, oro y servidores, y al lado tus widgets.', en: '**My account on computers, redesigned:** the banner spans the page, with your picture, name and tags in a row. Below, the daily reward with your level, gold and servers, and your widgets next to it.', tab: 'inicio' },
+        { es: '**Los widgets se abren ahí mismo:** al pulsar Mi tarjeta, Mis cartas, Tienda, Sokyo Music y los demás, se ven en el cuadro de al lado sin cambiar de página. Sokyo Music trae su buscador y sus botones.', en: '**Widgets open right there:** tap My card, My cards, Shop, Sokyo Music and the rest and they show in the box next to them, without leaving the page. Sokyo Music has its own search and buttons.', tab: 'inicio' },
+        { es: '**En el panel:** «Mi perfil» del menú de abajo a la izquierda abre tu perfil ahí mismo, pegado al menú. Pulsa tu foto para ir a Mi cuenta.', en: '**In the panel:** “My profile” in the bottom-left menu opens your profile right there, next to the menu. Click your picture to go to My account.', tab: 'inicio' },
+    ],
     '2.9.24': [
         { es: '**Perfil nuevo en Mi cuenta:** portada, foto (también GIF) que puedes encuadrar, estado con emoji o sticker, nombre con 12 tipos de letra y color, y etiquetas con tus roles y pronombres.', en: '**New profile in My account:** banner, picture (GIFs too) you can frame, a status with an emoji or sticker, your name in 12 fonts and colours, and tags with your roles and pronouns.', tab: 'inicio' },
         { es: '**Widgets:** Mi tarjeta, Tienda, Tickets, Mis cartas, Sokyo Music y Ajustes. Ordénalos, añade o quita los que quieras. La primera vez sale una guía corta.', en: '**Widgets:** My card, Shop, Tickets, My cards, Sokyo Music and Settings. Reorder, add or remove them. A short guide shows the first time.', tab: 'inicio' },
@@ -831,6 +836,15 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.25': [
+        'En el ordenador, abre Mi cuenta: arriba la portada a lo ancho, tu foto a la izquierda, tu nombre y las etiquetas en fila, y el lápiz a la derecha.',
+        'Abajo a la derecha pulsa cada widget: se tiene que ver dentro del cuadro lila, y el botón pulsado queda marcado.',
+        'En Sokyo Music, entra antes en un canal de voz. Busca una canción, ponla, páusala y pasa a la siguiente.',
+        'Recarga la página: tiene que salir abierto el último widget que elegiste. Prueba «Abrir en grande».',
+        'En el panel, pulsa tu nombre abajo a la izquierda y luego «Mi perfil»: sale tu perfil pegado al menú. Esc o un clic fuera lo cierran.',
+        'Dentro de esa ventanita pulsa un widget (se abre ahí) y luego tu foto: te lleva a Mi cuenta.',
+        'En el móvil, Mi cuenta tiene que verse como antes.',
+    ],
     '2.9.24': [
         'En el ordenador, entra al panel: abajo a la derecha sale tu foto. Púlsala y se abre tu perfil (la primera vez, con una guía corta).',
         'Pulsa el lápiz. En «Fotos» sube una foto de perfil y una portada (prueba también un GIF), arrástralas para encuadrarlas y usa el zoom.',

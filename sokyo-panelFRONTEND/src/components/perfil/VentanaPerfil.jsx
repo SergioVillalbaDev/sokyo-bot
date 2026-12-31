@@ -1,54 +1,30 @@
-// El perfil dentro del panel de control, en PC (2.9.24): minimizado abajo a la derecha (tu foto, como
-// el panel de usuario de Discord) y, al pulsarlo, en una ventanita flotante. En el móvil no sale: allí
-// «Mi cuenta» es su propia página (/cuenta). Usa la sesión de «Mi cuenta» que da /api/staff/mi-cuenta.
+// El perfil dentro del panel de control, en PC: el perfil minimizado (la maqueta estrecha de la 2.9.24).
+// 2.9.25: lo abre «Mi perfil» del menú de usuario (abajo de la barra lateral) y sale abajo a la
+// izquierda, pegado a ese menú, como el panel de usuario de Discord (ya no hay botón flotante). Los
+// widgets se abren en un visor dentro de la ventanita; la foto lleva a la página entera /cuenta.
+// En el móvil no sale: allí «Mi perfil» lleva a /cuenta. Usa la sesión que da /api/staff/mi-cuenta.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, ExternalLink, Loader2 } from 'lucide-react';
+import { X, ExternalLink, Loader2, ArrowLeft } from 'lucide-react';
 import { apiFetch, getStaffSession } from '../../lib/api';
+import { EVENTO_VENTANA_PERFIL } from '../../lib/miCuenta';
+import { leerVistos, respuestasNuevas } from '../portal/portalUtils';
 import usePerfil from './usePerfil';
-import { WIDGETS, estiloFoto, fondoAvatar } from './perfilDatos';
+import usePc from './usePc';
+import { WIDGETS, cabeEnVisor } from './perfilDatos';
 import './perfil.css';
 
 const PerfilCompleto = lazy(() => import('./PerfilCompleto'));
-const ES_PC = '(min-width: 1024px)';
+const VisorWidget = lazy(() => import('./VisorWidget'));
 const API_URL = import.meta.env.VITE_API_URL || '';
 
-function usePc() {
-  const [pc, setPc] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(ES_PC).matches);
-  useEffect(() => {
-    const m = window.matchMedia?.(ES_PC);
-    if (!m) return undefined;
-    const cambio = () => setPc(m.matches);
-    m.addEventListener('change', cambio);
-    return () => m.removeEventListener('change', cambio);
-  }, []);
-  return pc;
-}
-
-// ¿Hay una barra pegajosa de «Guardar» abajo? Entonces el botón del perfil sube para no taparla.
-function useBarraAbajo(activo) {
-  const [hay, setHay] = useState(false);
-  useEffect(() => {
-    if (!activo) return undefined;
-    let marco = 0;
-    const mirar = () => {
-      cancelAnimationFrame(marco);
-      marco = requestAnimationFrame(() => {
-        const alto = window.innerHeight;
-        const ancho = window.innerWidth;
-        setHay([...document.querySelectorAll('.sk-flotante.sticky, [data-pegado-movil].sticky')].some((el) => {
-          const r = el.getBoundingClientRect();
-          return r.height > 0 && r.bottom > alto - 96 && r.top < alto && r.right > ancho - 110;
-        }));
-      });
-    };
-    mirar();
-    const id = setInterval(mirar, 1500);
-    document.addEventListener('scroll', mirar, true);
-    window.addEventListener('resize', mirar);
-    return () => { clearInterval(id); cancelAnimationFrame(marco); document.removeEventListener('scroll', mirar, true); window.removeEventListener('resize', mirar); };
-  }, [activo]);
-  return hay;
+// Dónde va la ventanita: encima del menú de usuario, alineada con él (o abajo a la izquierda si no hay).
+function medir(ancla) {
+  const r = ancla?.isConnected ? ancla.getBoundingClientRect() : null;
+  const alto = window.innerHeight;
+  if (!r) return { left: 12, bottom: 12, alto: alto - 24 };
+  const bottom = Math.max(12, alto - r.top + 8);
+  return { left: Math.max(12, Math.round(r.left)), bottom: Math.round(bottom), alto: Math.max(280, Math.round(alto - bottom - 12)) };
 }
 
 export default function VentanaPerfil() {
@@ -58,13 +34,36 @@ export default function VentanaPerfil() {
   const [token, setToken] = useState('');
   const [sinSesion, setSinSesion] = useState(false); // no se pudo pedir la sesión de «Mi cuenta»
   const [intento, setIntento] = useState(0);
-  const [abierta, setAbierta] = useState(false);
+  const [pos, setPos] = useState(null); // null: cerrada; si no, dónde va
+  const [widget, setWidget] = useState(null); // widget abierto en el visor de la ventanita
+  const [usuario, setUsuario] = useState(null);
   const [resumen, setResumen] = useState(null);
   const [servidorOro, setServidorOro] = useState(() => { try { return localStorage.getItem('sokyoPortalServidor') || ''; } catch { return ''; } });
   const [aviso, setAviso] = useState(null);
-  const boton = useRef(null);
+  const ancla = useRef(null);
   const ventana = useRef(null);
-  const subir = useBarraAbajo(pc && !abierta);
+  const abierta = !!pos;
+
+  // «Mi perfil» del menú de usuario la abre. Si aquí no se puede (móvil, sin sesión), no la atiende
+  // y el menú lleva a /cuenta.
+  const puede = pc && !!sesion?.id;
+  useEffect(() => {
+    if (!puede) return undefined;
+    const alAbrir = (e) => {
+      if (e.detail) e.detail.atendido = true;
+      ancla.current = e.detail?.ancla || null;
+      setWidget(null);
+      setPos(medir(ancla.current));
+    };
+    window.addEventListener(EVENTO_VENTANA_PERFIL, alAbrir);
+    return () => window.removeEventListener(EVENTO_VENTANA_PERFIL, alAbrir);
+  }, [puede]);
+  useEffect(() => {
+    if (!abierta) return undefined;
+    const recolocar = () => setPos(medir(ancla.current));
+    window.addEventListener('resize', recolocar);
+    return () => window.removeEventListener('resize', recolocar);
+  }, [abierta]);
 
   // La sesión de «Mi cuenta» con tu usuario (se guarda también para que /cuenta entre sin pedir login).
   useEffect(() => {
@@ -85,6 +84,24 @@ export default function VentanaPerfil() {
     headers: { ...(opciones.headers || {}), Authorization: `Bearer ${token}`, 'X-Sokyo-Lang': i18n.language === 'en' ? 'en' : 'es' },
   }), [token, i18n.language]);
   const api = usePerfil(token ? portalFetch : null);
+
+  // Quién eres en «Mi cuenta» (la tarjeta y los tickets del visor lo necesitan; el visor espera a tenerlo).
+  // Si falla, se reintenta a los pocos segundos mientras la ventanita siga abierta.
+  const [vueltaYo, setVueltaYo] = useState(0);
+  useEffect(() => {
+    if (!token || !abierta || usuario) return undefined;
+    let vivo = true;
+    let reintento = 0;
+    portalFetch('/api/portal/yo').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => {
+      if (!vivo) return;
+      if (d) setUsuario(d); else reintento = setTimeout(() => setVueltaYo((n) => n + 1), 4000);
+    });
+    return () => { vivo = false; clearTimeout(reintento); };
+  }, [token, abierta, usuario, portalFetch, vueltaYo]);
+  // Respuestas nuevas en tus tickets (la bolita del widget y las marcas de la lista), como en /cuenta.
+  const [vistos, setVistos] = useState(leerVistos);
+  const nuevas = respuestasNuevas(resumen, vistos);
+  const releerVistos = useCallback(() => setVistos(leerVistos()), []);
 
   const cargarResumen = useCallback(() => {
     const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
@@ -110,76 +127,79 @@ export default function VentanaPerfil() {
     setServidorOro(id);
     try { localStorage.setItem('sokyoPortalServidor', id); } catch { /* sin almacenamiento */ }
   }, []);
+  const alCambiarOro = useCallback((balance) => setResumen((r) => (r ? { ...r, oro: balance } : r)), []);
 
-  // Los widgets llevan a su pantalla de «Mi cuenta» en otra pestaña (el panel sigue abierto).
-  const abrirWidget = (id) => window.open(`/cuenta#${WIDGETS[id]?.vista || id}`, '_blank', 'noopener');
+  const ctx = { portalFetch, usuario, avisar, resumen, servidorOro, onCambiarServidor: elegirServidor, onOro: alCambiarOro, nuevas, onLeido: releerVistos };
+  // Un widget se abre en el visor de la ventanita; lo que no cabe (Ajustes), en «Mi cuenta» en otra pestaña.
+  const abrirGrande = (id) => window.open(`/cuenta#${WIDGETS[id]?.vista || id}`, '_blank', 'noopener');
+  const abrirWidget = (id) => (cabeEnVisor(id, ctx) ? setWidget(id) : abrirGrande(id));
+  const irACuenta = () => { window.location.href = '/cuenta'; };
 
-  // Esc cierra; un clic fuera también (salvo en el editor o el tutorial, que van dentro).
-  const cerrar = useCallback(() => { setAbierta(false); requestAnimationFrame(() => boton.current?.focus()); }, []);
+  // Esc cierra (o vuelve del visor al perfil); un clic fuera también (salvo en el editor o el tutorial).
+  const cerrar = useCallback(() => {
+    setPos(null);
+    setWidget(null);
+    requestAnimationFrame(() => ancla.current?.focus?.());
+  }, []);
   useEffect(() => {
     if (!abierta) return undefined;
     ventana.current?.focus();
-    const tecla = (e) => { if (e.key === 'Escape') cerrar(); };
-    const fuera = (e) => { if (ventana.current && !ventana.current.contains(e.target) && !boton.current?.contains(e.target) && !e.target.closest?.('[data-pf-capa]')) cerrar(); };
+    const tecla = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelector('[data-pf-capa]')) return; // el editor o el tutorial se cierran solos
+      if (widget) setWidget(null); else cerrar();
+    };
+    const fuera = (e) => { if (ventana.current && !ventana.current.contains(e.target) && !e.target.closest?.('[data-pf-capa]')) cerrar(); };
     document.addEventListener('keydown', tecla);
     document.addEventListener('pointerdown', fuera);
     return () => { document.removeEventListener('keydown', tecla); document.removeEventListener('pointerdown', fuera); };
-  }, [abierta, cerrar]);
+  }, [abierta, widget, cerrar]);
 
-  if (!pc || !sesion?.id) return null;
-  const perfil = api.datos?.perfil;
-  const discord = api.datos?.discord;
-  const foto = perfil?.avatar?.url ? perfil.avatar : { url: discord?.avatar || sesion.avatar || '/assets/logo-96.webp', x: 50, y: 50, zoom: 1 };
-  const nombre = perfil?.nombre?.texto || discord?.nombre || sesion.username;
-  const estado = perfil?.estado;
+  if (!puede || !abierta) return null;
+  const cargando = <div className="pf-hoja grid h-[320px] place-items-center"><Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} /></div>;
 
   return (
-    <>
-      {!abierta && (
-        <button
-          ref={boton} type="button" onClick={() => setAbierta(true)} data-sin-gesto
-          className="pf pf-pastilla pf-foco group !max-w-none !p-1"
-          style={{ translate: subir ? '0 -64px' : '0 0' }}
-          aria-label={t('perfil.ventana.abrir', { nombre })} aria-haspopup="dialog" title={nombre}
-        >
-          <span className="pf-avatar block h-11 w-11 !animate-none" style={{ ...fondoAvatar(perfil?.fondoAvatar), boxShadow: '0 0 0 2px #fff' }}>
-            <img src={foto.url} alt="" className="pf-img" style={estiloFoto(foto)} />
-          </span>
-          {(estado?.emoji || estado?.imagen) && (
-            <span className="absolute -left-1 -top-1 grid h-6 w-6 place-items-center rounded-full bg-white shadow">
-              {estado.imagen ? <img src={estado.imagen} alt="" className="h-4 w-4 object-contain" /> : <span className="text-[13px] leading-none">{estado.emoji}</span>}
-            </span>
-          )}
-        </button>
-      )}
-
-      {abierta && (
-        <div ref={ventana} tabIndex={-1} role="dialog" aria-label={t('perfil.ventana.titulo')} className="pf pf-ventana outline-none" data-sin-gesto>
-          <div className="mb-1.5 flex items-center justify-end gap-1.5">
-            <a href="/cuenta" target="_blank" rel="noopener" className="pf-boton-oscuro pf-foco !inline-flex !h-9 items-center gap-1.5 text-xs font-semibold" title={t('perfil.ventana.paginaEntera')}>
-              <ExternalLink size={14} /> {t('perfil.ventana.miCuenta')}
-            </a>
-            <button type="button" onClick={cerrar} className="pf-boton-oscuro pf-foco !h-9" aria-label={t('perfil.cerrar')}><X size={16} /></button>
-          </div>
-          {!token ? (
-            <div className="pf-hoja grid h-[320px] place-items-center p-6 text-center">
-              {sinSesion ? (
-                <div className="flex flex-col items-center gap-3 text-[#3d355e]">
-                  <p className="text-sm">{t('perfil.errorCargar')}</p>
-                  <button type="button" onClick={() => { setSinSesion(false); setIntento((n) => n + 1); }} className="pf-boton pf-foco">{t('portal.login.retry')}</button>
-                </div>
-              ) : <Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} />}
+    <div
+      ref={ventana} tabIndex={-1} role="dialog" aria-label={t('perfil.ventana.titulo')} data-sin-gesto
+      className={`pf pf-ventana outline-none ${widget ? 'pf-ventana-visor' : ''}`}
+      style={{ left: pos.left, bottom: pos.bottom, maxHeight: pos.alto }}
+    >
+      <div className="mb-1.5 flex items-center gap-1.5">
+        {widget && (
+          <button type="button" onClick={() => setWidget(null)} className="pf-boton-oscuro pf-foco !inline-flex !h-9 items-center gap-1.5 text-xs font-semibold">
+            <ArrowLeft size={14} /> {t('perfil.ventana.volver')}
+          </button>
+        )}
+        <a href="/cuenta" target="_blank" rel="noopener" className="pf-boton-oscuro pf-foco ml-auto !inline-flex !h-9 items-center gap-1.5 text-xs font-semibold" title={t('perfil.ventana.paginaEntera')}>
+          <ExternalLink size={14} /> {t('perfil.ventana.miCuenta')}
+        </a>
+        <button type="button" onClick={cerrar} className="pf-boton-oscuro pf-foco !h-9" aria-label={t('perfil.cerrar')}><X size={16} /></button>
+      </div>
+      {!token ? (
+        <div className="pf-hoja grid h-[320px] place-items-center p-6 text-center">
+          {sinSesion ? (
+            <div className="flex flex-col items-center gap-3 text-[#3d355e]">
+              <p className="text-sm">{t('perfil.errorCargar')}</p>
+              <button type="button" onClick={() => { setSinSesion(false); setIntento((n) => n + 1); }} className="pf-boton pf-foco">{t('portal.login.retry')}</button>
+            </div>
+          ) : <Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} />}
+        </div>
+      ) : (
+        <Suspense fallback={cargando}>
+          {widget ? (
+            <div className="pf-hoja p-2.5">
+              {usuario
+                ? <VisorWidget widget={widget} ctx={ctx} onGrande={abrirGrande} style={{ height: Math.min(640, pos.alto - 70) }} />
+                : <div className="pf-visor grid place-items-center" style={{ height: Math.min(640, pos.alto - 70) }}><Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} /></div>}
             </div>
           ) : (
-            <Suspense fallback={<div className="pf-hoja grid h-[480px] place-items-center"><Loader2 className="animate-spin text-[#9b87e0]" /></div>}>
-              <PerfilCompleto api={api} portalFetch={portalFetch} resumen={resumen} compacto onWidget={abrirWidget} onDaily={reclamar} onElegirServidor={elegirServidor} avisar={avisar} />
-            </Suspense>
+            <PerfilCompleto api={api} portalFetch={portalFetch} resumen={resumen} compacto avisos={{ tickets: nuevas.length }} onWidget={abrirWidget} onDaily={reclamar} onElegirServidor={elegirServidor} avisar={avisar} onFoto={irACuenta} />
           )}
-          {aviso && (
-            <p role="status" className={`pf-sube mt-2 rounded-2xl px-3 py-2 text-sm font-semibold ${aviso.tipo === 'error' ? 'bg-rose-100 text-rose-700' : 'bg-[#e6dfff] text-[#3d355e]'}`}>{aviso.texto}</p>
-          )}
-        </div>
+        </Suspense>
       )}
-    </>
+      {aviso && (
+        <p role="status" className={`pf-sube mt-2 rounded-2xl px-3 py-2 text-sm font-semibold ${aviso.tipo === 'error' ? 'bg-rose-100 text-rose-700' : 'bg-[#e6dfff] text-[#3d355e]'}`}>{aviso.texto}</p>
+      )}
+    </div>
   );
 }

@@ -1,23 +1,24 @@
 // La tarjeta del perfil (la maqueta de la propietaria): portada con la burbuja de estado, la foto
 // montada encima, la cápsula del servidor y el lápiz; el nombre con su letra y las etiquetas; y abajo
 // la tarjeta morada con nivel, oro, mensajes, la recompensa diaria, «Mis servidores» y los widgets.
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil, Plus, HardDrive, HelpCircle, Loader2, Mic, Crown } from 'lucide-react';
 import { WIDGETS, estiloFoto, estiloNombre, fondoAvatar } from './perfilDatos';
 import { fmtCorto, fmtEspera } from '../portal/portalUtils';
+import useDiario from './useDiario';
 
-function Foto({ img, alt = '', className = '' }) {
+export function Foto({ img, alt = '', className = '' }) {
   if (!img?.url) return null;
   return <img src={img.url} alt={alt} className={`pf-img ${className}`} style={estiloFoto(img)} draggable="false" />;
 }
 
 // Iniciales cuando un servidor no tiene icono.
-const Inicial = ({ nombre, className = '' }) => (
+export const Inicial = ({ nombre, className = '' }) => (
   <span className={`grid shrink-0 place-items-center rounded-full bg-[#9b87e0] text-[10px] font-bold text-white ${className}`}>{(nombre || '?').slice(0, 2).toUpperCase()}</span>
 );
 
-export function CabeceraPerfil({ datos, onEditar, onTutorial, vista = false }) {
+// `onFoto`: la foto es un botón que lleva a la página entera (en la ventanita del panel).
+export function CabeceraPerfil({ datos, onEditar, onTutorial, onFoto, vista = false }) {
   const { t } = useTranslation();
   const { perfil, discord, servidorActual } = datos;
   const avatar = perfil.avatar?.url ? perfil.avatar : { url: discord.avatar || '/assets/logo-160.webp', x: 50, y: 50, zoom: 1 };
@@ -47,9 +48,17 @@ export function CabeceraPerfil({ datos, onEditar, onTutorial, vista = false }) {
           <span className={`min-w-0 truncate ${hayEstado ? '' : 'text-[#9b87e0]'}`}>{estado.texto || (hayEstado ? '' : t('perfil.estado.vacio'))}</span>
         </button>
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[52%]" data-tuto="foto">
-          <div className="pf-avatar h-[104px] w-[104px] sm:h-[112px] sm:w-[112px]" style={fondoAvatar(perfil.fondoAvatar)}>
-            <Foto img={avatar} alt={nombre} />
-          </div>
+          {onFoto ? (
+            <button type="button" onClick={onFoto} className="pf-foto-enlace pf-foco block" title={t('perfil.ventana.fotoCompleto')} aria-label={t('perfil.ventana.fotoCompleto')}>
+              <span className="pf-avatar block h-[104px] w-[104px] sm:h-[112px] sm:w-[112px]" style={fondoAvatar(perfil.fondoAvatar)}>
+                <Foto img={avatar} alt="" />
+              </span>
+            </button>
+          ) : (
+            <div className="pf-avatar h-[104px] w-[104px] sm:h-[112px] sm:w-[112px]" style={fondoAvatar(perfil.fondoAvatar)}>
+              <Foto img={avatar} alt={nombre} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -93,17 +102,10 @@ export function CabeceraPerfil({ datos, onEditar, onTutorial, vista = false }) {
 }
 
 // `avisos`: números para la bolita de un widget (p. ej. { tickets: 2 } respuestas nuevas).
-export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDaily, onTutorial, onElegirServidor, avisos = {}, compacto = false }) {
+export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDaily, onTutorial, onElegirServidor, onFoto, avisos = {}, compacto = false }) {
   const { t, i18n } = useTranslation();
   const idioma = i18n.language === 'en' ? 'en' : 'es';
-  const [reclamando, setReclamando] = useState(false);
-  const [ahora, setAhora] = useState(() => Date.now());
-  useEffect(() => { const id = setInterval(() => setAhora(Date.now()), 30000); return () => clearInterval(id); }, []);
-
-  const daily = resumen?.daily || {};
-  const espera = daily.proximo ? new Date(daily.proximo).getTime() - ahora : 0;
-  const disponible = daily.disponible || espera <= 0;
-  const reclamar = async () => { setReclamando(true); try { await onDaily?.(); } finally { setReclamando(false); } };
+  const { espera, disponible, reclamando, reclamar, bloqueado } = useDiario(resumen, onDaily);
   const servidores = datos.servidores || [];
   const widgets = datos.perfil.widgets || [];
 
@@ -115,7 +117,7 @@ export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDa
 
   return (
     <div className={`pf pf-hoja ${compacto ? 'p-3' : 'p-3 sm:p-4'}`}>
-      <CabeceraPerfil datos={datos} onEditar={onEditar} onTutorial={onTutorial} />
+      <CabeceraPerfil datos={datos} onEditar={onEditar} onTutorial={onTutorial} onFoto={onFoto} />
 
       <div className="pf-panel pf-sube mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2.5" style={{ animationDelay: '.15s' }}>
         <div className="flex min-w-0 flex-col gap-2.5">
@@ -128,7 +130,7 @@ export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDa
             ))}
           </div>
 
-          <button type="button" onClick={reclamar} disabled={!resumen || !disponible || reclamando || !resumen.servidorOro} className="pf-diario pf-foco flex min-h-[44px] items-center justify-center gap-2 px-3 py-1.5 text-center text-[13px] leading-tight" data-tuto="diario">
+          <button type="button" onClick={reclamar} disabled={bloqueado} className="pf-diario pf-foco flex min-h-[44px] items-center justify-center gap-2 px-3 py-1.5 text-center text-[13px] leading-tight" data-tuto="diario">
             {reclamando && <Loader2 size={15} className="animate-spin" />}
             <span className="min-w-0">{!resumen || disponible ? t('portal.home.claimDaily') : t('portal.home.nextDaily', { time: fmtEspera(espera, t) })}</span>
           </button>

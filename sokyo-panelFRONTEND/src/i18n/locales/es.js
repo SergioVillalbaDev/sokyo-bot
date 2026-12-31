@@ -320,7 +320,7 @@ export default {
       djOnly: 'Solo el rol DJ puede controlar la música aquí.',
       nowPlaying: 'SONANDO AHORA',
       nothingPlayingTitle: 'No suena nada',
-      nothingPlayingDesc: 'Busca una canción abajo para empezar.',
+      nothingPlayingDesc: 'Busca una canción abajo para empezar.', nothingPlayingDescArriba: 'Busca una canción arriba para empezar.',
       searchPlaceholder: 'Busca una canción o pega una URL de YouTube/Spotify…',
       play: 'Reproducir',
       searching: 'Buscando…',
@@ -434,7 +434,8 @@ export default {
       servidores: { titulo: 'Mis servidores', texto: 'Donde estás con Sokyo. Toca uno para ver su oro.' },
       widgets: { titulo: 'Widgets', texto: 'Accesos a tu tarjeta, la tienda, la música… Ordénalos, añade o quita.' },
     },
-    ventana: { abrir: 'Abrir tu perfil ({{nombre}})', titulo: 'Tu perfil', miCuenta: 'Mi cuenta', paginaEntera: 'Abrir Mi cuenta en otra pestaña' },
+    visor: { lista: 'Tus widgets', grande: 'Abrir en grande', grandeTitulo: 'Abrir esta pantalla entera en «Mi cuenta»' },
+    ventana: { volver: 'Tu perfil', fotoCompleto: 'Abrir mi perfil completo', abrir: 'Abrir tu perfil ({{nombre}})', titulo: 'Tu perfil', miCuenta: 'Mi cuenta', paginaEntera: 'Abrir Mi cuenta en otra pestaña' },
     coleccion: {
       cartas: 'Mis cartas', cartasSub: 'Las que has sacado en los sobres, por servidor.',
       mascotas: 'Mis mascotas', mascotasSub: 'Tus mascotas en cada servidor.',

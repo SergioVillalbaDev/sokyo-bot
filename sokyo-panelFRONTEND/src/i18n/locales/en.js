@@ -320,7 +320,7 @@ export default {
       djOnly: 'Only the DJ role can control the music here.',
       nowPlaying: 'NOW PLAYING',
       nothingPlayingTitle: 'Nothing playing',
-      nothingPlayingDesc: 'Search for a song below to get started.',
+      nothingPlayingDesc: 'Search for a song below to get started.', nothingPlayingDescArriba: 'Search for a song above to get started.',
       searchPlaceholder: 'Search a song or paste a YouTube/Spotify URL…',
       play: 'Play',
       searching: 'Searching…',
@@ -434,7 +434,8 @@ export default {
       servidores: { titulo: 'My servers', texto: 'Where you are with Sokyo. Tap one to see its gold.' },
       widgets: { titulo: 'Widgets', texto: 'Shortcuts to your card, the shop, music… Reorder, add or remove them.' },
     },
-    ventana: { abrir: 'Open your profile ({{nombre}})', titulo: 'Your profile', miCuenta: 'My account', paginaEntera: 'Open My account in a new tab' },
+    visor: { lista: 'Your widgets', grande: 'Open full size', grandeTitulo: 'Open this full screen in My account' },
+    ventana: { volver: 'Your profile', fotoCompleto: 'Open my full profile', abrir: 'Open your profile ({{nombre}})', titulo: 'Your profile', miCuenta: 'My account', paginaEntera: 'Open My account in a new tab' },
     coleccion: {
       cartas: 'My cards', cartasSub: 'The ones you got from packs, by server.',
       mascotas: 'My pets', mascotasSub: 'Your pets on each server.',

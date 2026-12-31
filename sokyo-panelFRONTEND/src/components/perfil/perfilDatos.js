@@ -30,6 +30,15 @@ export const WIDGETS = {
   mascotas: { icono: PawPrint, anim: 'pf-ico-saltar', vista: 'mascotas', clave: 'perfil.widgets.mascotas' },
 };
 
+// ¿Se puede enseñar este widget en el visor (VisorWidget.jsx) con lo que hay? Ajustes necesita el
+// tema de «Mi cuenta»: en la ventanita del panel se abre en otra pestaña.
+export const cabeEnVisor = (id, ctx = {}) => !!WIDGETS[id] && !!ctx.portalFetch && (id !== 'ajustes' || !!ctx.onCambiarTema);
+
+// Último widget abierto en el visor (se recuerda en este navegador).
+const CLAVE_VISOR = 'sokyoPerfilVisor';
+export const leerWidgetVisor = () => { try { return localStorage.getItem(CLAVE_VISOR) || ''; } catch { return ''; } };
+export const guardarWidgetVisor = (id) => { try { localStorage.setItem(CLAVE_VISOR, id); } catch { /* sin almacenamiento */ } };
+
 // Paletas rápidas para los colores (también se puede elegir cualquiera).
 export const COLORES = ['#3d355e', '#9b87e0', '#f472b6', '#f9a8d4', '#7dd3fc', '#a7f3d0', '#fcd34d', '#fb923c', '#ef4444', '#ffffff'];
 

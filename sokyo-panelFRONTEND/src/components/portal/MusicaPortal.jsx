@@ -1,7 +1,8 @@
 // Reproductor de música del PORTAL (lado usuario).
 // El usuario, ya conectado a un canal de voz en Discord, busca y pone canciones
 // desde la web: "sonando ahora" con carátula y progreso, cola y controles.
-// Recibe portalFetch (con el token) desde Portal.jsx.
+// Recibe portalFetch (con el token) desde Portal.jsx. En el visor del perfil (compacto, 2.9.25)
+// el buscador va arriba y la carátula es más pequeña.
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -9,6 +10,7 @@ import {
   Music, Headphones, Ban, Radio, Sliders,
 } from 'lucide-react';
 import { Tarjeta, Vacio } from './glass';
+import { useCompacto } from './compacto';
 
 // Formatea milisegundos a "3:45".
 const fmt = (ms) => {
@@ -31,6 +33,7 @@ export default function MusicaPortal({ portalFetch }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [posLocal, setPosLocal] = useState(0); // progreso suave entre sondeos
   const debounceRef = useRef(null);
+  const compacto = useCompacto();
 
   const puede = estado?.puedeControlar !== false;
 
@@ -116,7 +119,7 @@ export default function MusicaPortal({ portalFetch }) {
   }
   if (estado?.sinVoz) {
     return (
-      <Vacio icono={Headphones} titulo={t('portal.music.joinTitle')} texto={t('portal.music.joinDesc')}>
+      <Vacio className={compacto ? '!py-8' : ''} icono={Headphones} titulo={t('portal.music.joinTitle')} texto={t('portal.music.joinDesc')}>
         <button onClick={cargarEstado} className="gx-btn gx-btn-primario mt-3">{t('portal.music.imInNow')}</button>
       </Vacio>
     );
@@ -126,8 +129,39 @@ export default function MusicaPortal({ portalFetch }) {
   const total = actual?.duration || 0;
   const pct = total > 0 ? Math.min(100, (posLocal / total) * 100) : 0;
 
+  // Buscador y resultados: debajo del reproductor; en el visor del perfil (compacto), arriba del todo.
+  const buscador = (
+    <>
+      {/* BUSCADOR */}
+      <form onSubmit={onSubmit} className="flex gap-2" role="search">
+        <div className="relative flex-1">
+          <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            value={q} onChange={(e) => setQ(e.target.value)} disabled={!puede}
+            placeholder={t('portal.music.searchPlaceholder')} aria-label={t('portal.music.searchPlaceholder')}
+            className={`gx-input pl-10 ${compacto ? 'py-2.5' : 'py-3.5'}`}
+          />
+        </div>
+        <button type="submit" disabled={!puede || !q.trim()} className="gx-btn gx-btn-primario shrink-0 px-5">
+          <Play size={15} /> <span className="hidden sm:inline">{t('portal.music.play')}</span>
+        </button>
+      </form>
+
+      {/* RESULTADOS DE BÚSQUEDA */}
+      {(buscando || resultados.length > 0) && (
+        <div className="flex flex-col gap-2">
+          <span className="px-1 text-xs font-bold uppercase tracking-wider text-muted">{buscando ? t('portal.music.searching') : t('portal.music.resultsTitle')}</span>
+          {resultados.map((r, i) => (
+            <Fila key={i} track={r} disabled={!puede} accion={() => reproducir(r.uri || r.title)} icon={Plus} label={t('portal.music.add')} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div className="flex flex-col gap-4">
+      {compacto && buscador}
       {/* Contexto: dónde está sonando */}
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
         <span className="gx-chip"><Volume2 size={13} className="text-pink-300" /> {t('portal.music.connectedIn')} <strong className="text-fg">{estado?.canalVoz?.nombre}</strong></span>
@@ -150,14 +184,14 @@ export default function MusicaPortal({ portalFetch }) {
 
       {/* SONANDO AHORA */}
       {actual ? (
-        <Tarjeta brillo halo className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
+        <Tarjeta brillo halo className={compacto ? 'flex flex-col gap-4 p-4 sm:flex-row sm:items-center' : 'flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6'}>
           <div className="relative mx-auto shrink-0 sm:mx-0">
             <div className="absolute -inset-3 rounded-[28px] bg-gradient-to-br from-violet-500/40 to-pink-500/40 blur-2xl" aria-hidden="true" />
-            <Caratula src={actual.artwork} size={136} />
+            <Caratula src={actual.artwork} size={compacto ? 96 : 136} />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <span className="gx-texto-neon text-xs font-extrabold tracking-[.2em]">{t('portal.music.nowPlaying')}</span>
-            <a href={actual.uri || '#'} target="_blank" rel="noreferrer" className="truncate text-xl font-extrabold text-fg hover:underline">{actual.title}</a>
+            <a href={actual.uri || '#'} target="_blank" rel="noreferrer" className={`truncate font-extrabold text-fg hover:underline ${compacto ? 'text-lg' : 'text-xl'}`}>{actual.title}</a>
             <p className="truncate text-muted">{actual.author}</p>
             <div className="mt-2">
               <div className="gx-barra"><span className="transition-[width] duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
@@ -189,33 +223,10 @@ export default function MusicaPortal({ portalFetch }) {
           </div>
         </Tarjeta>
       ) : (
-        <Vacio icono={Music} titulo={t('portal.music.nothingPlayingTitle')} texto={t('portal.music.nothingPlayingDesc')} />
+        <Vacio className={compacto ? '!py-8' : ''} icono={Music} titulo={t('portal.music.nothingPlayingTitle')} texto={t(compacto ? 'portal.music.nothingPlayingDescArriba' : 'portal.music.nothingPlayingDesc')} />
       )}
 
-      {/* BUSCADOR */}
-      <form onSubmit={onSubmit} className="flex gap-2">
-        <div className="relative flex-1">
-          <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            value={q} onChange={(e) => setQ(e.target.value)} disabled={!puede}
-            placeholder={t('portal.music.searchPlaceholder')} aria-label={t('portal.music.searchPlaceholder')}
-            className="gx-input py-3.5 pl-10"
-          />
-        </div>
-        <button type="submit" disabled={!puede || !q.trim()} className="gx-btn gx-btn-primario shrink-0 px-5">
-          <Play size={15} /> <span className="hidden sm:inline">{t('portal.music.play')}</span>
-        </button>
-      </form>
-
-      {/* RESULTADOS DE BÚSQUEDA */}
-      {(buscando || resultados.length > 0) && (
-        <div className="flex flex-col gap-2">
-          <span className="px-1 text-xs font-bold uppercase tracking-wider text-muted">{buscando ? t('portal.music.searching') : t('portal.music.resultsTitle')}</span>
-          {resultados.map((r, i) => (
-            <Fila key={i} track={r} disabled={!puede} accion={() => reproducir(r.uri || r.title)} icon={Plus} label={t('portal.music.add')} />
-          ))}
-        </div>
-      )}
+      {!compacto && buscador}
 
       {/* COLA */}
       {estado?.cola?.length > 0 && (

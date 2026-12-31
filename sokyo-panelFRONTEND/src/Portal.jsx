@@ -248,7 +248,11 @@ function Portal() {
       </>
     );
   } else {
-    contenido = <InicioPortal resumen={resumen} usuario={usuario} error={errorResumen} onReintentar={cargarResumen} irA={irA} onDaily={reclamarDaily} nuevas={nuevas.length} onCambiarServidor={cambiarServidor} portalFetch={portalFetch} avisar={avisar} />;
+    contenido = (
+      <InicioPortal resumen={resumen} usuario={usuario} error={errorResumen} onReintentar={cargarResumen} irA={irA} onDaily={reclamarDaily} nuevas={nuevas.length} onCambiarServidor={cambiarServidor} portalFetch={portalFetch} avisar={avisar}
+        visor={{ servidorOro, onOro: alCambiarOro, nuevas, onLeido: releerVistos, tema: temaActivo, onCambiarTema: cambiarTema, premium }}
+      />
+    );
   }
 
   return (

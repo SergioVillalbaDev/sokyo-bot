@@ -35,7 +35,7 @@ import { AtajosTeclado } from './Preferencias';
 import { ligeroActivo, suscribirLigero } from '../../lib/ligero';
 import { anotarReciente } from '../../lib/recientes';
 import InicioView from './views/InicioView';
-// 2.9.24: el perfil minimizado abajo a la derecha (components/perfil/VentanaPerfil.jsx), aparte para no cargarlo antes.
+// El perfil minimizado (components/perfil/VentanaPerfil.jsx): desde 2.9.25 lo abre «Mi perfil» del menú de usuario, abajo a la izquierda.
 const VentanaPerfil = lazy(() => import('../perfil/VentanaPerfil'));
 // Cada sección se descarga al abrirla (el Inicio va incluido): así el panel
 // arranca rápido en el móvil. Cuando el navegador está libre se precargan

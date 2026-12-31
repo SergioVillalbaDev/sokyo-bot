@@ -8,6 +8,7 @@ import { ShoppingBag, Loader2, PackageOpen, Check, Clock } from 'lucide-react';
 import { Tarjeta, TituloVista, Vacio } from './glass';
 import { fmtNum } from './portalUtils';
 import SelectorServidorOro from './SelectorServidorOro';
+import { useCompacto } from './compacto';
 
 export default function TiendaPortal({ portalFetch, avisar, onOro, guildId = '', servidores = [], onCambiarServidor }) {
   const { t, i18n } = useTranslation();
@@ -15,6 +16,8 @@ export default function TiendaPortal({ portalFetch, avisar, onOro, guildId = '',
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(null);
+  const compacto = useCompacto(); // dentro del visor del perfil: columnas que caben en el cuadro
+  const rejilla = compacto ? 'grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3' : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3';
 
   const cargar = useCallback(() => portalFetch(`/api/portal/tienda${guildId ? `?guildId=${encodeURIComponent(guildId)}` : ''}`)
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error('red'))))
@@ -54,16 +57,16 @@ export default function TiendaPortal({ portalFetch, avisar, onOro, guildId = '',
         </div>
       </TituloVista>
 
-      <SelectorServidorOro className="mb-4 max-w-md" servidores={servidores} valor={guildId} onCambiar={onCambiarServidor} />
+      <SelectorServidorOro className={compacto ? 'mb-3' : 'mb-4 max-w-md'} servidores={servidores} valor={guildId} onCambiar={onCambiarServidor} />
 
       {error && !datos && <Vacio icono={ShoppingBag} titulo={t('portal.home.errorTitle')} texto={error}><button onClick={cargar} className="gx-btn mt-3">{t('portal.login.retry')}</button></Vacio>}
-      {!error && !datos && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="gx-card h-44 animate-pulse" />)}</div>}
+      {!error && !datos && <div className={rejilla}>{[0, 1, 2].map((i) => <div key={i} className="gx-card h-44 animate-pulse" />)}</div>}
       {datos && productos.length === 0 && (
         <Vacio icono={PackageOpen} titulo={datos.activa ? t('portal.shop.emptyTitle') : t('portal.shop.closedTitle')} texto={t('portal.shop.emptyDesc')} />
       )}
 
       {productos.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={rejilla}>
           {productos.map((p) => {
             const agotado = p.quedan === 0;
             const caro = oro != null && oro < p.precio;

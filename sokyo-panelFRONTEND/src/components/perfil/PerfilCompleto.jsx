@@ -1,17 +1,20 @@
 // El perfil listo para usar: carga los datos, pinta la tarjeta y abre el editor y el tutorial.
-// Lo usan «Mi cuenta» (/cuenta, página propia en el móvil) y la ventanita del panel de control (PC).
+// Lo usan «Mi cuenta» (/cuenta) y la ventanita del panel de control. `ancho` (2.9.25): la versión a
+// lo ancho de /cuenta en el PC, con el visor de widgets (PerfilAncho); si no, la estrecha.
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import usePerfil from './usePerfil';
 import TarjetaPerfil from './TarjetaPerfil';
+import PerfilAncho from './PerfilAncho';
 import EditorPerfil from './EditorPerfil';
 import TutorialPerfil from './TutorialPerfil';
 import './perfil.css';
 
 // `api`: el de usePerfil si quien lo usa ya lo tiene (la ventanita del panel, que pinta la foto en su botón).
-export default function PerfilCompleto({ portalFetch, api: apiFuera, resumen, onWidget, onDaily, onElegirServidor, avisar, avisos, compacto = false }) {
+// `ctx` y `onGrande`: los del visor (solo `ancho`). `onFoto`: la foto lleva a la página entera (ventanita).
+export default function PerfilCompleto({ portalFetch, api: apiFuera, resumen, onWidget, onDaily, onElegirServidor, avisar, avisos, compacto = false, ancho = false, ctx, onGrande, onFoto }) {
   const { t } = useTranslation();
   const propio = usePerfil(apiFuera ? null : portalFetch);
   const api = apiFuera || propio;
@@ -42,11 +45,19 @@ export default function PerfilCompleto({ portalFetch, api: apiFuera, resumen, on
 
   return (
     <div ref={raiz}>
-      <TarjetaPerfil
-        datos={datos} resumen={resumen} compacto={compacto} avisos={avisos}
-        onEditar={(tab) => setEditor(tab || 'fotos')} onWidget={onWidget} onDaily={onDaily} onElegirServidor={onElegirServidor}
-        onTutorial={() => setTutorial(true)}
-      />
+      {ancho ? (
+        <PerfilAncho
+          datos={datos} resumen={resumen} avisos={avisos} ctx={ctx} onGrande={onGrande}
+          onEditar={(tab) => setEditor(tab || 'fotos')} onDaily={onDaily} onElegirServidor={onElegirServidor}
+          onTutorial={() => setTutorial(true)}
+        />
+      ) : (
+        <TarjetaPerfil
+          datos={datos} resumen={resumen} compacto={compacto} avisos={avisos} onFoto={onFoto}
+          onEditar={(tab) => setEditor(tab || 'fotos')} onWidget={onWidget} onDaily={onDaily} onElegirServidor={onElegirServidor}
+          onTutorial={() => setTutorial(true)}
+        />
+      )}
       {/* En el <body>: dentro de la ventanita del panel (que se mueve con transform) un «fixed» quedaría atrapado. */}
       {editor && createPortal(
         <EditorPerfil datos={datos} pestanaInicial={editor} perfil={api} portalFetch={portalFetch} avisar={avisar} onCerrar={() => setEditor(null)} />,

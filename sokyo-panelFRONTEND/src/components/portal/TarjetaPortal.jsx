@@ -8,6 +8,7 @@ import { Tarjeta, TituloVista } from './glass';
 import { API_URL } from '../../lib/api';
 import { estiloFondoTarjeta } from '../../lib/encuadreTarjeta';
 import { prepararParaSubir } from './prepararPortal';
+import { useCompacto } from './compacto';
 
 const INICIAL = { colorAcento: '#5865F2', fondoTipo: 'color', fondoColor: '#1e2030', colorSecundario: '#9b59b6', fondoImagen: '', preset: null, animado: false };
 // La tarjeta se genera a 900×270 px: con menos, el fondo saldría borroso.
@@ -24,6 +25,7 @@ export default function TarjetaPortal({ portalFetch, usuario, avisar }) {
   const [generando, setGenerando] = useState(false);
   const previewRef = useRef('');
   const premium = !!usuario?.esPremium;
+  const compacto = useCompacto(); // dentro del visor del perfil: una sola columna
 
   useEffect(() => {
     let vivo = true;
@@ -119,10 +121,10 @@ export default function TarjetaPortal({ portalFetch, usuario, avisar }) {
     <div>
       <TituloVista icono={Palette} color="#a855f7" titulo={t('portal.card.title')} subtitulo={t('portal.card.subtitle')} />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
-        <div className="lg:col-span-3">
+      <div className={compacto ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 gap-5 lg:grid-cols-5'}>
+        <div className={compacto ? '' : 'lg:col-span-3'}>
           {/* Vista previa REAL */}
-          <Tarjeta brillo halo className="overflow-hidden p-2 lg:sticky lg:top-4">
+          <Tarjeta brillo halo className={compacto ? 'overflow-hidden p-2' : 'overflow-hidden p-2 lg:sticky lg:top-4'}>
             <div className="relative overflow-hidden rounded-[16px] bg-black/40" style={{ aspectRatio: '900 / 270' }}>
               {preview
                 ? <img src={preview} alt={t('portal.card.previewAlt')} className="block h-full w-full object-cover" />
@@ -137,7 +139,7 @@ export default function TarjetaPortal({ portalFetch, usuario, avisar }) {
           </Tarjeta>
         </div>
 
-        <Tarjeta className="flex flex-col gap-4 p-5 lg:col-span-2">
+        <Tarjeta className={compacto ? 'flex flex-col gap-4 p-4' : 'flex flex-col gap-4 p-5 lg:col-span-2'}>
           <label className="flex items-center justify-between gap-3">
             <span className={etiqueta}>{t('portal.card.accentColor')}</span>
             <input type="color" value={tarjeta.colorAcento} onChange={(e) => manual('colorAcento', e.target.value)} className={color} />
@@ -183,7 +185,7 @@ export default function TarjetaPortal({ portalFetch, usuario, avisar }) {
           <div className="flex flex-col gap-2.5 border-t border-line pt-4">
             <span className={etiqueta}>{t('portal.card.presetsTitle')}</span>
             {!premium && <span className="flex items-center gap-1.5 text-xs text-muted"><Crown size={12} className="text-amber-300" /> {t('portal.card.presetsLockedHint')}</span>}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
+            <div className={compacto ? 'grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-2.5' : 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2'}>
               {presets.map((p) => {
                 const bloqueado = p.premium !== false && !premium;
                 const activo = tarjeta.preset === p.id;

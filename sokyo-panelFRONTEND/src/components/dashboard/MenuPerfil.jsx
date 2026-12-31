@@ -1,18 +1,20 @@
 // Tu foto (abajo del menú lateral): al pulsarla se abre tu menú con «Mi perfil»
 // (tu «Mi cuenta», sin volver a entrar con Discord), cambiar de servidor, volver
-// a la web y cerrar sesión.
+// a la web y cerrar sesión. En el PC (2.9.25) «Mi perfil» abre el perfil minimizado
+// aquí mismo, abajo a la izquierda (VentanaPerfil); en el móvil lleva a /cuenta.
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UserRound, ArrowLeftRight, Home, LogOut, Loader2, ChevronUp } from 'lucide-react';
 import { Avatar } from '../ui/primitives';
 import { cn } from '../../lib/cn';
-import { abrirMiCuenta } from '../../lib/miCuenta';
+import { abrirMiCuenta, abrirVentanaPerfil, esPc } from '../../lib/miCuenta';
 
 export default function MenuPerfil({ sesion, plegado, variosServidores, onCambiarServidor, onExitToLanding, onLogout }) {
   const { t } = useTranslation();
   const [abierto, setAbierto] = useState(false);
   const [yendo, setYendo] = useState(false);
   const caja = useRef(null);
+  const boton = useRef(null);
 
   useEffect(() => {
     if (!abierto) return undefined;
@@ -29,7 +31,7 @@ export default function MenuPerfil({ sesion, plegado, variosServidores, onCambia
   return (
     <div ref={caja} className={cn('relative min-w-0', !plegado && 'flex-1')}>
       <button
-        type="button" onClick={() => setAbierto((v) => !v)} aria-haspopup="menu" aria-expanded={abierto}
+        ref={boton} type="button" onClick={() => setAbierto((v) => !v)} aria-haspopup="menu" aria-expanded={abierto}
         className={cn('sk-foco flex w-full min-w-0 items-center gap-2 rounded-xl px-1.5 py-1 transition-colors hover:bg-elevated', plegado && 'justify-center')}
         title={t('dashboard.perfil.abrir')} aria-label={t('dashboard.perfil.abrir')}
       >
@@ -53,7 +55,10 @@ export default function MenuPerfil({ sesion, plegado, variosServidores, onCambia
           </div>
           <button
             role="menuitem" type="button" className={opcion} disabled={yendo}
-            onClick={() => { setYendo(true); abrirMiCuenta(); }}
+            onClick={() => {
+              if (esPc() && abrirVentanaPerfil(boton.current)) { setAbierto(false); return; }
+              setYendo(true); abrirMiCuenta();
+            }}
           >
             {yendo ? <Loader2 size={17} className="shrink-0 animate-spin text-brand" /> : <UserRound size={17} className="shrink-0 text-brand" />}
             <span className="min-w-0">

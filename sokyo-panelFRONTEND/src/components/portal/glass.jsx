@@ -5,6 +5,7 @@ import { CheckCircle2, AlertTriangle, Sparkles, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { ligeroActivo } from '../../lib/ligero';
 import { EVENTO_TEMA_CUENTA } from '../../lib/temaCuenta';
+import { useCompacto } from './compacto';
 
 // Fondo: nebulosas de color, estelas de luz que se mecen despacio y polvo de
 // estrellas (canvas). Todo lo que se mueve detrás del cristal obliga al
@@ -132,8 +133,11 @@ export function Tarjeta({ as: Etiqueta = 'div', brillo = false, halo = false, pu
   );
 }
 
-// Título de sección con su icono brillante.
+// Título de sección con su icono brillante. En el visor del perfil (compacto) el título ya lo pone
+// el visor: aquí solo queda lo de al lado (p. ej. el oro de la tienda).
 export function TituloVista({ icono: Icono, color = '#a855f7', titulo, subtitulo, children }) {
+  const compacto = useCompacto();
+  if (compacto) return children ? <div className="mb-3 flex flex-wrap items-center justify-end gap-2">{children}</div> : null;
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="flex items-center gap-3.5">

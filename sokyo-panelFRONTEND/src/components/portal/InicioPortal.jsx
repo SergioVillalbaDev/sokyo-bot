@@ -1,6 +1,6 @@
-// Inicio de "Mi cuenta": el perfil (2.9.24, components/perfil/) con sus widgets y,
-// al lado (debajo en el móvil), la gráfica de actividad, tu nivel en cada servidor
-// y los tickets abiertos.
+// Inicio de "Mi cuenta". En el PC (2.9.25) es el perfil a lo ancho, con el visor de widgets
+// (components/perfil/PerfilAncho.jsx): todo lo demás se abre desde ahí o desde la barra de abajo.
+// En el móvil, el perfil estrecho (2.9.24) y, debajo, la actividad, tus servidores y los tickets.
 import { useTranslation } from 'react-i18next';
 import {
   Ticket as TicketIcon, TrendingUp, TrendingDown, Sparkles, Server, Trophy, MessageSquare, UserPlus, ChevronRight, Zap,
@@ -10,18 +10,42 @@ import PerfilCompleto from '../perfil/PerfilCompleto';
 import { WIDGETS } from '../perfil/perfilDatos';
 import GraficaActividad from './GraficaActividad';
 import { fmtNum } from './portalUtils';
+import usePc from '../perfil/usePc';
 
-export default function InicioPortal({ resumen, usuario, error, onReintentar, irA, onDaily, nuevas, onCambiarServidor, portalFetch, avisar }) {
+// `visor`: lo que necesitan las pantallas del visor del PC (ver components/perfil/VisorWidget.jsx).
+export default function InicioPortal({ resumen, usuario, error, onReintentar, irA, onDaily, nuevas, onCambiarServidor, portalFetch, avisar, visor }) {
   const { t, i18n } = useTranslation();
+  const pc = usePc();
   const idioma = i18n.language === 'en' ? 'en' : 'es';
   const act = resumen?.actividad || {};
+  const vistaDe = (id) => WIDGETS[id]?.vista || id;
+
+  if (pc) {
+    return (
+      <div className="gx-sube">
+        {usuario && portalFetch ? (
+          <>
+            <PerfilCompleto
+              ancho portalFetch={portalFetch} resumen={resumen} avisar={avisar} avisos={{ tickets: nuevas }} onDaily={onDaily} onElegirServidor={onCambiarServidor}
+              ctx={{ ...visor, portalFetch, usuario, avisar, resumen, onCambiarServidor }} onGrande={(id) => irA(vistaDe(id))}
+            />
+            {!resumen && error && (
+              <p className="mt-3 flex flex-wrap items-center justify-center gap-3 text-sm text-muted">
+                {error} <button onClick={onReintentar} className="gx-btn px-3 py-1.5">{t('portal.login.retry')}</button>
+              </p>
+            )}
+          </>
+        ) : <div className="gx-card h-[640px] animate-pulse" aria-busy="true" />}
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
       {/* 2.9.24: el perfil (la maqueta de la propietaria) es el inicio de «Mi cuenta» */}
       <div className="gx-sube mx-auto w-full max-w-[480px] lg:col-span-5 lg:max-w-none xl:col-span-4">
         {usuario && portalFetch
-          ? <PerfilCompleto portalFetch={portalFetch} resumen={resumen} avisar={avisar} avisos={{ tickets: nuevas }} onDaily={onDaily} onElegirServidor={onCambiarServidor} onWidget={(id) => irA(WIDGETS[id]?.vista || id)} />
+          ? <PerfilCompleto portalFetch={portalFetch} resumen={resumen} avisar={avisar} avisos={{ tickets: nuevas }} onDaily={onDaily} onElegirServidor={onCambiarServidor} onWidget={(id) => irA(vistaDe(id))} />
           : <div className="gx-card h-[520px] animate-pulse" aria-busy="true" />}
       </div>
 
