@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.31': [
+        { es: '**Elige el trozo del vídeo:** al poner un vídeo de portada o de foto de perfil, eliges dónde empieza y dónde termina (hasta 15 segundos) y lo ves en bucle antes de subirlo. Así pesa menos y valen vídeos más largos.', en: '**Pick the part of the video:** when you set a video as banner or profile picture, you choose where it starts and ends (up to 15 seconds) and watch it on a loop before uploading. It weighs less and longer videos work.', tab: 'inicio' },
+        { es: '**Si no se puede subir, te lo dice antes:** si el tramo pesa demasiado o el vídeo no se puede ver en el navegador, sale el aviso antes de subirlo.', en: '**If it can’t be uploaded, you know first:** if the part is too heavy or the video can’t play in the browser, you see it before uploading.', tab: 'inicio' },
+    ],
     '2.9.30': [
         { es: '**Las fotos que se mueven, se mueven:** la foto de perfil y la portada en GIF o vídeo MP4 ya no se quedan quietas, aunque tengas apagadas las animaciones en Windows o en el móvil. También los WebP y PNG animados, que antes se guardaban como foto fija.', en: '**Moving pictures move:** GIF or MP4 profile pictures and banners no longer freeze, even with animations turned off in Windows or on your phone. Animated WebP and PNG files too, which used to be saved as still pictures.', tab: 'inicio' },
     ],
@@ -856,6 +860,13 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.31': [
+        'En Mi cuenta pulsa el lápiz y, en «Portada», sube un vídeo MP4 de más de 15 segundos (uno del móvil o de Pinterest).',
+        'Sale una barra: mueve «Empieza» y «Termina». Arriba se ve ese trozo en bucle. Pulsa «Subir este tramo»: la portada se mueve y solo enseña ese trozo.',
+        'Prueba un vídeo que pese mucho: si el tramo pasa de 8 MB, avisa antes de subir. Acórtalo hasta que deje.',
+        'Con el vídeo ya subido, cambia el tramo debajo de la vista previa y pulsa «Guardar tramo».',
+        'Haz lo mismo en «Foto de perfil» y mira el perfil en el móvil y en la ventanita del panel: se mueve en todos.',
+    ],
     '2.9.30': [
         'En Mi cuenta pulsa el lápiz y vuelve a subir tu GIF o tu vídeo MP4 como foto de perfil y como portada: los dos se tienen que mover.',
         'Si la foto era un WebP o un PNG animado, súbela otra vez: la que estaba guardada se quedó quieta.',

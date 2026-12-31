@@ -16,8 +16,38 @@ import InterruptorNoche from '../landing/InterruptorNoche';
 // SIEMPRE, también con «reducir movimiento» o el ahorro de datos (lo eligió la persona, no es un adorno;
 // antes se quedaba en el primer fotograma y parecía roto). Si el navegador no lo deja arrancar solo
 // (p. ej. el ahorro de batería del iPhone), se vuelve a intentar al tocar la página o al volver a ella.
-function VideoFoto({ img, alt, className }) {
+// 2.9.31: con `inicio`/`fin` (vídeo guardado entero) solo se ve ese tramo, en bucle. `onDuracion`: avisa
+// de lo que dura el archivo (el editor lo usa para la barra del tramo).
+function VideoFoto({ img, alt, className, onDuracion }) {
   const ref = useRef(null);
+  const inicio = Number.isFinite(img.inicio) ? img.inicio : null;
+  const fin = Number.isFinite(img.fin) ? img.fin : null;
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || (inicio === null && fin === null)) return undefined;
+    const desde = inicio ?? 0;
+    const volver = () => {
+      if (v.readyState < 1) return;
+      if (v.currentTime < desde - 0.15 || (fin !== null && v.currentTime >= fin - 0.03) || v.ended) {
+        try { v.currentTime = desde; } catch { /* aún sin cargar */ }
+        if (v.paused) v.play?.()?.catch?.(() => {});
+      }
+    };
+    // En cada fotograma si el navegador lo permite (corte limpio); si no, con timeupdate (~4 por segundo).
+    let id = null;
+    const cuadro = () => { volver(); id = v.requestVideoFrameCallback(cuadro); };
+    if (v.requestVideoFrameCallback) id = v.requestVideoFrameCallback(cuadro);
+    v.addEventListener('timeupdate', volver);
+    v.addEventListener('loadedmetadata', volver);
+    v.addEventListener('ended', volver);
+    volver();
+    return () => {
+      if (id !== null) v.cancelVideoFrameCallback?.(id);
+      v.removeEventListener('timeupdate', volver);
+      v.removeEventListener('loadedmetadata', volver);
+      v.removeEventListener('ended', volver);
+    };
+  }, [img.url, inicio, fin]);
   useEffect(() => {
     const v = ref.current;
     if (!v) return undefined;
@@ -39,13 +69,16 @@ function VideoFoto({ img, alt, className }) {
     <video
       ref={ref} src={img.url} className={`pf-img ${className}`} style={estiloFoto(img)} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}
       autoPlay muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback draggable="false"
+      onLoadedMetadata={onDuracion ? (e) => onDuracion(e.currentTarget.duration) : undefined}
+      onError={onDuracion ? () => onDuracion(null) : undefined}
     />
   );
 }
 
-export function Foto({ img, alt = '', className = '' }) {
+// `img.video`: es un vídeo aunque la dirección no lo diga (el archivo elegido, antes de subirlo).
+export function Foto({ img, alt = '', className = '', onDuracion }) {
   if (!img?.url) return null;
-  if (esVideoPerfil(img.url)) return <VideoFoto img={img} alt={alt} className={className} />;
+  if (img.video || esVideoPerfil(img.url)) return <VideoFoto img={img} alt={alt} className={className} onDuracion={onDuracion} />;
   return <img src={img.url} alt={alt} className={`pf-img ${className}`} style={estiloFoto(img)} draggable="false" />;
 }
 

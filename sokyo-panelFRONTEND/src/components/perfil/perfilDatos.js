@@ -87,6 +87,25 @@ export const estiloNombre = (n = {}, noche = false) => {
 // 2.9.29: la foto o la portada puede ser un vídeo corto (MP4 o WebM, sin sonido y en bucle).
 export const esVideoPerfil = (url) => /\.(mp4|webm)(?:[?#]|$)/i.test(String(url || ''));
 
+// 2.9.31: ¿el archivo elegido es un vídeo? (se sube aparte, con su tramo)
+export const esArchivoVideo = (archivo) => /^video\//.test(archivo?.type || '') || /\.(mp4|m4v|webm)$/i.test(archivo?.name || '');
+
+// Lo que dura un vídeo (s) si este navegador lo puede reproducir; null si no (p. ej. un MP4 en HEVC en
+// un PC sin el códec: se subiría y no se vería). Sin meterlo en la página.
+export function leerDuracion(url) {
+  return new Promise((resolve) => {
+    const v = document.createElement('video');
+    let hecho = false;
+    const fin = (s) => { if (hecho) return; hecho = true; clearTimeout(reloj); v.removeAttribute('src'); v.load?.(); resolve(s); };
+    const reloj = setTimeout(() => fin(null), 10000);
+    v.muted = true;
+    v.preload = 'metadata';
+    v.onloadedmetadata = () => fin(Number.isFinite(v.duration) && v.duration > 0 && v.videoWidth > 0 ? v.duration : null);
+    v.onerror = () => fin(null);
+    v.src = url;
+  });
+}
+
 // Archivo elegido → dataURL, con los límites del servidor (para avisar antes de subir).
 export function leerArchivo(archivo, limites = {}) {
   return new Promise((resolve, reject) => {

@@ -5,6 +5,7 @@ const PerfilUsuario = require('../../models/PerfilUsuario.js');
 const ActividadUsuario = require('../../models/ActividadUsuario.js');
 const P = require('../../utils/perfilUsuario.js');
 const E = require('../../utils/imagenEnlace.js');
+const R = require('../../utils/recorteVideo.js');
 const { OWNER_IDS } = require('../../utils/propietarios.js');
 
 // Perfil de «Mi cuenta» (2.9.24). Todo va con la sesión de la persona (portalAuth) y SOLO toca su
@@ -95,8 +96,8 @@ module.exports = ({ portalAuth, client, limiteSubidas = require('../../utils/lim
         const roles = P.rolesDeMiembro(await miembro(guild(gidRoles), uid));
         return {
             perfil: {
-                avatar: { url: null, x: 50, y: 50, zoom: 1, ...(doc.avatar || {}) },
-                portada: { url: null, x: 50, y: 50, zoom: 1, ...(doc.portada || {}) },
+                avatar: { url: null, x: 50, y: 50, zoom: 1, inicio: null, fin: null, ...(doc.avatar || {}) },
+                portada: { url: null, x: 50, y: 50, zoom: 1, inicio: null, fin: null, ...(doc.portada || {}) },
                 fondoAvatar: { tipo: 'ninguno', c1: '#9b87e0', c2: '#f9a8d4', ...(doc.fondoAvatar || {}) },
                 nombre: { texto: '', fuente: 'normal', tipo: 'solido', c1: '#3d355e', c2: '#9b87e0', ...(doc.nombre || {}) },
                 estado: { texto: '', emoji: '', imagen: '', ...(doc.estado || {}) },
@@ -116,7 +117,7 @@ module.exports = ({ portalAuth, client, limiteSubidas = require('../../utils/lim
             servidorActual: actual,
             rolesServidor: { guildId: gidRoles, nombre: guild(gidRoles)?.name || null, roles },
             etiquetas: P.etiquetasDePerfil({ roles, ocultos: doc.roles?.ocultos, cambios: doc.roles?.cambios, propias: doc.etiquetas }),
-            limites: { gif: P.LIMITE_GIF, imagen: P.LIMITE_IMAGEN, video: P.LIMITE_VIDEO },
+            limites: { gif: P.LIMITE_GIF, imagen: P.LIMITE_IMAGEN, video: P.LIMITE_VIDEO, videoOrigen: R.hayFfmpeg() ? P.LIMITE_VIDEO_ORIGEN : P.LIMITE_VIDEO, tramo: R.MAX_TRAMO, recorte: R.hayFfmpeg() },
             widgetsDisponibles: P.widgetsDisponibles({ owner }),
         };
     }
@@ -141,23 +142,58 @@ module.exports = ({ portalAuth, client, limiteSubidas = require('../../utils/lim
 
     // Guarda una foto ya traída (subida o desde un enlace): tipo real por los bytes, límites de tamaño,
     // fotogramas y lado, los frenos por hora, día y total, y el mismo guardado (GIF, animadas y vídeo tal cual, el resto a WebP).
-    async function guardarFoto(res, uid, tipo, buffer) {
-        const r = P.revisarImagen(buffer, tipo);
+    // 2.9.31: un vídeo puede llegar más largo (y, con ffmpeg, más pesado) con el `tramo` { inicio, fin } que
+    // se quiere: con ffmpeg se corta ese trozo sin recodificar; sin él se guarda entero con su inicio y fin.
+    async function guardarFoto(res, uid, tipo, buffer, pedido = null) {
+        const r = P.revisarImagen(buffer, tipo, { conTramo: true, maxVideo: R.hayFfmpeg() ? P.LIMITE_VIDEO_ORIGEN : P.LIMITE_VIDEO });
         if (r.error) return res.status(400).json({ error: r.error });
-        const freno = limiteSubidas.permitir(`perfil:${uid}`, buffer.length);
+        let lista;
+        let tramo = null;
+        let apuntada = false;
+        if (P.esVideo(r.ext)) {
+            // Los frenos, ANTES de cortar (cortar escribe en la carpeta temporal y gasta la Pi).
+            const freno = limiteSubidas.permitir(`perfil:${uid}`, Math.min(buffer.length, P.LIMITE_VIDEO));
+            if (freno) return res.status(429).json({ error: freno });
+            if (tamanoCarpeta() + Math.min(buffer.length, P.LIMITE_VIDEO) > MAX_CARPETA) return res.status(507).json({ error: 'Ahora mismo no se pueden subir más fotos. Prueba más tarde.' });
+            apuntada = true;
+            tramo = R.tramoValido(pedido, r.segundos) || (r.segundos > P.MAX_SEGUNDOS_VIDEO + 0.5 ? R.tramoValido({ inicio: 0 }, r.segundos) : null);
+            if (R.esEntero(tramo, r.segundos)) tramo = null;
+            let final = buffer;
+            if (tramo && R.hayFfmpeg()) {
+                const cortado = await R.recortar(buffer, r.ext, tramo);
+                if (cortado) { final = cortado; tramo = tramoTrasCorte(cortado, r.ext, tramo); }
+            }
+            if (final.length > P.LIMITE_VIDEO) {
+                return res.status(400).json({ error: final !== buffer ? 'Con ese tramo, el vídeo sigue pasando de 8 MB. Elige uno más corto.' : 'El vídeo pasa de 8 MB.', codigo: 'videoGrande' });
+            }
+            lista = { buffer: final, ext: r.ext, animada: true };
+        }
+        const freno = apuntada ? null : limiteSubidas.permitir(`perfil:${uid}`, buffer.length);
         if (freno) return res.status(429).json({ error: freno });
-        if (tamanoCarpeta() + buffer.length > MAX_CARPETA) return res.status(507).json({ error: 'Ahora mismo no se pueden subir más fotos. Prueba más tarde.' });
-        const lista = await P.prepararImagen(buffer, tipo);
+        if (!apuntada && tamanoCarpeta() + buffer.length > MAX_CARPETA) return res.status(507).json({ error: 'Ahora mismo no se pueden subir más fotos. Prueba más tarde.' });
+        if (!lista) lista = await P.prepararImagen(buffer, tipo);
         if (lista.error) return res.status(400).json({ error: lista.error });
+        const url = guardarArchivo(uid, tipo, lista);
+        const antes = await PerfilUsuario.findOneAndUpdate({ userId: uid }, { $set: { [`${tipo}.url`]: url, [`${tipo}.x`]: 50, [`${tipo}.y`]: 50, [`${tipo}.zoom`]: 1, [`${tipo}.inicio`]: tramo?.inicio ?? null, [`${tipo}.fin`]: tramo?.fin ?? null } }, { upsert: true }).lean();
+        if (antes?.[tipo]?.url && antes[tipo].url !== url) borrarArchivo(antes[tipo].url);
+        return res.json({ url, animada: !!lista.animada, video: P.esVideo(lista.ext), inicio: tramo?.inicio ?? null, fin: tramo?.fin ?? null });
+    }
+    function guardarArchivo(uid, tipo, lista) {
         fs.mkdirSync(CARPETA, { recursive: true });
         const archivo = `${uid}-${tipo}-${Date.now()}.${lista.ext}`;
         fs.writeFileSync(path.join(CARPETA, archivo), lista.buffer);
         tamCarpeta.bytes += lista.buffer.length;
-        const url = `/perfil-img/${archivo}`;
-        const antes = await PerfilUsuario.findOneAndUpdate({ userId: uid }, { $set: { [`${tipo}.url`]: url, [`${tipo}.x`]: 50, [`${tipo}.y`]: 50, [`${tipo}.zoom`]: 1 } }, { upsert: true }).lean();
-        if (antes?.[tipo]?.url && antes[tipo].url !== url) borrarArchivo(antes[tipo].url);
-        return res.json({ url, animada: !!lista.animada, video: P.esVideo(lista.ext) });
+        return `/perfil-img/${archivo}`;
     }
+    // Sin recodificar, el corte empieza en el fotograma clave de antes del inicio pedido: lo que sobra
+    // delante (hasta unos segundos) se salta al reproducir, con el inicio y fin del archivo cortado.
+    function tramoTrasCorte(cortado, ext, tramo) {
+        const d = P.duracionVideo(cortado, ext);
+        const sobra = d ? d - (tramo.fin - tramo.inicio) : 0;
+        return sobra > 0.4 ? { inicio: Math.round(sobra * 100) / 100, fin: Math.round(d * 100) / 100 } : null;
+    }
+    // Tramo pedido en la petición ({ inicio, fin } en el cuerpo o en la dirección). null si no viene.
+    const tramoPedido = (o) => (o && (o.inicio !== undefined || o.fin !== undefined) ? { inicio: o.inicio, fin: o.fin } : null);
 
     // Foto de perfil o portada: { tipo: 'avatar' | 'portada', datos: dataURL }. Se guarda al momento.
     router.post('/portal/perfil/imagen', portalAuth, async (req, res) => {
@@ -167,10 +203,84 @@ module.exports = ({ portalAuth, client, limiteSubidas = require('../../utils/lim
         if (enCurso.has(uid)) return res.status(429).json({ error: 'Ya se está subiendo una foto. Espera un momento.' });
         enCurso.add(uid);
         try {
-            await guardarFoto(res, uid, tipo, bytesDeDataUrl(req.body?.datos));
+            await guardarFoto(res, uid, tipo, bytesDeDataUrl(req.body?.datos), tramoPedido(req.body));
         } catch (e) {
             console.error('portal/perfil/imagen:', e);
             res.status(500).json({ error: 'No se pudo subir la foto.' });
+        } finally {
+            enCurso.delete(uid);
+        }
+    });
+
+    // 2.9.31: vídeo en crudo (sin base64), para poder subir uno más pesado y quedarse con un tramo.
+    // ?tipo=avatar|portada&inicio=…&fin=… y el archivo tal cual en el cuerpo (30 MB como mucho).
+    // El cuerpo se lee solo después de comprobar quién es, que no tiene otra subida a medias y lo que
+    // dice que pesa: 30 MB si el servidor puede recortar, 8 MB si no (se guardaría entero).
+    const lectorGrande = express.raw({ type: () => true, limit: P.LIMITE_VIDEO_ORIGEN + 1024 });
+    const lectorNormal = express.raw({ type: () => true, limit: P.LIMITE_VIDEO + 1024 });
+    const antesDeLeer = (req, res, next) => {
+        const uid = req.usuario.id;
+        if (!P.esTipoFoto(req.query?.tipo)) return res.status(400).json({ error: 'Tipo de foto no válido.' });
+        const max = R.hayFfmpeg() ? P.LIMITE_VIDEO_ORIGEN : P.LIMITE_VIDEO;
+        if (Number(req.get('content-length')) > max + 1024) return res.status(413).json({ error: max > P.LIMITE_VIDEO ? 'El vídeo pasa de 30 MB.' : 'El vídeo pasa de 8 MB.', codigo: 'videoGrande' });
+        if (enCurso.has(uid)) return res.status(429).json({ error: 'Ya se está subiendo una foto. Espera un momento.' });
+        enCurso.add(uid);
+        res.on('close', () => enCurso.delete(uid));
+        (max > P.LIMITE_VIDEO ? lectorGrande : lectorNormal)(req, res, (err) => {
+            if (err) return res.status(err.status === 413 ? 413 : 400).json({ error: err.status === 413 ? (max > P.LIMITE_VIDEO ? 'El vídeo pasa de 30 MB.' : 'El vídeo pasa de 8 MB.') : 'No ha llegado ningún vídeo.', codigo: err.status === 413 ? 'videoGrande' : undefined });
+            next();
+        });
+    };
+    router.post('/portal/perfil/video', portalAuth, antesDeLeer, async (req, res) => {
+        if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'No ha llegado ningún vídeo.' });
+        if (!P.esVideo(P.tipoArchivo(req.body))) return res.status(400).json({ error: 'Ese archivo no es un vídeo MP4 o WebM.' });
+        try {
+            await guardarFoto(res, req.usuario.id, req.query.tipo, req.body, tramoPedido(req.query));
+        } catch (e) {
+            console.error('portal/perfil/video:', e);
+            res.status(500).json({ error: 'No se pudo subir el vídeo.' });
+        }
+    });
+
+    // 2.9.31: cambiar el tramo de un vídeo ya guardado { tipo, inicio, fin }. Con ffmpeg se corta el
+    // archivo (pesa menos y el tramo pasa a ser el vídeo entero); sin él se apuntan inicio y fin.
+    router.post('/portal/perfil/tramo', portalAuth, async (req, res) => {
+        const uid = req.usuario.id;
+        const tipo = req.body?.tipo;
+        if (!P.esTipoFoto(tipo)) return res.status(400).json({ error: 'Tipo de foto no válido.' });
+        if (enCurso.has(uid)) return res.status(429).json({ error: 'Ya se está subiendo una foto. Espera un momento.' });
+        enCurso.add(uid);
+        try {
+            const doc = await PerfilUsuario.findOne({ userId: uid }).lean();
+            const m = /^\/perfil-img\/([\w-]+\.(mp4|webm))$/.exec(String(doc?.[tipo]?.url || ''));
+            if (!m) return res.status(400).json({ error: 'Esa foto no es un vídeo.' });
+            let buffer;
+            try { buffer = fs.readFileSync(path.join(CARPETA, m[1])); } catch { return res.status(404).json({ error: 'No se ha encontrado el vídeo. Vuelve a subirlo.' }); }
+            const dur = P.duracionVideo(buffer, m[2]);
+            let tramo = R.tramoValido(tramoPedido(req.body), dur);
+            if (!tramo && !(dur <= P.MAX_SEGUNDOS_VIDEO + 0.5)) return res.status(400).json({ error: 'Elige un tramo de 15 segundos como mucho.' });
+            if (R.esEntero(tramo, dur)) tramo = null;
+            let url = doc[tipo].url;
+            if (tramo && R.hayFfmpeg()) {
+                // Cortar gasta: cuenta como una subida más (20 por hora).
+                const freno = limiteSubidas.permitir(`perfil:${uid}`, 0);
+                if (freno) return res.status(429).json({ error: freno });
+                const cortado = await R.recortar(buffer, m[2], tramo);
+                if (cortado) {
+                    url = guardarArchivo(uid, tipo, { buffer: cortado, ext: m[2] });
+                    tramo = tramoTrasCorte(cortado, m[2], tramo);
+                }
+            }
+            const set = { [`${tipo}.inicio`]: tramo?.inicio ?? null, [`${tipo}.fin`]: tramo?.fin ?? null };
+            if (url !== doc[tipo].url) set[`${tipo}.url`] = url;
+            // Solo si sigue siendo el mismo vídeo (otra pestaña pudo cambiarlo mientras tanto).
+            const hecho = await PerfilUsuario.updateOne({ userId: uid, [`${tipo}.url`]: doc[tipo].url }, { $set: set });
+            if (!hecho.matchedCount) { if (url !== doc[tipo].url) borrarArchivo(url); return res.status(409).json({ error: 'La foto ha cambiado. Vuelve a abrir el editor.' }); }
+            if (url !== doc[tipo].url) borrarArchivo(doc[tipo].url);
+            res.json({ url, inicio: tramo?.inicio ?? null, fin: tramo?.fin ?? null });
+        } catch (e) {
+            console.error('portal/perfil/tramo:', e);
+            res.status(500).json({ error: 'No se pudo guardar el tramo.' });
         } finally {
             enCurso.delete(uid);
         }
@@ -198,7 +308,7 @@ module.exports = ({ portalAuth, client, limiteSubidas = require('../../utils/lim
         try {
             const r = await E.imagenDeEnlace(req.body.url);
             if (r.error) return res.status(400).json({ error: r.error, codigo: r.codigo });
-            await guardarFoto(res, uid, tipo, r.buffer);
+            await guardarFoto(res, uid, tipo, r.buffer, tramoPedido(req.body));
         } catch (e) {
             console.error('portal/perfil/imagen-enlace:', e);
             res.status(500).json({ error: 'No se pudo subir la foto.' });

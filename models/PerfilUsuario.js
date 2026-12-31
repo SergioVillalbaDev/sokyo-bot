@@ -8,6 +8,9 @@ const Imagen = {
     x: { type: Number, default: 50 },           // encuadre en % (object-position)
     y: { type: Number, default: 50 },
     zoom: { type: Number, default: 1 },         // 1 a 3
+    // 2.9.31: vídeo guardado entero (sin ffmpeg en el servidor): solo se ve de `inicio` a `fin` (s).
+    inicio: { type: Number, default: null },
+    fin: { type: Number, default: null },
 };
 
 const PerfilUsuarioSchema = new mongoose.Schema({

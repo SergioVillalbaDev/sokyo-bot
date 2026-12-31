@@ -48,8 +48,32 @@ export default function usePerfil(portalFetch) {
       const r = await portalFetch('/api/portal/perfil/imagen-enlace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo, url: enlace }) });
       const d = await leerJson(r);
       if (!r.ok) return { ok: false, error: d.error, codigo: d.codigo };
-      setDatos((x) => (x ? { ...x, perfil: { ...x.perfil, [tipo]: { url: d.url, x: 50, y: 50, zoom: 1 } } } : x));
-      return { ok: true, url: d.url };
+      setDatos((x) => (x ? { ...x, perfil: { ...x.perfil, [tipo]: { url: d.url, x: 50, y: 50, zoom: 1, inicio: d.inicio ?? null, fin: d.fin ?? null } } } : x));
+      return { ok: true, url: d.url, inicio: d.inicio ?? null, fin: d.fin ?? null };
+    } catch { return { ok: false }; }
+  }, [portalFetch]);
+
+  // 2.9.31: vídeo en crudo con el tramo { inicio, fin } que se quiere. Devuelve { ok, url, inicio, fin, error }.
+  const subirVideo = useCallback(async (tipo, archivo, tramo) => {
+    try {
+      const q = new URLSearchParams({ tipo, inicio: String(tramo.inicio), fin: String(tramo.fin) });
+      const r = await portalFetch(`/api/portal/perfil/video?${q}`, { method: 'POST', headers: { 'Content-Type': archivo.type || 'application/octet-stream' }, body: archivo });
+      const d = await leerJson(r);
+      if (!r.ok) return { ok: false, error: d.error, codigo: d.codigo || (r.status === 413 ? 'grande' : undefined) };
+      const img = { url: d.url, x: 50, y: 50, zoom: 1, inicio: d.inicio ?? null, fin: d.fin ?? null };
+      setDatos((x) => (x ? { ...x, perfil: { ...x.perfil, [tipo]: img } } : x));
+      return { ok: true, ...img };
+    } catch { return { ok: false }; }
+  }, [portalFetch]);
+
+  // 2.9.31: cambiar el tramo del vídeo ya guardado (se guarda al momento).
+  const guardarTramo = useCallback(async (tipo, tramo) => {
+    try {
+      const r = await portalFetch('/api/portal/perfil/tramo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo, ...tramo }) });
+      const d = await leerJson(r);
+      if (!r.ok) return { ok: false, error: d.error };
+      setDatos((x) => (x ? { ...x, perfil: { ...x.perfil, [tipo]: { ...x.perfil[tipo], url: d.url, inicio: d.inicio ?? null, fin: d.fin ?? null } } } : x));
+      return { ok: true, url: d.url, inicio: d.inicio ?? null, fin: d.fin ?? null };
     } catch { return { ok: false }; }
   }, [portalFetch]);
 
@@ -62,5 +86,5 @@ export default function usePerfil(portalFetch) {
     } catch { return { ok: false }; }
   }, [portalFetch]);
 
-  return { datos, error, recargar, guardar, subir, subirEnlace, quitar };
+  return { datos, error, recargar, guardar, subir, subirEnlace, subirVideo, guardarTramo, quitar };
 }

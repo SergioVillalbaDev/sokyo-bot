@@ -5,13 +5,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Upload, Trash2, ArrowUp, ArrowDown, Plus, Loader2, Check, Move, Link2 } from 'lucide-react';
 import { CabeceraPerfil, Foto } from './TarjetaPerfil';
-import { ESTADOS_ACTIVOS, FUENTES, WIDGETS, COLORES, EMOJIS, PRONOMBRES, estiloNombre, fondoAvatar, leerArchivo } from './perfilDatos';
+import TramoVideo from './TramoVideo';
+import { ESTADOS_ACTIVOS, FUENTES, WIDGETS, COLORES, EMOJIS, PRONOMBRES, estiloNombre, fondoAvatar, leerArchivo, esVideoPerfil, esArchivoVideo, leerDuracion } from './perfilDatos';
 
 const PESTANAS = ['fotos', 'nombre', 'estado', 'etiquetas', 'widgets'].filter((p) => ESTADOS_ACTIVOS || p !== 'estado');
 const EDITABLES = ['avatar', 'portada', 'fondoAvatar', 'nombre', 'estado', 'servidorFijo', 'roles', 'etiquetas', 'widgets'];
 const copia = (perfil) => JSON.parse(JSON.stringify(Object.fromEntries(EDITABLES.map((k) => [k, perfil[k]]))));
 // Para saber si hay cambios sin guardar: las fotos subidas ya están guardadas (no cuentan).
-const firma = (b) => JSON.stringify({ ...b, avatar: { ...b.avatar, url: null }, portada: { ...b.portada, url: null } });
+const firma = (b) => JSON.stringify({ ...b, avatar: { ...b.avatar, url: null, inicio: null, fin: null }, portada: { ...b.portada, url: null, inicio: null, fin: null } });
 
 // Lo mismo que etiquetasDePerfil (utils/perfilUsuario.js), para la vista previa.
 function etiquetasDe(roles, borrador) {
@@ -63,19 +64,63 @@ const ERRORES_ENLACE = ['noEnlace', 'noHttps', 'noPermitido', 'noImagen', 'grand
 
 // Ajustar una foto: arrastrarla para encuadrar y el zoom con la barra. Se sube un archivo o se pega
 // un enlace (2.9.29: p. ej. un GIF de Pinterest que se baja como JPG).
-function AjusteFoto({ tipo, img, discordUrl, limites, onSubir, onEnlace, onQuitar, onCambio, avisar }) {
+// 2.9.31: al elegir un vídeo, antes de subirlo se elige el tramo (15 s como mucho) con la vista previa
+// en bucle; el de un vídeo ya subido se cambia debajo y se guarda al momento.
+function AjusteFoto({ tipo, img, discordUrl, limites = {}, onSubir, onVideo, onTramo, onEnlace, onQuitar, onCambio, avisar }) {
   const { t } = useTranslation();
   const [subiendo, setSubiendo] = useState(false);
   const [enlace, setEnlace] = useState('');
+  const [pendiente, setPendiente] = useState(null); // vídeo elegido sin subir: { archivo, url, duracion, tramo }
+  const [duracion, setDuracion] = useState(null);   // { url, segundos } del vídeo ya subido
+  const [cambioTramo, setCambioTramo] = useState(null); // { url, tramo } que se está moviendo
   const arrastre = useRef(null);
   const entrada = useRef(null);
   const url = img?.url || (tipo === 'avatar' ? discordUrl : null);
   const redonda = tipo === 'avatar';
+  const maxTramo = limites.tramo || 15;
+  const videoGuardado = !!img?.url && esVideoPerfil(img.url);
+  const segundos = videoGuardado && duracion?.url === img.url ? duracion.segundos : null;
+  const tramoGuardado = segundos ? { inicio: img.inicio ?? 0, fin: img.fin ?? Math.min(segundos, maxTramo) } : null;
+  const tramoMovido = cambioTramo?.url === img?.url ? cambioTramo.tramo : null;
+  const tramoVisto = tramoMovido || tramoGuardado;
+
+  // El enlace local del vídeo elegido se suelta al cambiarlo, al subirlo y al cerrar.
+  const pendienteRef = useRef(null);
+  useEffect(() => { pendienteRef.current = pendiente; }, [pendiente]);
+  useEffect(() => () => { if (pendienteRef.current) URL.revokeObjectURL(pendienteRef.current.url); }, []);
+  const soltarPendiente = () => { if (pendiente) URL.revokeObjectURL(pendiente.url); setPendiente(null); };
+
+  const elegirVideo = async (archivo) => {
+    const local = URL.createObjectURL(archivo);
+    const segs = await leerDuracion(local);
+    if (!segs) { URL.revokeObjectURL(local); avisar(t('perfil.tramo.noSeVe'), 'error'); return; }
+    if (pendiente) URL.revokeObjectURL(pendiente.url);
+    setPendiente({ archivo, url: local, duracion: segs, tramo: { inicio: 0, fin: Math.round(Math.min(segs, maxTramo) * 10) / 10 } });
+  };
+  const subirPendiente = async () => {
+    if (!pendiente || subiendo) return;
+    setSubiendo(true);
+    try {
+      const r = await onVideo(tipo, pendiente.archivo, pendiente.tramo);
+      if (r.ok) soltarPendiente();
+      else avisar(r.error || t(r.codigo === 'grande' ? 'perfil.fotos.videoGrande' : 'perfil.fotos.error'), 'error');
+    } finally { setSubiendo(false); }
+  };
+  const guardarTramo = async () => {
+    if (!tramoMovido || subiendo) return;
+    setSubiendo(true);
+    try {
+      const r = await onTramo(tipo, tramoMovido);
+      if (r.ok) { setCambioTramo(null); avisar(t('perfil.tramo.guardado')); } else avisar(r.error || t('perfil.fotos.error'), 'error');
+    } finally { setSubiendo(false); }
+  };
 
   const elegir = async (e) => {
     const archivo = e.target.files?.[0];
     e.target.value = '';
     if (!archivo) return;
+    if (esArchivoVideo(archivo)) { await elegirVideo(archivo); return; }
+    soltarPendiente();
     setSubiendo(true);
     try {
       const datos = await leerArchivo(archivo, limites);
@@ -100,7 +145,7 @@ function AjusteFoto({ tipo, img, discordUrl, limites, onSubir, onEnlace, onQuita
   };
 
   const empezar = (e) => {
-    if (!url) return;
+    if (!url || pendiente) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const caja = e.currentTarget.getBoundingClientRect();
     arrastre.current = { x: e.clientX, y: e.clientY, ox: img?.x ?? 50, oy: img?.y ?? 50, ancho: caja.width, alto: caja.height };
@@ -128,14 +173,27 @@ function AjusteFoto({ tipo, img, discordUrl, limites, onSubir, onEnlace, onQuita
         onPointerDown={empezar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} onKeyDown={teclas} data-sin-gesto
         className={`pf-foco relative mx-auto touch-none select-none overflow-hidden bg-[#3d355e] ${url ? 'cursor-grab active:cursor-grabbing' : ''} ${redonda ? 'h-32 w-32 rounded-full' : 'aspect-[5/2] w-full rounded-[20px]'}`}
       >
-        {url && <Foto img={img?.url ? img : { url, x: 50, y: 50, zoom: 1 }} />}
+        {pendiente ? <Foto key={pendiente.url} img={{ url: pendiente.url, video: true, x: 50, y: 50, zoom: 1, ...pendiente.tramo }} />
+          : url && <Foto img={img?.url ? { ...img, ...(tramoMovido || {}) } : { url, x: 50, y: 50, zoom: 1 }} onDuracion={videoGuardado ? (s) => setDuracion({ url: img.url, segundos: Number.isFinite(s) && s > 0 ? s : null }) : undefined} />}
       </div>
-      {url && <p className="flex items-center justify-center gap-1 text-[11px] font-semibold text-[#6b6390]"><Move size={12} /> {t('perfil.fotos.arrastra')}</p>}
-      {img?.url && (
+      {pendiente && (
+        <TramoVideo
+          tramo={pendiente.tramo} duracion={pendiente.duracion} max={maxTramo} tamano={pendiente.archivo.size} limites={limites} ocupado={subiendo}
+          onCambio={(tramo) => setPendiente((p) => ({ ...p, tramo }))} onAceptar={subirPendiente} onCancelar={soltarPendiente}
+        />
+      )}
+      {url && !pendiente && <p className="flex items-center justify-center gap-1 text-[11px] font-semibold text-[#6b6390]"><Move size={12} /> {t('perfil.fotos.arrastra')}</p>}
+      {!pendiente && videoGuardado && tramoVisto && segundos > 0.6 && (
+        <TramoVideo
+          tramo={tramoVisto} duracion={segundos} max={maxTramo} limites={limites} ocupado={subiendo || !tramoMovido} textoAceptar={t('perfil.tramo.guardar')}
+          onCambio={(tramo) => setCambioTramo({ url: img.url, tramo })} onAceptar={guardarTramo} onCancelar={tramoMovido ? () => setCambioTramo(null) : null}
+        />
+      )}
+      {img?.url && !pendiente && (
         <Deslizador etiqueta={t('perfil.fotos.zoom')} valor={img.zoom || 1} min={1} max={3} paso={0.05} onChange={(zoom) => onCambio({ zoom })} />
       )}
       <div className="flex flex-wrap gap-2">
-        <input ref={entrada} type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" onChange={elegir} className="hidden" />
+        <input ref={entrada} type="file" accept="image/png,image/jpeg,image/gif,image/webp,.gif,.webp,.apng,video/mp4,video/webm,.mp4,.m4v,.webm" onChange={elegir} className="hidden" />
         <button type="button" onClick={() => entrada.current?.click()} disabled={subiendo} className="pf-boton pf-foco flex-1">
           {subiendo ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} {t('perfil.fotos.subir')}
         </button>
@@ -177,14 +235,25 @@ export default function EditorPerfil({ datos, pestanaInicial = 'fotos', perfil: 
   const cambiado = firma(borrador) !== original;
 
   // Las fotos se suben al momento: su dirección entra también en el borrador.
+  const nueva = (r) => ({ url: r.url, x: 50, y: 50, zoom: 1, inicio: r.inicio ?? null, fin: r.fin ?? null });
   const subir = async (tipo, datosUrl) => {
     const r = await api.subir(tipo, datosUrl);
-    if (r.ok) setBorrador((b) => ({ ...b, [tipo]: { url: r.url, x: 50, y: 50, zoom: 1 } }));
+    if (r.ok) setBorrador((b) => ({ ...b, [tipo]: nueva(r) }));
     return r;
   };
   const subirEnlace = async (tipo, enlace) => {
     const r = await api.subirEnlace(tipo, enlace);
-    if (r.ok) setBorrador((b) => ({ ...b, [tipo]: { url: r.url, x: 50, y: 50, zoom: 1 } }));
+    if (r.ok) setBorrador((b) => ({ ...b, [tipo]: nueva(r) }));
+    return r;
+  };
+  const subirVideo = async (tipo, archivo, tramo) => {
+    const r = await api.subirVideo(tipo, archivo, tramo);
+    if (r.ok) setBorrador((b) => ({ ...b, [tipo]: nueva(r) }));
+    return r;
+  };
+  const guardarTramo = async (tipo, tramo) => {
+    const r = await api.guardarTramo(tipo, tramo);
+    if (r.ok) setBorrador((b) => ({ ...b, [tipo]: { ...b[tipo], url: r.url, inicio: r.inicio ?? null, fin: r.fin ?? null } }));
     return r;
   };
   const quitar = async (tipo) => {
@@ -280,7 +349,7 @@ export default function EditorPerfil({ datos, pestanaInicial = 'fotos', perfil: 
               {pestana === 'fotos' && (
                 <>
                   <Seccion titulo={t('perfil.fotos.perfil')} nota={t('perfil.fotos.perfilNota')}>
-                    <AjusteFoto tipo="avatar" img={borrador.avatar} discordUrl={datos.discord.avatar} limites={datos.limites} onSubir={subir} onEnlace={subirEnlace} onQuitar={quitar} onCambio={(c) => poner('avatar', c)} avisar={avisar} />
+                    <AjusteFoto tipo="avatar" img={borrador.avatar} discordUrl={datos.discord.avatar} limites={datos.limites} onSubir={subir} onVideo={subirVideo} onTramo={guardarTramo} onEnlace={subirEnlace} onQuitar={quitar} onCambio={(c) => poner('avatar', c)} avisar={avisar} />
                   </Seccion>
                   <Seccion titulo={t('perfil.fotos.fondo')} nota={t('perfil.fotos.fondoNota')}>
                     <div className="flex flex-wrap gap-2">
@@ -299,7 +368,7 @@ export default function EditorPerfil({ datos, pestanaInicial = 'fotos', perfil: 
                     )}
                   </Seccion>
                   <Seccion titulo={t('perfil.fotos.portada')} nota={t('perfil.fotos.portadaNota')}>
-                    <AjusteFoto tipo="portada" img={borrador.portada} limites={datos.limites} onSubir={subir} onEnlace={subirEnlace} onQuitar={quitar} onCambio={(c) => poner('portada', c)} avisar={avisar} />
+                    <AjusteFoto tipo="portada" img={borrador.portada} limites={datos.limites} onSubir={subir} onVideo={subirVideo} onTramo={guardarTramo} onEnlace={subirEnlace} onQuitar={quitar} onCambio={(c) => poner('portada', c)} avisar={avisar} />
                   </Seccion>
                 </>
               )}

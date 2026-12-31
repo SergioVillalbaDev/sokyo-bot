@@ -28,6 +28,10 @@ const MAX_FOTOGRAMAS_GIF = 500;
 // la web los pone sin sonido y en bucle. Solo los usa la web: el bot no dibuja estas fotos en Discord.
 const LIMITE_VIDEO = 8 * MB;
 const MAX_SEGUNDOS_VIDEO = 15;
+// 2.9.31: se puede subir un vídeo más largo (o, si el servidor tiene ffmpeg, más pesado) eligiendo un
+// tramo de 15 s como mucho (utils/recorteVideo.js). Lo que se GUARDA sigue siendo 8 MB como mucho.
+const LIMITE_VIDEO_ORIGEN = 30 * MB;
+const MAX_SEGUNDOS_ORIGEN = 600;
 // Marcas de «ftyp» que son MP4 (no MOV de QuickTime ni HEIC, que también llevan «ftyp»).
 const MARCAS_MP4 = new Set(['isom', 'iso2', 'iso3', 'iso4', 'iso5', 'iso6', 'mp41', 'mp42', 'avc1', 'M4V ', 'M4VH', 'M4VP', 'dash', 'MSNV', 'mmp4']);
 const esVideo = (ext) => ext === 'mp4' || ext === 'webm';
@@ -278,16 +282,18 @@ function sinMetadatos(b, ext) {
 
 // ¿Se puede guardar este archivo como `tipo` (avatar | portada)? Mira el tipo REAL por sus bytes.
 // Devuelve { ext, ancho, alto, fotogramas } o { error }.
-function revisarImagen(buffer, tipo) {
+// `conTramo`: el vídeo puede ser más largo (hasta 10 min) porque se guarda solo un tramo; `maxVideo`:
+// lo que puede pesar el vídeo que llega (8 MB, o más si el servidor lo va a recortar).
+function revisarImagen(buffer, tipo, { conTramo = false, maxVideo = LIMITE_VIDEO } = {}) {
     if (!esTipoFoto(tipo)) return { error: 'Tipo de foto no válido.' };
     if (!Buffer.isBuffer(buffer) || !buffer.length) return { error: 'No ha llegado ninguna imagen.' };
     const ext = tipoArchivo(buffer);
     if (!ext) return { error: 'Ese archivo no es una imagen PNG, JPG, GIF o WebP ni un vídeo MP4.' };
     if (esVideo(ext)) {
-        if (buffer.length > LIMITE_VIDEO) return { error: 'El vídeo pasa de 8 MB.' };
+        if (buffer.length > maxVideo) return { error: maxVideo > LIMITE_VIDEO ? 'El vídeo pasa de 30 MB.' : 'El vídeo pasa de 8 MB.' };
         const segundos = duracionVideo(buffer, ext);
         if (segundos === null) return { error: 'No se ha podido leer el vídeo.' };
-        if (segundos > MAX_SEGUNDOS_VIDEO + 0.5) return { error: 'El vídeo es muy largo: como mucho 15 segundos.' };
+        if (segundos > (conTramo ? MAX_SEGUNDOS_ORIGEN : MAX_SEGUNDOS_VIDEO + 0.5)) return { error: conTramo ? 'El vídeo es muy largo: como mucho 10 minutos.' : 'El vídeo es muy largo: como mucho 15 segundos.' };
         return { ext, segundos };
     }
     const animada = fotogramasAnimados(buffer, ext);
@@ -335,7 +341,7 @@ async function prepararImagen(buffer, tipo) {
 }
 
 module.exports = {
-    FUENTES, WIDGETS, WIDGETS_DE_FABRICA, SOLO_PROPIETARIOS, widgetsDisponibles, MAX_ETIQUETAS, MAX_ROLES, LIMITE_GIF, LIMITE_IMAGEN, LIMITE_VIDEO, MAX_SEGUNDOS_VIDEO, MAX_LADO,
+    FUENTES, WIDGETS, WIDGETS_DE_FABRICA, SOLO_PROPIETARIOS, widgetsDisponibles, MAX_ETIQUETAS, MAX_ROLES, LIMITE_GIF, LIMITE_IMAGEN, LIMITE_VIDEO, MAX_SEGUNDOS_VIDEO, LIMITE_VIDEO_ORIGEN, MAX_SEGUNDOS_ORIGEN, MAX_LADO,
     esVideo, extensionVideo, duracionVideo, tipoArchivo, fotogramasAnimados, sinMetadatos,
     esTipoFoto, limpiarCambios, widgetsValidos, rolesDeMiembro, etiquetasDePerfil, dimensiones, revisarImagen, prepararImagen, linea,
 };
