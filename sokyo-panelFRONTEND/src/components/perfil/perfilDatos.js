@@ -1,0 +1,83 @@
+// Datos comunes del perfil de «Mi cuenta» (2.9.24). Las letras y los widgets van copiados de
+// utils/perfilUsuario.js (el servidor no deja guardar otros): si cambias uno, cambia los dos.
+import { CreditCard, ShoppingBag, Ticket, Layers, Play, Settings, PawPrint } from 'lucide-react';
+
+// Letras del nombre, con el nombre del estilo de Discord al que se parecen.
+export const FUENTES = [
+  { id: 'normal', nombre: 'Normal', familia: "'Poppins', system-ui, sans-serif", peso: 700 },
+  { id: 'tempo', nombre: 'Tempo', familia: "'PfTempo', sans-serif" },
+  { id: 'sakura', nombre: 'Sakura', familia: "'PfSakura', sans-serif" },
+  { id: 'jellybean', nombre: 'Jellybean', familia: "'PfJellybean', sans-serif" },
+  { id: 'moderna', nombre: 'Modern', familia: "'PfModerna', sans-serif", tam: 0.78 },
+  { id: 'medieval', nombre: 'Medieval', familia: "'PfMedieval', serif", tam: 1.1 },
+  { id: '8bit', nombre: '8Bit', familia: "'Pf8bit', monospace" },
+  { id: 'vampiro', nombre: 'Vampyre', familia: "'PfVampiro', serif", tam: 1.05 },
+  { id: 'monkeybars', nombre: 'Monkey Bars', familia: "'PfMonkey', sans-serif" },
+  { id: 'mainframe', nombre: 'Mainframe', familia: "'PfMainframe', monospace" },
+  { id: 'headbang', nombre: 'Headbang', familia: "'PfHeadbang', serif", tam: 1.05 },
+  { id: 'diario', nombre: 'Journal', familia: "'PfDiario', cursive", tam: 1.25 },
+];
+export const fuente = (id) => FUENTES.find((f) => f.id === id) || FUENTES[0];
+
+// Widgets de la columna derecha: icono, su animación y a qué pantalla de «Mi cuenta» lleva.
+export const WIDGETS = {
+  tarjeta: { icono: CreditCard, anim: 'pf-ico-girar', vista: 'tarjeta', clave: 'perfil.widgets.tarjeta' },
+  tienda: { icono: ShoppingBag, anim: 'pf-ico-mecer', vista: 'tienda', clave: 'perfil.widgets.tienda' },
+  tickets: { icono: Ticket, anim: 'pf-ico-saltar', vista: 'tickets', clave: 'perfil.widgets.tickets' },
+  cartas: { icono: Layers, anim: 'pf-ico-abanico', vista: 'cartas', clave: 'perfil.widgets.cartas' },
+  musica: { icono: Play, anim: 'pf-ico-latir', vista: 'musica', clave: 'perfil.widgets.musica' },
+  ajustes: { icono: Settings, anim: 'pf-ico-mecer', vista: 'ajustes', clave: 'perfil.widgets.ajustes' },
+  mascotas: { icono: PawPrint, anim: 'pf-ico-saltar', vista: 'mascotas', clave: 'perfil.widgets.mascotas' },
+};
+
+// Paletas rápidas para los colores (también se puede elegir cualquiera).
+export const COLORES = ['#3d355e', '#9b87e0', '#f472b6', '#f9a8d4', '#7dd3fc', '#a7f3d0', '#fcd34d', '#fb923c', '#ef4444', '#ffffff'];
+
+// Emojis para la burbuja de estado (el selector los lista todos: no es texto).
+export const EMOJIS = [
+  '😀', '😊', '🥰', '😎', '🤩', '😴', '🤔', '😭', '😡', '🥳', '😇', '🤗',
+  '💜', '🩷', '💙', '💛', '🖤', '🤍', '🌸', '🌙', '⭐', '🔥', '🌈', '☁️',
+  '🎮', '🎧', '🎵', '📚', '☕', '🍜', '🍰', '🐱', '🐶', '🦋', '🎨', '💤',
+];
+
+// Pronombres para añadir con un toque.
+export const PRONOMBRES = ['ella', 'él', 'elle', 'she/her', 'he/him', 'they/them'];
+
+// Cómo se ve una foto con su encuadre (x, y en %) y su zoom.
+export const estiloFoto = (img = {}) => ({
+  objectPosition: `${img.x ?? 50}% ${img.y ?? 50}%`,
+  '--pf-ox': `${img.x ?? 50}%`,
+  '--pf-oy': `${img.y ?? 50}%`,
+  transform: (img.zoom || 1) !== 1 ? `scale(${img.zoom})` : undefined,
+});
+
+// Fondo detrás de la foto de perfil (se ve en las fotos con transparencia).
+export const fondoAvatar = (fa = {}) => {
+  if (fa.tipo === 'solido') return { background: fa.c1 };
+  if (fa.tipo === 'degradado') return { background: `linear-gradient(135deg, ${fa.c1}, ${fa.c2})` };
+  return undefined;
+};
+
+// Nombre con su letra y su color (sólido o degradado).
+export const estiloNombre = (n = {}) => {
+  const f = fuente(n.fuente);
+  const base = { fontFamily: f.familia, fontWeight: f.peso || 400, fontSize: `${f.tam || 1}em` };
+  if (n.tipo === 'degradado') {
+    return { ...base, backgroundImage: `linear-gradient(90deg, ${n.c1 || '#3d355e'}, ${n.c2 || '#9b87e0'})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+  }
+  return { ...base, color: n.c1 || '#3d355e' };
+};
+
+// Archivo elegido → dataURL, con los límites del servidor (para avisar antes de subir).
+export function leerArchivo(archivo, limites = {}) {
+  return new Promise((resolve, reject) => {
+    if (!archivo) return reject(new Error('vacio'));
+    const gif = archivo.type === 'image/gif' || /\.gif$/i.test(archivo.name || '');
+    const max = gif ? (limites.gif || 8 * 1024 * 1024) : (limites.imagen || 4 * 1024 * 1024);
+    if (archivo.size > max) return reject(new Error(gif ? 'gifGrande' : 'grande'));
+    const lector = new FileReader();
+    lector.onload = () => resolve(lector.result);
+    lector.onerror = () => reject(new Error('lectura'));
+    lector.readAsDataURL(archivo);
+  });
+}

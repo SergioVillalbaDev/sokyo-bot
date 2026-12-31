@@ -35,6 +35,8 @@ import { AtajosTeclado } from './Preferencias';
 import { ligeroActivo, suscribirLigero } from '../../lib/ligero';
 import { anotarReciente } from '../../lib/recientes';
 import InicioView from './views/InicioView';
+// 2.9.24: el perfil minimizado abajo a la derecha (components/perfil/VentanaPerfil.jsx), aparte para no cargarlo antes.
+const VentanaPerfil = lazy(() => import('../perfil/VentanaPerfil'));
 // Cada sección se descarga al abrirla (el Inicio va incluido): así el panel
 // arranca rápido en el móvil. Cuando el navegador está libre se precargan
 // las demás, para que luego cambiar de sección sea instantáneo.
@@ -584,10 +586,13 @@ export default function Dashboard({ onExitToLanding, onLogout, onRelogin }) {
         <AvisoDeshacer guildId={guildId} onDeshecho={() => dash.recargarSeccion()} onHistorial={() => navigate('config-cambios')} />
       )}
 
+      {/* 2.9.24: tu perfil, minimizado abajo a la derecha (solo en PC; en el móvil es /cuenta). */}
+      <Suspense fallback={null}><VentanaPerfil /></Suspense>
+
       {lejos && (
         <button
           type="button" onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: ligero ? 'auto' : 'smooth' })}
-          className="sk-boton-icono sk-aparece fixed bottom-5 right-5 z-30 !h-11 !w-11 shadow-lg"
+          className="sk-boton-icono sk-aparece fixed bottom-5 right-5 z-30 !h-11 !w-11 shadow-lg lg:bottom-[5.5rem]"
           aria-label={t('dashboard.backToTop')} title={t('dashboard.backToTop')}
         >
           <ArrowUp size={18} />

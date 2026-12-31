@@ -1,97 +1,69 @@
-// Inicio de "Mi cuenta": quién eres, cómo vas y a qué puedes ir con un toque.
-// Arriba la tarjeta de usuario y la gráfica de actividad (como la referencia
-// "glass UI"); debajo, accesos grandes a cada sección y tus servidores.
-import { useEffect, useState } from 'react';
+// Inicio de "Mi cuenta": el perfil (2.9.24, components/perfil/) con sus widgets y,
+// al lado (debajo en el móvil), la gráfica de actividad, tu nivel en cada servidor
+// y los tickets abiertos.
 import { useTranslation } from 'react-i18next';
 import {
-  Ticket as TicketIcon, ShoppingBag, Music as MusicIcon, Palette, Gift, Crown, TrendingUp, TrendingDown,
-  Sparkles, Server, Trophy, MessageSquare, UserPlus, Flame, ChevronRight, Loader2, Zap,
+  Ticket as TicketIcon, TrendingUp, TrendingDown, Sparkles, Server, Trophy, MessageSquare, UserPlus, ChevronRight, Zap,
 } from 'lucide-react';
 import { Tarjeta, Vacio } from './glass';
+import PerfilCompleto from '../perfil/PerfilCompleto';
+import { WIDGETS } from '../perfil/perfilDatos';
 import GraficaActividad from './GraficaActividad';
-import { fmtNum, fmtCorto, fmtEspera } from './portalUtils';
+import { fmtNum } from './portalUtils';
 
-import SelectorServidorOro from './SelectorServidorOro';
-
-export default function InicioPortal({ resumen, usuario, error, onReintentar, irA, onDaily, nuevas, onCambiarServidor }) {
+export default function InicioPortal({ resumen, usuario, error, onReintentar, irA, onDaily, nuevas, onCambiarServidor, portalFetch, avisar }) {
   const { t, i18n } = useTranslation();
   const idioma = i18n.language === 'en' ? 'en' : 'es';
-  // Reloj de la pantalla (cuenta atrás de la recompensa y del boost de XP).
-  const [ahora, setAhora] = useState(() => Date.now());
-  useEffect(() => { const id = setInterval(() => setAhora(Date.now()), 30000); return () => clearInterval(id); }, []);
-
-  if (!resumen) {
-    if (error) {
-      return (
-        <Vacio icono={Zap} titulo={t('portal.home.errorTitle')} texto={error}>
-          <button onClick={onReintentar} className="gx-btn mt-3">{t('portal.login.retry')}</button>
-        </Vacio>
-      );
-    }
-    return <EsqueletoInicio />;
-  }
-
-  const nombre = usuario?.username || resumen.usuario.username;
-  const act = resumen.actividad || {};
+  const act = resumen?.actividad || {};
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="gx-sube">
-        <h1 className="gx-titulo text-[26px] font-extrabold text-fg sm:text-[32px]">
-          {t('portal.home.hello', { name: nombre })} <span className="inline-block">👋</span>
-        </h1>
-        <p className="mt-1 text-sm text-muted sm:text-base">{t('portal.home.subtitle')}</p>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* 2.9.24: el perfil (la maqueta de la propietaria) es el inicio de «Mi cuenta» */}
+      <div className="gx-sube mx-auto w-full max-w-[480px] lg:col-span-5 lg:max-w-none xl:col-span-4">
+        {usuario && portalFetch
+          ? <PerfilCompleto portalFetch={portalFetch} resumen={resumen} avisar={avisar} avisos={{ tickets: nuevas }} onDaily={onDaily} onElegirServidor={onCambiarServidor} onWidget={(id) => irA(WIDGETS[id]?.vista || id)} />
+          : <div className="gx-card h-[520px] animate-pulse" aria-busy="true" />}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Tarjeta de usuario: en el móvil va primero */}
-        <TarjetaUsuario resumen={resumen} usuario={usuario} idioma={idioma} irA={irA} onDaily={onDaily} onCambiarServidor={onCambiarServidor} ahora={ahora} className="gx-sube lg:order-2 lg:col-span-5 xl:col-span-4" />
-
-        {/* Actividad */}
-        <Tarjeta brillo className="gx-sube p-5 sm:p-6 lg:order-1 lg:col-span-7 xl:col-span-8" style={{ animationDelay: '.06s' }}>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-fg">{t('portal.home.activityTitle')}</h2>
-              <p className="text-xs text-muted">{t('portal.home.activitySub')}</p>
-            </div>
-            <Cambio valor={act.cambio} />
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-4xl font-extrabold tracking-tight text-fg">{fmtNum(act.semana, idioma)}</span>
-            <span className="text-sm text-muted">{t('portal.home.thisWeek', { count: act.semana || 0 })}</span>
-          </div>
-          <div className="mt-2">
-            {(act.serie || []).some((d) => d.mensajes > 0)
-              ? <GraficaActividad serie={act.serie} />
-              : (
-                <div className="flex h-[190px] flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line text-center">
-                  <MessageSquare size={22} className="text-muted" />
-                  <p className="text-sm font-semibold text-fg">{t('portal.home.noActivityTitle')}</p>
-                  <p className="max-w-xs text-xs text-muted">{t('portal.home.noActivityDesc')}</p>
+      <div className="flex min-w-0 flex-col gap-5 lg:col-span-7 xl:col-span-8">
+        {!resumen ? (
+          error ? (
+            <Vacio icono={Zap} titulo={t('portal.home.errorTitle')} texto={error}>
+              <button onClick={onReintentar} className="gx-btn mt-3">{t('portal.login.retry')}</button>
+            </Vacio>
+          ) : <div className="gx-card h-[340px] animate-pulse" aria-busy="true" />
+        ) : (
+          <>
+            <Tarjeta brillo className="gx-sube p-5 sm:p-6" style={{ animationDelay: '.06s' }}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-fg">{t('portal.home.activityTitle')}</h2>
+                  <p className="text-xs text-muted">{t('portal.home.activitySub')}</p>
                 </div>
-              )}
-          </div>
-        </Tarjeta>
-      </div>
-
-      {/* Accesos rápidos */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Acceso
-          icono={TicketIcon} color="#60a5fa" titulo={t('portal.nav.tickets')} onClick={() => irA('tickets')} retraso=".1s"
-          texto={nuevas > 0 ? t('portal.home.tileTicketsNew', { count: nuevas }) : resumen.tickets.abiertos > 0 ? t('portal.home.tileTicketsOpen', { count: resumen.tickets.abiertos }) : t('portal.home.tileTicketsNone')}
-          aviso={nuevas}
-        />
-        <Acceso icono={ShoppingBag} color="#fbbf24" titulo={t('portal.nav.shop')} onClick={() => irA('tienda')} retraso=".14s"
-          texto={t('portal.home.tileShop', { gold: fmtNum(resumen.oro, idioma) })} />
-        <Acceso icono={MusicIcon} color="#ec4899" titulo={t('portal.nav.music')} onClick={() => irA('musica')} retraso=".18s"
-          texto={t('portal.home.tileMusic')} />
-        <Acceso icono={Palette} color="#a855f7" titulo={t('portal.nav.card')} onClick={() => irA('tarjeta')} retraso=".22s"
-          texto={t('portal.home.tileCard')} />
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <Servidores servidores={resumen.servidores} idioma={idioma} className="gx-sube lg:col-span-8" />
-        <Extras resumen={resumen} idioma={idioma} irA={irA} className="gx-sube lg:col-span-4" />
+                <Cambio valor={act.cambio} />
+              </div>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-4xl font-extrabold tracking-tight text-fg">{fmtNum(act.semana, idioma)}</span>
+                <span className="text-sm text-muted">{t('portal.home.thisWeek', { count: act.semana || 0 })}</span>
+              </div>
+              <div className="mt-2">
+                {(act.serie || []).some((d) => d.mensajes > 0)
+                  ? <GraficaActividad serie={act.serie} />
+                  : (
+                    <div className="flex h-[190px] flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line text-center">
+                      <MessageSquare size={22} className="text-muted" />
+                      <p className="text-sm font-semibold text-fg">{t('portal.home.noActivityTitle')}</p>
+                      <p className="max-w-xs text-xs text-muted">{t('portal.home.noActivityDesc')}</p>
+                    </div>
+                  )}
+              </div>
+            </Tarjeta>
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+              <Servidores servidores={resumen.servidores} idioma={idioma} className="gx-sube" />
+              <Extras resumen={resumen} idioma={idioma} irA={irA} nuevas={nuevas} className="gx-sube" />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -107,81 +79,6 @@ function Cambio({ valor }) {
     <span className="gx-chip text-sm" style={{ color: sube ? 'var(--success)' : 'var(--danger)', borderColor: sube ? 'rgba(74,222,128,.35)' : 'rgba(251,113,133,.35)' }}>
       <Icono size={14} /> {sube ? '+' : ''}{valor}%
     </span>
-  );
-}
-
-function TarjetaUsuario({ resumen, usuario, idioma, irA, onDaily, onCambiarServidor, ahora, className = '' }) {
-  const { t } = useTranslation();
-  const [reclamando, setReclamando] = useState(false);
-
-  const u = usuario || resumen.usuario;
-  const daily = resumen.daily || {};
-  const espera = daily.proximo ? new Date(daily.proximo).getTime() - ahora : 0;
-  const disponible = daily.disponible || espera <= 0;
-  const avatar = u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.username || '?')}&background=1e1b3a&color=fff`;
-
-  const reclamar = async () => {
-    setReclamando(true);
-    try { await onDaily(); } finally { setReclamando(false); }
-  };
-
-  const datos = [
-    { valor: resumen.totales.nivelMax, etiqueta: t('portal.home.statLevel') },
-    { valor: fmtCorto(resumen.oro, idioma), etiqueta: t('portal.home.statGold') },
-    { valor: fmtCorto(resumen.totales.mensajes, idioma), etiqueta: t('portal.home.statMessages') },
-  ];
-
-  return (
-    <Tarjeta brillo halo className={`flex flex-col p-5 sm:p-6 ${className}`}>
-      <div className="flex items-center gap-4">
-        <div className="gx-aro shrink-0"><img src={avatar} alt="" width="68" height="68" className="h-[68px] w-[68px] object-cover" /></div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 className="truncate text-xl font-extrabold text-fg">{u.username}</h2>
-            {u.esPremium && <span className="gx-chip shrink-0 text-amber-300" style={{ borderColor: 'rgba(251,191,36,.4)' }}><Crown size={11} /> Premium</span>}
-          </div>
-          <p className="truncate text-sm text-muted">@{u.username}</p>
-          {daily.racha > 0 && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-orange-300"><Flame size={13} /> {t('portal.home.streak', { count: daily.racha })}</p>}
-        </div>
-      </div>
-
-      <SelectorServidorOro className="mt-4" servidores={resumen.servidoresOro || []} valor={resumen.servidorOro} onCambiar={onCambiarServidor} />
-      <div className="mt-3 grid grid-cols-3 gap-2 rounded-2xl border border-line bg-[rgb(var(--gx-tinta)/.03)] p-3 text-center">
-        {datos.map((d) => (
-          <div key={d.etiqueta}>
-            <div className="gx-texto-neon text-2xl font-extrabold leading-tight">{d.valor}</div>
-            <div className="text-[11px] font-medium uppercase tracking-wide text-muted">{d.etiqueta}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <button onClick={() => irA('tienda')} className="gx-btn"><ShoppingBag size={16} /> {t('portal.nav.shop')}</button>
-        <button onClick={() => irA('tarjeta')} className="gx-btn"><Palette size={16} /> {t('portal.home.myCard')}</button>
-      </div>
-      <button onClick={reclamar} disabled={!disponible || reclamando || !resumen.servidorOro} className="gx-btn gx-btn-neon mt-2.5 w-full py-3 text-[15px]">
-        {reclamando ? <Loader2 size={17} className="animate-spin" /> : <Gift size={17} />}
-        {disponible ? t('portal.home.claimDaily') : t('portal.home.nextDaily', { time: fmtEspera(espera, t) })}
-      </button>
-    </Tarjeta>
-  );
-}
-
-function Acceso({ icono: Icono, color, titulo, texto, onClick, aviso = 0, retraso = '0s' }) {
-  return (
-    <Tarjeta as="button" pulsable onClick={onClick} className="gx-sube flex flex-col items-start gap-3 p-4 text-left sm:p-5" style={{ animationDelay: retraso }}>
-      <div className="flex w-full items-center justify-between">
-        <span className="gx-orbe relative h-11 w-11" style={{ '--orbe': color }}>
-          <Icono size={20} />
-          {aviso > 0 && <span className="gx-punto">{aviso > 9 ? '9+' : aviso}</span>}
-        </span>
-        <ChevronRight size={18} className="text-muted" />
-      </div>
-      <div>
-        <div className="text-[15px] font-bold text-fg">{titulo}</div>
-        <div className="mt-0.5 text-xs leading-snug text-muted">{texto}</div>
-      </div>
-    </Tarjeta>
   );
 }
 
@@ -272,22 +169,6 @@ function Extras({ resumen, idioma, irA, className = '' }) {
           </ul>
         )}
       </Tarjeta>
-    </div>
-  );
-}
-
-function EsqueletoInicio() {
-  const bloque = 'gx-card animate-pulse';
-  return (
-    <div className="flex flex-col gap-5" aria-busy="true">
-      <div className="h-10 w-64 rounded-xl bg-[rgb(var(--gx-tinta)/.06)]" />
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className={`${bloque} h-[340px] lg:col-span-7 xl:col-span-8`} />
-        <div className={`${bloque} h-[340px] lg:col-span-5 xl:col-span-4`} />
-      </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => <div key={i} className={`${bloque} h-32`} />)}
-      </div>
     </div>
   );
 }

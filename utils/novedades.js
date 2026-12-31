@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.24': [
+        { es: '**Perfil nuevo en Mi cuenta:** portada, foto (también GIF) que puedes encuadrar, estado con emoji o sticker, nombre con 12 tipos de letra y color, y etiquetas con tus roles y pronombres.', en: '**New profile in My account:** banner, picture (GIFs too) you can frame, a status with an emoji or sticker, your name in 12 fonts and colours, and tags with your roles and pronouns.', tab: 'inicio' },
+        { es: '**Widgets:** Mi tarjeta, Tienda, Tickets, Mis cartas, Sokyo Music y Ajustes. Ordénalos, añade o quita los que quieras. La primera vez sale una guía corta.', en: '**Widgets:** My card, Shop, Tickets, My cards, Sokyo Music and Settings. Reorder, add or remove them. A short guide shows the first time.', tab: 'inicio' },
+        { es: '**En el panel (PC):** tu perfil está abajo a la derecha. Púlsalo para abrirlo en una ventanita. En el móvil está en Mi cuenta.', en: '**In the panel (PC):** your profile sits at the bottom right. Click it to open it in a small window. On mobile it’s in My account.', tab: 'inicio' },
+    ],
     '2.9.23': [
         { es: '**Para los dueños:** añadir un bot ayudante de voz son ahora 4 pasos cortos. Sokyo le pone solo el nombre («Sokyo Voz 1», «Sokyo Voz 2»…) y su foto, y te da el botón para invitarlo.', en: '**For the owners:** adding a voice helper bot now takes 4 short steps. Sokyo sets its name (“Sokyo Voz 1”, “Sokyo Voz 2”…) and picture, and gives you the invite button.', tab: 'owner-voces' },
     ],
@@ -826,6 +831,15 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.24': [
+        'En el ordenador, entra al panel: abajo a la derecha sale tu foto. Púlsala y se abre tu perfil (la primera vez, con una guía corta).',
+        'Pulsa el lápiz. En «Fotos» sube una foto de perfil y una portada (prueba también un GIF), arrástralas para encuadrarlas y usa el zoom.',
+        'En «Nombre» prueba varios tipos de letra y un color degradado. En «Estado» escribe algo y elige un emoji o un sticker de tu servidor.',
+        'En «Etiquetas» quita algún rol y añade tus pronombres. En «Widgets» cambia el orden y añade «Ajustes». Pulsa «Guardar».',
+        'En el móvil, abre Mi cuenta: tiene que salir el mismo perfil, sin nada cortado. Pulsa «Reclamar recompensa diaria» y algún widget.',
+        'Pulsa la «?» de la portada para volver a ver la guía, y Esc para cerrar la ventana del panel.',
+        'Como propietaria, en «Widgets» puedes añadir también «Mis mascotas» (solo lo veis los propietarios).',
+    ],
     '2.9.23': [
         'En el panel, entra en Propietario → Bots ayudantes de voz y pulsa «Crear el bot en Discord»: escribe cualquier nombre y pulsa Create.',
         'Pulsa «Abrir el apartado Bot», luego «Reset Token» y copia el código. Pégalo en el panel y pulsa «Añadir».',

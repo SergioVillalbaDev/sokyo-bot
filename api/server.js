@@ -224,6 +224,14 @@ module.exports = (client) => {
         setHeaders: (res) => { res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox"); res.setHeader('X-Content-Type-Options', 'nosniff'); },
     }));
 
+    // 2.9.24: fotos de perfil y portadas (datos/perfil, fuera de git). Nombre nuevo en cada subida: caché larga.
+    const carpetaPerfil = require('./routes/perfil.js').CARPETA;
+    if (!fs.existsSync(carpetaPerfil)) fs.mkdirSync(carpetaPerfil, { recursive: true });
+    app.use('/perfil-img', express.static(carpetaPerfil, {
+        maxAge: '30d', immutable: true,
+        setHeaders: (res) => { res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox"); res.setHeader('X-Content-Type-Options', 'nosniff'); },
+    }));
+
     // Páginas estáticas propias (p. ej. la tienda en public/tienda.html), servidas
     // en el MISMO origen que la API para evitar problemas de CORS con el token.
     app.use(express.static(path.join(__dirname, '..', 'public')));
@@ -899,6 +907,8 @@ module.exports = (client) => {
 
     // "Mi cuenta": resumen del usuario (inicio del portal) y recompensa diaria.
     app.use('/api', require('./routes/cuenta.js')({ portalAuth, client, usuarioEsPremium }));
+    // 2.9.24: perfil de «Mi cuenta» (fotos, nombre, estado, etiquetas y widgets): solo el propio.
+    app.use('/api', require('./routes/perfil.js')({ portalAuth, client }));
 
     // Tarjeta de rango personalizada del usuario (premium). Leer / guardar.
     app.get('/api/portal/tarjeta', portalAuth, async (req, res) => {
@@ -5013,7 +5023,7 @@ app.get('/api/stats/uso', async (req, res) => {
         // (?portal=1 y #dashboard) funcione al recargar o entrar directo.
         app.use((req, res, next) => {
             if (req.method !== 'GET') return next();
-            if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return next();
+            if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/') || req.path.startsWith('/perfil-img/')) return next();
             // Un archivo del build que ya no existe (p. ej. de antes de un despliegue)
             // es un 404, no la página: así el panel sabe que debe recargarse.
             if (/^\/(assets|fonts|videos|landing|pastel|juegos)\//.test(req.path)) return next();

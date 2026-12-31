@@ -4,6 +4,26 @@
 // test/erroresApi.test.js comprueba que TODOS los errores fijos del código tienen aquí su
 // traducción: si añades un `error: '…'` nuevo, añádelo también aquí.
 const EN = {
+    // 2.9.24: perfil de «Mi cuenta» (api/routes/perfil.js, utils/perfilUsuario.js).
+    'No se pudo cargar tu perfil.': 'Couldn’t load your profile.',
+    'No se pudo guardar tu perfil.': 'Couldn’t save your profile.',
+    'Tipo de foto no válido.': 'Invalid picture type.',
+    'Ya se está subiendo una foto. Espera un momento.': 'A picture is already uploading. Wait a moment.',
+    'Ahora mismo no se pueden subir más fotos. Prueba más tarde.': 'No more pictures can be uploaded right now. Try again later.',
+    'No se pudo subir la foto.': 'Couldn’t upload the picture.',
+    'No se pudo quitar la foto.': 'Couldn’t remove the picture.',
+    'No se pudieron cargar los emojis.': 'Couldn’t load the emojis.',
+    'No se pudo cargar tu colección.': 'Couldn’t load your collection.',
+    'Esto no está disponible.': 'This isn’t available.',
+    'No ha llegado ninguna imagen.': 'No picture arrived.',
+    'Ese archivo no es una imagen PNG, JPG, GIF o WebP.': 'That file isn’t a PNG, JPG, GIF or WebP picture.',
+    'No se ha podido leer la imagen.': 'Couldn’t read the picture.',
+    'El GIF está dañado.': 'The GIF is damaged.',
+    'El GIF es demasiado largo.': 'The GIF is too long.',
+    'La imagen es demasiado grande. Prueba con una más pequeña.': 'The picture is too big. Try a smaller one.',
+    'El GIF pasa de 8 MB.': 'The GIF is over 8 MB.',
+    'La imagen pasa de 4 MB.': 'The picture is over 4 MB.',
+    'El GIF es muy grande: como mucho 1600 px de lado.': 'The GIF is too big: 1600 px per side at most.',
     // 2.9.22: «Bot que habla» y sus bots ayudantes (api/routes/voz.js, utils/ayudantesVoz.js).
     'Ese rol no existe en el servidor.': 'That role doesn’t exist on the server.',
     'Demasiados intentos. Prueba otra vez dentro de un rato.': 'Too many attempts. Try again in a while.',

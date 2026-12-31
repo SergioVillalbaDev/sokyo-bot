@@ -1,0 +1,193 @@
+// Perfil de «Mi cuenta» (2.9.24): reglas puras (qué se puede guardar, etiquetas, widgets) y el
+// tratamiento de las fotos subidas. Rutas en api/routes/perfil.js; modelo en models/PerfilUsuario.js.
+// La web lo pinta con sokyo-panelFRONTEND/src/components/perfil/ (las letras y widgets van copiados allí).
+const { extensionImagen } = require('./imagenes.js');
+
+// Letras del nombre: las de los «estilos de nombre» de Discord, con fuentes libres parecidas
+// (public/fonts/perfil, licencia OFL al lado de cada una).
+const FUENTES = ['normal', 'tempo', 'sakura', 'jellybean', 'moderna', 'medieval', '8bit', 'vampiro', 'monkeybars', 'mainframe', 'headbang', 'diario'];
+// Botones de la columna derecha del perfil. «mascotas» solo para los propietarios del bot (no sale de
+// fábrica ni se puede guardar sin serlo: SOLO_PROPIETARIOS se mira en el servidor).
+const WIDGETS = ['tarjeta', 'tienda', 'tickets', 'cartas', 'musica', 'ajustes', 'mascotas'];
+const WIDGETS_DE_FABRICA = ['tarjeta', 'tienda', 'tickets', 'cartas', 'musica'];
+const SOLO_PROPIETARIOS = new Set(['mascotas']);
+const MAX_ETIQUETAS = 8;   // propias
+const MAX_ROLES = 10;      // del servidor, como mucho, en el perfil
+
+// Subidas: tamaño del archivo y de la imagen (la Pi va justa de disco y de memoria).
+const MB = 1024 * 1024;
+const LIMITE_GIF = 8 * MB;
+const LIMITE_IMAGEN = 4 * MB;
+const MAX_LADO = { avatar: 512, portada: 1600 };  // lo que se guarda (las fijas se reducen a esto)
+const MAX_LADO_ORIGEN = 8000;                       // más grande no se abre (no se descomprime en memoria)
+const MAX_PIXELES_ORIGEN = 40e6;
+const MAX_LADO_GIF = 1600;
+const MAX_FOTOGRAMAS_GIF = 500;
+
+// Solo estas dos (no vale «toString» ni otras claves heredadas de un objeto).
+const esTipoFoto = (t) => t === 'avatar' || t === 'portada';
+const esColor = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+// Texto de una línea: sin caracteres de control, recortado por letras (no parte un emoji).
+function linea(v, max) {
+    const s = String(v ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim();
+    return Array.from(s).slice(0, max).join('').trim();
+}
+const num = (v, min, max, def) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n * 100) / 100)) : def; };
+const esSnowflake = (v) => typeof v === 'string' && /^\d{15,22}$/.test(v);
+// Emoji o sticker de un servidor: solo imágenes del CDN de Discord.
+const IMAGEN_ESTADO = /^https:\/\/(cdn|media)\.discordapp\.(com|net)\/(emojis|stickers)\/\d{15,22}\.(png|gif|webp)(\?size=\d{2,4})?$/;
+
+// Cambios que llegan de la web → $set de Mongo. Lo que no se reconoce no se guarda.
+// `owner`: si quien guarda es propietario del bot (deja guardar los widgets SOLO_PROPIETARIOS).
+function limpiarCambios(b = {}, { owner = false } = {}) {
+    const set = {};
+    for (const tipo of ['avatar', 'portada']) {
+        const e = b[tipo];
+        if (e && typeof e === 'object') {
+            if (e.x !== undefined) set[`${tipo}.x`] = num(e.x, 0, 100, 50);
+            if (e.y !== undefined) set[`${tipo}.y`] = num(e.y, 0, 100, 50);
+            if (e.zoom !== undefined) set[`${tipo}.zoom`] = num(e.zoom, 1, 3, 1);
+        }
+    }
+    const fa = b.fondoAvatar;
+    if (fa && typeof fa === 'object') {
+        if (fa.tipo !== undefined) set['fondoAvatar.tipo'] = ['ninguno', 'solido', 'degradado'].includes(fa.tipo) ? fa.tipo : 'ninguno';
+        if (esColor(fa.c1)) set['fondoAvatar.c1'] = fa.c1;
+        if (esColor(fa.c2)) set['fondoAvatar.c2'] = fa.c2;
+    }
+    const n = b.nombre;
+    if (n && typeof n === 'object') {
+        if (n.texto !== undefined) set['nombre.texto'] = linea(n.texto, 32);
+        if (n.fuente !== undefined) set['nombre.fuente'] = FUENTES.includes(n.fuente) ? n.fuente : 'normal';
+        if (n.tipo !== undefined) set['nombre.tipo'] = n.tipo === 'degradado' ? 'degradado' : 'solido';
+        if (esColor(n.c1)) set['nombre.c1'] = n.c1;
+        if (esColor(n.c2)) set['nombre.c2'] = n.c2;
+    }
+    const e = b.estado;
+    if (e && typeof e === 'object') {
+        if (e.texto !== undefined) set['estado.texto'] = linea(e.texto, 60);
+        if (e.emoji !== undefined) { const em = linea(e.emoji, 8); set['estado.emoji'] = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(em) ? em : ''; }
+        if (e.imagen !== undefined) set['estado.imagen'] = IMAGEN_ESTADO.test(String(e.imagen || '')) ? String(e.imagen) : '';
+    }
+    if (b.servidorFijo !== undefined) set.servidorFijo = esSnowflake(b.servidorFijo) ? b.servidorFijo : null;
+    const r = b.roles;
+    if (r && typeof r === 'object') {
+        if (r.guildId !== undefined) set['roles.guildId'] = esSnowflake(r.guildId) ? r.guildId : null;
+        if (Array.isArray(r.ocultos)) set['roles.ocultos'] = [...new Set(r.ocultos.filter(esSnowflake))].slice(0, 100);
+        if (Array.isArray(r.cambios)) {
+            set['roles.cambios'] = r.cambios.filter((c) => c && esSnowflake(c.id)).slice(0, 50)
+                .map((c) => ({ id: c.id, texto: linea(c.texto, 24), color: esColor(c.color) ? c.color : '' }));
+        }
+    }
+    if (Array.isArray(b.etiquetas)) {
+        set.etiquetas = b.etiquetas.map((x) => ({ texto: linea(x?.texto, 24), color: esColor(x?.color) ? x.color : '' }))
+            .filter((x) => x.texto).slice(0, MAX_ETIQUETAS);
+    }
+    if (b.widgets !== undefined) set.widgets = widgetsValidos(b.widgets, { owner });
+    if (b.tutorialVisto !== undefined) set.tutorialVisto = !!b.tutorialVisto;
+    return set;
+}
+
+// Orden de los widgets: solo los que existen (y los de propietarios solo si lo es), sin repetir.
+// Una lista vacía vale (los quitó todos).
+function widgetsValidos(lista, { owner = false } = {}) {
+    if (!Array.isArray(lista)) return [...WIDGETS_DE_FABRICA];
+    return [...new Set(lista.filter((w) => WIDGETS.includes(w) && (owner || !SOLO_PROPIETARIOS.has(w))))];
+}
+// Widgets que puede elegir esta persona.
+const widgetsDisponibles = ({ owner = false } = {}) => WIDGETS.filter((w) => owner || !SOLO_PROPIETARIOS.has(w));
+
+// Roles de un miembro que valen como etiqueta: sin @everyone ni los de bots, del más alto al más bajo.
+function rolesDeMiembro(member) {
+    if (!member?.roles?.cache) return [];
+    const gid = member.guild?.id;
+    return [...member.roles.cache.values()]
+        .filter((r) => r.id !== gid && !r.managed && r.name !== '@everyone')
+        .sort((a, b) => (b.position || 0) - (a.position || 0))
+        .slice(0, MAX_ROLES)
+        .map((r) => ({ id: r.id, nombre: linea(r.name, 24), color: r.color ? `#${Number(r.color).toString(16).padStart(6, '0')}` : '' }));
+}
+
+// Lo que se enseña bajo el nombre: los roles (menos los ocultos, con su texto o color cambiado) y luego las propias.
+function etiquetasDePerfil({ roles = [], ocultos = [], cambios = [], propias = [] } = {}) {
+    const fuera = new Set(ocultos);
+    const cambio = new Map(cambios.map((c) => [c.id, c]));
+    const deRoles = roles.filter((r) => !fuera.has(r.id)).map((r) => {
+        const c = cambio.get(r.id);
+        return { origen: 'rol', id: r.id, texto: c?.texto || r.nombre, color: c?.color || r.color || '' };
+    });
+    return [...deRoles, ...propias.filter((p) => p?.texto).map((p) => ({ origen: 'propia', texto: p.texto, color: p.color || '' }))];
+}
+
+// Ancho y alto leídos de la cabecera del archivo, sin abrir la imagen. null si no se entiende.
+function dimensiones(b, ext) {
+    try {
+        if (ext === 'png') return { ancho: b.readUInt32BE(16), alto: b.readUInt32BE(20) };
+        if (ext === 'gif') return { ancho: b.readUInt16LE(6), alto: b.readUInt16LE(8) };
+        if (ext === 'webp') {
+            const tipo = b.toString('ascii', 12, 16);
+            if (tipo === 'VP8X') return { ancho: 1 + b.readUIntLE(24, 3), alto: 1 + b.readUIntLE(27, 3) };
+            if (tipo === 'VP8L') { const v = b.readUInt32LE(21); return { ancho: 1 + (v & 0x3fff), alto: 1 + ((v >> 14) & 0x3fff) }; }
+            if (tipo === 'VP8 ') return { ancho: b.readUInt16LE(26) & 0x3fff, alto: b.readUInt16LE(28) & 0x3fff };
+            return null;
+        }
+        if (ext === 'jpg') {
+            let i = 2;
+            while (i + 9 < b.length) {
+                if (b[i] !== 0xff) { i++; continue; }
+                const m = b[i + 1];
+                if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7) || m === 0xff) { i += m === 0xff ? 1 : 2; continue; }
+                if ((m >= 0xc0 && m <= 0xc3) || (m >= 0xc5 && m <= 0xc7) || (m >= 0xc9 && m <= 0xcb) || (m >= 0xcd && m <= 0xcf)) {
+                    return { alto: b.readUInt16BE(i + 5), ancho: b.readUInt16BE(i + 7) };
+                }
+                i += 2 + b.readUInt16BE(i + 2);
+            }
+        }
+    } catch { /* cabecera rota */ }
+    return null;
+}
+
+// ¿Se puede guardar este archivo como `tipo` (avatar | portada)? Mira el tipo REAL por sus bytes.
+// Devuelve { ext, ancho, alto, fotogramas } o { error }.
+function revisarImagen(buffer, tipo) {
+    if (!esTipoFoto(tipo)) return { error: 'Tipo de foto no válido.' };
+    if (!Buffer.isBuffer(buffer) || !buffer.length) return { error: 'No ha llegado ninguna imagen.' };
+    const ext = extensionImagen(buffer);
+    if (!ext) return { error: 'Ese archivo no es una imagen PNG, JPG, GIF o WebP.' };
+    const limite = ext === 'gif' ? LIMITE_GIF : LIMITE_IMAGEN;
+    if (buffer.length > limite) return ext === 'gif' ? { error: 'El GIF pasa de 8 MB.' } : { error: 'La imagen pasa de 4 MB.' };
+    const d = dimensiones(buffer, ext);
+    if (!d || !d.ancho || !d.alto) return { error: 'No se ha podido leer la imagen.' };
+    if (ext === 'gif') {
+        if (d.ancho > MAX_LADO_GIF || d.alto > MAX_LADO_GIF) return { error: 'El GIF es muy grande: como mucho 1600 px de lado.' };
+        let fotogramas = 0;
+        try { fotogramas = new (require('omggif').GifReader)(new Uint8Array(buffer)).numFrames(); } catch { return { error: 'El GIF está dañado.' }; }
+        if (fotogramas > MAX_FOTOGRAMAS_GIF) return { error: 'El GIF es demasiado largo.' };
+        return { ext, ...d, fotogramas };
+    }
+    if (d.ancho > MAX_LADO_ORIGEN || d.alto > MAX_LADO_ORIGEN || d.ancho * d.alto > MAX_PIXELES_ORIGEN) return { error: 'La imagen es demasiado grande. Prueba con una más pequeña.' };
+    return { ext, ...d, fotogramas: 1 };
+}
+
+// Archivo listo para guardar: los GIF tal cual (ya revisados; rehacerlos en la Pi es lento y
+// pierde calidad) y las demás reducidas a MAX_LADO y pasadas a WebP (sin datos EXIF).
+async function prepararImagen(buffer, tipo) {
+    const r = revisarImagen(buffer, tipo);
+    if (r.error) return r;
+    if (r.ext === 'gif') return { buffer, ext: 'gif' };
+    const { loadImage, createCanvas } = require('@napi-rs/canvas');
+    let img;
+    try { img = await loadImage(buffer); } catch { return { error: 'No se ha podido leer la imagen.' }; }
+    const max = MAX_LADO[tipo];
+    const escala = Math.min(1, max / Math.max(img.width, img.height));
+    const ancho = Math.max(1, Math.round(img.width * escala));
+    const alto = Math.max(1, Math.round(img.height * escala));
+    const lienzo = createCanvas(ancho, alto);
+    lienzo.getContext('2d').drawImage(img, 0, 0, ancho, alto);
+    return { buffer: await lienzo.encode('webp', 86), ext: 'webp' };
+}
+
+module.exports = {
+    FUENTES, WIDGETS, WIDGETS_DE_FABRICA, SOLO_PROPIETARIOS, widgetsDisponibles, MAX_ETIQUETAS, MAX_ROLES, LIMITE_GIF, LIMITE_IMAGEN, MAX_LADO,
+    esTipoFoto, limpiarCambios, widgetsValidos, rolesDeMiembro, etiquetasDePerfil, dimensiones, revisarImagen, prepararImagen, linea,
+};

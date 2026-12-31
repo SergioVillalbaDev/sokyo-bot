@@ -1,0 +1,208 @@
+/* Perfil de «Mi cuenta» (2.9.24): la maqueta de la propietaria. Lila, morado oscuro #3d355e, lavanda
+   #9b87e0 y el degradado amarillo a naranja. Solo se anima transform y opacity, y quieto con «reducir
+   movimiento». Las letras del nombre van en public/fonts/perfil (OFL, licencia al lado de cada una). */
+
+@font-face { font-family: 'Poppins'; font-weight: 400; font-display: swap; src: url('/fonts/poppins-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 600; font-display: swap; src: url('/fonts/poppins-latin-600.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 700; font-display: swap; src: url('/fonts/poppins-latin-700.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 300 700; font-display: swap; src: url('/fonts/fredoka-latin.woff2') format('woff2'); }
+@font-face { font-family: 'PfTempo'; font-display: swap; src: url('/fonts/perfil/righteous.woff2') format('woff2'); }
+@font-face { font-family: 'PfSakura'; font-display: swap; src: url('/fonts/perfil/cherry-bomb-one.woff2') format('woff2'); }
+@font-face { font-family: 'PfJellybean'; font-display: swap; src: url('/fonts/perfil/sniglet.woff2') format('woff2'); }
+@font-face { font-family: 'PfModerna'; font-display: swap; src: url('/fonts/perfil/michroma.woff2') format('woff2'); }
+@font-face { font-family: 'PfMedieval'; font-display: swap; src: url('/fonts/perfil/pirata-one.woff2') format('woff2'); }
+@font-face { font-family: 'Pf8bit'; font-display: swap; src: url('/fonts/perfil/pixelify-sans.woff2') format('woff2'); }
+@font-face { font-family: 'PfVampiro'; font-display: swap; src: url('/fonts/perfil/creepster.woff2') format('woff2'); }
+@font-face { font-family: 'PfMonkey'; font-display: swap; src: url('/fonts/perfil/lilita-one.woff2') format('woff2'); }
+@font-face { font-family: 'PfMainframe'; font-display: swap; src: url('/fonts/perfil/share-tech-mono.woff2') format('woff2'); }
+@font-face { font-family: 'PfHeadbang'; font-display: swap; src: url('/fonts/perfil/metal-mania.woff2') format('woff2'); }
+@font-face { font-family: 'PfDiario'; font-display: swap; src: url('/fonts/perfil/caveat.woff2') format('woff2'); }
+
+@layer components {
+  .pf {
+    --pf-oscuro: #3d355e;
+    --pf-lavanda: #9b87e0;
+    --pf-lila: #e6dfff;
+    --pf-hoja: #f7f4ff;
+    --pf-tinta: #2b2545;
+    font-family: 'Poppins', system-ui, sans-serif;
+    color: var(--pf-tinta);
+  }
+  .pf-hoja {
+    background: var(--pf-hoja);
+    border-radius: 30px;
+    box-shadow: 0 24px 60px -28px rgba(61, 53, 94, .55), 0 0 0 1px rgba(155, 135, 224, .25);
+  }
+  .pf-titulo { font-family: 'Fredoka', 'Poppins', sans-serif; }
+
+  /* Portada y foto */
+  .pf-portada {
+    position: relative; overflow: hidden; border-radius: 26px; background: var(--pf-oscuro);
+    box-shadow: 0 0 0 3px #fff, 0 10px 30px -14px rgba(61, 53, 94, .8);
+  }
+  .pf-portada::after { /* brillo que cruza la portada al entrar */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .18) 50%, transparent 65%);
+    transform: translateX(-120%); animation: pf-brillo 1.6s .3s ease-out both;
+  }
+  .pf-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--pf-ox, 50%) var(--pf-oy, 50%); }
+  .pf-avatar {
+    position: relative; overflow: hidden; border-radius: 9999px; background: var(--pf-lavanda);
+    box-shadow: 0 0 0 4px #fff, 0 14px 30px -12px rgba(61, 53, 94, .7);
+    animation: pf-pop .55s .1s cubic-bezier(.34, 1.56, .64, 1) both;
+  }
+  .pf-burbuja {
+    position: absolute; display: flex; align-items: center; gap: 6px; max-width: min(56%, 220px);
+    background: #fff; color: var(--pf-tinta); border-radius: 9999px; padding: 6px 12px;
+    font-size: 12.5px; font-weight: 600; line-height: 1.2;
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .45);
+    animation: pf-flota 4.2s ease-in-out infinite;
+  }
+  .pf-burbuja::before, .pf-burbuja::after { /* las dos bolitas del pensamiento */
+    content: ''; position: absolute; background: #fff; border-radius: 9999px;
+  }
+  .pf-burbuja::before { width: 11px; height: 11px; right: 16px; bottom: -9px; }
+  .pf-burbuja::after { width: 6px; height: 6px; right: 8px; bottom: -16px; }
+  /* Emojis y stickers siempre pequeños: la imagen cabe en su hueco sin estirar la burbuja. */
+  .pf-mini { flex: none; width: 20px; height: 20px; object-fit: contain; display: block; }
+  .pf-emoji { flex: none; font-size: 16px; line-height: 20px; width: 20px; text-align: center; }
+
+  .pf-capsula {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
+    background: var(--pf-oscuro); color: #fff; border-radius: 9999px; padding: 6px 12px 6px 6px;
+    font-size: 12px; font-weight: 600;
+  }
+  .pf-boton-oscuro {
+    display: inline-grid; place-items: center; min-width: 44px; height: 36px; padding: 0 12px;
+    background: var(--pf-oscuro); color: #fff; border-radius: 9999px;
+    transition: transform .2s ease;
+  }
+  .pf-boton-oscuro:hover { transform: translateY(-2px); }
+  .pf-etiqueta {
+    display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+    background: var(--pf-oscuro); color: #fff; border-radius: 9999px; padding: 4px 11px;
+    font-size: 11.5px; font-weight: 600; line-height: 1.3;
+    animation: pf-sube .45s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  /* Tarjeta morada de abajo */
+  .pf-panel { background: var(--pf-oscuro); border-radius: 28px; padding: 12px; color: #fff; }
+  .pf-datos { background: var(--pf-lavanda); border-radius: 22px; padding: 8px 6px; }
+  .pf-diario {
+    position: relative; overflow: hidden; border-radius: 9999px; color: #fff; font-weight: 700;
+    background: linear-gradient(90deg, #fcd34d, #fb923c);
+    box-shadow: 0 10px 24px -12px rgba(251, 146, 60, .9);
+    transition: transform .2s ease;
+  }
+  .pf-diario::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
+    transform: translateX(-130%); animation: pf-brillo 2.8s 1s ease-in-out infinite;
+  }
+  .pf-diario:hover:not(:disabled) { transform: translateY(-2px) scale(1.01); }
+  .pf-diario:disabled { opacity: .6; cursor: default; }
+  .pf-diario:disabled::after { animation: none; opacity: 0; }
+  .pf-servidores { background: var(--pf-lila); border-radius: 22px; padding: 8px; color: var(--pf-tinta); }
+  .pf-servidor {
+    display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 10px 4px 4px;
+    background: var(--pf-oscuro); color: #fff; border-radius: 9999px; font-size: 12.5px; font-weight: 600;
+    animation: pf-sube .45s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .pf-widget {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px;
+    background: var(--pf-lavanda); color: #fff; border-radius: 9999px; font-size: 12.5px; font-weight: 600; line-height: 1.15;
+    text-align: left; transition: transform .2s ease, opacity .2s ease;
+    animation: pf-sube .45s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .pf-widget:hover { transform: translateX(-3px) scale(1.03); }
+  .pf-widget-mas { background: transparent; box-shadow: inset 0 0 0 2px rgba(155, 135, 224, .7); color: #d9d0ff; justify-content: center; }
+
+  /* Iconos que se mueven solos, como en la maqueta (cada uno a su ritmo). */
+  .pf-ico { flex: none; display: inline-block; }
+  .pf-ico-girar { animation: pf-girar 3.6s ease-in-out infinite; }
+  .pf-ico-mecer { animation: pf-mecer 3s ease-in-out infinite; transform-origin: 50% 10%; }
+  .pf-ico-escribir { animation: pf-escribir 2.6s ease-in-out infinite; transform-origin: 20% 80%; }
+  .pf-ico-abanico { animation: pf-abanico 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+  .pf-ico-latir { animation: pf-latir 2.4s ease-in-out infinite; }
+  .pf-ico-saltar { animation: pf-saltar 2.8s ease-in-out infinite; }
+
+  .pf-sube { animation: pf-sube .5s cubic-bezier(.22, 1, .36, 1) both; }
+
+  /* Editor y ventanas */
+  .pf-velo { position: fixed; inset: 0; z-index: 70; background: rgba(28, 22, 52, .55); animation: pf-aparece .2s ease-out both; }
+  .pf-dialogo { animation: pf-entra .32s cubic-bezier(.22, 1, .36, 1) both; }
+  .pf-campo {
+    width: 100%; min-height: 44px; border-radius: 14px; border: 1.5px solid #d8cff7; background: #fff; padding: 8px 12px;
+    font-size: 14px; color: var(--pf-tinta); outline: none;
+  }
+  .pf-campo:focus { border-color: var(--pf-lavanda); box-shadow: 0 0 0 3px rgba(155, 135, 224, .3); }
+  .pf-foco:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .pf-pestana {
+    min-height: 40px; padding: 0 11px; border-radius: 9999px; font-size: 13px; font-weight: 600; color: var(--pf-oscuro);
+    white-space: nowrap; transition: transform .15s ease;
+  }
+  .pf-pestana[aria-selected='true'] { background: var(--pf-oscuro); color: #fff; }
+  .pf-opcion {
+    border-radius: 16px; border: 1.5px solid #e1d9fb; background: #fff; padding: 8px 10px; text-align: left;
+    transition: transform .15s ease;
+  }
+  .pf-opcion:hover { transform: translateY(-2px); }
+  .pf-opcion[aria-pressed='true'] { border-color: var(--pf-lavanda); box-shadow: 0 0 0 3px rgba(155, 135, 224, .3); }
+  .pf-boton {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px;
+    border-radius: 9999px; font-weight: 700; font-size: 14px; background: var(--pf-oscuro); color: #fff;
+    transition: transform .15s ease;
+  }
+  .pf-boton:hover:not(:disabled) { transform: translateY(-1px); }
+  .pf-boton:disabled { opacity: .55; }
+  .pf-boton-suave { background: #ece6ff; color: var(--pf-oscuro); }
+
+  /* Ventanita del panel de control (PC) */
+  .pf-pastilla {
+    position: fixed; right: 20px; bottom: 20px; z-index: 40; display: flex; align-items: center; gap: 10px;
+    max-width: 260px; padding: 6px 14px 6px 6px; border-radius: 9999px; background: var(--pf-oscuro); color: #fff;
+    box-shadow: 0 14px 34px -14px rgba(28, 22, 52, .8), 0 0 0 2px rgba(155, 135, 224, .5);
+    transition: transform .2s ease, translate .25s ease, opacity .2s ease;
+    animation: pf-sube .45s .4s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  .pf-pastilla:hover { transform: translateY(-3px) scale(1.05); }
+  .pf-ventana {
+    position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 400px; max-height: calc(100dvh - 40px);
+    overflow-y: auto; overscroll-behavior: contain; transform-origin: 100% 100%;
+    animation: pf-ventana .34s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  /* Tutorial */
+  .pf-foco-tuto {
+    position: fixed; left: 0; top: 0; z-index: 81; pointer-events: none; border-radius: 22px;
+    box-shadow: 0 0 0 4px #fcd34d, 0 0 0 9999px rgba(28, 22, 52, .62);
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+  }
+  .pf-bocadillo { position: fixed; z-index: 82; width: min(300px, calc(100vw - 24px)); transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+}
+
+@keyframes pf-sube { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pf-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pf-entra { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes pf-ventana { from { opacity: 0; transform: translateY(16px) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes pf-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes pf-brillo { to { transform: translateX(130%); } }
+@keyframes pf-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes pf-girar { 0%, 70%, 100% { transform: scaleX(1); } 80% { transform: scaleX(-1); } 90% { transform: scaleX(1); } }
+@keyframes pf-mecer { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(12deg); } 80% { transform: rotate(-10deg); } 90% { transform: rotate(5deg); } }
+@keyframes pf-escribir { 0%, 55%, 100% { transform: rotate(0) translate(0, 0); } 65% { transform: rotate(-14deg) translate(-1px, 1px); } 75% { transform: rotate(8deg) translate(1px, 0); } 85% { transform: rotate(-6deg); } }
+@keyframes pf-abanico { 0%, 60%, 100% { transform: rotate(0); } 72% { transform: rotate(-12deg); } 84% { transform: rotate(10deg); } }
+@keyframes pf-latir { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.18); } 90% { transform: scale(.95); } }
+@keyframes pf-saltar { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-3px); } 90% { transform: translateY(1px); } }
+
+/* Quieto con «reducir movimiento» (y en el modo ligero del panel). */
+@media (prefers-reduced-motion: reduce) {
+  .pf *, .pf *::before, .pf *::after, .pf-velo, .pf-ventana, .pf-pastilla, .pf-foco-tuto, .pf-bocadillo { animation: none !important; transition: none !important; }
+}
+.sk-ligero .pf *, .sk-ligero .pf *::before, .sk-ligero .pf *::after { animation: none !important; transition: none !important; }
+
+/* Móvil: la columna de widgets algo más estrecha. */
+@media (max-width: 380px) {
+  .pf-widget { font-size: 11.5px; padding: 6px 9px 6px 6px; gap: 6px; }
+  .pf-pestana { padding: 0 8px; font-size: 12.5px; }
+}

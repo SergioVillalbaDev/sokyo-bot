@@ -18,6 +18,7 @@ import TiendaPortal from './components/portal/TiendaPortal';
 import TarjetaPortal from './components/portal/TarjetaPortal';
 import MusicaPortal from './components/portal/MusicaPortal';
 import AjustesPortal from './components/portal/AjustesPortal';
+import ColeccionPortal from './components/portal/ColeccionPortal';
 import { FondoEspacial, Tarjeta, TituloVista, Avisos } from './components/portal/glass';
 import { leerHash, respuestasNuevas, leerVistos, leerSorteosVistos, marcarSorteosVistos } from './components/portal/portalUtils';
 import LanguageSwitcher from './components/LanguageSwitcher';
@@ -237,6 +238,8 @@ function Portal() {
     contenido = <TarjetaPortal portalFetch={portalFetch} usuario={usuario} avisar={avisar} />;
   } else if (vista === 'ajustes') {
     contenido = <AjustesPortal portalFetch={portalFetch} avisar={avisar} sorteos={resumen?.sorteos || []} tema={temaActivo} onCambiarTema={cambiarTema} premium={premium} />;
+  } else if (vista === 'cartas' || vista === 'mascotas') {
+    contenido = <ColeccionPortal key={vista} portalFetch={portalFetch} tipo={vista} />;
   } else if (vista === 'musica') {
     contenido = (
       <>
@@ -245,7 +248,7 @@ function Portal() {
       </>
     );
   } else {
-    contenido = <InicioPortal resumen={resumen} usuario={usuario} error={errorResumen} onReintentar={cargarResumen} irA={irA} onDaily={reclamarDaily} nuevas={nuevas.length} onCambiarServidor={cambiarServidor} />;
+    contenido = <InicioPortal resumen={resumen} usuario={usuario} error={errorResumen} onReintentar={cargarResumen} irA={irA} onDaily={reclamarDaily} nuevas={nuevas.length} onCambiarServidor={cambiarServidor} portalFetch={portalFetch} avisar={avisar} />;
   }
 
   return (
