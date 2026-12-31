@@ -6,6 +6,10 @@
 // aparte, con lo mínimo (Guilds + GuildVoiceStates, cachés casi vacías: la Pi va justa de memoria) y su propio
 // LavalinkManager contra el mismo Lavalink de la música.
 //
+// Al añadir uno, Sokyo lo deja puesto solo (2.9.23, `configurar`): nombre «Sokyo Voz N», la foto de Sokyo, la
+// descripción «Voz de Sokyo» y sin enlace de instalación por defecto. Crear la aplicación y apagar «Public Bot»
+// no se puede desde la API: la guía del panel lo dice.
+//
 // Tokens: son secretos. Se guardan CIFRADOS (AES-256-GCM) en Mongo (models/AyudanteVoz.js) con una clave sacada
 // (HKDF) del secreto de sesión del .env (JWT_SECRET; si no hay, API_KEY o .jwt-secret, igual que api/server.js).
 // La API nunca los devuelve: solo el nombre y los 4 últimos caracteres (ayudanteJson). Si ese secreto cambia, los
@@ -60,12 +64,75 @@ const urlInvitar = (botId, guildId = null) => {
     return `https://discord.com/oauth2/authorize?${q}`;
 };
 
+// ---- Dejarlo puesto solo (2.9.23) ----
+const DESCRIPCION = 'Voz de Sokyo';
+const FOTO = path.join(__dirname, '..', 'sokyo-panelFRONTEND', 'public', 'pastel', 'sokyo-512.webp');
+const numeroDe = (nombre) => Number(/^Sokyo Voz ([1-9]\d*)$/.exec(String(nombre || ''))?.[1]) || 0;
+
+// «Sokyo Voz N» con el primer número que no tenga otro ayudante. Si ya se llama así y está libre, se lo queda.
+function nombreLibre(nombres, actual = '') {
+    const usados = new Set(nombres.map(numeroDe).filter(Boolean));
+    if (numeroDe(actual) && !usados.has(numeroDe(actual))) return actual;
+    let n = 1;
+    while (usados.has(n)) n += 1;
+    return `Sokyo Voz ${n}`;
+}
+
+// Discord solo acepta la foto como data URI en PNG, JPG o GIF: la del repo es webp y se convierte aquí.
+async function fotoSokyo() {
+    const { createCanvas, loadImage } = require('@napi-rs/canvas');
+    const img = await loadImage(require('fs').readFileSync(FOTO));
+    const lienzo = createCanvas(img.width, img.height);
+    lienzo.getContext('2d').drawImage(img, 0, 0);
+    return `data:image/png;base64,${lienzo.toBuffer('image/png').toString('base64')}`;
+}
+
+// Sin REST de discord.js: ante un límite de Discord esperaría (hasta una hora) en vez de fallar.
+async function cambiarEnDiscord(token, ruta, cuerpo) {
+    const r = await fetch(`https://discord.com/api/v10${ruta}`, {
+        method: 'PATCH', headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) throw new Error(`Discord ${r.status}`);
+    return r.json().catch(() => ({}));
+}
+
+// Nombre, foto, descripción y enlace de instalación. Nada de esto impide el alta: devuelve cómo ha quedado y
+// en `avisos` lo que se ve y no se pudo cambiar ('nombre', 'foto').
+async function configurar(token, usuario, nombresOtros) {
+    const hecho = { nombre: usuario.username, avatar: usuario.displayAvatarURL?.({ size: 64 }) || null, avisos: [] };
+    const cambiar = async (ruta, cuerpo, que) => {
+        try { return await (_pedir || cambiarEnDiscord)(token, ruta, typeof cuerpo === 'function' ? await cuerpo() : cuerpo); }
+        catch (e) {
+            console.warn(`🤖 Ayudante de voz ${usuario.username}: no se pudo cambiar (${que}): ${String(e?.message || e).slice(0, 200)}`);
+            if (que === 'nombre' || que === 'foto') hecho.avisos.push(que);
+            return null;
+        }
+    };
+    const bot = async () => {
+        const nombre = nombreLibre(nombresOtros, usuario.username);
+        if (nombre !== usuario.username && await cambiar('/users/@me', { username: nombre }, 'nombre')) hecho.nombre = nombre;
+        const r = await cambiar('/users/@me', async () => ({ avatar: await fotoSokyo() }), 'foto');
+        if (r?.avatar) hecho.avatar = `https://cdn.discordapp.com/avatars/${usuario.id}/${r.avatar}.png?size=64`;
+    };
+    // Sin enlace de instalación por defecto, Discord deja apagar «Public Bot» (eso solo se puede a mano).
+    await Promise.all([
+        bot(),
+        cambiar('/applications/@me', { description: DESCRIPCION }, 'descripción'),
+        cambiar('/applications/@me', { install_params: null, integration_types_config: { 0: {} } }, 'instalación'),
+    ]);
+    return hecho;
+}
+
 // ---- En marcha ----
 const enVivo = new Map(); // botId → { id, cliente, manager, estado: 'conectando'|'conectado'|'error'|'sinClave', error }
 let principal = null;
 let _modelo = null;
 let _arrancar = null; // en los tests: un inicio de sesión falso
+let _pedir = null; // en los tests: los cambios en Discord
 const Modelo = () => _modelo || require('../models/AyudanteVoz.js');
+
+let _turno = Promise.resolve(); // las altas, de una en una (el número libre y el máximo se miran antes de guardar)
 
 // Lo que se enseña de un ayudante (NUNCA el token ni lo cifrado).
 function ayudanteJson(doc) {
@@ -177,11 +244,24 @@ async function iniciar(client) {
     } catch (e) { console.warn('🤖 Ayudantes de voz: no se pudieron cargar:', e.message); }
 }
 
-const lista = async () => (await Modelo().find().sort({ orden: 1, creado: 1 }).lean()).map(ayudanteJson);
+// Los enlaces para invitarlo a cada servidor donde está Sokyo, y si ya está dentro.
+function invitaciones(botId, guilds) {
+    const vivo = enVivo.get(botId);
+    return [...guilds].map((g) => ({ guildId: g.id, nombre: g.name || g.id, url: urlInvitar(botId, g.id), dentro: !!vivo?.cliente?.guilds?.cache?.get(g.id) }));
+}
+
+const lista = async (guilds = []) => (await Modelo().find().sort({ orden: 1, creado: 1 }).lean())
+    .map((d) => ({ ...ayudanteJson(d), invitaciones: invitaciones(d.botId, guilds) }));
 
 // Añadir (solo propietarios: lo comprueba la ruta). Valida iniciando sesión; si va, se guarda cifrado.
-// Devuelve { ayudante } o { error, codigo }.
-async function anadir(tokenCrudo, { porId = null } = {}) {
+// Devuelve { ayudante, avisos } o { error, codigo }.
+function anadir(tokenCrudo, opciones) {
+    const alta = _turno.then(() => darDeAlta(tokenCrudo, opciones));
+    _turno = alta.catch(() => {});
+    return alta;
+}
+
+async function darDeAlta(tokenCrudo, { porId = null } = {}) {
     const token = limpiarToken(tokenCrudo);
     if (!token) return { error: 'Eso no parece el token de un bot. Cópialo de Developer Portal → Bot → Reset Token.', codigo: 'formato' };
     const id = idDelToken(token);
@@ -199,12 +279,14 @@ async function anadir(tokenCrudo, { porId = null } = {}) {
     try { await cliente.destroy(); } catch { /* se vuelve a abrir abajo */ }
     if (principal?.user?.id === u.id) return { error: 'Ese es el token del propio Sokyo: hace falta otra aplicación.', codigo: 'principal' };
     if (await M.exists({ botId: u.id })) return { error: 'Ese bot ya está añadido.', codigo: 'repetido' };
+    const otros = await M.find().sort({ orden: 1 }).select('nombre').lean();
+    const puesto = await configurar(token, u, otros.map((d) => d.nombre));
     const doc = await M.create({
-        botId: u.id, nombre: u.username, avatar: u.displayAvatarURL?.({ size: 64 }) || null,
+        botId: u.id, nombre: puesto.nombre, avatar: puesto.avatar,
         tokenCifrado: cifrar(token), ultimos4: token.slice(-4), anadidoPor: porId, orden: Date.now(),
     });
     await encender(doc.toObject());
-    return { ayudante: ayudanteJson(doc.toObject()) };
+    return { ayudante: ayudanteJson(doc.toObject()), avisos: puesto.avisos };
 }
 
 async function quitar(botId) {
@@ -227,6 +309,6 @@ async function deServidor(guildId) {
 
 module.exports = {
     MAX_AYUDANTES, PERMISOS_INVITAR, cifrar, descifrar, limpiarToken, idDelToken, urlInvitar, ayudanteJson,
-    enMarcha, iniciar, lista, anadir, quitar, deServidor, apagar,
-    _probar: ({ modelo, arrancar: a, principal: p } = {}) => { if (modelo !== undefined) _modelo = modelo; if (a !== undefined) _arrancar = a; if (p !== undefined) principal = p; enVivo.clear(); },
+    nombreLibre, enMarcha, iniciar, lista, anadir, quitar, deServidor, apagar,
+    _probar: ({ modelo, arrancar: a, principal: p, pedir } = {}) => { if (modelo !== undefined) _modelo = modelo; if (a !== undefined) _arrancar = a; if (p !== undefined) principal = p; if (pedir !== undefined) _pedir = pedir; enVivo.clear(); },
 };

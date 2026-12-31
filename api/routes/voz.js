@@ -71,7 +71,7 @@ module.exports = ({ client }) => {
 
     // ---- Bots ayudantes (solo propietarios) ----
     router.get('/owner/voces', exigeOwner, async (req, res) => {
-        try { res.json({ ayudantes: await A.lista(), max: A.MAX_AYUDANTES, principalId: client.user?.id || null }); }
+        try { res.json({ ayudantes: await A.lista(client.guilds.cache.values()), max: A.MAX_AYUDANTES, principalId: client.user?.id || null }); }
         catch (e) { console.error('GET owner/voces:', e.message); res.status(500).json({ error: 'Fallo interno' }); }
     });
 
@@ -86,7 +86,7 @@ module.exports = ({ client }) => {
             lista.push(ahora); intentos.set(quien, lista);
             const r = await A.anadir(req.body?.token, { porId: req.staff?.id || null });
             if (r.error) return res.status(r.codigo === 'lleno' ? 409 : 400).json({ error: r.error, codigo: r.codigo });
-            res.json({ success: true, ayudante: r.ayudante });
+            res.json({ success: true, ayudante: r.ayudante, avisos: r.avisos });
         } catch (e) { console.error('POST owner/voces:', e.message); res.status(500).json({ error: 'No se pudo añadir' }); }
     });
 

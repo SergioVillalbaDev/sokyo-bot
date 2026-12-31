@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.23': [
+        { es: '**Para los dueños:** añadir un bot ayudante de voz son ahora 4 pasos cortos. Sokyo le pone solo el nombre («Sokyo Voz 1», «Sokyo Voz 2»…) y su foto, y te da el botón para invitarlo.', en: '**For the owners:** adding a voice helper bot now takes 4 short steps. Sokyo sets its name (“Sokyo Voz 1”, “Sokyo Voz 2”…) and picture, and gives you the invite button.', tab: 'owner-voces' },
+    ],
     '2.9.22': [
         { es: '**Bot que habla:** escribe en el chat de una llamada y el bot entra y lo lee en voz alta («Ana dice: …»). Se enciende en Música y voz → Bot que habla, con idioma, voz y dónde puede entrar.', en: '**Talking bot:** write in a call’s chat and the bot joins and reads it aloud (“Ana says: …”). Turn it on in Music and voice → Talking bot, with language, voice and where it can join.', tab: 'voz-hablada' },
         { es: '**Varias llamadas a la vez:** con los bots ayudantes cada llamada puede tener su propia voz. Nuevo comando /voz para que entre, salga o se salte un mensaje.', en: '**Several calls at once:** with helper bots each call can have its own voice. New /voice command to join, leave or skip a message.', tab: 'voz-hablada' },
@@ -823,6 +826,12 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.23': [
+        'En el panel, entra en Propietario → Bots ayudantes de voz y pulsa «Crear el bot en Discord»: escribe cualquier nombre y pulsa Create.',
+        'Pulsa «Abrir el apartado Bot», luego «Reset Token» y copia el código. Pégalo en el panel y pulsa «Añadir».',
+        'El bot tiene que quedarse con el nombre «Sokyo Voz 1» (o el número que toque) y la foto de Sokyo.',
+        'Pulsa «Invitar a este servidor», acepta en Discord y vuelve al panel: tiene que poner «Ya está en este servidor».',
+    ],
     '2.9.22': [
         'En el panel, entra en Música y voz → Bot que habla y enciéndelo. Elige idioma y voz.',
         'Entra en una llamada de tu servidor y escribe algo en el chat de esa llamada: el bot entra y lo lee («Tu nombre dice: …»).',

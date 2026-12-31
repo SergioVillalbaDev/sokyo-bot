@@ -211,8 +211,10 @@ describe('API de los ayudantes', () => {
         await new Promise((r) => { servidor = app.listen(0, '127.0.0.1', r); });
         url = `http://127.0.0.1:${servidor.address().port}/api`;
     });
-    after(() => { servidor?.close(); A._probar({ modelo: null, arrancar: null, principal: null }); });
-    beforeEach(() => { modelo = modeloFalso(); A._probar({ modelo, arrancar: async () => clienteFalso(), principal: { user: { id: '111111111111111111' } } }); quien.actual = { owner: true, id: 'p1' }; });
+    after(() => { servidor?.close(); A._probar({ modelo: null, arrancar: null, principal: null, pedir: null }); });
+    const cambios = [];
+    const pedirFalso = async (token, ruta, cuerpo) => { cambios.push({ ruta, cuerpo }); return cuerpo.avatar ? { avatar: 'abc123' } : {}; };
+    beforeEach(() => { cambios.length = 0; modelo = modeloFalso(); A._probar({ modelo, arrancar: async () => clienteFalso(), principal: { user: { id: '111111111111111111' } }, pedir: pedirFalso }); quien.actual = { owner: true, id: 'p1' }; });
     const pedir = (ruta, metodo = 'GET', cuerpo) => fetch(`${url}${ruta}`, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
         .then(async (r) => ({ status: r.status, texto: await r.text() }));
 
@@ -236,6 +238,32 @@ describe('API de los ayudantes', () => {
         assert.strictEqual(sec.ayudantes[0].enServidor, true);
         assert.strictEqual(sec.config.activo, false);
         assert.match(sec.ayudantes[0].invitar, /guild_id=g1/);
+    });
+    it('al añadirlo, Sokyo le pone nombre, foto y descripción él solo', async () => {
+        const r = JSON.parse((await pedir('/owner/voces', 'POST', { token: TOKEN })).texto);
+        assert.strictEqual(r.ayudante.nombre, 'Sokyo Voz 1');
+        assert.deepStrictEqual(r.avisos, []);
+        assert.match(r.ayudante.avatar, /avatars\/987654321098765432\/abc123\.png/);
+        assert.ok(cambios.some((c) => c.ruta === '/users/@me' && c.cuerpo.username === 'Sokyo Voz 1'));
+        assert.ok(cambios.some((c) => c.ruta === '/users/@me' && c.cuerpo.avatar?.startsWith('data:image/png;base64,iVBOR')));
+        assert.ok(cambios.some((c) => c.ruta === '/applications/@me' && c.cuerpo.description === 'Voz de Sokyo'));
+        const l = JSON.parse((await pedir('/owner/voces')).texto);
+        assert.deepStrictEqual(l.ayudantes[0].invitaciones.map((i) => [i.guildId, i.dentro]), [['g1', true]]);
+        assert.match(l.ayudantes[0].invitaciones[0].url, /guild_id=g1/);
+    });
+    it('«Sokyo Voz N» elige el primer número libre', () => {
+        assert.strictEqual(A.nombreLibre([]), 'Sokyo Voz 1');
+        assert.strictEqual(A.nombreLibre(['Sokyo Voz 1', 'Sokyo Voz 3', 'Otro']), 'Sokyo Voz 2');
+        assert.strictEqual(A.nombreLibre(['Sokyo Voz 1'], 'Sokyo Voz 4'), 'Sokyo Voz 4', 'el suyo, si está libre');
+        assert.strictEqual(A.nombreLibre(['Sokyo Voz 1'], 'Sokyo Voz 1'), 'Sokyo Voz 2');
+    });
+    it('si Discord no deja cambiar el nombre, se añade igual y lo avisa', async () => {
+        A._probar({ pedir: async (token, ruta, cuerpo) => { if (cuerpo.username) throw new Error('Discord 429'); return pedirFalso(token, ruta, cuerpo); } });
+        const r = await pedir('/owner/voces', 'POST', { token: TOKEN });
+        assert.strictEqual(r.status, 200, r.texto);
+        assert.deepStrictEqual(JSON.parse(r.texto).avisos, ['nombre']);
+        assert.strictEqual(modelo.docs.length, 1);
+        assert.notStrictEqual(modelo.docs[0].nombre, 'Sokyo Voz 1');
     });
     it('quien no es propietario no puede añadir, ver ni quitar ayudantes', async () => {
         quien.actual = { owner: false, id: 'admin1', guilds: ['g1'] };

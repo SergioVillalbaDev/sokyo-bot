@@ -59,7 +59,7 @@ export const borrarConDeshacer = ({ clave, texto, ocultar, restaurar, borrar }) 
 export const sinPendientes = (lista) => {
   if (!pendientes.size || !Array.isArray(lista)) return lista;
   const claves = new Set([...pendientes.values()].map((p) => p.clave).filter(Boolean));
-  return claves.size ? lista.filter((x) => !claves.has(x?._id)) : lista;
+  return claves.size ? lista.filter((x) => !claves.has(x?._id ?? x?.id)) : lista;
 };
 
 // Para pruebas y al cerrar la página: manda ya todo lo pendiente.
