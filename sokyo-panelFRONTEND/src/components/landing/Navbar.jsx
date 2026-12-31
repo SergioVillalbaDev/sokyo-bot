@@ -3,7 +3,8 @@
 // En el móvil caben todas: «Añadir» se acorta e «Iniciar sesión» queda en icono.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sun, Moon, Plus, UserRound } from 'lucide-react';
+import { Plus, UserRound } from 'lucide-react';
+import InterruptorNoche from './InterruptorNoche';
 import { inviteUrl } from '../../lib/landingConfig';
 import { EnlacePanel, Idiomas } from './piezas';
 import { irASeccion } from './saltos';
@@ -22,12 +23,7 @@ export default function Navbar({ onEnterDashboard, noche, cambiarNoche }) {
     <header className="sticky top-0 z-50 px-2.5 pt-2.5 sm:px-5 sm:pt-4">
       <nav className={`lp-barra mx-auto max-w-6xl ${flotante ? 'lp-barra-flotante' : ''}`}>
         <div className="flex items-center gap-1 sm:gap-2">
-          <button
-            type="button" role="switch" aria-checked={noche} aria-label={t('landing.nav.night')} title={t('landing.nav.night')}
-            onClick={cambiarNoche} className="lp-interruptor ml-1"
-          >
-            <span className="lp-interruptor-bola">{noche ? <Moon size={14} strokeWidth={2.5} /> : <Sun size={14} strokeWidth={2.5} />}</span>
-          </button>
+          <InterruptorNoche noche={noche} onCambiar={cambiarNoche} className="ml-1" />
           <a href="#top" onClick={(e) => irASeccion(e, '#top')} aria-label={t('landing.nav.home')} className="hidden items-center gap-2 pl-2 pr-1 md:flex">
             <span className="lp-titulo text-lg font-semibold">Sokyo</span>
           </a>

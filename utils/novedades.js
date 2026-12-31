@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.27': [
+        { es: '**Mi cuenta con los colores del perfil:** toda la página en lila, lavanda y morado, a todo el ancho de la pantalla y con la barra de arriba de la web, con «Inicio» para volver.', en: '**My account in the profile colours:** the whole page in lilac, lavender and purple, using the full screen width and the website top bar, with “Home” to go back.', tab: 'inicio' },
+        { es: '**Modo noche en toda la página:** el mismo interruptor que la web. Lo que elijas vale en la web, en Mi cuenta y en el perfil del panel.', en: '**Night mode on the whole page:** the same switch as the website. Your choice applies to the website, My account and the profile in the panel.', tab: 'inicio' },
+        { es: '**Sin barra de abajo:** todo se abre desde los widgets de tu perfil, que ahora se mueven solos.', en: '**No bottom bar:** everything opens from your profile widgets, which now move on their own.', tab: 'inicio' },
+    ],
     '2.9.26': [
         { es: '**Modo noche en tu perfil:** al lado del lápiz hay un punto verde. Pásale el ratón o tócalo y se abre un interruptor para ver tu perfil oscuro. Se recuerda y vale también en el móvil y en el panel.', en: '**Night mode on your profile:** next to the pencil there is a green dot. Hover or tap it and a switch opens to make your profile dark. It is remembered and also works on mobile and in the panel.', tab: 'inicio' },
     ],
@@ -839,6 +844,13 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.27': [
+        'Abre Mi cuenta en el ordenador: toda la página es lila y blanca, a todo el ancho, sin las líneas de colores ni la barra de abajo.',
+        'En la barra de arriba pulsa el interruptor: toda la página pasa a modo noche. Abre la web de inicio: tiene que seguir en noche.',
+        'Mira los botones de tus widgets: cada icono se mueve solo (la tarjeta gira, las cartas se abren, el play late...).',
+        'Pulsa «Inicio» en la barra de arriba: te lleva a la web. Vuelve, abre la Tienda y pulsa «Volver a tu perfil».',
+        'En el móvil, abre Mi cuenta: sin barra de abajo. Quita un widget: su sección sale en «Otras secciones».',
+    ],
     '2.9.26': [
         'Abre Mi cuenta en el ordenador. Al lado del lápiz sale un punto verde: pasa el ratón y se abre el interruptor.',
         'Púlsalo: el perfil se vuelve oscuro. Vuelve a pulsarlo y queda claro otra vez.',

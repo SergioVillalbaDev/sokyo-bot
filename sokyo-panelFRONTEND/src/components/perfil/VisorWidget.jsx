@@ -34,7 +34,7 @@ function Contenido({ id, ctx }) {
       return <TiendaPortal portalFetch={ctx.portalFetch} avisar={ctx.avisar} onOro={ctx.onOro} guildId={ctx.servidorOro || ''} servidores={ctx.resumen?.servidoresOro || []} onCambiarServidor={ctx.onCambiarServidor} />;
     case 'tickets': return <TicketsVisor ctx={ctx} />;
     case 'musica': return <MusicaPortal portalFetch={ctx.portalFetch} />;
-    case 'ajustes': return <AjustesPortal portalFetch={ctx.portalFetch} avisar={ctx.avisar} sorteos={ctx.resumen?.sorteos || []} tema={ctx.tema} onCambiarTema={ctx.onCambiarTema} premium={ctx.premium} />;
+    case 'ajustes': return <AjustesPortal portalFetch={ctx.portalFetch} avisar={ctx.avisar} sorteos={ctx.resumen?.sorteos || []} />;
     case 'cartas': case 'mascotas': return <ColeccionPortal key={id} portalFetch={ctx.portalFetch} tipo={id} />;
     default: return null;
   }

@@ -10,8 +10,10 @@ import { WIDGETS, estiloNombre, fondoAvatar, cabeEnVisor, leerWidgetVisor, guard
 import { Foto, Inicial } from './TarjetaPerfil';
 import VisorWidget from './VisorWidget';
 import useDiario from './useDiario';
+import IconoWidget from './IconoWidget';
+import OtrasSecciones from './OtrasSecciones';
 import useNochePerfil from './nochePerfil';
-import InterruptorNoche from './InterruptorNoche';
+import InterruptorNoche from '../landing/InterruptorNoche';
 import { fmtCorto, fmtEspera } from '../portal/portalUtils';
 
 function CabeceraAncha({ datos, onEditar, onTutorial, noche, onNoche }) {
@@ -82,7 +84,7 @@ function CabeceraAncha({ datos, onEditar, onTutorial, noche, onNoche }) {
         </div>
 
         <div className="flex items-center gap-1 pt-3">
-          <InterruptorNoche noche={noche} onCambiar={onNoche} />
+          <InterruptorNoche noche={noche} onCambiar={onNoche} className="mr-2" />
           <button type="button" onClick={editar('fotos')} className="pf-boton-oscuro pf-foco !h-12 !min-w-[64px]" aria-label={t('perfil.editar')} title={t('perfil.editar')} data-tuto="editar">
             <span className="pf-ico pf-ico-escribir"><Pencil size={20} /></span>
           </button>
@@ -179,7 +181,6 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
             <div role="tablist" aria-orientation="vertical" aria-label={t('perfil.visor.lista')} className="flex flex-col gap-2.5" onKeyDown={tecla}>
               {widgets.map((id, i) => {
                 const w = WIDGETS[id];
-                const Icono = w.icono;
                 const sel = id === activo;
                 return (
                   <button
@@ -187,7 +188,7 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
                     aria-selected={sel} aria-controls="pf-visor" tabIndex={sel ? 0 : -1}
                     onClick={() => pulsar(id)} className="pf-widget-alto pf-foco" style={{ animationDelay: `${0.2 + i * 0.06}s` }}
                   >
-                    <span className={`pf-ico ${w.anim}`} style={{ animationDelay: `${i * 0.5}s` }}><Icono /></span>
+                    <IconoWidget id={id} size={24} retraso={i * 0.35} />
                     <span className="min-w-0 [overflow-wrap:anywhere]">{t(w.clave)}</span>
                     {avisos[id] > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#fb923c] px-1 text-[10px] font-bold text-white ring-2 ring-[#3d355e]" aria-label={t('perfil.widgets.nuevos', { count: avisos[id] })}>{avisos[id] > 9 ? '9+' : avisos[id]}</span>}
                   </button>
@@ -214,6 +215,7 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
           )}
         </div>
       </div>
+      <OtrasSecciones widgets={widgets} onAbrir={onGrande} className="mt-4" />
     </div>
   );
 }

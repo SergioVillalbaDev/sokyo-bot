@@ -6,8 +6,10 @@ import { Pencil, Plus, HardDrive, HelpCircle, Loader2, Mic, Crown } from 'lucide
 import { WIDGETS, estiloFoto, estiloNombre, fondoAvatar } from './perfilDatos';
 import { fmtCorto, fmtEspera } from '../portal/portalUtils';
 import useDiario from './useDiario';
+import IconoWidget from './IconoWidget';
+import OtrasSecciones from './OtrasSecciones';
 import useNochePerfil from './nochePerfil';
-import InterruptorNoche from './InterruptorNoche';
+import InterruptorNoche from '../landing/InterruptorNoche';
 
 export function Foto({ img, alt = '', className = '' }) {
   if (!img?.url) return null;
@@ -76,7 +78,7 @@ export function CabeceraPerfil({ datos, onEditar, onTutorial, onFoto, noche = fa
         </div>
         {!vista && (
           <div className="flex shrink-0 items-center">
-            {onNoche && <InterruptorNoche noche={noche} onCambiar={onNoche} />}
+            {onNoche && <InterruptorNoche noche={noche} onCambiar={onNoche} className="mr-1.5" />}
             <button type="button" onClick={editar('fotos')} className="pf-boton-oscuro pf-foco" aria-label={t('perfil.editar')} title={t('perfil.editar')} data-tuto="editar">
               <span className="pf-ico pf-ico-escribir"><Pencil size={17} /></span>
             </button>
@@ -169,10 +171,9 @@ export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDa
           {widgets.map((id, i) => {
             const w = WIDGETS[id];
             if (!w) return null;
-            const Icono = w.icono;
             return (
               <button key={id} type="button" onClick={() => onWidget?.(id)} className="pf-widget pf-foco relative" style={{ animationDelay: `${0.2 + i * 0.06}s` }}>
-                <span className={`pf-ico ${w.anim}`} style={{ animationDelay: `${i * 0.5}s` }}><Icono size={17} /></span>
+                <IconoWidget id={id} size={18} retraso={i * 0.35} />
                 <span className="min-w-0">{t(w.clave)}</span>
                 {avisos[id] > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#fb923c] px-1 text-[10px] font-bold text-white ring-2 ring-[#3d355e]" aria-label={t('perfil.widgets.nuevos', { count: avisos[id] })}>{avisos[id] > 9 ? '9+' : avisos[id]}</span>}
               </button>
@@ -183,6 +184,7 @@ export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDa
           </button>
         </div>
       </div>
+      {!compacto && <OtrasSecciones widgets={widgets} onAbrir={onWidget} className="mt-3 justify-center" />}
     </div>
   );
 }

@@ -200,7 +200,9 @@
     position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
     background: var(--pf-lila); color: var(--pf-tinta); border-radius: 24px;
   }
-  .pf-visor-cuerpo {
+  /* Colores de las pantallas de «Mi cuenta» con la paleta del perfil (2.9.25): en el visor y en
+     toda la página /cuenta (.pf-pagina). Modo día: blanco, lila y lavanda. */
+  .pf-visor-cuerpo, .pf-pagina {
     --bg-main: #efeaf4; --bg-secondary: #faf7fd; --bg-card: #fbf9fc; --bg-sidebar: #f3eef8; --bg-elevated: #ece5f3;
     --text-primary: #2e2640; --text-secondary: #6b6390; --border-color: #d9cff3;
     --accent-color: #6b4ba8; --accent-hover: #5b3fa0; --brand-from: #a78bda; --brand-to: #7c5cbf; --on-brand: #ffffff;
@@ -212,35 +214,14 @@
     --gx-vidrio: linear-gradient(145deg, rgb(255 255 255 / .9), rgb(251 249 252 / .78) 55%, rgb(255 255 255 / .86));
     --gx-borde: linear-gradient(135deg, rgba(167, 139, 218, .75), rgba(192, 132, 252, .45) 30%, rgba(46, 38, 64, .06) 55%, rgba(139, 156, 247, .55));
     color-scheme: light; color: var(--text-primary);
+    --pf-carta: #ffffff;
+  
+  }
+  .pf-visor-cuerpo {
     flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 14px;
     scrollbar-width: thin; scrollbar-color: #b3a3ef transparent;
   }
-  .pf-visor-cuerpo .gx-card { box-shadow: 0 1px 0 rgb(255 255 255 / .8) inset, 0 14px 30px -24px rgb(124 92 191 / .45); }
-  .pf-visor-cuerpo .text-amber-300, .pf-visor-cuerpo .text-amber-400 { color: #b45309; }
-  .pf-visor-cuerpo .text-pink-300, .pf-visor-cuerpo .text-pink-400 { color: #be185d; }
-  .pf-visor-cuerpo .text-blue-300 { color: #1d4ed8; }
-  .pf-visor-cuerpo .text-emerald-400 { color: #047857; }
-  .pf-visor-cuerpo .text-white\/75 { color: rgb(255 255 255 / .85); }
   .pf-visor-entra { animation: pf-aparece .25s ease-out both; }
-
-  /* Interruptor de modo noche: un punto verde que se despliega en interruptor */
-  .pf-noche-boton { position: relative; display: inline-grid; place-items: center; width: 50px; height: 44px; flex: none; border-radius: 9999px; }
-  .pf-noche-punto {
-    position: absolute; width: 14px; height: 14px; border-radius: 9999px; background: #4ade80;
-    box-shadow: 0 0 0 3px rgba(74, 222, 128, .25); transition: transform .25s ease, opacity .2s ease;
-  }
-  .pf-noche-pista {
-    position: absolute; width: 46px; height: 26px; border-radius: 9999px; background: #4ade80;
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), 0 6px 14px -8px rgba(22, 101, 52, .8);
-    opacity: 0; transform: scale(.3); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), opacity .2s ease;
-  }
-  .pf-noche-bola {
-    position: absolute; left: 3px; top: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 9999px;
-    background: #fff; color: #f59e0b; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); transition: transform .28s cubic-bezier(.22, 1, .36, 1);
-  }
-  .pf-noche-boton[aria-checked='true'] .pf-noche-bola { transform: translateX(20px); color: #6b5bb3; }
-  .pf-noche-boton:hover .pf-noche-pista, .pf-noche-boton:focus-visible .pf-noche-pista, .pf-noche-boton:active .pf-noche-pista, .pf-noche-boton.pf-abierto .pf-noche-pista { opacity: 1; transform: none; }
-  .pf-noche-boton:hover .pf-noche-punto, .pf-noche-boton:focus-visible .pf-noche-punto, .pf-noche-boton:active .pf-noche-punto, .pf-noche-boton.pf-abierto .pf-noche-punto { opacity: 0; transform: scale(2); }
 
   /* Modo noche del perfil: lo claro se vuelve oscuro; el morado y el degradado se quedan. */
   .pf-noche {
@@ -254,22 +235,29 @@
   .pf-noche .pf-servidor { background: #1f1a38; }
   .pf-noche .pf-boton-suave { background: #3d355e; color: #fff; }
   .pf-noche .pf-visor { background: #2f2752; }
-  .pf-noche .pf-visor-cuerpo { /* el cristal oscuro de siempre de «Mi cuenta» */
-    --bg-main: #05040d; --bg-secondary: rgba(255, 255, 255, .04); --bg-card: #120f24; --bg-elevated: rgba(255, 255, 255, .08);
-    --text-primary: #f5f3ff; --text-secondary: #b9b0dc; --border-color: rgba(255, 255, 255, .11);
-    --accent-color: #c4b5fd; --accent-hover: #ddd6fe; --success: #4ade80; --warning: #fbbf24; --danger: #fb7185;
-    --gx-violeta: #a855f7; --gx-fucsia: #d946ef; --gx-rosa: #ec4899; --gx-azul: #60a5fa; --gx-naranja: #fb923c; --gx-cian: #22d3ee;
-    --gx-claro: #c4b5fd; --gx-neon1: #c4b5fd; --gx-neon2: #f0abfc; --gx-neon3: #f9a8d4;
-    --gx-fondo: #1b1630; --gx-tinta: 255 255 255; --gx-panel: 17 12 38; --gx-hondo: 6 4 18; --gx-sombra: 0 0 0; --gx-sobre: #ffffff;
-    --gx-vidrio: linear-gradient(145deg, rgb(255 255 255 / .085), rgb(255 255 255 / .025) 55%, rgb(255 255 255 / .04));
-    --gx-borde: linear-gradient(135deg, rgba(196, 181, 253, .75), rgba(236, 72, 153, .45) 30%, rgba(255, 255, 255, .06) 55%, rgba(96, 165, 250, .55));
-    color-scheme: dark; scrollbar-color: #5b4b94 transparent;
+  /* Modo noche: morado oscuro y lavanda (los mismos tonos que la landing de noche). */
+  .pf-noche .pf-visor-cuerpo, .pf-pagina.pf-pagina-noche {
+    --bg-main: #1b1630; --bg-secondary: #221c3c; --bg-card: #251f40; --bg-sidebar: #1f1a38; --bg-elevated: #2f2752;
+    --text-primary: #f2edff; --text-secondary: #c3b9e2; --border-color: #3b3263;
+    --accent-color: #c4b5fd; --accent-hover: #ddd6fe; --brand-from: #a78bda; --brand-to: #8e78dc; --on-brand: #ffffff;
+    --ring: rgba(196, 181, 253, .35); --shadow-color: rgba(0, 0, 0, .5);
+    --success: #4ade80; --warning: #fbbf24; --danger: #fb7185;
+    --gx-violeta: #8e78dc; --gx-fucsia: #a690e2; --gx-rosa: #e58bc2; --gx-azul: #8b9cf7; --gx-naranja: #fb923c; --gx-cian: #a5b4fc;
+    --gx-claro: #c4b5fd; --gx-neon1: #ddd6fe; --gx-neon2: #c4b5fd; --gx-neon3: #f5a6d4;
+    --gx-fondo: #1b1630; --gx-tinta: 242 237 255; --gx-panel: 37 31 64; --gx-hondo: 27 22 48; --gx-sombra: 0 0 0; --gx-sobre: #ffffff;
+    --gx-vidrio: linear-gradient(145deg, rgb(52 44 90 / .92), rgb(37 31 64 / .92) 55%, rgb(44 37 76 / .92));
+    --gx-borde: linear-gradient(135deg, rgba(196, 181, 253, .6), rgba(229, 139, 194, .4) 30%, rgba(255, 255, 255, .05) 55%, rgba(139, 156, 247, .45));
+    --pf-carta: #251f40;
+    color-scheme: dark; color: var(--text-primary); scrollbar-color: #5b4b94 transparent;
   }
-  .pf-noche .pf-visor-cuerpo .gx-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 18px 40px -28px rgb(0 0 0 / .85); }
-  .pf-noche .pf-visor-cuerpo .text-amber-300, .pf-noche .pf-visor-cuerpo .text-amber-400 { color: #fcd34d; }
-  .pf-noche .pf-visor-cuerpo .text-pink-300, .pf-noche .pf-visor-cuerpo .text-pink-400 { color: #f9a8d4; }
-  .pf-noche .pf-visor-cuerpo .text-blue-300 { color: #93c5fd; }
-  .pf-noche .pf-visor-cuerpo .text-emerald-400 { color: #34d399; }
+
+  /* Barra de arriba de /cuenta (la de la landing, .lp-barra): botones redondos */
+  .pf-barra-icono {
+    position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 9999px;
+    color: var(--lp-tinta); background: var(--lp-tarjeta); box-shadow: inset 0 0 0 1.5px var(--lp-borde); transition: transform .2s ease;
+  }
+  .pf-barra-icono:hover { transform: translateY(-1px); }
+  @media (max-width: 380px) { .pf-barra-icono { width: 40px; height: 40px; } }
 
   /* Tutorial */
   .pf-foco-tuto {
@@ -294,15 +282,70 @@
 @keyframes pf-latir { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.18); } 90% { transform: scale(.95); } }
 @keyframes pf-saltar { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-3px); } 90% { transform: translateY(1px); } }
 
+/* Colores fijos de Tailwind que no se leen en la paleta del perfil: fuera de capa para ganar a las
+   utilidades. Día (visor y página) y noche. */
+.pf-visor-cuerpo .gx-card, .pf-pagina .gx-card { box-shadow: 0 1px 0 rgb(255 255 255 / .8) inset, 0 14px 30px -24px rgb(124 92 191 / .45); }
+:is(.pf-visor-cuerpo, .pf-pagina) :is(.text-amber-300, .text-amber-400) { color: #b45309; }
+:is(.pf-visor-cuerpo, .pf-pagina) :is(.text-pink-300, .text-pink-400) { color: #be185d; }
+:is(.pf-visor-cuerpo, .pf-pagina) .text-blue-300 { color: #1d4ed8; }
+:is(.pf-visor-cuerpo, .pf-pagina) .text-emerald-400 { color: #047857; }
+:is(.pf-visor-cuerpo, .pf-pagina) .text-rose-300 { color: #be123c; }
+:is(.pf-noche .pf-visor-cuerpo, .pf-pagina-noche) .gx-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 18px 40px -28px rgb(0 0 0 / .85); }
+:is(.pf-noche .pf-visor-cuerpo, .pf-pagina-noche) :is(.text-amber-300, .text-amber-400) { color: #fcd34d; }
+:is(.pf-noche .pf-visor-cuerpo, .pf-pagina-noche) :is(.text-pink-300, .text-pink-400) { color: #f9a8d4; }
+:is(.pf-noche .pf-visor-cuerpo, .pf-pagina-noche) .text-blue-300 { color: #93c5fd; }
+:is(.pf-noche .pf-visor-cuerpo, .pf-pagina-noche) .text-emerald-400 { color: #34d399; }
+:is(.pf-noche .pf-visor-cuerpo, .pf-pagina-noche) .text-rose-300 { color: #fda4af; }
+
+/* Textos largos sin espacios (enlaces, nombres): que partan y no se salgan (antes lo hacía .gx-marco). */
+.pf-pagina main, .pf-pagina [role='dialog'], .pf-visor-cuerpo { overflow-wrap: anywhere; }
+.pf-pagina main table { overflow-wrap: break-word; }
+
+/* Modo ligero (ligero.css pinta el cristal de oscuro fijo): con la paleta del perfil, su carta. */
+html.sk-ligero :is(.pf-pagina, .pf-visor-cuerpo) .gx-card { background: var(--gx-vidrio), var(--pf-carta); }
+
 /* Modo noche: fuera de capa para ganar a las utilidades de color de Tailwind (text-[#…]). */
 .pf-noche .text-\[\#6b6390\] { color: #b9b0dc; }
 .pf-noche .text-\[\#3d355e\] { color: #ece8ff; }
 
+/* Iconos animados de los widgets (IconoWidget.jsx): siempre en movimiento, como en los vídeos de la
+   maqueta. Fuera de capa y con más peso que el modo ligero (son solo transform y opacity). */
+.pfi { position: relative; display: inline-grid; place-items: center; flex: none; }
+.pfi > svg, .pfi > span { grid-area: 1 / 1; }
+.pfi svg { width: 100%; height: 100%; }
+.pfi-tarjeta { perspective: 120px; }
+.pfi-giro { position: relative; display: grid; width: 100%; height: 100%; transform-style: preserve-3d; animation: pfi-giro 3.4s cubic-bezier(.45, 0, .55, 1) var(--pfi-retraso, 0s) infinite; }
+.pfi-cara { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pfi-reves { transform: rotateY(180deg); }
+.pfi-cartas > svg { transform-origin: 50% 90%; }
+.pfi-carta-atras { animation: pfi-abanico-atras 2.6s ease-in-out var(--pfi-retraso, 0s) infinite; }
+.pfi-carta-delante { animation: pfi-abanico-delante 2.6s ease-in-out var(--pfi-retraso, 0s) infinite; }
+.pfi-halo { width: 150%; height: 150%; border-radius: 9999px; background: rgba(255, 255, 255, .35); animation: pfi-halo 2s ease-out var(--pfi-retraso, 0s) infinite; }
+.pfi-triangulo { width: 72% !important; height: 72% !important; margin-left: 8%; animation: pfi-latido 2s ease-in-out var(--pfi-retraso, 0s) infinite; }
+.pfi-tienda svg { transform-origin: 50% 8%; animation: pfi-mece 2.4s ease-in-out var(--pfi-retraso, 0s) infinite; }
+.pfi-perro svg { transform-origin: 50% 85%; animation: pfi-cabeza 2.2s ease-in-out var(--pfi-retraso, 0s) infinite; }
+.pfi-ticket svg { animation: pfi-ticket 2.6s ease-in-out var(--pfi-retraso, 0s) infinite; }
+.pfi-ajustes svg { animation: pfi-rueda 6s linear var(--pfi-retraso, 0s) infinite; }
+@keyframes pfi-giro { 0%, 12% { transform: rotateY(0); } 45%, 62% { transform: rotateY(180deg); } 95%, 100% { transform: rotateY(360deg); } }
+@keyframes pfi-abanico-atras { 0%, 15%, 100% { opacity: 0; transform: rotate(0) translateX(0); } 40%, 75% { opacity: 1; transform: rotate(-20deg) translateX(-14%); } }
+@keyframes pfi-abanico-delante { 0%, 15%, 100% { transform: rotate(0); } 40%, 75% { transform: rotate(12deg) translateX(10%); } }
+@keyframes pfi-halo { 0% { opacity: .9; transform: scale(.55); } 80%, 100% { opacity: 0; transform: scale(1.05); } }
+@keyframes pfi-latido { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.18); } 45% { transform: scale(.95); } }
+@keyframes pfi-mece { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg) translateY(-6%); } }
+@keyframes pfi-cabeza { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg) translateY(-5%); } }
+@keyframes pfi-ticket { 0%, 100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(10deg) scale(1.08); } }
+@keyframes pfi-rueda { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .pfi *, .pf .pfi * { animation: none !important; }
+  .pfi-carta-atras { opacity: 0; }
+}
+
 /* Quieto con «reducir movimiento» (y en el modo ligero del panel). */
 @media (prefers-reduced-motion: reduce) {
-  .pf *, .pf *::before, .pf *::after, .pf-velo, .pf-ventana, .pf-foco-tuto, .pf-noche-boton *, .pf-bocadillo { animation: none !important; transition: none !important; }
+  .pf *, .pf *::before, .pf *::after, .pf-velo, .pf-ventana, .pf-foco-tuto, .pf-bocadillo { animation: none !important; transition: none !important; }
 }
-.sk-ligero .pf *, .sk-ligero .pf *::before, .sk-ligero .pf *::after { animation: none !important; transition: none !important; }
+/* Modo ligero: quietos los adornos, salvo los iconos de los widgets (.pfi), que la propietaria quiere siempre en movimiento. */
+.sk-ligero .pf :not(.pfi, .pfi *), .sk-ligero .pf :not(.pfi, .pfi *)::before, .sk-ligero .pf :not(.pfi, .pfi *)::after { animation: none !important; transition: none !important; }
 
 /* Móvil: la columna de widgets algo más estrecha. */
 @media (max-width: 380px) {

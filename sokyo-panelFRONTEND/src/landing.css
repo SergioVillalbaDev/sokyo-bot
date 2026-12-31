@@ -102,9 +102,9 @@
 /* Interruptor día / noche */
 .lp-interruptor {
   position: relative; flex-shrink: 0; width: 52px; height: 32px; border-radius: 9999px;
-  background: #ffffff; box-shadow: inset 0 0 0 2px var(--lp-borde);
+  background: #ffffff; box-shadow: inset 0 0 0 2px var(--lp-borde, #e4dbf7);
 }
-.lp-noche .lp-interruptor { background: #120e22; }
+.lp-noche .lp-interruptor, .lp-interruptor[aria-checked='true'] { background: #120e22; }
 .lp-interruptor::before { content: ''; position: absolute; inset: -6px -2px; } /* zona de toque de 44 px */
 .lp-interruptor-bola {
   position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 9999px;
@@ -112,7 +112,10 @@
   background: #5ccf73; box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
   transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
 }
-.lp-noche .lp-interruptor-bola { transform: translateX(20px) rotate(-30deg); background: #8e78dc; }
+.lp-noche .lp-interruptor-bola, .lp-interruptor[aria-checked='true'] .lp-interruptor-bola { transform: translateX(20px) rotate(-30deg); background: #8e78dc; }
+.lp-interruptor[aria-checked='false'] { background: #ffffff; }
+.lp-interruptor[aria-checked='false'] .lp-interruptor-bola { transform: none; background: #5ccf73; }
+@media (prefers-reduced-motion: reduce) { .lp-interruptor-bola { transition: none !important; } }
 
 /* ------------------------------------------------------------------ botones */
 .lp-btn {

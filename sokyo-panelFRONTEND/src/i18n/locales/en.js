@@ -205,6 +205,7 @@ export default {
       fastPost: 'in any server with Sokyo and you’ll be in with a single click, no passwords.',
     },
     header: {
+      volverPerfil: 'Back to your profile',
       ganaste: 'You won {{premio}}!', preferencias: 'My notices & sanctions',
       brand: 'My account', logout: 'Log out', home: 'Home', homeTitle: 'Back to the Sokyo website',
       panel: 'Control panel (admins)', panelShort: 'Panel',
@@ -423,6 +424,7 @@ export default {
       desc_cartas: 'Cards from your packs', desc_musica: 'Play music in your channel', desc_ajustes: 'Notifications, language and more',
       nuevos_one: '{{count}} new reply', nuevos_other: '{{count}} new replies',
       desc_mascotas: 'Bot owners only',
+      otras: 'Other sections',
     },
     tutorial: {
       ver: 'See the profile guide', paso: 'Step {{n}} of {{total}}', saltar: 'Skip', atras: 'Back', siguiente: 'Next', fin: 'Got it',
@@ -434,7 +436,6 @@ export default {
       servidores: { titulo: 'My servers', texto: 'Where you are with Sokyo. Tap one to see its gold.' },
       widgets: { titulo: 'Widgets', texto: 'Shortcuts to your card, the shop, music… Reorder, add or remove them.' },
     },
-    noche: 'Night mode',
     visor: { lista: 'Your widgets', grande: 'Open full size', grandeTitulo: 'Open this full screen in My account' },
     ventana: { volver: 'Your profile', fotoCompleto: 'Open my full profile', abrir: 'Open your profile ({{nombre}})', titulo: 'Your profile', miCuenta: 'My account', paginaEntera: 'Open My account in a new tab' },
     coleccion: {

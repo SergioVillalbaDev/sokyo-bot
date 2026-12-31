@@ -1,6 +1,7 @@
 // Modo noche de la landing y de las páginas legales: se recuerda en este
 // navegador (localStorage) y pinta el fondo de la página y la barra del móvil.
 const CLAVE = 'sokyoLandingNoche';
+export const CLAVE_NOCHE = CLAVE; // también la usa «Mi cuenta» (components/perfil/nochePerfil.js)
 const FONDO = { dia: '#ffffff', noche: '#1b1630' };
 
 export function leerNoche() {

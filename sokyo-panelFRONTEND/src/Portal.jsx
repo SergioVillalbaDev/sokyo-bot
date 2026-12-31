@@ -1,11 +1,14 @@
 // "Mi cuenta" (portal de usuarios): cada usuario entra con Discord —o con un
 // clic desde /cuenta en Discord— y tiene su resumen, sus tickets, la tienda,
-// la música y su tarjeta de nivel. Estilo cristal futurista (src/portal.css).
+// la música y su tarjeta de nivel. Desde 2.9.25 con la paleta del perfil (lila, lavanda, morado
+// oscuro y blanco; .pf-pagina en components/perfil/perfil.css), modo día y noche, la barra de arriba
+// de la landing (.lp-barra) y a todo el ancho; sin barra de pestañas abajo: todo se abre desde los
+// widgets del perfil, la barra de arriba y el buscador (Ctrl + K).
 //
 // Se abre en /cuenta (o con ?portal=1, la dirección antigua). La pantalla va en
 // el #hash (/cuenta#tienda, /cuenta#tickets/<canal>): así el botón "atrás" del
 // móvil vuelve a la pantalla anterior y el bot puede mandar enlaces directos.
-import { leerTemaCuenta, guardarTemaCuenta, temaVisible, EVENTO_TEMA_CUENTA } from './lib/temaCuenta';
+import { EVENTO_TEMA_CUENTA } from './lib/temaCuenta';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,13 +22,18 @@ import TarjetaPortal from './components/portal/TarjetaPortal';
 import MusicaPortal from './components/portal/MusicaPortal';
 import AjustesPortal from './components/portal/AjustesPortal';
 import ColeccionPortal from './components/portal/ColeccionPortal';
-import { FondoEspacial, Tarjeta, TituloVista, Avisos } from './components/portal/glass';
+import { Tarjeta, TituloVista, Avisos } from './components/portal/glass';
+import useNochePerfil from './components/perfil/nochePerfil';
+import { pintarFondo } from './components/landing/modoNoche';
+import InterruptorNoche from './components/landing/InterruptorNoche';
 import { leerHash, respuestasNuevas, leerVistos, leerSorteosVistos, marcarSorteosVistos } from './components/portal/portalUtils';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { IDIOMAS, cambiarIdioma } from './i18n';
 import { aceptarRenovacion } from './lib/sesionStaff';
 import './index.css';
 import './portal.css';
+import './landing.css';
+import './components/perfil/perfil.css';
 
 // En producción la API y el portal se sirven en el mismo dominio: por defecto
 // usamos rutas relativas (mismo origen). Para desarrollo define VITE_API_URL.
@@ -37,13 +45,6 @@ const RUTA = '/cuenta';
 // Pantalla pedida antes de pasar por el login de Discord (p. ej. #tickets/123).
 const CLAVE_DESTINO = 'portalDestino';
 
-const MENU = [
-  { id: 'inicio', icono: Home, clave: 'portal.nav.home' },
-  { id: 'tickets', icono: TicketIcon, clave: 'portal.nav.tickets' },
-  { id: 'tienda', icono: ShoppingBag, clave: 'portal.nav.shop' },
-  { id: 'musica', icono: MusicIcon, clave: 'portal.nav.music' },
-  { id: 'tarjeta', icono: Palette, clave: 'portal.nav.card' },
-];
 
 // La sesión de la tienda antigua (tienda.html) también vale aquí.
 const sesionGuardada = () => {
@@ -66,22 +67,19 @@ function Portal() {
   const [vistos, setVistos] = useState(leerVistos);
   const [sorteosVistos, setSorteosVistos] = useState(leerSorteosVistos);
 
-  // Tema de «Mi cuenta» (1.9.12): el elegido en Ajustes (lib/temaCuenta.js). El cristal
-  // de portal.css se pinta con su paleta gracias a data-cuenta.
-  const [tema, setTema] = useState(leerTemaCuenta);
-  const premium = usuario ? !!usuario.esPremium : null;
-  const temaActivo = temaVisible(tema, premium);
+  // Desde 2.9.27 la página va en la paleta del perfil (día / noche, ver .pf-pagina): el tema elegido
+  // antes no se aplica aquí, para que sus colores (portal.css, data-theme) no se mezclen con ella.
   useEffect(() => {
     const html = document.documentElement;
     html.setAttribute('data-cuenta', '');
+    html.setAttribute('data-theme', 'glass');
     document.title = 'Sokyo · Mi cuenta';
+    window.dispatchEvent(new Event(EVENTO_TEMA_CUENTA));
     return () => html.removeAttribute('data-cuenta');
   }, []);
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', temaActivo);
-    window.dispatchEvent(new Event(EVENTO_TEMA_CUENTA)); // las estrellas del fondo cambian de color
-  }, [temaActivo]);
-  const cambiarTema = useCallback((id) => { setTema(id); guardarTemaCuenta(id); }, []);
+  // Modo día / noche de toda la página (el mismo interruptor que el del perfil).
+  const [noche, setNoche] = useNochePerfil();
+  useEffect(() => pintarFondo(noche), [noche]);
 
   // Al cargar: el token de vuelta del login (o del enlace de /cuenta) o un error.
   // Efecto solo-en-montaje: el setState aquí es intencional (leer la URL una vez).
@@ -218,7 +216,8 @@ function Portal() {
     cargarResumen();
   }, [portalFetch, avisar, t, cargarResumen, servidorOro]);
 
-  if (!token) return <Entrada error={error} />;
+  const raiz = `pf-pagina lp text-fg ${noche ? 'lp-noche pf-pagina-noche' : ''}`;
+  if (!token) return <Entrada error={error} raiz={raiz} noche={noche} onNoche={setNoche} />;
 
   const { vista, ticket, sub } = ruta;
   let contenido;
@@ -237,7 +236,7 @@ function Portal() {
   } else if (vista === 'tarjeta') {
     contenido = <TarjetaPortal portalFetch={portalFetch} usuario={usuario} avisar={avisar} />;
   } else if (vista === 'ajustes') {
-    contenido = <AjustesPortal portalFetch={portalFetch} avisar={avisar} sorteos={resumen?.sorteos || []} tema={temaActivo} onCambiarTema={cambiarTema} premium={premium} />;
+    contenido = <AjustesPortal portalFetch={portalFetch} avisar={avisar} sorteos={resumen?.sorteos || []} />;
   } else if (vista === 'cartas' || vista === 'mascotas') {
     contenido = <ColeccionPortal key={vista} portalFetch={portalFetch} tipo={vista} />;
   } else if (vista === 'musica') {
@@ -250,21 +249,25 @@ function Portal() {
   } else {
     contenido = (
       <InicioPortal resumen={resumen} usuario={usuario} error={errorResumen} onReintentar={cargarResumen} irA={irA} onDaily={reclamarDaily} nuevas={nuevas.length} onCambiarServidor={cambiarServidor} portalFetch={portalFetch} avisar={avisar}
-        visor={{ servidorOro, onOro: alCambiarOro, nuevas, onLeido: releerVistos, tema: temaActivo, onCambiarTema: cambiarTema, premium }}
+        visor={{ servidorOro, onOro: alCambiarOro, nuevas, onLeido: releerVistos, ajustes: true }}
       />
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden text-fg">
-      <FondoEspacial />
-      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-3 pb-36 pt-3 sm:px-6 sm:pt-6 lg:pt-8">
-        <div className="gx-marco">
-          <Cabecera usuario={usuario} nuevas={nuevas} premios={premios} onVerPremios={verPremios} irA={irA} onLogout={logout} onBuscar={() => setPaleta(true)} />
-          <main className="mt-5 sm:mt-7" key={`${vista}-${ticket ? 'chat' : sub || 'lista'}`}>{contenido}</main>
-        </div>
+    <div className={raiz}>
+      <div className="w-full px-3 pb-12 sm:px-6 lg:px-8 2xl:px-12">
+        <Cabecera usuario={usuario} nuevas={nuevas} premios={premios} onVerPremios={verPremios} irA={irA} onLogout={logout} onBuscar={() => setPaleta(true)} noche={noche} onNoche={setNoche} />
+        <main className="mt-4 sm:mt-6" key={`${vista}-${ticket ? 'chat' : sub || 'lista'}`}>
+          {/* Sin barra de abajo: desde cualquier pantalla se vuelve al perfil (y de ahí a todo). */}
+          {usuario && vista !== 'inicio' && (
+            <button type="button" onClick={() => irA('inicio')} className="lp-btn lp-btn-claro lp-btn-chico mb-4">
+              <ArrowLeft size={15} /> {t('portal.header.volverPerfil')}
+            </button>
+          )}
+          {contenido}
+        </main>
       </div>
-      <Dock vista={vista} irA={irA} nuevas={nuevas.length} />
       <Avisos lista={avisos} onCerrar={cerrarAviso} />
       {paleta && <Paleta irA={irA} onCerrar={() => setPaleta(false)} onDaily={reclamarDaily} onLogout={logout} />}
     </div>
@@ -272,7 +275,7 @@ function Portal() {
 }
 
 // ---------- PANTALLA DE ENTRADA ----------
-function Entrada({ error }) {
+function Entrada({ error, raiz, noche, onNoche }) {
   const { t } = useTranslation();
   const chips = [
     { icono: TicketIcon, texto: t('portal.nav.tickets'), color: '#60a5fa' },
@@ -281,12 +284,14 @@ function Entrada({ error }) {
     { icono: Palette, texto: t('portal.nav.card'), color: '#a855f7' },
   ];
   return (
-    <div className="relative flex min-h-screen flex-col text-fg">
-      <FondoEspacial />
-      <div className="relative z-10 flex items-center justify-between p-4 sm:p-6">
+    <div className={`${raiz} flex flex-col`}>
+      <div className="relative z-10 flex items-center justify-between gap-2 p-4 sm:p-6">
         {/* Salida a la web: "Mi cuenta" nunca es un callejón sin salida. */}
-        <a href="/" className="gx-btn px-3.5 py-2"><ArrowLeft size={16} /> {t('portal.login.back')}</a>
-        <LanguageSwitcher />
+        <a href="/" className="lp-btn lp-btn-claro lp-btn-chico"><ArrowLeft size={16} /> {t('portal.login.back')}</a>
+        <div className="flex items-center gap-2">
+          <InterruptorNoche noche={noche} onCambiar={onNoche} className="ml-1" />
+          <LanguageSwitcher />
+        </div>
       </div>
       <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-16">
         <Tarjeta brillo halo className="gx-sube w-full max-w-md p-7 text-center sm:p-9">
@@ -328,7 +333,7 @@ function Entrada({ error }) {
 }
 
 // ---------- CABECERA ----------
-function Cabecera({ usuario, nuevas, premios = [], onVerPremios, irA, onLogout, onBuscar }) {
+function Cabecera({ usuario, nuevas, premios = [], onVerPremios, irA, onLogout, onBuscar, noche, onNoche }) {
   const { t } = useTranslation();
   const [abierto, setAbierto] = useState(null); // 'avisos' | 'ajustes' | null
   const ref = useRef(null);
@@ -346,71 +351,78 @@ function Cabecera({ usuario, nuevas, premios = [], onVerPremios, irA, onLogout, 
   const avatar = usuario?.avatar || (usuario ? `https://ui-avatars.com/api/?name=${encodeURIComponent(usuario.username)}&background=1e1b3a&color=fff` : null);
 
   return (
-    <header ref={ref} className="relative z-30 flex items-center justify-between gap-3">
-      <a href="/" title={t('portal.header.homeTitle')} className="flex min-w-0 items-center gap-3">
-        <span className="gx-aro shrink-0 p-[2px]"><img src="/assets/logo-96.webp" alt="Sokyo" width="38" height="38" className="h-[38px] w-[38px] !border-2 object-cover" /></span>
-        <span className="min-w-0 leading-tight">
-          <span className="block truncate text-lg font-extrabold tracking-tight text-fg">Sokyo</span>
-          <span className="gx-texto-neon block truncate text-xs font-bold uppercase tracking-[.18em]">{t('portal.header.brand')}</span>
-        </span>
-      </a>
-
-      <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-        {esStaff && (
-          <a href="/panel" className="gx-icono sm:!flex sm:!w-auto sm:items-center sm:gap-2 sm:px-3.5" title={t('portal.header.panel')} aria-label={t('portal.header.panel')}>
-            <LayoutDashboard size={18} /> <span className="hidden text-sm font-bold sm:inline">{t('portal.header.panelShort')}</span>
+    <header ref={ref} className="sticky top-0 z-30 pt-2.5 sm:pt-4">
+      <nav className="lp-barra" aria-label={t('portal.nav.label')}>
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+          <InterruptorNoche noche={noche} onCambiar={onNoche} className="ml-1" />
+          {/* El logo lleva a la página de inicio (la web de Sokyo) */}
+          <a href="/" title={t('portal.header.homeTitle')} aria-label={t('portal.header.homeTitle')} className="flex min-w-0 items-center gap-2 rounded-full pl-1 pr-2">
+            <img src="/assets/logo-96.webp" alt="" width="34" height="34" className="h-[34px] w-[34px] shrink-0 rounded-full object-cover" />
+            <span className="min-w-0 leading-tight max-[420px]:hidden">
+              <span className="lp-titulo block truncate text-[17px]">Sokyo</span>
+              <span className="block truncate text-[10.5px] font-semibold uppercase tracking-[.16em] text-[var(--lp-suave)]">{t('portal.header.brand')}</span>
+            </span>
           </a>
-        )}
-        <button onClick={onBuscar} className="gx-icono" title={t('portal.header.searchTitle')} aria-label={t('portal.header.searchTitle')}><Search size={18} /></button>
-        <div className="relative">
-          <button onClick={() => alternar('avisos')} className="gx-icono" aria-expanded={abierto === 'avisos'} title={t('portal.header.notifications')} aria-label={t('portal.header.notifications')}>
-            <Bell size={18} />
-            {nuevas.length + premios.length > 0 && <span className="gx-punto">{nuevas.length + premios.length > 9 ? '9+' : nuevas.length + premios.length}</span>}
-          </button>
-          {abierto === 'avisos' && (
-            <Desplegable>
-              <p className="px-3 pb-2 pt-1 text-xs font-bold uppercase tracking-wider text-muted">{t('portal.header.notifications')}</p>
-              {premios.map((p) => (
-                <button key={p.id} onClick={() => { setAbierto(null); onVerPremios?.(); }} className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[rgb(var(--gx-tinta)/.07)]">
-                  <span className="gx-orbe mt-0.5 h-8 w-8" style={{ '--orbe': '#ec4899' }}><Gift size={14} /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-fg">{t('portal.header.ganaste', { premio: p.premio })}</span>
-                    <span className="block truncate text-xs text-muted">{p.nombre}{p.servidor ? ` · ${p.servidor}` : ''}</span>
-                  </span>
-                </button>
-              ))}
-              {nuevas.length === 0 && premios.length === 0 ? (
-                <p className="flex items-center gap-2 px-3 pb-3 text-sm text-muted"><Sparkles size={15} className="text-brand" /> {t('portal.header.allCaughtUp')}</p>
-              ) : nuevas.map((n) => (
-                <button key={n.canalId} onClick={() => { setAbierto(null); irA('tickets', n.canalId); }} className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[rgb(var(--gx-tinta)/.07)]">
-                  <span className="gx-orbe mt-0.5 h-8 w-8" style={{ '--orbe': '#3b82f6' }}><TicketIcon size={14} /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-fg">{t('portal.header.replyFrom', { name: n.ultimo.usuario || t('portal.chat.unknownUser') })}</span>
-                    <span className="block truncate text-xs text-muted">{n.titulo}{n.servidor ? ` · ${n.servidor}` : ''}</span>
-                    {n.ultimo.contenido && <span className="mt-0.5 line-clamp-2 block text-xs text-fg/80">“{n.ultimo.contenido}”</span>}
-                  </span>
-                </button>
-              ))}
-            </Desplegable>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <a href="/" className="lp-enlace gap-1.5 max-sm:hidden" title={t('portal.header.homeTitle')}><Home size={16} /> {t('portal.header.home')}</a>
+          {esStaff && (
+            <a href="/panel" className="lp-enlace gap-1.5 max-md:hidden" title={t('portal.header.panel')}>
+              <LayoutDashboard size={16} /> {t('portal.header.panelShort')}
+            </a>
+          )}
+          <button onClick={onBuscar} className="pf-barra-icono" title={t('portal.header.searchTitle')} aria-label={t('portal.header.searchTitle')}><Search size={18} /></button>
+          <div className="relative">
+            <button onClick={() => alternar('avisos')} className="pf-barra-icono" aria-expanded={abierto === 'avisos'} title={t('portal.header.notifications')} aria-label={t('portal.header.notifications')}>
+              <Bell size={18} />
+              {nuevas.length + premios.length > 0 && <span className="gx-punto">{nuevas.length + premios.length > 9 ? '9+' : nuevas.length + premios.length}</span>}
+            </button>
+            {abierto === 'avisos' && (
+              <Desplegable>
+                <p className="px-3 pb-2 pt-1 text-xs font-bold uppercase tracking-wider text-muted">{t('portal.header.notifications')}</p>
+                {premios.map((p) => (
+                  <button key={p.id} onClick={() => { setAbierto(null); onVerPremios?.(); }} className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[rgb(var(--gx-tinta)/.07)]">
+                    <span className="gx-orbe mt-0.5 h-8 w-8" style={{ '--orbe': '#ec4899' }}><Gift size={14} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-fg">{t('portal.header.ganaste', { premio: p.premio })}</span>
+                      <span className="block truncate text-xs text-muted">{p.nombre}{p.servidor ? ` · ${p.servidor}` : ''}</span>
+                    </span>
+                  </button>
+                ))}
+                {nuevas.length === 0 && premios.length === 0 ? (
+                  <p className="flex items-center gap-2 px-3 pb-3 text-sm text-muted"><Sparkles size={15} className="text-brand" /> {t('portal.header.allCaughtUp')}</p>
+                ) : nuevas.map((n) => (
+                  <button key={n.canalId} onClick={() => { setAbierto(null); irA('tickets', n.canalId); }} className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[rgb(var(--gx-tinta)/.07)]">
+                    <span className="gx-orbe mt-0.5 h-8 w-8" style={{ '--orbe': '#3b82f6' }}><TicketIcon size={14} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-fg">{t('portal.header.replyFrom', { name: n.ultimo.usuario || t('portal.chat.unknownUser') })}</span>
+                      <span className="block truncate text-xs text-muted">{n.titulo}{n.servidor ? ` · ${n.servidor}` : ''}</span>
+                      {n.ultimo.contenido && <span className="mt-0.5 line-clamp-2 block text-xs text-fg/80">“{n.ultimo.contenido}”</span>}
+                    </span>
+                  </button>
+                ))}
+              </Desplegable>
+            )}
+          </div>
+          <div className="relative">
+            <button onClick={() => alternar('ajustes')} className="pf-barra-icono" aria-expanded={abierto === 'ajustes'} title={t('portal.header.settings')} aria-label={t('portal.header.settings')}><Settings size={18} /></button>
+            {abierto === 'ajustes' && <MenuAjustes usuario={usuario} onLogout={onLogout} onPreferencias={() => { setAbierto(null); irA('ajustes'); }} />}
+          </div>
+          {avatar && (
+            <button onClick={() => irA('inicio')} className="pf-barra-icono overflow-hidden !p-0" title={t('portal.header.volverPerfil')} aria-label={t('portal.header.volverPerfil')}>
+              <img src={avatar} alt="" width="44" height="44" className="h-full w-full object-cover" />
+            </button>
           )}
         </div>
-        <div className="relative">
-          <button onClick={() => alternar('ajustes')} className="gx-icono" aria-expanded={abierto === 'ajustes'} title={t('portal.header.settings')} aria-label={t('portal.header.settings')}><Settings size={18} /></button>
-          {abierto === 'ajustes' && <MenuAjustes usuario={usuario} onLogout={onLogout} onPreferencias={() => { setAbierto(null); irA('ajustes'); }} />}
-        </div>
-        {avatar && (
-          <button onClick={() => irA('inicio')} className="hidden sm:block" title={usuario.username} aria-label={t('portal.nav.home')}>
-            <span className="gx-aro block p-[2px]"><img src={avatar} alt="" width="38" height="38" className="h-[38px] w-[38px] !border-2 object-cover" /></span>
-          </button>
-        )}
-      </div>
+      </nav>
     </header>
   );
 }
 
 function Desplegable({ children, ancho = 'w-80' }) {
   return (
-    <div className={`gx-card absolute right-0 top-[calc(100%+10px)] z-50 ${ancho} max-w-[calc(100vw-24px)] p-1.5`} style={{ background: 'linear-gradient(160deg, rgba(34,26,68,.96), rgba(14,11,32,.97))', borderRadius: 18 }}>
+    <div className={`gx-card absolute right-0 top-[calc(100%+10px)] z-50 ${ancho} max-w-[calc(100vw-24px)] p-1.5`} style={{ background: 'var(--pf-carta)', borderRadius: 18 }}>
       {children}
     </div>
   );
@@ -435,22 +447,6 @@ function MenuAjustes({ usuario, onLogout, onPreferencias }) {
       <a href="/" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-fg transition-colors hover:bg-[rgb(var(--gx-tinta)/.07)]"><Home size={15} /> {t('portal.header.homeTitle')}</a>
       <button onClick={onLogout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-rose-300 transition-colors hover:bg-rose-500/10"><LogOut size={15} /> {t('portal.header.logout')}</button>
     </Desplegable>
-  );
-}
-
-// ---------- MENÚ INFERIOR (dock) ----------
-function Dock({ vista, irA, nuevas }) {
-  const { t } = useTranslation();
-  return (
-    <nav className="gx-dock" aria-label={t('portal.nav.label')}>
-      {MENU.map(({ id, icono: Icono, clave }) => (
-        <button key={id} onClick={() => irA(id)} className="gx-dock-item" aria-current={vista === id ? 'page' : undefined}>
-          <Icono size={20} />
-          <span>{t(clave)}</span>
-          {id === 'tickets' && nuevas > 0 && <span className="gx-punto">{nuevas > 9 ? '9+' : nuevas}</span>}
-        </button>
-      ))}
-    </nav>
   );
 }
 
@@ -484,7 +480,7 @@ function Paleta({ irA, onCerrar, onDaily, onLogout }) {
 
   return (
     <div className="gx-velo flex items-start justify-center px-4 pt-[12vh]" onMouseDown={(e) => { if (e.target === e.currentTarget) onCerrar(); }} role="dialog" aria-modal="true" aria-label={t('portal.header.searchTitle')}>
-      <Tarjeta brillo halo className="gx-pop w-full max-w-lg overflow-hidden" style={{ background: 'linear-gradient(160deg, rgba(34,26,68,.95), rgba(14,11,32,.97))' }}>
+      <Tarjeta brillo halo className="gx-pop w-full max-w-lg overflow-hidden" style={{ background: 'var(--pf-carta)' }}>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search size={18} className="shrink-0 text-muted" />
           <input

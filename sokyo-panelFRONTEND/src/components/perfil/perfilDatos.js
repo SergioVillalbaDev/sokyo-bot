@@ -30,9 +30,9 @@ export const WIDGETS = {
   mascotas: { icono: PawPrint, anim: 'pf-ico-saltar', vista: 'mascotas', clave: 'perfil.widgets.mascotas' },
 };
 
-// ¿Se puede enseñar este widget en el visor (VisorWidget.jsx) con lo que hay? Ajustes necesita el
-// tema de «Mi cuenta»: en la ventanita del panel se abre en otra pestaña.
-export const cabeEnVisor = (id, ctx = {}) => !!WIDGETS[id] && !!ctx.portalFetch && (id !== 'ajustes' || !!ctx.onCambiarTema);
+// ¿Se puede enseñar este widget en el visor (VisorWidget.jsx) con lo que hay? Ajustes solo en /cuenta
+// (`ctx.ajustes`): en la ventanita del panel se abre en otra pestaña.
+export const cabeEnVisor = (id, ctx = {}) => !!WIDGETS[id] && !!ctx.portalFetch && (id !== 'ajustes' || !!ctx.ajustes);
 
 // Último widget abierto en el visor (se recuerda en este navegador).
 const CLAVE_VISOR = 'sokyoPerfilVisor';

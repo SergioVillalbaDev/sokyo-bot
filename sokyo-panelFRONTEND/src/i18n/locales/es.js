@@ -205,6 +205,7 @@ export default {
       fastPost: 'en cualquier servidor con Sokyo y entrarás con un solo clic, sin contraseñas.',
     },
     header: {
+      volverPerfil: 'Volver a tu perfil',
       ganaste: '¡Has ganado {{premio}}!', preferencias: 'Mis avisos y sanciones',
       brand: 'Mi cuenta', logout: 'Cerrar sesión', home: 'Inicio', homeTitle: 'Volver a la web de Sokyo',
       panel: 'Panel de control (administradores)', panelShort: 'Panel',
@@ -423,6 +424,7 @@ export default {
       desc_cartas: 'Las cartas de los sobres', desc_musica: 'Poner música en tu canal', desc_ajustes: 'Avisos, idioma y más',
       nuevos_one: '{{count}} respuesta nueva', nuevos_other: '{{count}} respuestas nuevas',
       desc_mascotas: 'Solo para propietarios del bot',
+      otras: 'Otras secciones',
     },
     tutorial: {
       ver: 'Ver la guía del perfil', paso: 'Paso {{n}} de {{total}}', saltar: 'Saltar', atras: 'Atrás', siguiente: 'Siguiente', fin: 'Entendido',
@@ -434,7 +436,6 @@ export default {
       servidores: { titulo: 'Mis servidores', texto: 'Donde estás con Sokyo. Toca uno para ver su oro.' },
       widgets: { titulo: 'Widgets', texto: 'Accesos a tu tarjeta, la tienda, la música… Ordénalos, añade o quita.' },
     },
-    noche: 'Modo noche',
     visor: { lista: 'Tus widgets', grande: 'Abrir en grande', grandeTitulo: 'Abrir esta pantalla entera en «Mi cuenta»' },
     ventana: { volver: 'Tu perfil', fotoCompleto: 'Abrir mi perfil completo', abrir: 'Abrir tu perfil ({{nombre}})', titulo: 'Tu perfil', miCuenta: 'Mi cuenta', paginaEntera: 'Abrir Mi cuenta en otra pestaña' },
     coleccion: {

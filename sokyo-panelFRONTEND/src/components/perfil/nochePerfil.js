@@ -1,14 +1,12 @@
-// Modo noche del perfil de «Mi cuenta» (2.9.25), como el de la landing (components/landing/modoNoche.js):
-// se recuerda en este navegador y vale para /cuenta (PC y móvil) y la ventanita del panel. Un aviso
-// por la ventana hace que todos los perfiles abiertos en la pestaña cambien a la vez.
+// Modo noche de «Mi cuenta» (2.9.25): la MISMA preferencia que la landing (components/landing/modoNoche.js),
+// así el modo elegido vale en las dos. Sirve para /cuenta (PC y móvil) y la ventanita del panel; un aviso
+// por la ventana hace que todo lo abierto en la pestaña cambie a la vez.
 import { useCallback, useEffect, useState } from 'react';
+import { leerNoche, guardarNoche, CLAVE_NOCHE } from '../landing/modoNoche';
 
-const CLAVE = 'sokyoPerfilNoche';
+const CLAVE = CLAVE_NOCHE;
 const EVENTO = 'sokyo-perfil-noche';
-
-export function leerNochePerfil() {
-  try { return localStorage.getItem(CLAVE) === '1'; } catch { return false; }
-}
+const leerNochePerfil = leerNoche;
 
 export default function useNochePerfil() {
   const [noche, setNoche] = useState(leerNochePerfil);
@@ -20,7 +18,7 @@ export default function useNochePerfil() {
     return () => { window.removeEventListener(EVENTO, alCambiar); window.removeEventListener('storage', deOtraPestana); };
   }, []);
   const cambiar = useCallback((valor) => {
-    try { localStorage.setItem(CLAVE, valor ? '1' : '0'); } catch { /* sin almacenamiento: dura lo que la página */ }
+    guardarNoche(valor);
     setNoche(valor);
     window.dispatchEvent(new Event(EVENTO));
   }, []);
