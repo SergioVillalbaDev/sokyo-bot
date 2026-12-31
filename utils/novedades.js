@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.29': [
+        { es: '**Portada y foto desde un enlace:** en «Editar perfil», pega el enlace y pulsa «Usar». Vale con pines de Pinterest: si el pin es un GIF, se trae el GIF aunque al descargarlo te salga un JPG.', en: '**Banner and picture from a link:** in “Edit profile”, paste the link and press “Use”. Pinterest pins work too: if the pin is a GIF, you get the GIF even if downloading it gives you a JPG.', tab: 'inicio' },
+        { es: '**Vídeos como portada o foto:** MP4 o WebM de hasta 15 segundos y 8 MB. Se ven sin sonido y en bucle, con el mismo encuadre y zoom que una foto.', en: '**Videos as banner or picture:** MP4 or WebM up to 15 seconds and 8 MB. They play muted and on a loop, with the same framing and zoom as a picture.', tab: 'inicio' },
+    ],
     '2.9.28': [
         { es: '**Perfil del panel más pequeño:** la ventanita de «Mi perfil» ocupa la mitad y ya no tapa el panel. Los widgets van debajo, en dos columnas.', en: '**Smaller panel profile:** the “My profile” window is half the size and no longer covers the panel. Widgets sit below, in two columns.', tab: 'inicio' },
         { es: '**Mi cuenta en el móvil, solo tu perfil:** fuera los bloques de debajo. Tu actividad y tu nivel en cada servidor son ahora el widget «Actividad», que puedes añadir.', en: '**My account on mobile, just your profile:** the blocks below are gone. Your activity and level on each server are now the “Activity” widget, which you can add.', tab: 'inicio' },
@@ -849,6 +853,13 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.29': [
+        'En Mi cuenta pulsa el lápiz. En «Portada», pega el enlace de un pin de Pinterest que sea un GIF y pulsa «Usar»: la portada se tiene que mover.',
+        'Arrastra la portada para encuadrarla, sube el zoom y pulsa «Guardar». Recarga: sigue igual.',
+        'En «Foto de perfil», sube un vídeo MP4 corto (o pega su enlace): se ve redondo, sin sonido y en bucle.',
+        'Pega un enlace que no sea una imagen (por ejemplo, una página web): tiene que decir «Ese enlace no es una imagen».',
+        'Abre el perfil en el móvil y en la ventanita del panel: la portada y la foto se ven igual.',
+    ],
     '2.9.28': [
         'En el panel, en el ordenador, abre «Mi perfil» en el menú de abajo a la izquierda: la ventanita es estrecha, cabe entera y no tapa el menú.',
         'Abre Mi cuenta en el móvil: solo sale tu perfil. Baja la página: la barra de arriba no te sigue.',

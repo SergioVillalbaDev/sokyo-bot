@@ -3,9 +3,9 @@
 // Esc cierra (si hay cambios, pregunta antes); el foco se queda dentro mientras está abierta.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, Upload, Trash2, ArrowUp, ArrowDown, Plus, Loader2, Check, Move } from 'lucide-react';
-import { CabeceraPerfil } from './TarjetaPerfil';
-import { ESTADOS_ACTIVOS, FUENTES, WIDGETS, COLORES, EMOJIS, PRONOMBRES, estiloFoto, estiloNombre, fondoAvatar, leerArchivo } from './perfilDatos';
+import { X, Upload, Trash2, ArrowUp, ArrowDown, Plus, Loader2, Check, Move, Link2 } from 'lucide-react';
+import { CabeceraPerfil, Foto } from './TarjetaPerfil';
+import { ESTADOS_ACTIVOS, FUENTES, WIDGETS, COLORES, EMOJIS, PRONOMBRES, estiloNombre, fondoAvatar, leerArchivo } from './perfilDatos';
 
 const PESTANAS = ['fotos', 'nombre', 'estado', 'etiquetas', 'widgets'].filter((p) => ESTADOS_ACTIVOS || p !== 'estado');
 const EDITABLES = ['avatar', 'portada', 'fondoAvatar', 'nombre', 'estado', 'servidorFijo', 'roles', 'etiquetas', 'widgets'];
@@ -58,10 +58,15 @@ function ElegirColor({ valor, onChange, etiqueta }) {
   );
 }
 
-// Ajustar una foto: arrastrarla para encuadrar y el zoom con la barra.
-function AjusteFoto({ tipo, img, discordUrl, limites, onSubir, onQuitar, onCambio, avisar }) {
+// Errores de «Pegar enlace» que la web traduce (los demás llegan ya escritos del servidor).
+const ERRORES_ENLACE = ['noEnlace', 'noHttps', 'noPermitido', 'noImagen', 'grande', 'noAbre', 'pinSinImagen', 'muchos'];
+
+// Ajustar una foto: arrastrarla para encuadrar y el zoom con la barra. Se sube un archivo o se pega
+// un enlace (2.9.29: p. ej. un GIF de Pinterest que se baja como JPG).
+function AjusteFoto({ tipo, img, discordUrl, limites, onSubir, onEnlace, onQuitar, onCambio, avisar }) {
   const { t } = useTranslation();
   const [subiendo, setSubiendo] = useState(false);
+  const [enlace, setEnlace] = useState('');
   const arrastre = useRef(null);
   const entrada = useRef(null);
   const url = img?.url || (tipo === 'avatar' ? discordUrl : null);
@@ -77,7 +82,20 @@ function AjusteFoto({ tipo, img, discordUrl, limites, onSubir, onQuitar, onCambi
       const r = await onSubir(tipo, datos);
       if (!r.ok) avisar(r.error || t('perfil.fotos.error'), 'error');
     } catch (err) {
-      avisar(err.message === 'gifGrande' ? t('perfil.fotos.gifGrande') : err.message === 'grande' ? t('perfil.fotos.grande') : t('perfil.fotos.error'), 'error');
+      const clave = { gifGrande: 'gifGrande', grande: 'grande', videoGrande: 'videoGrande' }[err.message] || 'error';
+      avisar(t(`perfil.fotos.${clave}`), 'error');
+    } finally { setSubiendo(false); }
+  };
+
+  const usarEnlace = async (e) => {
+    e.preventDefault();
+    const texto = enlace.trim();
+    if (!texto || subiendo) return;
+    setSubiendo(true);
+    try {
+      const r = await onEnlace(tipo, texto);
+      if (r.ok) setEnlace('');
+      else avisar(ERRORES_ENLACE.includes(r.codigo) ? t(`perfil.fotos.enlace_${r.codigo}`) : r.error || t('perfil.fotos.error'), 'error');
     } finally { setSubiendo(false); }
   };
 
@@ -110,14 +128,14 @@ function AjusteFoto({ tipo, img, discordUrl, limites, onSubir, onQuitar, onCambi
         onPointerDown={empezar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} onKeyDown={teclas} data-sin-gesto
         className={`pf-foco relative mx-auto touch-none select-none overflow-hidden bg-[#3d355e] ${url ? 'cursor-grab active:cursor-grabbing' : ''} ${redonda ? 'h-32 w-32 rounded-full' : 'aspect-[5/2] w-full rounded-[20px]'}`}
       >
-        {url && <img src={url} alt="" className="pf-img" style={estiloFoto(img?.url ? img : { x: 50, y: 50, zoom: 1 })} draggable="false" />}
+        {url && <Foto img={img?.url ? img : { url, x: 50, y: 50, zoom: 1 }} />}
       </div>
       {url && <p className="flex items-center justify-center gap-1 text-[11px] font-semibold text-[#6b6390]"><Move size={12} /> {t('perfil.fotos.arrastra')}</p>}
       {img?.url && (
         <Deslizador etiqueta={t('perfil.fotos.zoom')} valor={img.zoom || 1} min={1} max={3} paso={0.05} onChange={(zoom) => onCambio({ zoom })} />
       )}
       <div className="flex flex-wrap gap-2">
-        <input ref={entrada} type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={elegir} className="hidden" />
+        <input ref={entrada} type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" onChange={elegir} className="hidden" />
         <button type="button" onClick={() => entrada.current?.click()} disabled={subiendo} className="pf-boton pf-foco flex-1">
           {subiendo ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} {t('perfil.fotos.subir')}
         </button>
@@ -127,7 +145,21 @@ function AjusteFoto({ tipo, img, discordUrl, limites, onSubir, onQuitar, onCambi
           </button>
         )}
       </div>
+      <form onSubmit={usarEnlace} className="flex gap-2">
+        <label className="relative min-w-0 flex-1">
+          <span className="sr-only">{t('perfil.fotos.enlace')}</span>
+          <Link2 size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9b87e0]" aria-hidden="true" />
+          <input
+            type="url" inputMode="url" autoComplete="off" spellCheck={false} maxLength={2000} value={enlace} onChange={(e) => setEnlace(e.target.value)}
+            placeholder={t('perfil.fotos.enlace')} className="pf-campo w-full pl-9" data-enlace-foto={tipo}
+          />
+        </label>
+        <button type="submit" disabled={subiendo || !enlace.trim()} className="pf-boton pf-foco shrink-0 disabled:opacity-50">
+          {subiendo ? <Loader2 size={16} className="animate-spin" /> : null} {t('perfil.fotos.usar')}
+        </button>
+      </form>
       <p className="text-[11px] text-[#6b6390]">{t('perfil.fotos.limites')}</p>
+      <p className="text-[11px] text-[#6b6390]">{t('perfil.fotos.enlaceNota')}</p>
     </div>
   );
 }
@@ -147,6 +179,11 @@ export default function EditorPerfil({ datos, pestanaInicial = 'fotos', perfil: 
   // Las fotos se suben al momento: su dirección entra también en el borrador.
   const subir = async (tipo, datosUrl) => {
     const r = await api.subir(tipo, datosUrl);
+    if (r.ok) setBorrador((b) => ({ ...b, [tipo]: { url: r.url, x: 50, y: 50, zoom: 1 } }));
+    return r;
+  };
+  const subirEnlace = async (tipo, enlace) => {
+    const r = await api.subirEnlace(tipo, enlace);
     if (r.ok) setBorrador((b) => ({ ...b, [tipo]: { url: r.url, x: 50, y: 50, zoom: 1 } }));
     return r;
   };
@@ -243,7 +280,7 @@ export default function EditorPerfil({ datos, pestanaInicial = 'fotos', perfil: 
               {pestana === 'fotos' && (
                 <>
                   <Seccion titulo={t('perfil.fotos.perfil')} nota={t('perfil.fotos.perfilNota')}>
-                    <AjusteFoto tipo="avatar" img={borrador.avatar} discordUrl={datos.discord.avatar} limites={datos.limites} onSubir={subir} onQuitar={quitar} onCambio={(c) => poner('avatar', c)} avisar={avisar} />
+                    <AjusteFoto tipo="avatar" img={borrador.avatar} discordUrl={datos.discord.avatar} limites={datos.limites} onSubir={subir} onEnlace={subirEnlace} onQuitar={quitar} onCambio={(c) => poner('avatar', c)} avisar={avisar} />
                   </Seccion>
                   <Seccion titulo={t('perfil.fotos.fondo')} nota={t('perfil.fotos.fondoNota')}>
                     <div className="flex flex-wrap gap-2">
@@ -262,7 +299,7 @@ export default function EditorPerfil({ datos, pestanaInicial = 'fotos', perfil: 
                     )}
                   </Seccion>
                   <Seccion titulo={t('perfil.fotos.portada')} nota={t('perfil.fotos.portadaNota')}>
-                    <AjusteFoto tipo="portada" img={borrador.portada} limites={datos.limites} onSubir={subir} onQuitar={quitar} onCambio={(c) => poner('portada', c)} avisar={avisar} />
+                    <AjusteFoto tipo="portada" img={borrador.portada} limites={datos.limites} onSubir={subir} onEnlace={subirEnlace} onQuitar={quitar} onCambio={(c) => poner('portada', c)} avisar={avisar} />
                   </Seccion>
                 </>
               )}

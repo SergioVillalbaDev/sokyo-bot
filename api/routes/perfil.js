@@ -4,6 +4,7 @@ const path = require('path');
 const PerfilUsuario = require('../../models/PerfilUsuario.js');
 const ActividadUsuario = require('../../models/ActividadUsuario.js');
 const P = require('../../utils/perfilUsuario.js');
+const E = require('../../utils/imagenEnlace.js');
 const { OWNER_IDS } = require('../../utils/propietarios.js');
 
 // Perfil de «Mi cuenta» (2.9.24). Todo va con la sesión de la persona (portalAuth) y SOLO toca su
@@ -12,6 +13,8 @@ const { OWNER_IDS } = require('../../utils/propietarios.js');
 const CARPETA = path.resolve(process.env.PERFIL_DIR || path.join(__dirname, '..', '..', 'datos', 'perfil'));
 const MAX_CARPETA = 800 * 1024 * 1024; // todas las fotos de perfil juntas
 const MAX_SERVIDORES = 25;
+const MAX_ENLACES_HORA = 30; // intentos de foto desde un enlace por persona
+const MAX_DESCARGAS = 3;     // descargas de enlaces a la vez entre todos (cada una hasta 12 MB en memoria)
 
 let tamCarpeta = { t: 0, bytes: 0 };
 function tamanoCarpeta() {
@@ -23,7 +26,7 @@ function tamanoCarpeta() {
 }
 // Borra una foto vieja de la carpeta (solo un nombre de los nuestros, nunca una ruta con «..»).
 function borrarArchivo(url) {
-    const m = /^\/perfil-img\/([\w-]+\.(?:gif|webp|png|jpg))$/.exec(String(url || ''));
+    const m = /^\/perfil-img\/([\w-]+\.(?:gif|webp|png|jpg|mp4|webm))$/.exec(String(url || ''));
     if (!m) return;
     try { const ruta = path.join(CARPETA, m[1]); const t = fs.statSync(ruta).size; fs.unlinkSync(ruta); tamCarpeta.bytes = Math.max(0, tamCarpeta.bytes - t); } catch { /* ya no estaba */ }
 }
@@ -113,7 +116,7 @@ module.exports = ({ portalAuth, client, limiteSubidas = require('../../utils/lim
             servidorActual: actual,
             rolesServidor: { guildId: gidRoles, nombre: guild(gidRoles)?.name || null, roles },
             etiquetas: P.etiquetasDePerfil({ roles, ocultos: doc.roles?.ocultos, cambios: doc.roles?.cambios, propias: doc.etiquetas }),
-            limites: { gif: P.LIMITE_GIF, imagen: P.LIMITE_IMAGEN },
+            limites: { gif: P.LIMITE_GIF, imagen: P.LIMITE_IMAGEN, video: P.LIMITE_VIDEO },
             widgetsDisponibles: P.widgetsDisponibles({ owner }),
         };
     }
@@ -136,35 +139,72 @@ module.exports = ({ portalAuth, client, limiteSubidas = require('../../utils/lim
         }
     });
 
+    // Guarda una foto ya traída (subida o desde un enlace): tipo real por los bytes, límites de tamaño,
+    // fotogramas y lado, los frenos por hora, día y total, y el mismo guardado (GIF y vídeo tal cual, el resto a WebP).
+    async function guardarFoto(res, uid, tipo, buffer) {
+        const r = P.revisarImagen(buffer, tipo);
+        if (r.error) return res.status(400).json({ error: r.error });
+        const freno = limiteSubidas.permitir(`perfil:${uid}`, buffer.length);
+        if (freno) return res.status(429).json({ error: freno });
+        if (tamanoCarpeta() + buffer.length > MAX_CARPETA) return res.status(507).json({ error: 'Ahora mismo no se pueden subir más fotos. Prueba más tarde.' });
+        const lista = await P.prepararImagen(buffer, tipo);
+        if (lista.error) return res.status(400).json({ error: lista.error });
+        fs.mkdirSync(CARPETA, { recursive: true });
+        const archivo = `${uid}-${tipo}-${Date.now()}.${lista.ext}`;
+        fs.writeFileSync(path.join(CARPETA, archivo), lista.buffer);
+        tamCarpeta.bytes += lista.buffer.length;
+        const url = `/perfil-img/${archivo}`;
+        const antes = await PerfilUsuario.findOneAndUpdate({ userId: uid }, { $set: { [`${tipo}.url`]: url, [`${tipo}.x`]: 50, [`${tipo}.y`]: 50, [`${tipo}.zoom`]: 1 } }, { upsert: true }).lean();
+        if (antes?.[tipo]?.url && antes[tipo].url !== url) borrarArchivo(antes[tipo].url);
+        return res.json({ url, animada: lista.ext === 'gif', video: P.esVideo(lista.ext) });
+    }
+
     // Foto de perfil o portada: { tipo: 'avatar' | 'portada', datos: dataURL }. Se guarda al momento.
     router.post('/portal/perfil/imagen', portalAuth, async (req, res) => {
         const uid = req.usuario.id;
         const tipo = req.body?.tipo;
         if (!P.esTipoFoto(tipo)) return res.status(400).json({ error: 'Tipo de foto no válido.' });
         if (enCurso.has(uid)) return res.status(429).json({ error: 'Ya se está subiendo una foto. Espera un momento.' });
-        const buffer = bytesDeDataUrl(req.body?.datos);
-        const r = P.revisarImagen(buffer, tipo);
-        if (r.error) return res.status(400).json({ error: r.error });
-        const freno = limiteSubidas.permitir(`perfil:${uid}`, buffer.length);
-        if (freno) return res.status(429).json({ error: freno });
-        if (tamanoCarpeta() + buffer.length > MAX_CARPETA) return res.status(507).json({ error: 'Ahora mismo no se pueden subir más fotos. Prueba más tarde.' });
         enCurso.add(uid);
         try {
-            const lista = await P.prepararImagen(buffer, tipo);
-            if (lista.error) return res.status(400).json({ error: lista.error });
-            fs.mkdirSync(CARPETA, { recursive: true });
-            const archivo = `${uid}-${tipo}-${Date.now()}.${lista.ext}`;
-            fs.writeFileSync(path.join(CARPETA, archivo), lista.buffer);
-            tamCarpeta.bytes += lista.buffer.length;
-            const url = `/perfil-img/${archivo}`;
-            const antes = await PerfilUsuario.findOneAndUpdate({ userId: uid }, { $set: { [`${tipo}.url`]: url, [`${tipo}.x`]: 50, [`${tipo}.y`]: 50, [`${tipo}.zoom`]: 1 } }, { upsert: true }).lean();
-            if (antes?.[tipo]?.url && antes[tipo].url !== url) borrarArchivo(antes[tipo].url);
-            res.json({ url, animada: lista.ext === 'gif' });
+            await guardarFoto(res, uid, tipo, bytesDeDataUrl(req.body?.datos));
         } catch (e) {
             console.error('portal/perfil/imagen:', e);
             res.status(500).json({ error: 'No se pudo subir la foto.' });
         } finally {
             enCurso.delete(uid);
+        }
+    });
+
+    // 2.9.29: la misma foto, pero desde un enlace { tipo, url } (p. ej. un GIF de Pinterest que se baja
+    // como JPG). La descarga va por utils/imagenEnlace.js (solo https y a internet, 10 s, 8 MB).
+    const intentosEnlace = new Map(); // uid → [ms…]: cada intento descarga algo aunque luego no valga
+    let descargando = 0;
+    router.post('/portal/perfil/imagen-enlace', portalAuth, async (req, res) => {
+        const uid = req.usuario.id;
+        const tipo = req.body?.tipo;
+        if (!P.esTipoFoto(tipo)) return res.status(400).json({ error: 'Tipo de foto no válido.' });
+        if (typeof req.body?.url !== 'string') return res.status(400).json({ error: E.ERRORES.noEnlace, codigo: 'noEnlace' });
+        if (enCurso.has(uid)) return res.status(429).json({ error: 'Ya se está subiendo una foto. Espera un momento.' });
+        if (descargando >= MAX_DESCARGAS) return res.status(429).json({ error: 'Ahora mismo hay mucha gente subiendo fotos. Prueba en un momento.', codigo: 'ocupado' });
+        const ahora = Date.now();
+        const intentos = (intentosEnlace.get(uid) || []).filter((t) => ahora - t < 3600000);
+        if (intentos.length >= MAX_ENLACES_HORA) return res.status(429).json({ error: 'Has probado muchos enlaces seguidos. Espera un rato.', codigo: 'muchos' });
+        intentos.push(ahora);
+        intentosEnlace.set(uid, intentos);
+        if (intentosEnlace.size > 5000) intentosEnlace.delete(intentosEnlace.keys().next().value);
+        enCurso.add(uid);
+        descargando++;
+        try {
+            const r = await E.imagenDeEnlace(req.body.url);
+            if (r.error) return res.status(400).json({ error: r.error, codigo: r.codigo });
+            await guardarFoto(res, uid, tipo, r.buffer);
+        } catch (e) {
+            console.error('portal/perfil/imagen-enlace:', e);
+            res.status(500).json({ error: 'No se pudo subir la foto.' });
+        } finally {
+            enCurso.delete(uid);
+            descargando--;
         }
     });
 

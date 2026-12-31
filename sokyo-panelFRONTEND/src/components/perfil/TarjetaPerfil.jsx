@@ -1,9 +1,10 @@
 // La tarjeta del perfil (la maqueta de la propietaria): portada con la burbuja de estado, la foto
 // montada encima, la cápsula del servidor y el lápiz; el nombre con su letra y las etiquetas; y abajo
 // la tarjeta morada con nivel, oro, mensajes, la recompensa diaria, «Mis servidores» y los widgets.
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil, Plus, HardDrive, HelpCircle, Loader2, Mic, Crown } from 'lucide-react';
-import { WIDGETS, ESTADOS_ACTIVOS, estiloFoto, estiloNombre, fondoAvatar } from './perfilDatos';
+import { WIDGETS, ESTADOS_ACTIVOS, estiloFoto, estiloNombre, fondoAvatar, esVideoPerfil, suscribirMovimiento, movimientoReducido } from './perfilDatos';
 import { fmtCorto, fmtEspera } from '../portal/portalUtils';
 import useDiario from './useDiario';
 import IconoWidget from './IconoWidget';
@@ -11,8 +12,28 @@ import OtrasSecciones from './OtrasSecciones';
 import useNochePerfil from './nochePerfil';
 import InterruptorNoche from '../landing/InterruptorNoche';
 
+// Vídeo como foto (2.9.29): sin sonido, en bucle y con el mismo encuadre y zoom. Con «reducir
+// movimiento» se queda en el primer fotograma.
+function VideoFoto({ img, alt, className }) {
+  const ref = useRef(null);
+  const quieto = useSyncExternalStore(suscribirMovimiento, movimientoReducido, () => false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true; // React no siempre pone el atributo y, sin él, el móvil no lo arranca solo
+    if (quieto) { v.pause(); try { v.currentTime = 0; } catch { /* aún sin cargar */ } } else v.play?.()?.catch?.(() => {});
+  }, [quieto, img.url]);
+  return (
+    <video
+      ref={ref} src={img.url} className={`pf-img ${className}`} style={estiloFoto(img)} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}
+      autoPlay={!quieto} muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback draggable="false"
+    />
+  );
+}
+
 export function Foto({ img, alt = '', className = '' }) {
   if (!img?.url) return null;
+  if (esVideoPerfil(img.url)) return <VideoFoto img={img} alt={alt} className={className} />;
   return <img src={img.url} alt={alt} className={`pf-img ${className}`} style={estiloFoto(img)} draggable="false" />;
 }
 

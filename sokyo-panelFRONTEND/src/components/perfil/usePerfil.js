@@ -42,6 +42,17 @@ export default function usePerfil(portalFetch) {
     } catch { return { ok: false }; }
   }, [portalFetch]);
 
+  // 2.9.29: lo mismo desde un enlace (el servidor la descarga). Devuelve { ok, url, error, codigo }.
+  const subirEnlace = useCallback(async (tipo, enlace) => {
+    try {
+      const r = await portalFetch('/api/portal/perfil/imagen-enlace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo, url: enlace }) });
+      const d = await leerJson(r);
+      if (!r.ok) return { ok: false, error: d.error, codigo: d.codigo };
+      setDatos((x) => (x ? { ...x, perfil: { ...x.perfil, [tipo]: { url: d.url, x: 50, y: 50, zoom: 1 } } } : x));
+      return { ok: true, url: d.url };
+    } catch { return { ok: false }; }
+  }, [portalFetch]);
+
   const quitar = useCallback(async (tipo) => {
     try {
       const r = await portalFetch(`/api/portal/perfil/imagen/${tipo}`, { method: 'DELETE' });
@@ -51,5 +62,5 @@ export default function usePerfil(portalFetch) {
     } catch { return { ok: false }; }
   }, [portalFetch]);
 
-  return { datos, error, recargar, guardar, subir, quitar };
+  return { datos, error, recargar, guardar, subir, subirEnlace, quitar };
 }

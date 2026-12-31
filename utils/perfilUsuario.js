@@ -24,6 +24,68 @@ const MAX_LADO_ORIGEN = 8000;                       // más grande no se abre (n
 const MAX_PIXELES_ORIGEN = 40e6;
 const MAX_LADO_GIF = 1600;
 const MAX_FOTOGRAMAS_GIF = 500;
+// 2.9.29: vídeos cortos (MP4 o WebM) como foto o portada. Se guardan tal cual (la Pi no recodifica) y
+// la web los pone sin sonido y en bucle. Solo los usa la web: el bot no dibuja estas fotos en Discord.
+const LIMITE_VIDEO = 8 * MB;
+const MAX_SEGUNDOS_VIDEO = 15;
+// Marcas de «ftyp» que son MP4 (no MOV de QuickTime ni HEIC, que también llevan «ftyp»).
+const MARCAS_MP4 = new Set(['isom', 'iso2', 'iso3', 'iso4', 'iso5', 'iso6', 'mp41', 'mp42', 'avc1', 'M4V ', 'M4VH', 'M4VP', 'dash', 'MSNV', 'mmp4']);
+const esVideo = (ext) => ext === 'mp4' || ext === 'webm';
+
+// ¿Es un vídeo MP4 o WebM? Por los bytes: «ftyp» con una marca MP4, o la cabecera EBML con «webm».
+function extensionVideo(b) {
+    if (!Buffer.isBuffer(b) || b.length < 16) return null;
+    if (b.toString('ascii', 4, 8) === 'ftyp') {
+        const marcas = [b.toString('ascii', 8, 12)];
+        const fin = Math.min(b.length, b.readUInt32BE(0));
+        for (let i = 16; i + 4 <= fin; i += 4) marcas.push(b.toString('ascii', i, i + 4));
+        return marcas.some((m) => MARCAS_MP4.has(m)) && !marcas.some((m) => /^(heic|heix|mif1|msf1|avif|qt {2})$/.test(m)) ? 'mp4' : null;
+    }
+    if (b.readUInt32BE(0) === 0x1a45dfa3 && b.subarray(0, 64).includes('webm')) return 'webm';
+    return null;
+}
+
+// Duración en segundos (null si no se puede leer). MP4: la caja «mvhd» (dentro de «moov»).
+// WebM: TimecodeScale (2AD7B1) y Duration (4489) del bloque Info.
+function duracionVideo(b, ext) {
+    try {
+        if (ext === 'mp4') {
+            const cajas = (ini, fin, busca) => {
+                for (let i = ini; i + 8 <= fin;) {
+                    let tam = b.readUInt32BE(i);
+                    const tipo = b.toString('ascii', i + 4, i + 8);
+                    let cab = 8;
+                    if (tam === 1) { tam = Number(b.readBigUInt64BE(i + 8)); cab = 16; } else if (tam === 0) tam = fin - i;
+                    if (tam < cab || i + tam > fin) return null;
+                    if (tipo === busca[0]) return busca.length === 1 ? i + cab : cajas(i + cab, i + tam, busca.slice(1));
+                    i += tam;
+                }
+                return null;
+            };
+            const mvhd = cajas(0, b.length, ['moov', 'mvhd']);
+            if (mvhd === null) return null;
+            const v1 = b[mvhd] === 1;
+            const escala = b.readUInt32BE(mvhd + (v1 ? 20 : 12));
+            const dur = v1 ? Number(b.readBigUInt64BE(mvhd + 24)) : b.readUInt32BE(mvhd + 16);
+            return escala ? dur / escala : null;
+        }
+        if (ext === 'webm') {
+            const zona = b.subarray(0, Math.min(b.length, 64 * 1024));
+            let escala = 1000000; // de fábrica, 1 ms
+            const ts = zona.indexOf(Buffer.from([0x2a, 0xd7, 0xb1]));
+            if (ts >= 0) { const largo = zona[ts + 3] & 0x7f; if (zona[ts + 3] & 0x80 && largo >= 1 && largo <= 4) escala = zona.readUIntBE(ts + 4, largo); }
+            for (let i = zona.indexOf(Buffer.from([0x44, 0x89])); i >= 0; i = zona.indexOf(Buffer.from([0x44, 0x89]), i + 1)) {
+                const tam = zona[i + 2];
+                if (tam === 0x84) return (zona.readFloatBE(i + 3) * escala) / 1e9;
+                if (tam === 0x88) return (zona.readDoubleBE(i + 3) * escala) / 1e9;
+            }
+        }
+    } catch { /* cabecera rota */ }
+    return null;
+}
+
+// Tipo real de lo que se sube: imagen (gif, png, jpg, webp) o vídeo (mp4, webm). null si no es nada de eso.
+const tipoArchivo = (b) => extensionImagen(b) || extensionVideo(b);
 
 // Solo estas dos (no vale «toString» ni otras claves heredadas de un objeto).
 const esTipoFoto = (t) => t === 'avatar' || t === 'portada';
@@ -153,8 +215,15 @@ function dimensiones(b, ext) {
 function revisarImagen(buffer, tipo) {
     if (!esTipoFoto(tipo)) return { error: 'Tipo de foto no válido.' };
     if (!Buffer.isBuffer(buffer) || !buffer.length) return { error: 'No ha llegado ninguna imagen.' };
-    const ext = extensionImagen(buffer);
-    if (!ext) return { error: 'Ese archivo no es una imagen PNG, JPG, GIF o WebP.' };
+    const ext = tipoArchivo(buffer);
+    if (!ext) return { error: 'Ese archivo no es una imagen PNG, JPG, GIF o WebP ni un vídeo MP4.' };
+    if (esVideo(ext)) {
+        if (buffer.length > LIMITE_VIDEO) return { error: 'El vídeo pasa de 8 MB.' };
+        const segundos = duracionVideo(buffer, ext);
+        if (segundos === null) return { error: 'No se ha podido leer el vídeo.' };
+        if (segundos > MAX_SEGUNDOS_VIDEO + 0.5) return { error: 'El vídeo es muy largo: como mucho 15 segundos.' };
+        return { ext, segundos };
+    }
     const limite = ext === 'gif' ? LIMITE_GIF : LIMITE_IMAGEN;
     if (buffer.length > limite) return ext === 'gif' ? { error: 'El GIF pasa de 8 MB.' } : { error: 'La imagen pasa de 4 MB.' };
     const d = dimensiones(buffer, ext);
@@ -170,12 +239,12 @@ function revisarImagen(buffer, tipo) {
     return { ext, ...d, fotogramas: 1 };
 }
 
-// Archivo listo para guardar: los GIF tal cual (ya revisados; rehacerlos en la Pi es lento y
+// Archivo listo para guardar: los GIF y los vídeos tal cual (ya revisados; rehacerlos en la Pi es lento y
 // pierde calidad) y las demás reducidas a MAX_LADO y pasadas a WebP (sin datos EXIF).
 async function prepararImagen(buffer, tipo) {
     const r = revisarImagen(buffer, tipo);
     if (r.error) return r;
-    if (r.ext === 'gif') return { buffer, ext: 'gif' };
+    if (r.ext === 'gif' || esVideo(r.ext)) return { buffer, ext: r.ext };
     const { loadImage, createCanvas } = require('@napi-rs/canvas');
     let img;
     try { img = await loadImage(buffer); } catch { return { error: 'No se ha podido leer la imagen.' }; }
@@ -189,6 +258,7 @@ async function prepararImagen(buffer, tipo) {
 }
 
 module.exports = {
-    FUENTES, WIDGETS, WIDGETS_DE_FABRICA, SOLO_PROPIETARIOS, widgetsDisponibles, MAX_ETIQUETAS, MAX_ROLES, LIMITE_GIF, LIMITE_IMAGEN, MAX_LADO,
+    FUENTES, WIDGETS, WIDGETS_DE_FABRICA, SOLO_PROPIETARIOS, widgetsDisponibles, MAX_ETIQUETAS, MAX_ROLES, LIMITE_GIF, LIMITE_IMAGEN, LIMITE_VIDEO, MAX_SEGUNDOS_VIDEO, MAX_LADO,
+    esVideo, extensionVideo, duracionVideo, tipoArchivo,
     esTipoFoto, limpiarCambios, widgetsValidos, rolesDeMiembro, etiquetasDePerfil, dimensiones, revisarImagen, prepararImagen, linea,
 };

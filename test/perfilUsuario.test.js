@@ -201,6 +201,46 @@ describe('Perfil · rutas', () => {
         assert.ok(!fs.existsSync(path.join(DIR, path.basename(otra.url))));
         assert.strictEqual((await PerfilUsuario.findOne({ userId: '111' }).lean()).avatar.url, null);
     });
+    it('foto desde un enlace (2.9.29): solo el propio perfil, sin sesión nada y con las mismas reglas', async (t) => {
+        if (!conMongo(t)) return;
+        const red = require('../utils/redSegura.js');
+        const original = red.pedirSeguro;
+        const pedidas = [];
+        red.pedirSeguro = async (u, opc) => { pedidas.push({ u, opc }); return { status: 200, url: u, bytes: u.endsWith('.gif') ? gifMinimo() : Buffer.from('<html></html>') }; };
+        const enlace = (quien, cuerpo) => pedir('/portal/perfil/imagen-enlace', quien, { method: 'POST', body: JSON.stringify(cuerpo) });
+        try {
+            assert.strictEqual((await enlace(null, { tipo: 'portada', url: 'https://ejemplo.com/a.gif' })).status, 401);
+            assert.strictEqual((await enlace('444', { tipo: 'toString', url: 'https://ejemplo.com/a.gif' })).status, 400);
+            const http = await enlace('444', { tipo: 'portada', url: 'http://ejemplo.com/a.gif' });
+            assert.strictEqual(http.status, 400);
+            assert.strictEqual((await http.json()).codigo, 'noHttps');
+            const html = await enlace('444', { tipo: 'portada', url: 'https://ejemplo.com/pagina' });
+            assert.strictEqual((await html.json()).error, 'Ese enlace no es una imagen.');
+            const ok = await enlace('444', { tipo: 'portada', url: 'https://ejemplo.com/a.gif', userId: '555' });
+            assert.strictEqual(ok.status, 200);
+            const { url, animada } = await ok.json();
+            assert.match(url, /^\/perfil-img\/444-portada-\d+\.gif$/);
+            assert.ok(animada);
+            assert.ok(fs.readFileSync(path.join(DIR, path.basename(url))).equals(gifMinimo()), 'el GIF se guarda tal cual');
+            assert.strictEqual((await PerfilUsuario.findOne({ userId: '444' }).lean()).portada.url, url);
+            assert.strictEqual(await PerfilUsuario.countDocuments({ userId: '555' }), 0);
+            assert.ok(pedidas.every((p) => p.opc.soloHttps));
+            frenos = 1; // los mismos frenos que las subidas
+            assert.strictEqual((await enlace('444', { tipo: 'avatar', url: 'https://ejemplo.com/b.gif' })).status, 429);
+        } finally { red.pedirSeguro = original; frenos = 0; }
+    });
+    it('vídeo MP4 como portada (2.9.29): se guarda tal cual', async (t) => {
+        if (!conMongo(t)) return;
+        const caja = (tipo, cuerpo) => { const c = Buffer.alloc(8); c.writeUInt32BE(8 + cuerpo.length); c.write(tipo, 4, 'ascii'); return Buffer.concat([c, cuerpo]); };
+        const mvhd = Buffer.alloc(100); mvhd.writeUInt32BE(1000, 12); mvhd.writeUInt32BE(4000, 16);
+        const video = Buffer.concat([caja('ftyp', Buffer.from('isom\0\0\0\0isom', 'ascii')), caja('moov', caja('mvhd', mvhd))]);
+        const r = await subir('666', 'portada', dataUrl(video, 'video/mp4'));
+        assert.strictEqual(r.status, 200);
+        const d = await r.json();
+        assert.match(d.url, /\.mp4$/);
+        assert.ok(d.video);
+        assert.ok(fs.readFileSync(path.join(DIR, path.basename(d.url))).equals(video));
+    });
     it('roles del servidor en el perfil, y los quitados no salen', async (t) => {
         if (!conMongo(t)) return;
         const G = '900000000000000009';
