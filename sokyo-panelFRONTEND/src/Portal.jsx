@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   LogIn, AlertTriangle, ArrowLeft, Ticket as TicketIcon, Palette, Music as MusicIcon, Home, LogOut,
-  ShoppingBag, Bell, Settings, Search, Zap, Check, Gift, Globe, CornerDownLeft, Sparkles, LayoutDashboard, BellRing,
+  ShoppingBag, Bell, Settings, Activity, Search, Zap, Check, Gift, Globe, CornerDownLeft, Sparkles, LayoutDashboard, BellRing,
 } from 'lucide-react';
 import InicioPortal from './components/portal/InicioPortal';
 import TicketsPortal from './components/portal/TicketsPortal';
@@ -22,6 +22,7 @@ import TarjetaPortal from './components/portal/TarjetaPortal';
 import MusicaPortal from './components/portal/MusicaPortal';
 import AjustesPortal from './components/portal/AjustesPortal';
 import ColeccionPortal from './components/portal/ColeccionPortal';
+import ActividadPortal from './components/portal/ActividadPortal';
 import { Tarjeta, TituloVista, Avisos } from './components/portal/glass';
 import useNochePerfil from './components/perfil/nochePerfil';
 import { pintarFondo } from './components/landing/modoNoche';
@@ -239,6 +240,8 @@ function Portal() {
     contenido = <AjustesPortal portalFetch={portalFetch} avisar={avisar} sorteos={resumen?.sorteos || []} />;
   } else if (vista === 'cartas' || vista === 'mascotas') {
     contenido = <ColeccionPortal key={vista} portalFetch={portalFetch} tipo={vista} />;
+  } else if (vista === 'actividad') {
+    contenido = <ActividadPortal resumen={resumen} error={errorResumen} onReintentar={cargarResumen} />;
   } else if (vista === 'musica') {
     contenido = (
       <>
@@ -257,7 +260,7 @@ function Portal() {
   return (
     <div className={raiz}>
       <div className="w-full px-3 pb-12 sm:px-6 lg:px-8 2xl:px-12">
-        <Cabecera usuario={usuario} nuevas={nuevas} premios={premios} onVerPremios={verPremios} irA={irA} onLogout={logout} onBuscar={() => setPaleta(true)} noche={noche} onNoche={setNoche} />
+        <Cabecera usuario={usuario} nuevas={nuevas} premios={premios} onVerPremios={verPremios} irA={irA} onLogout={logout} onBuscar={() => setPaleta(true)} />
         <main className="mt-4 sm:mt-6" key={`${vista}-${ticket ? 'chat' : sub || 'lista'}`}>
           {/* Sin barra de abajo: desde cualquier pantalla se vuelve al perfil (y de ahí a todo). */}
           {usuario && vista !== 'inicio' && (
@@ -333,7 +336,7 @@ function Entrada({ error, raiz, noche, onNoche }) {
 }
 
 // ---------- CABECERA ----------
-function Cabecera({ usuario, nuevas, premios = [], onVerPremios, irA, onLogout, onBuscar, noche, onNoche }) {
+function Cabecera({ usuario, nuevas, premios = [], onVerPremios, irA, onLogout, onBuscar }) {
   const { t } = useTranslation();
   const [abierto, setAbierto] = useState(null); // 'avisos' | 'ajustes' | null
   const ref = useRef(null);
@@ -351,10 +354,10 @@ function Cabecera({ usuario, nuevas, premios = [], onVerPremios, irA, onLogout, 
   const avatar = usuario?.avatar || (usuario ? `https://ui-avatars.com/api/?name=${encodeURIComponent(usuario.username)}&background=1e1b3a&color=fff` : null);
 
   return (
-    <header ref={ref} className="sticky top-0 z-30 pt-2.5 sm:pt-4">
+    <header ref={ref} className="relative z-30 pt-2.5 sm:pt-4">{/* 2.9.28: no baja con la página */}
       <nav className="lp-barra" aria-label={t('portal.nav.label')}>
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-          <InterruptorNoche noche={noche} onCambiar={onNoche} className="ml-1" />
+          {/* 2.9.28: sin interruptor de noche aquí; el único es el del perfil, junto al lápiz. */}
           {/* El logo lleva a la página de inicio (la web de Sokyo) */}
           <a href="/" title={t('portal.header.homeTitle')} aria-label={t('portal.header.homeTitle')} className="flex min-w-0 items-center gap-2 rounded-full pl-1 pr-2">
             <img src="/assets/logo-96.webp" alt="" width="34" height="34" className="h-[34px] w-[34px] shrink-0 rounded-full object-cover" />
@@ -457,6 +460,7 @@ function Paleta({ irA, onCerrar, onDaily, onLogout }) {
   const [sel, setSel] = useState(0);
   const acciones = [
     { id: 'inicio', icono: Home, texto: t('portal.palette.home'), hacer: () => irA('inicio') },
+    { id: 'actividad', icono: Activity, texto: t('perfil.widgets.actividad'), hacer: () => irA('actividad') },
     { id: 'tickets', icono: TicketIcon, texto: t('portal.palette.tickets'), hacer: () => irA('tickets') },
     { id: 'tienda', icono: ShoppingBag, texto: t('portal.palette.shop'), hacer: () => irA('tienda') },
     { id: 'musica', icono: MusicIcon, texto: t('portal.palette.music'), hacer: () => irA('musica') },

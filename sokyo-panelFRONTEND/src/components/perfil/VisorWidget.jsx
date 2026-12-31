@@ -11,6 +11,7 @@ import TicketsPortal from '../portal/TicketsPortal';
 import MusicaPortal from '../portal/MusicaPortal';
 import AjustesPortal from '../portal/AjustesPortal';
 import ColeccionPortal from '../portal/ColeccionPortal';
+import ActividadPortal from '../portal/ActividadPortal';
 import { CompactoContext } from '../portal/compacto';
 import { WIDGETS } from './perfilDatos';
 import '../../portal.css';
@@ -36,6 +37,7 @@ function Contenido({ id, ctx }) {
     case 'musica': return <MusicaPortal portalFetch={ctx.portalFetch} />;
     case 'ajustes': return <AjustesPortal portalFetch={ctx.portalFetch} avisar={ctx.avisar} sorteos={ctx.resumen?.sorteos || []} />;
     case 'cartas': case 'mascotas': return <ColeccionPortal key={id} portalFetch={ctx.portalFetch} tipo={id} />;
+    case 'actividad': return <ActividadPortal resumen={ctx.resumen} />;
     default: return null;
   }
 }

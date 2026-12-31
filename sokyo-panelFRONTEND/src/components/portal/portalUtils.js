@@ -4,7 +4,7 @@
 // Pantallas del portal, en el orden del menú inferior. El #hash de la URL
 // dice cuál está abierta (/cuenta#tienda): así funcionan el botón "atrás" del
 // móvil y los enlaces directos que manda el bot.
-export const VISTAS = ['inicio', 'tickets', 'tienda', 'musica', 'tarjeta', 'ajustes', 'cartas', 'mascotas'];
+export const VISTAS = ['inicio', 'tickets', 'tienda', 'musica', 'tarjeta', 'ajustes', 'cartas', 'mascotas', 'actividad'];
 
 // Sorteos ganados que ya se han visto en la campana (por id).
 const CLAVE_SORTEOS = 'portalSorteosVistos';

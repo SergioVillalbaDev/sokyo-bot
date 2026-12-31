@@ -5,9 +5,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Upload, Trash2, ArrowUp, ArrowDown, Plus, Loader2, Check, Move } from 'lucide-react';
 import { CabeceraPerfil } from './TarjetaPerfil';
-import { FUENTES, WIDGETS, COLORES, EMOJIS, PRONOMBRES, estiloFoto, estiloNombre, fondoAvatar, leerArchivo } from './perfilDatos';
+import { ESTADOS_ACTIVOS, FUENTES, WIDGETS, COLORES, EMOJIS, PRONOMBRES, estiloFoto, estiloNombre, fondoAvatar, leerArchivo } from './perfilDatos';
 
-const PESTANAS = ['fotos', 'nombre', 'estado', 'etiquetas', 'widgets'];
+const PESTANAS = ['fotos', 'nombre', 'estado', 'etiquetas', 'widgets'].filter((p) => ESTADOS_ACTIVOS || p !== 'estado');
 const EDITABLES = ['avatar', 'portada', 'fondoAvatar', 'nombre', 'estado', 'servidorFijo', 'roles', 'etiquetas', 'widgets'];
 const copia = (perfil) => JSON.parse(JSON.stringify(Object.fromEntries(EDITABLES.map((k) => [k, perfil[k]]))));
 // Para saber si hay cambios sin guardar: las fotos subidas ya están guardadas (no cuentan).

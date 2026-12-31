@@ -1,4 +1,5 @@
 // El perfil dentro del panel de control, en PC: el perfil minimizado (la maqueta estrecha de la 2.9.24).
+// 2.9.28: más pequeña (336 px, como el panel de usuario de Discord) para que no tape el contenido.
 // 2.9.25: lo abre «Mi perfil» del menú de usuario (abajo de la barra lateral) y sale abajo a la
 // izquierda, pegado a ese menú, como el panel de usuario de Discord (ya no hay botón flotante). Los
 // widgets se abren en un visor dentro de la ventanita; la foto lleva a la página entera /cuenta.
@@ -168,14 +169,14 @@ export default function VentanaPerfil() {
     >
       <div className="mb-1.5 flex items-center gap-1.5">
         {widget && (
-          <button type="button" onClick={() => setWidget(null)} className="pf-boton-oscuro pf-foco !inline-flex !h-9 items-center gap-1.5 text-xs font-semibold">
+          <button type="button" onClick={() => setWidget(null)} className="pf-boton-oscuro pf-foco !inline-flex !h-8 items-center gap-1.5 text-xs font-semibold">
             <ArrowLeft size={14} /> {t('perfil.ventana.volver')}
           </button>
         )}
-        <a href="/cuenta" target="_blank" rel="noopener" className="pf-boton-oscuro pf-foco ml-auto !inline-flex !h-9 items-center gap-1.5 text-xs font-semibold" title={t('perfil.ventana.paginaEntera')}>
+        <a href="/cuenta" target="_blank" rel="noopener" className="pf-boton-oscuro pf-foco ml-auto !inline-flex !h-8 items-center gap-1.5 text-xs font-semibold" title={t('perfil.ventana.paginaEntera')}>
           <ExternalLink size={14} /> {t('perfil.ventana.miCuenta')}
         </a>
-        <button type="button" onClick={cerrar} className="pf-boton-oscuro pf-foco !h-9" aria-label={t('perfil.cerrar')}><X size={16} /></button>
+        <button type="button" onClick={cerrar} className="pf-boton-oscuro pf-foco !h-8" aria-label={t('perfil.cerrar')}><X size={15} /></button>
       </div>
       {!token ? (
         <div className="pf-hoja grid h-[320px] place-items-center p-6 text-center">

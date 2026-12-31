@@ -1,6 +1,6 @@
 // Datos comunes del perfil de «Mi cuenta» (2.9.24). Las letras y los widgets van copiados de
 // utils/perfilUsuario.js (el servidor no deja guardar otros): si cambias uno, cambia los dos.
-import { CreditCard, ShoppingBag, Ticket, Layers, Play, Settings, PawPrint } from 'lucide-react';
+import { CreditCard, ShoppingBag, Ticket, Layers, Play, Settings, PawPrint, Activity } from 'lucide-react';
 
 // Letras del nombre, con el nombre del estilo de Discord al que se parecen.
 export const FUENTES = [
@@ -19,6 +19,10 @@ export const FUENTES = [
 ];
 export const fuente = (id) => FUENTES.find((f) => f.id === id) || FUENTES[0];
 
+// Estados (la burbuja de la portada y la pestaña «Estado» del editor): apagados de momento (2.9.28).
+// Los datos y la ruta siguen; con `true` vuelven a salir en la página, el móvil, la ventanita y el tutorial.
+export const ESTADOS_ACTIVOS = false;
+
 // Widgets de la columna derecha: icono, su animación y a qué pantalla de «Mi cuenta» lleva.
 export const WIDGETS = {
   tarjeta: { icono: CreditCard, anim: 'pf-ico-girar', vista: 'tarjeta', clave: 'perfil.widgets.tarjeta' },
@@ -28,6 +32,7 @@ export const WIDGETS = {
   musica: { icono: Play, anim: 'pf-ico-latir', vista: 'musica', clave: 'perfil.widgets.musica' },
   ajustes: { icono: Settings, anim: 'pf-ico-mecer', vista: 'ajustes', clave: 'perfil.widgets.ajustes' },
   mascotas: { icono: PawPrint, anim: 'pf-ico-saltar', vista: 'mascotas', clave: 'perfil.widgets.mascotas' },
+  actividad: { icono: Activity, anim: 'pf-ico-latir', vista: 'actividad', clave: 'perfil.widgets.actividad' },
 };
 
 // ¿Se puede enseñar este widget en el visor (VisorWidget.jsx) con lo que hay? Ajustes solo en /cuenta

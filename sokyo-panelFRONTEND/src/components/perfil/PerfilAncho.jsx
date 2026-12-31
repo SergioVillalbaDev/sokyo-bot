@@ -6,7 +6,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil, Plus, HardDrive, HelpCircle, Loader2, Mic, Crown, Gift } from 'lucide-react';
-import { WIDGETS, estiloNombre, fondoAvatar, cabeEnVisor, leerWidgetVisor, guardarWidgetVisor } from './perfilDatos';
+import { WIDGETS, ESTADOS_ACTIVOS, estiloNombre, fondoAvatar, cabeEnVisor, leerWidgetVisor, guardarWidgetVisor } from './perfilDatos';
 import { Foto, Inicial } from './TarjetaPerfil';
 import VisorWidget from './VisorWidget';
 import useDiario from './useDiario';
@@ -36,15 +36,15 @@ function CabeceraAncha({ datos, onEditar, onTutorial, noche, onNoche }) {
             <HelpCircle size={19} />
           </button>
         )}
-        {/* Burbuja de estado a la izquierda de la foto, con las bolitas hacia ella */}
-        <button
+        {/* Burbuja de estado a la izquierda de la foto, con las bolitas hacia ella (apagada si !ESTADOS_ACTIVOS) */}
+        {ESTADOS_ACTIVOS && <button
           type="button" onClick={editar('estado')} data-tuto="estado"
           className="pf-burbuja pf-foco bottom-[30%] left-[clamp(16px,2.5vw,40px)] !max-w-[min(210px,calc(var(--pf-col)-24px))]"
           aria-label={t('perfil.estado.editar')} title={estado.texto || undefined}
         >
           {estado.imagen ? <img src={estado.imagen} alt="" className="pf-mini" loading="lazy" /> : estado.emoji ? <span className="pf-emoji">{estado.emoji}</span> : null}
           <span className={`min-w-0 truncate ${hayEstado ? '' : 'text-[#9b87e0]'}`}>{estado.texto || (hayEstado ? '' : t('perfil.estado.vacio'))}</span>
-        </button>
+        </button>}
       </div>
 
       {/* Fila de debajo: cápsula | foto (montada sobre la portada) | nombre y etiquetas | lápiz */}

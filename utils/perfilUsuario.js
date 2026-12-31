@@ -7,8 +7,9 @@ const { extensionImagen } = require('./imagenes.js');
 // (public/fonts/perfil, licencia OFL al lado de cada una).
 const FUENTES = ['normal', 'tempo', 'sakura', 'jellybean', 'moderna', 'medieval', '8bit', 'vampiro', 'monkeybars', 'mainframe', 'headbang', 'diario'];
 // Botones de la columna derecha del perfil. «mascotas» solo para los propietarios del bot (no sale de
-// fábrica ni se puede guardar sin serlo: SOLO_PROPIETARIOS se mira en el servidor).
-const WIDGETS = ['tarjeta', 'tienda', 'tickets', 'cartas', 'musica', 'ajustes', 'mascotas'];
+// fábrica ni se puede guardar sin serlo: SOLO_PROPIETARIOS se mira en el servidor). «actividad» (2.9.28):
+// opcional, la gráfica de mensajes y el nivel en cada servidor (no sale de fábrica).
+const WIDGETS = ['tarjeta', 'tienda', 'tickets', 'cartas', 'musica', 'ajustes', 'mascotas', 'actividad'];
 const WIDGETS_DE_FABRICA = ['tarjeta', 'tienda', 'tickets', 'cartas', 'musica'];
 const SOLO_PROPIETARIOS = new Set(['mascotas']);
 const MAX_ETIQUETAS = 8;   // propias

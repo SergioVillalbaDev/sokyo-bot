@@ -129,12 +129,15 @@ export default function GraficaActividad({ serie = [] }) {
         </div>
       )}
 
-      {/* Los mismos datos, en tabla, para lectores de pantalla */}
-      <table className="sr-only">
-        <caption>{t('portal.home.chartAria')}</caption>
-        <thead><tr><th scope="col">{t('portal.home.day')}</th><th scope="col">{t('portal.home.messages')}</th></tr></thead>
-        <tbody>{serie.map((d) => <tr key={d.dia}><td>{fmtLargo.format(aFecha(d.dia))}</td><td>{d.mensajes}</td></tr>)}</tbody>
-      </table>
+      {/* Los mismos datos, en tabla, para lectores de pantalla. El sr-only va en una caja: puesto en la
+          tabla, el título (<caption>) se escapa y sale a la vista. */}
+      <div className="sr-only">
+        <table>
+          <caption>{t('portal.home.chartAria')}</caption>
+          <thead><tr><th scope="col">{t('portal.home.day')}</th><th scope="col">{t('portal.home.messages')}</th></tr></thead>
+          <tbody>{serie.map((d) => <tr key={d.dia}><td>{fmtLargo.format(aFecha(d.dia))}</td><td>{d.mensajes}</td></tr>)}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -416,7 +416,7 @@ export default {
     },
     servidores: { titulo: 'Mis servidores', vacio: 'Aún no estás en servidores con Sokyo.', elegir: 'Ver tu oro de este servidor', tuyo: 'Servidor tuyo' },
     widgets: {
-      tarjeta: 'Mi tarjeta', tienda: 'Tienda', tickets: 'Tickets', cartas: 'Mis cartas', musica: 'Sokyo Music', ajustes: 'Ajustes', mascotas: 'Mis mascotas',
+      tarjeta: 'Mi tarjeta', tienda: 'Tienda', tickets: 'Tickets', cartas: 'Mis cartas', musica: 'Sokyo Music', ajustes: 'Ajustes', mascotas: 'Mis mascotas', actividad: 'Actividad',
       anadir: 'Añadir widgets', editar: 'Widgets', puestos: 'Tus widgets', puestosNota: 'Ordénalos con las flechas o quítalos.',
       ninguno: 'No tienes ninguno. Añade alguno abajo.', todos: 'Ya los tienes todos.',
       subir: 'Subir {{nombre}}', bajar: 'Bajar {{nombre}}', quitar: 'Quitar {{nombre}}',
@@ -424,6 +424,7 @@ export default {
       desc_cartas: 'Las cartas de los sobres', desc_musica: 'Poner música en tu canal', desc_ajustes: 'Avisos, idioma y más',
       nuevos_one: '{{count}} respuesta nueva', nuevos_other: '{{count}} respuestas nuevas',
       desc_mascotas: 'Solo para propietarios del bot',
+      desc_actividad: 'Tu gráfica de mensajes y tu nivel en cada servidor',
       otras: 'Otras secciones',
     },
     tutorial: {

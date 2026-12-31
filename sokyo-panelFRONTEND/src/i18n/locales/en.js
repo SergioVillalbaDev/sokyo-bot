@@ -416,7 +416,7 @@ export default {
     },
     servidores: { titulo: 'My servers', vacio: 'You’re not in any server with Sokyo yet.', elegir: 'See your gold on this server', tuyo: 'Your server' },
     widgets: {
-      tarjeta: 'My card', tienda: 'Shop', tickets: 'Tickets', cartas: 'My cards', musica: 'Sokyo Music', ajustes: 'Settings', mascotas: 'My pets',
+      tarjeta: 'My card', tienda: 'Shop', tickets: 'Tickets', cartas: 'My cards', musica: 'Sokyo Music', ajustes: 'Settings', mascotas: 'My pets', actividad: 'Activity',
       anadir: 'Add widgets', editar: 'Widgets', puestos: 'Your widgets', puestosNota: 'Reorder them with the arrows or remove them.',
       ninguno: 'You have none. Add some below.', todos: 'You already have them all.',
       subir: 'Move {{nombre}} up', bajar: 'Move {{nombre}} down', quitar: 'Remove {{nombre}}',
@@ -424,6 +424,7 @@ export default {
       desc_cartas: 'Cards from your packs', desc_musica: 'Play music in your channel', desc_ajustes: 'Notifications, language and more',
       nuevos_one: '{{count}} new reply', nuevos_other: '{{count}} new replies',
       desc_mascotas: 'Bot owners only',
+      desc_actividad: 'Your message chart and your level on each server',
       otras: 'Other sections',
     },
     tutorial: {

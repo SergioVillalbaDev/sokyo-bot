@@ -10,6 +10,11 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.28': [
+        { es: '**Perfil del panel más pequeño:** la ventanita de «Mi perfil» ocupa la mitad y ya no tapa el panel. Los widgets van debajo, en dos columnas.', en: '**Smaller panel profile:** the “My profile” window is half the size and no longer covers the panel. Widgets sit below, in two columns.', tab: 'inicio' },
+        { es: '**Mi cuenta en el móvil, solo tu perfil:** fuera los bloques de debajo. Tu actividad y tu nivel en cada servidor son ahora el widget «Actividad», que puedes añadir.', en: '**My account on mobile, just your profile:** the blocks below are gone. Your activity and level on each server are now the “Activity” widget, which you can add.', tab: 'inicio' },
+        { es: '**Más limpio:** el modo noche se cambia junto al lápiz del perfil, la barra de arriba se queda en su sitio y los estados se quitan por ahora.', en: '**Cleaner:** night mode is switched next to the profile pencil, the top bar stays in place and statuses are gone for now.', tab: 'inicio' },
+    ],
     '2.9.27': [
         { es: '**Mi cuenta con los colores del perfil:** toda la página en lila, lavanda y morado, a todo el ancho de la pantalla y con la barra de arriba de la web, con «Inicio» para volver.', en: '**My account in the profile colours:** the whole page in lilac, lavender and purple, using the full screen width and the website top bar, with “Home” to go back.', tab: 'inicio' },
         { es: '**Modo noche en toda la página:** el mismo interruptor que la web. Lo que elijas vale en la web, en Mi cuenta y en el perfil del panel.', en: '**Night mode on the whole page:** the same switch as the website. Your choice applies to the website, My account and the profile in the panel.', tab: 'inicio' },
@@ -844,6 +849,12 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.28': [
+        'En el panel, en el ordenador, abre «Mi perfil» en el menú de abajo a la izquierda: la ventanita es estrecha, cabe entera y no tapa el menú.',
+        'Abre Mi cuenta en el móvil: solo sale tu perfil. Baja la página: la barra de arriba no te sigue.',
+        'Pulsa el lápiz, ve a «Widgets» y añade «Actividad»: ábrelo y mira tu gráfica y tu nivel en cada servidor.',
+        'Comprueba que ya no sale la burbuja de estado ni la pestaña «Estado», y que el modo noche solo está junto al lápiz.',
+    ],
     '2.9.27': [
         'Abre Mi cuenta en el ordenador: toda la página es lila y blanca, a todo el ancho, sin las líneas de colores ni la barra de abajo.',
         'En la barra de arriba pulsa el interruptor: toda la página pasa a modo noche. Abre la web de inicio: tiene que seguir en noche.',

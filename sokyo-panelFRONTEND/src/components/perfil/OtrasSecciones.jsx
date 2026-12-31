@@ -3,7 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import { WIDGETS } from './perfilDatos';
 
-const SECCIONES = ['tarjeta', 'tienda', 'tickets', 'cartas', 'musica', 'ajustes'];
+const SECCIONES = ['tarjeta', 'tienda', 'tickets', 'cartas', 'musica', 'ajustes', 'actividad'];
 
 export default function OtrasSecciones({ widgets = [], onAbrir, className = '' }) {
   const { t } = useTranslation();

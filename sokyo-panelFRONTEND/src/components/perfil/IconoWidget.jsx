@@ -2,7 +2,7 @@
 // y enseña su revés, las cartas se abren en abanico, el play late con su halo, la bolsa se mece, el
 // perro mueve la cabeza… Se mueven siempre (también en el modo ligero: son solo transform y opacity)
 // y quietos con «reducir movimiento». Los estilos, en perfil.css (.pfi-*).
-import { CreditCard, IdCard, Play, ShoppingBag, Ticket, Settings, Dog } from 'lucide-react';
+import { CreditCard, IdCard, Play, ShoppingBag, Ticket, Settings, Dog, Activity } from 'lucide-react';
 
 // Una carta de la baraja con su pica (para «Mis cartas»).
 function Carta({ className = '' }) {
@@ -45,6 +45,7 @@ export default function IconoWidget({ id, size = 20, retraso = 0 }) {
     case 'mascotas': return <span className="pfi pfi-perro" style={estilo} aria-hidden="true"><Dog /></span>;
     case 'tickets': return <span className="pfi pfi-ticket" style={estilo} aria-hidden="true"><Ticket /></span>;
     case 'ajustes': return <span className="pfi pfi-ajustes" style={estilo} aria-hidden="true"><Settings /></span>;
+    case 'actividad': return <span className="pfi pfi-actividad" style={estilo} aria-hidden="true"><Activity /></span>;
     default: return null;
   }
 }

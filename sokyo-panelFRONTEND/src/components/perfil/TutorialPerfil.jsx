@@ -2,8 +2,9 @@
 // qué es en una frase. Se salta con «Saltar» o Esc; las flechas pasan de paso.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ESTADOS_ACTIVOS } from './perfilDatos';
 
-const PASOS = ['foto', 'estado', 'editar', 'etiquetas', 'diario', 'servidores', 'widgets'];
+const PASOS = ['foto', 'estado', 'editar', 'etiquetas', 'diario', 'servidores', 'widgets'].filter((p) => ESTADOS_ACTIVOS || p !== 'estado');
 
 export default function TutorialPerfil({ raiz, onTerminar }) {
   const { t } = useTranslation();
