@@ -10,6 +10,10 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.33': [
+        { es: '**Tu perfil se ve entero, sin bajar:** la ventanita de tu perfil en el panel se ve entera, sin tener que bajar, también en pantallas poco altas.', en: '**Your whole profile at a glance:** the small profile window in the panel shows everything without scrolling, even on short screens.', tab: 'inicio' },
+        { es: '**Mi cuenta cabe en la pantalla:** en el ordenador, la portada se ajusta al alto de la ventana y la recompensa, tus servidores, los widgets y lo que abras se ven a la vez, sin bajar.', en: '**My account fits the screen:** on a computer, the banner adjusts to the window height and the reward, your servers, the widgets and what you open show at once, without scrolling.', tab: 'inicio' },
+    ],
     '2.9.32': [
         { es: '**Más seguridad en los avisos a otras webs:** los avisos que el bot manda a otras webs (webhooks) solo pueden ir a internet, también si la dirección cambia o te lleva a otro sitio. Los de Discord y los demás servicios siguen llegando igual.', en: '**Safer notices to other sites:** the notices the bot sends to other sites (webhooks) can only go to the internet, even if the address changes or sends you somewhere else. Discord and other services still get them as before.', tab: 'logs-todos' },
     ],
@@ -863,6 +867,12 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.33': [
+        'En el panel, en el ordenador, abre tu menú de abajo a la izquierda y pulsa «Mi perfil»: la ventanita se ve entera, hasta «+ Widgets», sin bajar.',
+        'Haz la ventana del navegador más baja (o usa un portátil): la ventanita sigue cabiendo entera y se lee bien.',
+        'Abre Mi cuenta en el ordenador: la portada, tus datos, tus servidores, los widgets y lo de la derecha se ven a la vez, sin bajar la página.',
+        'Cambia el alto de la ventana: la portada se hace más baja o más alta y todo sigue cabiendo. Si tienes muchos servidores, esa lista baja por dentro.',
+    ],
     '2.9.32': [
         'Abre un ticket de prueba en un servidor con Pro: se abre como siempre.',
         'Pon una sanción de prueba (un aviso) a alguien: se pone como siempre y sale en Registros.',

@@ -259,7 +259,8 @@ function Portal() {
 
   return (
     <div className={raiz}>
-      <div className="w-full px-3 pb-12 sm:px-6 lg:px-8 2xl:px-12">
+      {/* En el inicio del PC el perfil llena el alto de la ventana (PerfilAncho): sin hueco abajo que obligue a bajar. */}
+      <div className={`w-full px-3 pb-12 sm:px-6 lg:px-8 2xl:px-12 ${vista === 'inicio' ? 'lg:pb-0' : ''}`}>
         <Cabecera usuario={usuario} nuevas={nuevas} premios={premios} onVerPremios={verPremios} irA={irA} onLogout={logout} onBuscar={() => setPaleta(true)} />
         <main className="mt-4 sm:mt-6" key={`${vista}-${ticket ? 'chat' : sub || 'lista'}`}>
           {/* Sin barra de abajo: desde cualquier pantalla se vuelve al perfil (y de ahí a todo). */}

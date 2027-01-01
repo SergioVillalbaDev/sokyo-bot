@@ -4,7 +4,9 @@
 // izquierda, pegado a ese menú, como el panel de usuario de Discord (ya no hay botón flotante). Los
 // widgets se abren en un visor dentro de la ventanita; la foto lleva a la página entera /cuenta.
 // En el móvil no sale: allí «Mi perfil» lleva a /cuenta. Usa la sesión que da /api/staff/mi-cuenta.
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+// 2.9.33: siempre entera, sin bajar: en pantallas bajas se aprietan los espacios (perfil.css) y, si aun
+// así no cabe, se reduce entera con zoom (no con transform: dentro hay cosas que miden su sitio).
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, ExternalLink, Loader2, ArrowLeft } from 'lucide-react';
 import { apiFetch, getStaffSession } from '../../lib/api';
@@ -19,6 +21,8 @@ import './perfil.css';
 const PerfilCompleto = lazy(() => import('./PerfilCompleto'));
 const VisorWidget = lazy(() => import('./VisorWidget'));
 const API_URL = import.meta.env.VITE_API_URL || '';
+// Lo más que se reduce la ventanita para que quepa (más pequeño ya no se leería bien).
+const ZOOM_MINIMO = 0.86;
 
 // Dónde va la ventanita: encima del menú de usuario, alineada con él (o abajo a la izquierda si no hay).
 function medir(ancla) {
@@ -44,6 +48,7 @@ export default function VentanaPerfil() {
   const [aviso, setAviso] = useState(null);
   const ancla = useRef(null);
   const ventana = useRef(null);
+  const cuerpo = useRef(null);
   const abierta = !!pos;
   const [noche] = useNochePerfil();
 
@@ -158,6 +163,29 @@ export default function VentanaPerfil() {
     return () => { document.removeEventListener('keydown', tecla); document.removeEventListener('pointerdown', fuera); };
   }, [abierta, widget, cerrar]);
 
+  // Si lo de dentro no cabe en el alto que hay (ni apretado), se reduce entero con zoom hasta que quepa.
+  // Se mide de nuevo cuando cambia lo de dentro (llegan los datos, se abre el visor) o el alto.
+  const alto = pos?.alto || 0;
+  useLayoutEffect(() => {
+    const caja = cuerpo.current; // sin zoom: su alto es el de lo de dentro ya reducido
+    const el = caja?.firstElementChild; // lleva el zoom
+    if (!el || !alto) return undefined;
+    const ajustar = () => {
+      const actual = parseFloat(el.style.zoom) || 1;
+      // offsetHeight y no getBoundingClientRect: la animación de entrada encoge la ventanita con transform.
+      const natural = caja.offsetHeight / actual;
+      const zoom = natural > alto ? Math.max(ZOOM_MINIMO, Math.floor((alto / natural) * 1000) / 1000) : 1;
+      if (Math.abs(zoom - actual) <= 0.004) return;
+      el.style.zoom = zoom === 1 ? '' : String(zoom);
+      // La ventanita se estrecha a la par (si no, quedaría un hueco a la derecha).
+      if (ventana.current) ventana.current.style.width = zoom === 1 ? '' : `${Math.round(ventana.current.offsetWidth / actual * zoom)}px`;
+    };
+    ajustar();
+    const obs = new ResizeObserver(ajustar);
+    obs.observe(caja);
+    return () => obs.disconnect();
+  }, [alto, abierta]);
+
   if (!puede || !abierta) return null;
   const cargando = <div className="pf-hoja grid h-[320px] place-items-center"><Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} /></div>;
 
@@ -167,41 +195,43 @@ export default function VentanaPerfil() {
       className={`pf pf-ventana outline-none ${widget ? 'pf-ventana-visor' : ''}`}
       style={{ left: pos.left, bottom: pos.bottom, maxHeight: pos.alto }}
     >
-      <div className="mb-1.5 flex items-center gap-1.5">
-        {widget && (
-          <button type="button" onClick={() => setWidget(null)} className="pf-boton-oscuro pf-foco !inline-flex !h-8 items-center gap-1.5 text-xs font-semibold">
-            <ArrowLeft size={14} /> {t('perfil.ventana.volver')}
-          </button>
-        )}
-        <a href="/cuenta" target="_blank" rel="noopener" className="pf-boton-oscuro pf-foco ml-auto !inline-flex !h-8 items-center gap-1.5 text-xs font-semibold" title={t('perfil.ventana.paginaEntera')}>
-          <ExternalLink size={14} /> {t('perfil.ventana.miCuenta')}
-        </a>
-        <button type="button" onClick={cerrar} className="pf-boton-oscuro pf-foco !h-8" aria-label={t('perfil.cerrar')}><X size={15} /></button>
-      </div>
-      {!token ? (
-        <div className="pf-hoja grid h-[320px] place-items-center p-6 text-center">
-          {sinSesion ? (
-            <div className="flex flex-col items-center gap-3 text-[#3d355e]">
-              <p className="text-sm">{t('perfil.errorCargar')}</p>
-              <button type="button" onClick={() => { setSinSesion(false); setIntento((n) => n + 1); }} className="pf-boton pf-foco">{t('portal.login.retry')}</button>
-            </div>
-          ) : <Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} />}
-        </div>
-      ) : (
-        <Suspense fallback={cargando}>
-          {widget ? (
-            <div className={`pf pf-hoja p-2.5 ${noche ? 'pf-noche' : ''}`}>
-              {usuario
-                ? <VisorWidget widget={widget} ctx={ctx} onGrande={abrirGrande} style={{ height: Math.min(640, pos.alto - 70) }} />
-                : <div className="pf-visor grid place-items-center" style={{ height: Math.min(640, pos.alto - 70) }}><Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} /></div>}
-            </div>
-          ) : (
-            <PerfilCompleto api={api} portalFetch={portalFetch} resumen={resumen} compacto avisos={{ tickets: nuevas.length }} onWidget={abrirWidget} onDaily={reclamar} onElegirServidor={elegirServidor} avisar={avisar} onFoto={irACuenta} />
+      <div ref={cuerpo}><div>
+        <div className="mb-1.5 flex items-center gap-1.5">
+          {widget && (
+            <button type="button" onClick={() => setWidget(null)} className="pf-boton-oscuro pf-foco !inline-flex !h-8 items-center gap-1.5 text-xs font-semibold">
+              <ArrowLeft size={14} /> {t('perfil.ventana.volver')}
+            </button>
           )}
-        </Suspense>
-      )}
+          <a href="/cuenta" target="_blank" rel="noopener" className="pf-boton-oscuro pf-foco ml-auto !inline-flex !h-8 items-center gap-1.5 text-xs font-semibold" title={t('perfil.ventana.paginaEntera')}>
+            <ExternalLink size={14} /> {t('perfil.ventana.miCuenta')}
+          </a>
+          <button type="button" onClick={cerrar} className="pf-boton-oscuro pf-foco !h-8" aria-label={t('perfil.cerrar')}><X size={15} /></button>
+        </div>
+        {!token ? (
+          <div className="pf-hoja grid h-[320px] place-items-center p-6 text-center">
+            {sinSesion ? (
+              <div className="flex flex-col items-center gap-3 text-[#3d355e]">
+                <p className="text-sm">{t('perfil.errorCargar')}</p>
+                <button type="button" onClick={() => { setSinSesion(false); setIntento((n) => n + 1); }} className="pf-boton pf-foco">{t('portal.login.retry')}</button>
+              </div>
+            ) : <Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} />}
+          </div>
+        ) : (
+          <Suspense fallback={cargando}>
+            {widget ? (
+              <div className={`pf pf-hoja p-2.5 ${noche ? 'pf-noche' : ''}`}>
+                {usuario
+                  ? <VisorWidget widget={widget} ctx={ctx} onGrande={abrirGrande} style={{ height: Math.min(640, pos.alto - 70) }} />
+                  : <div className="pf-visor grid place-items-center" style={{ height: Math.min(640, pos.alto - 70) }}><Loader2 className="animate-spin text-[#9b87e0]" aria-label={t('perfil.cargando')} /></div>}
+              </div>
+            ) : (
+              <PerfilCompleto api={api} portalFetch={portalFetch} resumen={resumen} compacto avisos={{ tickets: nuevas.length }} onWidget={abrirWidget} onDaily={reclamar} onElegirServidor={elegirServidor} avisar={avisar} onFoto={irACuenta} />
+            )}
+          </Suspense>
+        )}
+      </div></div>
       {aviso && (
-        <p role="status" className={`pf-sube mt-2 rounded-2xl px-3 py-2 text-sm font-semibold ${aviso.tipo === 'error' ? 'bg-rose-100 text-rose-700' : 'bg-[#e6dfff] text-[#3d355e]'}`}>{aviso.texto}</p>
+        <p role="status" className={`pf-sube absolute inset-x-2 bottom-2 z-10 rounded-2xl px-3 py-2 text-sm font-semibold shadow-lg ${aviso.tipo === 'error' ? 'bg-rose-100 text-rose-700' : 'bg-[#e6dfff] text-[#3d355e]'}`}>{aviso.texto}</p>
       )}
     </div>
   );

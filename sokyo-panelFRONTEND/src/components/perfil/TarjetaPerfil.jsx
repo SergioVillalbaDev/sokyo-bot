@@ -154,7 +154,7 @@ export function CabeceraPerfil({ datos, onEditar, onTutorial, onFoto, noche = fa
         )}
       </div>
 
-      <div className={`text-center ${compacto ? 'mt-3' : 'mt-6 sm:mt-7'}`}>
+      <div className={`text-center ${compacto ? 'pf-c-nombre mt-3' : 'mt-6 sm:mt-7'}`}>
         <h2 className={`pf-titulo leading-tight [overflow-wrap:anywhere] ${compacto ? 'text-[18px]' : 'text-[22px]'}`}><span style={estiloNombre(perfil.nombre, noche)}>{nombre}</span></h2>
         <p className={`font-medium text-[#6b6390] ${compacto ? 'text-[11px]' : 'text-xs'}`}>@{discord.usuario}</p>
       </div>
@@ -213,7 +213,7 @@ export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDa
         {servidores.length === 0 ? (
           <p className="px-2 py-3 text-center text-xs text-[#6b6390]">{t('perfil.servidores.vacio')}</p>
         ) : (
-          <ul className={`flex flex-col overflow-y-auto overscroll-contain pr-0.5 ${compacto ? 'max-h-[86px] gap-1' : 'max-h-[172px] gap-1.5'}`}>
+          <ul className={`flex flex-col overflow-y-auto overscroll-contain pr-0.5 ${compacto ? 'pf-c-lista max-h-[86px] gap-1' : 'max-h-[172px] gap-1.5'}`}>
             {servidores.map((s, i) => {
               const elegido = resumen?.servidorOro === s.id;
               return (
@@ -253,7 +253,7 @@ export default function TarjetaPerfil({ datos, resumen, onEditar, onWidget, onDa
       <CabeceraPerfil datos={datos} onEditar={onEditar} onTutorial={onTutorial} onFoto={onFoto} noche={noche} onNoche={setNoche} compacto={compacto} />
 
       {compacto ? (
-        <div className="pf-panel pf-sube mt-3 flex flex-col gap-2" style={{ animationDelay: '.15s' }}>
+        <div className="pf-c-panel pf-panel pf-sube mt-3 flex flex-col gap-2" style={{ animationDelay: '.15s' }}>
           {datosYServidores}
           {botonesWidget}
         </div>

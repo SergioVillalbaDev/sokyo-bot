@@ -3,7 +3,10 @@
 // etiquetas en fila, la cápsula del servidor y el lápiz. Abajo a la izquierda, la tarjeta de la
 // recompensa diaria, las cifras y «Mis servidores»; a la derecha, los botones-widget y el visor.
 // La versión estrecha (TarjetaPerfil) sigue en el móvil y en la ventanita del panel.
-import { useRef, useState } from 'react';
+// 2.9.33: todo cabe en el alto de la ventana (100dvh), sin bajar: la portada y la foto se encogen con
+// el alto disponible y los bloques de abajo ocupan lo que queda; solo se desplazan por dentro la lista
+// de servidores, la columna de widgets (si ni apretados caben) y el visor.
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil, Plus, HardDrive, HelpCircle, Loader2, Mic, Crown, Gift } from 'lucide-react';
 import { WIDGETS, ESTADOS_ACTIVOS, estiloNombre, fondoAvatar, cabeEnVisor, leerWidgetVisor, guardarWidgetVisor } from './perfilDatos';
@@ -28,7 +31,7 @@ function CabeceraAncha({ datos, onEditar, onTutorial, noche, onNoche }) {
   return (
     <div className="relative">
       <div className="relative" data-tuto="portada">
-        <div className="pf-portada h-[clamp(190px,17vw,270px)] w-full" style={perfil.portada?.url ? undefined : { background: 'linear-gradient(135deg, #3d355e 0%, #4a3f78 55%, #5b4b94 100%)' }}>
+        <div className="pf-portada h-[clamp(96px,min(17vw,calc(40dvh-165px)),270px)] w-full" style={perfil.portada?.url ? undefined : { background: 'linear-gradient(135deg, #3d355e 0%, #4a3f78 55%, #5b4b94 100%)' }}>
           <Foto img={perfil.portada} />
         </div>
         {onTutorial && (
@@ -103,7 +106,24 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
   const widgets = (datos.perfil.widgets || []).filter((id) => WIDGETS[id]);
   const [elegido, setElegido] = useState(leerWidgetVisor);
   const botones = useRef({});
+  const raiz = useRef(null);
   const [noche, setNoche] = useNochePerfil();
+  // Alto: lo que queda de la ventana por debajo de donde empieza el perfil (la barra de arriba cambia con
+  // el ancho), menos un margen abajo. offsetTop no cuenta la animación de entrada (transform).
+  useLayoutEffect(() => {
+    const medir = () => {
+      let arriba = 0;
+      for (let el = raiz.current; el; el = el.offsetParent) arriba += el.offsetTop;
+      raiz.current?.style.setProperty('--pf-arriba', `${arriba + 12}px`);
+    };
+    medir();
+    // También si cambia lo de arriba sin cambiar la ventana (llegan las letras, los avisos de la barra…).
+    const obs = new ResizeObserver(medir);
+    obs.observe(document.documentElement);
+    document.fonts?.ready.then(medir).catch(() => {});
+    window.addEventListener('resize', medir);
+    return () => { obs.disconnect(); window.removeEventListener('resize', medir); };
+  }, []);
   // El primero viene abierto; luego, el último elegido (si sigue entre tus widgets).
   const activo = widgets.includes(elegido) ? elegido : widgets[0];
 
@@ -130,18 +150,21 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
   ];
 
   return (
-    <div className={`pf pf-hoja pf-ancho p-4 xl:p-5 ${noche ? 'pf-noche' : ''}`} style={{ '--pf-col': 'clamp(170px, 15vw, 230px)', '--pf-foto': 'clamp(150px, 13vw, 190px)' }}>
+    <div
+      ref={raiz} className={`pf pf-hoja pf-ancho flex min-h-[540px] flex-col p-4 xl:p-5 ${noche ? 'pf-noche' : ''}`}
+      style={{ '--pf-col': 'clamp(170px, 15vw, 230px)', '--pf-foto': 'clamp(120px, min(13vw, 19dvh), 190px)', height: 'calc(100dvh - var(--pf-arriba, 110px))' }}
+    >
       <CabeceraAncha datos={datos} onEditar={onEditar} onTutorial={onTutorial} noche={noche} onNoche={setNoche} />
 
-      <div className="mt-6 grid grid-cols-[minmax(300px,5fr)_minmax(0,8fr)] gap-5 xl:gap-7">
+      <div className="mt-[clamp(12px,2.4dvh,24px)] grid min-h-0 flex-1 grid-cols-[minmax(300px,5fr)_minmax(0,8fr)] grid-rows-[minmax(0,1fr)] gap-5 xl:gap-7">
         {/* Izquierda: recompensa, cifras y servidores */}
-        <div className="pf-panel pf-sube flex min-w-0 flex-col gap-3" style={{ animationDelay: '.12s' }}>
-          <button type="button" onClick={reclamar} disabled={bloqueado} className="pf-diario pf-foco flex min-h-[64px] items-center justify-center gap-3 px-4 py-2 text-center text-[clamp(15px,1.35vw,19px)] leading-tight" data-tuto="diario">
+        <div className="pf-panel pf-sube flex min-h-0 min-w-0 flex-col p-[clamp(10px,1.7dvh,16px)] gap-[clamp(8px,1.3dvh,12px)] overflow-y-auto overscroll-contain" style={{ animationDelay: '.12s' }}>
+          <button type="button" onClick={reclamar} disabled={bloqueado} className="pf-diario pf-foco flex min-h-[clamp(46px,6.8dvh,64px)] shrink-0 items-center justify-center gap-3 px-4 py-2 text-center text-[clamp(15px,1.35vw,19px)] leading-tight" data-tuto="diario">
             {reclamando ? <Loader2 size={22} className="shrink-0 animate-spin" /> : <span className="pf-ico pf-ico-mecer"><Gift size={26} /></span>}
             <span className="min-w-0">{!resumen || disponible ? t('portal.home.claimDaily') : t('portal.home.nextDaily', { time: fmtEspera(espera, t) })}</span>
           </button>
 
-          <div className="pf-datos grid grid-cols-3 text-center" data-tuto="datos">
+          <div className="pf-datos grid shrink-0 grid-cols-3 text-center" data-tuto="datos">
             {cifras.map((c) => (
               <div key={c.etiqueta} className="min-w-0">
                 <div className="pf-titulo truncate text-[24px] font-bold leading-tight">{c.valor}</div>
@@ -150,8 +173,8 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
             ))}
           </div>
 
-          <div className="pf-servidores mt-2 flex min-h-0 flex-1 flex-col" data-tuto="servidores">
-            <p className="pf-titulo flex items-center justify-center gap-2.5 pb-2.5 text-[20px] font-medium"><HardDrive size={24} strokeWidth={1.6} /> {t('perfil.servidores.titulo')}</p>
+          <div className="pf-servidores mt-[clamp(0px,0.8dvh,8px)] flex min-h-[110px] flex-1 flex-col" data-tuto="servidores">
+            <p className="pf-titulo flex shrink-0 items-center justify-center gap-2.5 pb-[clamp(4px,1dvh,10px)] text-[20px] font-medium"><HardDrive size={24} strokeWidth={1.6} /> {t('perfil.servidores.titulo')}</p>
             {servidores.length === 0 ? (
               <p className="px-2 py-4 text-center text-sm text-[#6b6390]">{t('perfil.servidores.vacio')}</p>
             ) : (
@@ -175,10 +198,10 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
         </div>
 
         {/* Derecha: botones-widget y el visor */}
-        {/* Alto fijo: el visor tiene su propio scroll y la tarjeta de la izquierda se estira a la par */}
-        <div className="pf-panel pf-sube grid h-[clamp(580px,calc(100dvh-230px),720px)] min-w-0 grid-cols-[clamp(150px,13vw,200px)_minmax(0,1fr)] gap-4" style={{ animationDelay: '.2s' }}>
-          <div className="-m-1 flex min-h-0 flex-col gap-2.5 overflow-y-auto overscroll-contain p-1 [scrollbar-width:none]" data-tuto="widgets">
-            <div role="tablist" aria-orientation="vertical" aria-label={t('perfil.visor.lista')} className="flex flex-col gap-2.5" onKeyDown={tecla}>
+        {/* Alto: el que queda hasta abajo de la ventana; el visor tiene su propio scroll y los botones se aprietan */}
+        <div className="pf-panel pf-sube grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)] p-[clamp(10px,1.7dvh,16px)] grid-cols-[clamp(150px,13vw,200px)_minmax(0,1fr)] gap-4" style={{ animationDelay: '.2s' }}>
+          <div className="-m-1 flex min-h-0 flex-col gap-[clamp(4px,0.7dvh,10px)] overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]" data-tuto="widgets">
+            <div role="tablist" aria-orientation="vertical" aria-label={t('perfil.visor.lista')} className="flex flex-1 flex-col gap-[clamp(4px,0.7dvh,10px)]" onKeyDown={tecla}>
               {widgets.map((id, i) => {
                 const w = WIDGETS[id];
                 const sel = id === activo;
@@ -186,7 +209,7 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
                   <button
                     key={id} ref={(el) => { botones.current[id] = el; }} type="button" role="tab" id={`pf-tab-${id}`}
                     aria-selected={sel} aria-controls="pf-visor" tabIndex={sel ? 0 : -1}
-                    onClick={() => pulsar(id)} className="pf-widget-alto pf-foco" style={{ animationDelay: `${0.2 + i * 0.06}s` }}
+                    onClick={() => pulsar(id)} className="pf-widget-alto pf-foco max-h-16 min-h-[30px] flex-1 py-1" style={{ animationDelay: `${0.2 + i * 0.06}s` }}
                   >
                     <IconoWidget id={id} size={24} retraso={i * 0.35} />
                     <span className="min-w-0 [overflow-wrap:anywhere]">{t(w.clave)}</span>
@@ -195,7 +218,7 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
                 );
               })}
             </div>
-            <button type="button" onClick={() => onEditar?.('widgets')} className="pf-widget pf-widget-mas pf-foco mt-auto shrink-0" aria-label={t('perfil.widgets.anadir')} title={t('perfil.widgets.anadir')}>
+            <button type="button" onClick={() => onEditar?.('widgets')} className="pf-widget pf-widget-mas pf-foco mt-auto min-h-[30px] shrink-0 py-1" aria-label={t('perfil.widgets.anadir')} title={t('perfil.widgets.anadir')}>
               <Plus size={16} /> <span className="text-[12.5px]">{t('perfil.widgets.editar')}</span>
             </button>
           </div>
@@ -215,7 +238,7 @@ export default function PerfilAncho({ datos, resumen, onEditar, onDaily, onTutor
           )}
         </div>
       </div>
-      <OtrasSecciones widgets={widgets} onAbrir={onGrande} className="mt-4" />
+      <OtrasSecciones widgets={widgets} onAbrir={onGrande} className="mt-3 shrink-0" />
     </div>
   );
 }
