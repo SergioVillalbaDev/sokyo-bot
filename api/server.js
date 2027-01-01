@@ -762,7 +762,8 @@ module.exports = (client) => {
         return { tipo, nonce };
     }
 
-    // --- Anti-SSRF: las URLs de webhooks del staff solo pueden apuntar a internet ---
+    // --- Anti-SSRF: las URLs de webhooks del staff solo pueden apuntar a internet (aviso al guardar;
+    //     al mandar, utils/webhooks.js usa redSegura.pedirSeguro, que mira la IP al conectar) ---
     const { urlEsSegura } = require('../utils/redSegura.js');
 
     // ===================== PORTAL DEL CLIENTE (OAuth Discord) =====================
@@ -3597,17 +3598,16 @@ app.get('/api/stats/uso', async (req, res) => {
             const secret = String(req.body.secret || '').trim();
             if (!/^https:\/\//i.test(url)) return res.status(400).json({ error: 'La URL debe empezar por https://' });
             if (!(await urlEsSegura(url))) return res.status(400).json({ error: 'Esa URL no está permitida (apunta a una red privada/local).' });
-            const headers = { 'Content-Type': 'application/json' };
-            if (secret) headers['X-Sokyo-Secret'] = secret;
             const payload = {
                 event: 'test', guildId: req.params.guildId,
                 text: '✅ Webhook de prueba de Sokyo', content: '✅ Webhook de prueba de Sokyo',
                 data: { prueba: true }, timestamp: new Date().toISOString(),
             };
-            const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(5000) });
+            // Petición segura: la IP se vuelve a mirar al conectar y en cada redirección (sin SSRF).
+            const r = await require('../utils/webhooks.js').mandarWebhook(url, payload, { secret });
             res.json({ success: r.ok, status: r.status });
         } catch (e) {
-            res.json({ success: false, error: e.message });
+            res.json({ success: false, error: e.code === 'EPRIVADA' || e.code === 'EPROTOCOLO' ? 'Esa URL no está permitida (apunta a una red privada/local).' : e.message });
         }
     });
 

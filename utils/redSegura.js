@@ -1,8 +1,9 @@
-// Peticiones a direcciones que escribe el staff (webhooks, webs con RSS) o la gente (foto de perfil desde un enlace): solo a
+// Peticiones a direcciones que escribe el staff (webhooks, webs con RSS, fondo de la tarjeta) o la gente (foto de perfil desde un enlace): solo a
 // internet. Se rechazan las IP privadas, locales y de enlace local, también tras
 // cada redirección, para que nadie use el bot para asomarse a la red de la casa
-// donde está la Raspberry Pi. Al leer un RSS, la IP que se comprueba es la misma a
-// la que se conecta (sin una segunda consulta al DNS que pudiera dar otra).
+// donde está la Raspberry Pi. Usa SIEMPRE pedirSeguro: la IP que se comprueba es la misma
+// a la que se conecta (sin una segunda consulta al DNS que pudiera dar otra). urlEsSegura
+// solo sirve para avisar al guardar; nunca basta para luego pedir con fetch.
 const dns = require('dns');
 const net = require('net');
 const http = require('http');
@@ -81,10 +82,11 @@ function lookupSeguro(hostname, opciones, cb) {
     });
 }
 
-// Un GET (sin seguir redirecciones) que no pasa de `maxBytes` (se corta al pasarse, sin fiarse de
-// Content-Length). `hasta`: hora límite para toda la petición (no solo el tiempo sin datos).
+// Una petición (sin seguir redirecciones) que no pasa de `maxBytes` de respuesta (se corta al pasarse, sin
+// fiarse de Content-Length). GET por defecto; `metodo` y `cuerpo` para los POST (webhooks). `hasta`: hora
+// límite para toda la petición (no solo el tiempo sin datos). La IP se comprueba al conectar (lookupSeguro).
 // `_red` solo lo cambian las pruebas (para hablar con un servidor local); pedirSeguro nunca lo pasa.
-function getUnaVez(url, { cabeceras, maxBytes, timeoutMs, hasta = null, _red = null }) {
+function getUnaVez(url, { metodo = 'GET', cuerpo = null, cabeceras, maxBytes, timeoutMs, hasta = null, _red = null }) {
     return new Promise((resolve, reject) => {
         const host = url.hostname.replace(/^\[|\]$/g, '');
         if (!_red && net.isIP(host) && ipEnRangoPrivado(host)) return reject(noPermitida());
@@ -94,7 +96,9 @@ function getUnaVez(url, { cabeceras, maxBytes, timeoutMs, hasta = null, _red = n
         let reloj = null;
         let hecho = false; // el primer motivo es el que cuenta (al cortar llegan también «aborted» y «error»)
         const fin = (fn, valor) => { if (hecho) return; hecho = true; clearTimeout(reloj); fn(valor); };
-        const peticion = modulo.get(url, { headers: { 'Accept-Encoding': 'identity', ...cabeceras }, lookup: _red ? _red.lookup : lookupSeguro, timeout: Math.min(timeoutMs, quedan) }, (res) => {
+        const datos = cuerpo == null ? null : Buffer.isBuffer(cuerpo) ? cuerpo : Buffer.from(String(cuerpo));
+        const headers = { 'Accept-Encoding': 'identity', ...cabeceras, ...(datos ? { 'Content-Length': datos.length } : {}) };
+        const peticion = modulo.request(url, { method: metodo, headers, lookup: _red ? _red.lookup : lookupSeguro, timeout: Math.min(timeoutMs, quedan) }, (res) => {
             const partes = [];
             let total = 0;
             res.on('data', (trozo) => {
@@ -109,6 +113,7 @@ function getUnaVez(url, { cabeceras, maxBytes, timeoutMs, hasta = null, _red = n
         if (Number.isFinite(quedan)) reloj = setTimeout(() => peticion.destroy(tardaDemasiado()), quedan);
         peticion.on('timeout', () => peticion.destroy(tardaDemasiado()));
         peticion.on('error', (e) => fin(reject, e));
+        peticion.end(datos || undefined);
     });
 }
 
@@ -119,13 +124,19 @@ async function pedirTextoSeguro(urlStr, opciones = {}) {
     return { status: r.status, url: r.url, texto: r.bytes.toString('utf8') };
 }
 
-// Lo mismo, pero devuelve los bytes tal cual (imágenes). { status, url, bytes }
-// `soloHttps`: rechaza http también en las redirecciones. `limiteMs`: tiempo para todo (saltos incluidos).
+// LA petición segura para toda dirección escrita por el staff o la gente. Devuelve los bytes tal cual:
+// { status, url, bytes }. Cada salto se comprueba (una IP escrita, aquí; un nombre, al conectar).
+// `metodo`/`cuerpo`: para un POST (webhooks). Con 301/302/303 un POST sigue como GET sin cuerpo (igual
+// que los navegadores); con 307/308 sigue igual, pero solo dentro del mismo sitio (a otra web, EREDIRECCIONES). `secretas`: cabeceras que no se mandan a otra web si una
+// redirección cambia de sitio. `soloHttps`: rechaza http también en las redirecciones.
+// `limiteMs`: tiempo para todo (saltos incluidos).
 // Errores con `code`: EPRIVADA (red privada), EPROTOCOLO (no http(s) o con usuario), EGRANDE, ETIEMPO, EREDIRECCIONES.
-async function pedirSeguro(urlStr, { cabeceras = {}, maxBytes = 2 * 1024 * 1024, timeoutMs = 12000, soloHttps = false, limiteMs = null, maxRedirecciones = 3, _get = getUnaVez } = {}) {
+async function pedirSeguro(urlStr, { metodo = 'GET', cuerpo = null, cabeceras = {}, secretas = [], maxBytes = 2 * 1024 * 1024, timeoutMs = 12000, soloHttps = false, limiteMs = null, maxRedirecciones = 3, _get = getUnaVez } = {}) {
     const protocolos = soloHttps ? ['https:'] : ['http:', 'https:'];
     const hasta = limiteMs ? Date.now() + limiteMs : null;
     let actual = urlStr;
+    let origen = null;
+    let cab = { ...cabeceras };
     for (let salto = 0; salto <= maxRedirecciones; salto++) {
         let url;
         try { url = new URL(actual); } catch { throw noPermitida(); }
@@ -133,9 +144,20 @@ async function pedirSeguro(urlStr, { cabeceras = {}, maxBytes = 2 * 1024 * 1024,
         // Una IP escrita tal cual se mira aquí (también la de cada redirección); un nombre, al conectar.
         const host = url.hostname.replace(/^\[|\]$/g, '');
         if (net.isIP(host) && ipEnRangoPrivado(host)) throw noPermitida();
-        const r = await _get(url, { cabeceras, maxBytes, timeoutMs, hasta });
+        // Un POST con su cuerpo (307/308) no se reenvía a otra web: solo dentro del mismo sitio.
+        if (origen && url.origin !== origen && cuerpo != null) throw Object.assign(new Error('Redirección a otra web'), { code: 'EREDIRECCIONES' });
+        if (origen && url.origin !== origen && secretas.length) {
+            const fuera = new Set(secretas.map((c) => c.toLowerCase()));
+            cab = Object.fromEntries(Object.entries(cab).filter(([k]) => !fuera.has(k.toLowerCase())));
+        }
+        origen = origen || url.origin;
+        const r = await _get(url, { metodo, cuerpo, cabeceras: cab, maxBytes, timeoutMs, hasta });
         if (r.status >= 300 && r.status < 400 && r.location) {
             actual = new URL(r.location, actual).toString();
+            if (r.status !== 307 && r.status !== 308 && metodo !== 'GET' && metodo !== 'HEAD') {
+                metodo = 'GET'; cuerpo = null;
+                cab = Object.fromEntries(Object.entries(cab).filter(([k]) => !/^content-/i.test(k)));
+            }
             continue;
         }
         return { status: r.status, url: actual, bytes: r.bytes };

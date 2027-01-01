@@ -227,7 +227,7 @@ describe('CAL-0006 · importar/copiar con las reglas de guardar', () => {
         assert.match(s, /sanearImportacion\(cambios, \{\s*cfgDestino: actualCfg,\s*tieneArea: \(area\) => tieneAreaAcceso\(req, guildId, area\)/);
     });
     it('al enviar, el webhook también se niega a ir a la red local', () => {
-        assert.match(leer('utils/webhooks.js'), /urlEsSegura\(w\.url\)/);
+        assert.match(leer('utils/webhooks.js'), /red\.pedirSeguro\(url/);
     });
 });
 

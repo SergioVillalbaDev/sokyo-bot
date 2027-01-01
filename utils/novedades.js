@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.32': [
+        { es: '**Más seguridad en los avisos a otras webs:** los avisos que el bot manda a otras webs (webhooks) solo pueden ir a internet, también si la dirección cambia o te lleva a otro sitio. Los de Discord y los demás servicios siguen llegando igual.', en: '**Safer notices to other sites:** the notices the bot sends to other sites (webhooks) can only go to the internet, even if the address changes or sends you somewhere else. Discord and other services still get them as before.', tab: 'logs-todos' },
+    ],
     '2.9.31': [
         { es: '**Elige el trozo del vídeo:** al poner un vídeo de portada o de foto de perfil, eliges dónde empieza y dónde termina (hasta 15 segundos) y lo ves en bucle antes de subirlo. Así pesa menos y valen vídeos más largos.', en: '**Pick the part of the video:** when you set a video as banner or profile picture, you choose where it starts and ends (up to 15 seconds) and watch it on a loop before uploading. It weighs less and longer videos work.', tab: 'inicio' },
         { es: '**Si no se puede subir, te lo dice antes:** si el tramo pesa demasiado o el vídeo no se puede ver en el navegador, sale el aviso antes de subirlo.', en: '**If it can’t be uploaded, you know first:** if the part is too heavy or the video can’t play in the browser, you see it before uploading.', tab: 'inicio' },
@@ -860,6 +863,11 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.32': [
+        'Abre un ticket de prueba en un servidor con Pro: se abre como siempre.',
+        'Pon una sanción de prueba (un aviso) a alguien: se pone como siempre y sale en Registros.',
+        'Si tu servidor manda avisos a otra web (Discord, Slack...), mira que el aviso del ticket o de la sanción sigue llegando.',
+    ],
     '2.9.31': [
         'En Mi cuenta pulsa el lápiz y, en «Portada», sube un vídeo MP4 de más de 15 segundos (uno del móvil o de Pinterest).',
         'Sale una barra: mueve «Empieza» y «Termina». Arriba se ve ese trozo en bucle. Pulsa «Subir este tramo»: la portada se mueve y solo enseña ese trozo.',
