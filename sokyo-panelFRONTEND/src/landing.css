@@ -117,6 +117,82 @@
 .lp-interruptor[aria-checked='false'] .lp-interruptor-bola { transform: none; background: #5ccf73; }
 @media (prefers-reduced-motion: reduce) { .lp-interruptor-bola { transition: none !important; } }
 
+/* Barra de la landing (2.9.34, vídeo de una propietaria): cápsula lila con las esquinas redondeadas,
+   sin borde, y lo de dentro repartido a lo ancho. Con sesión: «Panel de control» destacado y el botón
+   oscuro de tu perfil; sin sesión, los mismos colores con «Añadir a Discord» e «Iniciar sesión». */
+.lp-barra.lp-barra-cabecera { border-radius: 20px; padding: 5px 6px; background: #e3d4fc; box-shadow: none; }
+.lp-barra-cabecera.lp-barra-flotante { box-shadow: 0 14px 30px -18px rgba(90, 66, 160, .55); }
+.lp-noche .lp-barra.lp-barra-cabecera { background: #2f2754; box-shadow: 0 0 0 1px var(--lp-borde); }
+.lp-noche .lp-barra-cabecera.lp-barra-flotante { box-shadow: 0 0 0 1px var(--lp-borde), 0 14px 30px -18px rgba(0, 0, 0, .8); }
+.lp-barra-cabecera .lp-btn { border-radius: 16px; }
+@media (min-width: 640px) { .lp-barra.lp-barra-cabecera { border-radius: 24px; padding: 8px 10px; } }
+
+/* «Panel de control»: relleno blanco → azul hielo, borde fino azul → lila rosado y letra azul oscuro. */
+.lp-btn.lp-btn-panel {
+  gap: 7px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #1a0f9e; border: 1.5px solid transparent;
+  background: linear-gradient(180deg, #ffffff, #e6f2fd 45%, #a9d3f3) padding-box, linear-gradient(90deg, #1d3fa8, #7a5ad8 55%, #d170e0) border-box;
+  box-shadow: 0 8px 18px -12px rgba(40, 60, 170, .7);
+}
+@media (min-width: 640px) { .lp-btn.lp-btn-panel { padding: 0 18px; font-size: 14px; } }
+.lp-noche .lp-btn.lp-btn-panel {
+  color: #dcebff;
+  background: linear-gradient(180deg, #3f4f8f, #2b3668 60%, #232a52) padding-box, linear-gradient(90deg, #6f8ff0, #a58cf0 55%, #e58bc2) border-box;
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, .9);
+}
+
+/* Los rombos del botón: 1 → 2 → 4 en cruz → 2 → 4 → fila de 3 → 1. Solo transform y opacity; con
+   «reducir movimiento» se quedan los 4 en cruz (el bloque común del final quita la animación). */
+.lp-rombos { position: relative; flex: none; width: 20px; height: 20px; }
+.lp-rombos i {
+  position: absolute; left: 7.5px; top: 7.5px; width: 5px; height: 5px; border-radius: 1px; background: #1a0f9e;
+  /* Por partes: el minificador convierte «animation» sin nombre en «animation: none». */
+  animation-duration: 4.2s; animation-timing-function: cubic-bezier(.5, 0, .3, 1); animation-iteration-count: infinite;
+}
+.lp-noche .lp-rombos i { background: #a9cfff; }
+.lp-rombos i:nth-child(1) { transform: translate(0, -5.5px) rotate(45deg); animation-name: lp-rombo-1; }
+.lp-rombos i:nth-child(2) { transform: translate(0, 5.5px) rotate(45deg); animation-name: lp-rombo-2; }
+.lp-rombos i:nth-child(3) { transform: translate(-5.5px, 0) rotate(45deg); animation-name: lp-rombo-3; }
+.lp-rombos i:nth-child(4) { transform: translate(5.5px, 0) rotate(45deg); animation-name: lp-rombo-4; }
+@keyframes lp-rombo-1 {
+  0%, 6% { transform: translate(0, 0) rotate(45deg); opacity: 1; }
+  16%, 20% { transform: translate(0, -4px) rotate(45deg); opacity: 1; }
+  30%, 38% { transform: translate(0, -5.5px) rotate(45deg); opacity: 1; }
+  48%, 54% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+  64%, 72% { transform: translate(0, -5.5px) rotate(45deg); opacity: 1; }
+  82%, 100% { transform: translate(0, 0) rotate(45deg); opacity: 1; }
+}
+@keyframes lp-rombo-2 {
+  0%, 6% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+  16%, 20% { transform: translate(0, 4px) rotate(45deg); opacity: 1; }
+  30%, 38% { transform: translate(0, 5.5px) rotate(45deg); opacity: 1; }
+  48%, 54% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+  64%, 72% { transform: translate(0, 5.5px) rotate(45deg); opacity: 1; }
+  82%, 100% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+}
+@keyframes lp-rombo-3 {
+  0%, 20% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+  30%, 72% { transform: translate(-5.5px, 0) rotate(45deg); opacity: 1; }
+  82%, 88% { transform: translate(-4px, 0) rotate(45deg); opacity: 1; }
+  96%, 100% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+}
+@keyframes lp-rombo-4 {
+  0%, 20% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+  30%, 72% { transform: translate(5.5px, 0) rotate(45deg); opacity: 1; }
+  82%, 88% { transform: translate(4px, 0) rotate(45deg); opacity: 1; }
+  96%, 100% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+}
+
+/* Botón de tu perfil (y, sin sesión, «Iniciar sesión»): oscuro, esquinas redondeadas y un hilo rosa. */
+.lp-btn.lp-btn-perfil {
+  min-width: 48px; padding: 0 12px; color: #fff; border: 1.5px solid transparent;
+  background: linear-gradient(#3a3358, #3a3358) padding-box, linear-gradient(120deg, rgba(255, 255, 255, .7), #e58bd6) border-box;
+}
+@media (min-width: 640px) { .lp-btn.lp-btn-perfil { min-width: 56px; } }
+.lp-noche .lp-btn.lp-btn-perfil {
+  color: #2a2347;
+  background: linear-gradient(#e4dbfb, #e4dbfb) padding-box, linear-gradient(120deg, #ffffff, #e58bd6) border-box;
+}
+
 /* ------------------------------------------------------------------ botones */
 .lp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;

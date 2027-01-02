@@ -10,6 +10,9 @@
 // `interna: true` (revisión, PRB-0030): cosas del equipo de Sokyo (perfil del bot, servidor de pruebas). Salen en el
 // aviso «Bot actualizado» (va al servidor del equipo) pero NO en la web /novedades ni en la ventana del panel.
 const NOVEDADES = {
+    '2.9.34': [
+        { es: '**Nueva barra de arriba en la web:** la barra de sokyo.studio tiene un diseño nuevo. Si ya has entrado con Discord, verás «Panel de control» para ir directo al panel y un botón con tu perfil.', en: '**New top bar on the website:** the bar on sokyo.studio has a new design. If you are already logged in with Discord, you will see «Control panel» to go straight to the panel and a button with your profile.', tab: 'inicio' },
+    ],
     '2.9.33': [
         { es: '**Tu perfil se ve entero, sin bajar:** la ventanita de tu perfil en el panel se ve entera, sin tener que bajar, también en pantallas poco altas.', en: '**Your whole profile at a glance:** the small profile window in the panel shows everything without scrolling, even on short screens.', tab: 'inicio' },
         { es: '**Mi cuenta cabe en la pantalla:** en el ordenador, la portada se ajusta al alto de la ventana y la recompensa, tus servidores, los widgets y lo que abras se ven a la vez, sin bajar.', en: '**My account fits the screen:** on a computer, the banner adjusts to the window height and the reward, your servers, the widgets and what you open show at once, without scrolling.', tab: 'inicio' },
@@ -867,6 +870,13 @@ const NOVEDADES = {
 // Obligatorio en la versión actual (test/avisoPruebas.test.js). Solo en español y en pasos cortos,
 // para alguien que no sabe de informática: dónde entrar, qué tocar y qué tiene que pasar.
 const PROBAR = {
+    '2.9.34': [
+        'Abre sokyo.studio en el ordenador sin haber entrado: arriba salen Precios, Preguntas, «Añadir a Discord», Ayuda e «Iniciar sesión».',
+        'Entra en el panel o en Mi cuenta y vuelve a sokyo.studio: ahora salen «Panel de control» (con los rombos que se mueven) y el botón oscuro de tu perfil a la derecha.',
+        'Pulsa «Panel de control» (te lleva al panel) y el botón de tu perfil (te lleva a Mi cuenta).',
+        'Enciende el modo noche con el interruptor de la izquierda: la barra se pone oscura y se lee bien.',
+        'Ábrelo en el móvil: todo cabe en la barra y se pulsa bien.',
+    ],
     '2.9.33': [
         'En el panel, en el ordenador, abre tu menú de abajo a la izquierda y pulsa «Mi perfil»: la ventanita se ve entera, hasta «+ Widgets», sin bajar.',
         'Haz la ventana del navegador más baja (o usa un portátil): la ventanita sigue cabiendo entera y se lee bien.',

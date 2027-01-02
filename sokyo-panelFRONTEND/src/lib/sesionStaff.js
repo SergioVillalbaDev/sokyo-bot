@@ -36,3 +36,13 @@ export function esSesionCaducada(err, tokenActual) {
   if (err.tokenUsado === undefined) return true;
   return err.tokenUsado === tokenActual;
 }
+
+// 2.9.34: ¿hay alguna sesión sin caducar (la del panel o la de Mi cuenta)? La usa la barra de la landing para
+// enseñar «Panel de control» y el botón de tu perfil en lugar de «Iniciar sesión». Solo mira la fecha del token:
+// si la API lo rechaza luego, el panel o Mi cuenta piden entrar otra vez como siempre.
+export function sesionVigente(tokens, ahora = Date.now()) {
+  return (tokens || []).some((tk) => {
+    const datos = leerToken(tk);
+    return !!datos && Number(datos.exp || 0) * 1000 > ahora;
+  });
+}

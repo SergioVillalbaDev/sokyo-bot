@@ -136,7 +136,8 @@ function Portal() {
   const cerrarAviso = useCallback((id) => setAvisos((l) => l.filter((a) => a.id !== id)), []);
 
   const logout = useCallback(() => {
-    try { localStorage.removeItem('portalToken'); localStorage.removeItem('sokyo_token'); } catch { /* nada */ }
+    // 2.9.34: también la del panel; si no, la barra de la landing seguiría como con la sesión abierta.
+    try { localStorage.removeItem('portalToken'); localStorage.removeItem('sokyo_token'); localStorage.removeItem('sokyoStaffToken'); } catch { /* nada */ }
     setToken(''); setUsuario(null); setResumen(null);
   }, []);
 

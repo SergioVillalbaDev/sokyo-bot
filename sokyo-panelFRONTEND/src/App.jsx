@@ -94,6 +94,8 @@ function App() {
 
   const logout = () => {
     localStorage.removeItem('sokyoStaffToken');
+    // 2.9.34: también la de Mi cuenta; si no, la barra de la landing seguiría como con la sesión abierta.
+    localStorage.removeItem('portalToken'); localStorage.removeItem('sokyo_token');
     // Cambios sin guardar del panel (hooks/useAutoguardado.js): no son para quien entre después.
     try { Object.keys(localStorage).filter((k) => k.startsWith('sokyoBorrador:')).forEach((k) => localStorage.removeItem(k)); } catch { /* sin almacenamiento */ }
     setStaffToken('');

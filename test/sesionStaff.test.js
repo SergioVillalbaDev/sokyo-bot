@@ -86,6 +86,14 @@ describe('Panel: qué renovación se acepta y qué cierra la sesión', () => {
         assert.strictEqual(S.aceptarRenovacion('', tk('1', 30 * DIA)), false);
         assert.strictEqual(S.aceptarRenovacion(t, ''), false);
     });
+    it('la barra de la landing sabe si hay una sesión sin caducar (panel o Mi cuenta)', () => {
+        assert.strictEqual(S.sesionVigente([tk('1', DIA)]), true);
+        assert.strictEqual(S.sesionVigente(['', tk('1', DIA)]), true);
+        assert.strictEqual(S.sesionVigente([tk('1', -DIA)]), false);
+        assert.strictEqual(S.sesionVigente(['basura', null, '']), false);
+        assert.strictEqual(S.sesionVigente([]), false);
+        assert.strictEqual(S.sesionVigente(undefined), false);
+    });
     it('un 401 de verdad de la sesión de ahora sí la da por caducada', () => {
         assert.strictEqual(S.esSesionCaducada({ code: 'session_invalid', tokenUsado: 'A' }, 'A'), true);
         assert.strictEqual(S.esSesionCaducada({ code: 'session_invalid' }, 'A'), true);
